@@ -3,13 +3,10 @@ import { format, resolveConfig } from "prettier";
 import { openApiDocument } from "./openapi-document.ts";
 import { routesFile, schemasFile } from "./generate-contract.ts";
 
-const NEST_CONTRACT = "../nest-setup/openapi.json";
-const GO_CONTRACT = "../../../go/setup/openapi.json";
-const SOURCE = process.env.CONTRACT_SOURCE ?? NEST_CONTRACT;
-const BACKENDS = [NEST_CONTRACT, GO_CONTRACT];
+const BACKEND_CONTRACT = "../backend/openapi.json";
+const SOURCE = process.env.CONTRACT_SOURCE ?? BACKEND_CONTRACT;
 const OUTPUT_DIR = "lib/contract";
 const CHECK = process.argv.includes("--check");
-const PARITY = process.argv.includes("--parity");
 
 const formatted = async (path: string, source: string): Promise<string> => {
     const options = await resolveConfig(path);
@@ -80,10 +77,10 @@ const check = async (sources: string[]): Promise<void> => {
 
     if (stale) {
         process.stderr.write(
-            "run pnpm contract after changing a backend DTO; if only one backend differs, the backends have drifted apart\n",
+            "run pnpm contract after changing a backend DTO\n",
         );
         process.exit(1);
     }
 };
 
-void (CHECK || PARITY ? check(PARITY ? BACKENDS : [SOURCE]) : write());
+void (CHECK ? check([SOURCE]) : write());

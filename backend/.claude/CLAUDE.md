@@ -50,4 +50,4 @@ No git hooks run. Gate manually (CI runs the full chain including Testcontainers
 3. `pnpm test`
 4. `pnpm test:e2e -- --detectOpenHandles`
 5. `pnpm test:integration` (when Docker is running)
-6. `pnpm openapi:check` — if any DTO, route, or `@ApiProperty` changed, run `pnpm openapi` and commit `openapi.json`, mirror the change in `go/setup`, and run `pnpm contract:parity` in `next-setup`.
+6. `pnpm openapi:check` — if any DTO, route, or `@ApiProperty` changed, run `pnpm openapi` and commit `openapi.json`, then run `pnpm contract` in `frontend`.

@@ -14,8 +14,7 @@
         "contract": "node tools/contract/run-generate-contract.ts",
         "contract:check": "node tools/contract/run-generate-contract.ts --check",
         "lint": "eslint",
-        "prepare": "git config --unset-all core.hooksPath || exit 0",
-        "contract:parity": "node tools/contract/run-generate-contract.ts --parity"
+        "prepare": "git config --unset-all core.hooksPath || exit 0"
     },
     "dependencies": {
         "@base-ui/react": "^1.9.0",
