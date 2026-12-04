@@ -3,25 +3,6 @@
 @source not "../.claude";
 
 @custom-variant dark (&:where(.dark, .dark *));
-@custom-variant data-horizontal (&:where([data-orientation="horizontal"]));
-@custom-variant data-vertical (&:where([data-orientation="vertical"]));
-
-@utility no-scrollbar {
-    scrollbar-width: none;
-    &::-webkit-scrollbar {
-        display: none;
-    }
-}
-
-@utility cn-rtl-flip {
-    &:where([dir="rtl"], [dir="rtl"] *) {
-        scale: -1 1;
-    }
-}
-
-@utility cn-font-heading {
-    font-family: var(--font-display);
-}
 
 @theme inline {
     --color-success: var(--colors-success);
@@ -56,11 +37,6 @@
     --color-wash-active: var(--colors-wash-active);
     --color-skeleton: var(--colors-skeleton);
     --color-focus: var(--colors-focus);
-    --color-chart-1: var(--colors-chart-1);
-    --color-chart-2: var(--colors-chart-2);
-    --color-chart-3: var(--colors-chart-3);
-    --color-chart-4: var(--colors-chart-4);
-    --color-chart-5: var(--colors-chart-5);
     --color-foreground: var(--colors-text);
     --color-muted: var(--colors-background-muted);
     --color-muted-foreground: var(--colors-text-muted);
@@ -188,24 +164,15 @@
 }
 
 @layer base {
-    *,
-    ::before,
-    ::after {
-        border-color: var(--color-border);
-    }
-
     html {
         font-family: var(--fonts-body);
+        font-size: var(--font-sizes-base);
+        line-height: var(--line-heights-base);
+        font-weight: var(--font-weights-base);
         color: var(--colors-text);
         background-color: var(--colors-background);
         font-optical-sizing: auto;
         -webkit-font-smoothing: antialiased;
-    }
-
-    body {
-        font-size: var(--font-sizes-base);
-        line-height: var(--line-heights-base);
-        font-weight: var(--font-weights-base);
     }
 
     :where(input, select, textarea, button) {
