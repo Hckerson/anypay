@@ -29,11 +29,7 @@ const subscribe = (notify: () => void) => {
 };
 
 export const useTheme = () => {
-    const theme = useSyncExternalStore<Theme>(
-        subscribe,
-        read,
-        () => DEFAULT_THEME,
-    );
+    const theme = useSyncExternalStore(subscribe, read, () => DEFAULT_THEME);
     const setTheme = useCallback((next: Theme) => {
         try {
             localStorage.setItem(THEME_STORAGE_KEY, next);

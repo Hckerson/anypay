@@ -40,7 +40,7 @@ export const MOTION_SPRING = {
 
 export const STAGE_WEBGL_PARAM = "webgl";
 
-export const MOBILE_BREAKPOINT = 1024;
+export const MOBILE_BREAKPOINT = 768;
 
 export const MOBILE_MEDIA_QUERY = `(max-width: ${MOBILE_BREAKPOINT - 1}px)`;
 

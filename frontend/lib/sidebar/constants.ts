@@ -18,9 +18,3 @@ export const SIDEBAR_ITEM_ACTIVE =
 
 export const SIDEBAR_ITEM_ACTION =
     "flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground transition-transform group-data-[collapsible=icon]:hidden after:absolute pointer-coarse:after:-inset-3 [&>svg]:size-4 [&>svg]:shrink-0";
-
-export const SIDEBAR_WIDTH = "var(--spacing-sidebar)";
-
-export const SIDEBAR_WIDTH_MOBILE = "var(--spacing-sidebar-mobile)";
-
-export const SIDEBAR_WIDTH_ICON = "var(--spacing-sidebar-rail)";
