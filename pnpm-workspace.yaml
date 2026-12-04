@@ -1,3 +1,37 @@
 packages:
-  - 'anypay-backend'
-  - 'anypay-frontend'
+  - 'backend'
+  - 'frontend'
+
+allowBuilds:
+  '@parcel/watcher': true
+  '@prisma/engines': true
+  '@scarf/scarf': false
+  bcrypt: true
+  cpu-features: false
+  esbuild: true
+  prisma: true
+  protobufjs: false
+  sharp: true
+  ssh2: false
+  unrs-resolver: true
+
+minimumReleaseAgeExclude:
+  - '@next/env@16.5.0'
+  - '@next/swc-darwin-arm64@16.5.0'
+  - '@next/swc-darwin-x64@16.5.0'
+  - '@next/swc-linux-arm64-gnu@16.5.0'
+  - '@next/swc-linux-arm64-musl@16.5.0'
+  - '@next/swc-linux-x64-gnu@16.5.0'
+  - '@next/swc-linux-x64-musl@16.5.0'
+  - '@next/swc-win32-arm64-msvc@16.5.0'
+  - '@next/swc-win32-x64-msvc@16.5.0'
+  - next@16.5.0
+  - '@next/eslint-plugin-next@16.5.0'
+  - eslint-config-next@16.5.0
+
+overrides:
+  nanoid@<3.3.18: ^3.3.18
+  browserslist@<4.28.7: ^4.28.7
+  baseline-browser-mapping@<2.11.0: ^2.11.0
+  source-map-js@<1.2.2: ^1.2.2
+  cross-spawn@>=7.0.0 <7.1.0: ^7.1.0

@@ -10,8 +10,8 @@ Merchants price invoices in **NGN, USD, EUR, or GBP**. Buyers connect **Phantom 
 
 ```text
 anypay/
-├── anypay-backend/       # NestJS 11 + Prisma 7 + Postgres + Redis + Solana Pay / Jupiter / CoinGecko API
-├── anypay-frontend/      # Next.js 16 + React 19 + Tailwind v4 + Wallet Adapter + Solana Pay QR
+├── backend/              # NestJS 11 + Prisma 7 + Postgres + Redis + Solana Pay / Jupiter / CoinGecko API
+├── frontend/             # Next.js 16 + React 19 + Tailwind v4 + Wallet Adapter + Solana Pay QR
 ├── anypay.code-workspace # VS Code / Antigravity workspace
 └── pnpm-workspace.yaml   # pnpm monorepo workspace
 ```
@@ -20,7 +20,7 @@ anypay/
 
 ## CoinGecko Analyst API Endpoints Used
 
-All CoinGecko calls run **server-side** (`anypay-backend`) against `https://pro-api.coingecko.com/api/v3` using `x-cg-pro-api-key` with Redis TTL caching (15–30s):
+All CoinGecko calls run **server-side** (`backend`) against `https://pro-api.coingecko.com/api/v3` using `x-cg-pro-api-key` with Redis TTL caching (15–30s):
 
 1. `GET /api/v3/onchain/simple/networks/solana/token_price/{addresses}` — Batch-prices up to 100 SPL mints in a buyer's wallet in a single request (long-tail DEX coverage).
 2. `GET /api/v3/simple/price` — Live multi-currency FX (`ngn`, `usd`, `eur`, `gbp`) for SOL & USDC.
@@ -32,11 +32,11 @@ All CoinGecko calls run **server-side** (`anypay-backend`) against `https://pro-
 
 ```bash
 # 1. Start local PostgreSQL + Redis
-docker compose -f anypay-backend/compose.yaml up -d
+docker compose -f backend/compose.yaml up -d
 
 # 2. Configure environment variables (copy .env.example -> .env in both apps; never commit real keys)
-cp anypay-backend/.env.example anypay-backend/.env
-cp anypay-frontend/.env.example anypay-frontend/.env.local
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env.local
 
 # 3. Install dependencies
 pnpm install

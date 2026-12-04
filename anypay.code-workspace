@@ -1,10 +1,10 @@
 {
   "folders": [
     {
-      "path": "anypay-frontend"
+      "path": "frontend"
     },
     {
-      "path": "anypay-backend"
+      "path": "backend"
     }
   ],
   "settings": {}
