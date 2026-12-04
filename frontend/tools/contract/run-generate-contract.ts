@@ -4,7 +4,7 @@ import { openApiDocument } from "./openapi-document.ts";
 import { routesFile, schemasFile } from "./generate-contract.ts";
 
 const NEST_CONTRACT = "../nest-setup/openapi.json";
-const GO_CONTRACT = "../../../go/go-setup/openapi.json";
+const GO_CONTRACT = "../../../go/setup/openapi.json";
 const SOURCE = process.env.CONTRACT_SOURCE ?? NEST_CONTRACT;
 const BACKENDS = [NEST_CONTRACT, GO_CONTRACT];
 const OUTPUT_DIR = "lib/contract";
