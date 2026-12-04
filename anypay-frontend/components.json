@@ -1,0 +1,23 @@
+{
+    "$schema": "https://ui.shadcn.com/schema.json",
+    "style": "base-vega",
+    "rsc": true,
+    "tsx": true,
+    "iconLibrary": "tabler",
+    "tailwind": {
+        "config": "",
+        "css": "styles/globals.css",
+        "baseColor": "neutral",
+        "cssVariables": true
+    },
+    "aliases": {
+        "components": "@/components",
+        "ui": "@/components/ui",
+        "utils": "@/lib/utils/cn",
+        "lib": "@/lib",
+        "hooks": "@/lib/hooks"
+    },
+    "registries": {
+        "@react-bits": "https://reactbits.dev/r/{name}.json"
+    }
+}
