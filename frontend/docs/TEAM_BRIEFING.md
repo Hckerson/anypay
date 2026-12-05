@@ -67,7 +67,7 @@ The wallet scan and safety badge are supporting steps, not the headline.
 | Field | Owner | Draft by |
 |---|---|---|
 | Public GitHub repo link | Emmanuel | 11 Dec |
-| Demo video ≤ 3 min (YouTube / Loom / X, public link) | Frontend | 11 Dec |
+| Demo video ≤ 3 min (YouTube / Loom / X, public link) | cage4d | 11 Dec |
 | Project name + one-line pitch | Emmanuel | 8 Dec |
 | What role does CoinGecko API play? | Emmanuel | 10 Dec |
 | How does your project use Solana? | Emmanuel | 10 Dec |
@@ -77,7 +77,7 @@ The wallet scan and safety badge are supporting steps, not the headline.
 Plus: a link to the **live app**.
 
 ### README (root) must contain
-- Setup steps a judge can follow + **`.env.example`** (no real keys).
+- Setup steps a judge can follow + **`backend/.env.example`** (no real keys). The two frontend keys are listed in the README itself; there is no `frontend/.env.example`.
 - **"How CoinGecko API is used"**: each endpoint, what it powers, and where on screen.
 - **"How Solana is used"**: wallet, Solana Pay `reference`, Jupiter swap, on-chain verification, Blink.
 - **2–4 screenshots or GIFs.**
@@ -98,6 +98,37 @@ Per the CoinGecko attribution guide (https://brand.coingecko.com/resources/attri
 - **Single-wallet payout:** Superteam pays the full USDC to the team lead's wallet. **Agree the USDC split and who holds the API plan in writing before 8 Dec.**
 - Team lead's Solana wallet connected at `superteam.fun/earn/t/Hckerson/edit`.
 - 100% TypeScript. No Rust/Anchor.
+
+### Who owns what
+
+Each person owns one question the judges score:
+- **Emmanuel:** did the money move correctly?
+- **praiz:** can someone new to crypto pay without help?
+- **cage4d:** is the CoinGecko data real and well used, and can judges see it?
+
+| | **Emmanuel (`@Hckerson`)**: money path + lead | **praiz**: buyer experience | **cage4d**: data, distribution, proof |
+|---|---|---|---|
+| **Owns** | Backend `invoices/`, `checkout/` (quotes, payments, status), `settlement/`, `routing/` (Jupiter), `verification/`, `receipts/`, RPC proxy, `lib/money.ts` | All of `frontend/`: invoice page `/`, checkout `/pay/[id]`, receipt `/receipt/[id]`, 404/500, wallet provider, `lib/money`, `lib/pay`, `components/*`, CoinGecko brand assets | Backend `market/` (CoinGecko client, cache, FX), `lib/safety.ts`, `lib/ranking.ts`, scan + mainnet preview endpoints, routed-cost ranking, `actions/` (Blink + `actions.json`), Solana Pay request |
+| **Only owner of shared files** | `schema.prisma`, `common/enums/`, `env.validation.ts`, `app.module.ts`, `openapi.json` | `lib/constants.ts`, `components/ui/`, `components/common/`, `lib/contract` sync | — |
+| **Later in the week** | Backend deploy, form answers (§3), submitting | Frontend deploy, the look of each page | Fresh-browser QA run, dial.to test, README screenshots, **demo video** |
+
+**Where we meet (the only touch points):**
+
+| Seam | Between | Agreement | Fixed by |
+|---|---|---|---|
+| HTTP contract | Backend → praiz | `openapi.json` → `lib/contract`. Endpoints land in the order praiz needs them: `/fx` + `/invoices` Fri, scan Sat, quotes + status Sun, receipts Mon | Per endpoint |
+| `MarketService` | cage4d → Emmanuel | `walletBalances`, `tokenPrices`, `tokenInfo`, `fx`, all returning integer-scaled values | **Fri morning**, as a TypeScript interface before either side codes |
+| `QuoteService` | Emmanuel → cage4d | `createQuote(intentId, owner, mint)` returns the unsigned transaction. Blink and Solana Pay wrap it and never build their own | Sat |
+| Schema, enums, env | cage4d → Emmanuel | cage4d proposes; Emmanuel merges | As needed |
+| Error codes | Backend → praiz | Backend error codes map to plain messages in `frontend/lib/pay/constants.ts` | Fri |
+
+**Rules**
+- Nobody edits another person's folder without that person reviewing it.
+- Only the backend computes prices or payment status. The frontend never re-ranks, re-prices or decides "paid".
+- cage4d's `market/` is the only code that calls CoinGecko.
+- Each of us develops with our **own** claimed CoinGecko key (§2). Only the deployed backend holds the team lead's key.
+
+**Fallback:** if cage4d can't work in NestJS, Emmanuel keeps the whole backend. cage4d then takes the receipt page, 404/500, deploys, QA, README and video, and praiz keeps the invoice page and checkout.
 
 ---
 
@@ -203,21 +234,23 @@ Base `https://pro-api.coingecko.com/api/v3`, header `x-cg-pro-api-key`. **All ca
 | Which domain serves `/api/actions` + `actions.json` | Emmanuel | 6 Dec |
 | ~~Jupiter exact-output~~ **Done 4 Dec:** `/order` ExactOut quote + `/build` ExactIn (§7) | Emmanuel | ✅ |
 | USDC split + API-plan holder, in writing | Whole team | 8 Dec |
-| Teammates' names, roles, X handles | Everyone | 5 Dec |
+| ~~Teammates' names and roles~~ **Decided 5 Dec:** Emmanuel, praiz, cage4d (§4 Who owns what) | Emmanuel | ✅ |
+| X handles for praiz and cage4d | praiz, cage4d | 5 Dec |
+| Confirm cage4d works in NestJS (otherwise use the §4 fallback) | cage4d | 5 Dec |
 
 ---
 
 ## 11. Plan (5–11 Dec)
 
-| Day | Backend (Emmanuel) | Frontend / demo (teammates) |
-|---|---|---|
-| **Fri 5** | Vercel staging for the empty backend, Postgres + Redis providers, Prisma schema (`PaymentIntent`, `QuoteSnapshot`, `Receipt`), CoinGecko client + Redis cache | Read the Wallet recipe (to avoid copying it), invoice screen, wallet connect |
-| **Sat 6** | Wallet balances + token info + safety rules, quote engine (`BigInt`, 60 s lock) | `/pay/[id]` token picker + badges + attribution, mainnet preview panel |
-| **Sun 7** | Devnet transfer + `validateTransfer` verifier, receipts | Countdown, devnet pay flow, faucet link, QR |
-| **Mon 8** | Jupiter V2 build + reference instruction + `postTokenBalances` verifier | `/receipt/[id]` + Solscan, error states (§8) |
-| **Tue 9** | Blink action + `actions.json`, deploy backend | Deploy frontend, dial.to test |
-| **Wed 10** | Fresh-browser end-to-end on the live URLs, fix | README + screenshots, record the demo |
-| **Thu 11** | **Submit** (internal deadline) | Video final, credits |
+| Day | Emmanuel (money path) | praiz (buyer experience) | cage4d (data, distribution, proof) |
+|---|---|---|---|
+| **Fri 5** | Vercel staging, Neon + Upstash, Prisma schema (`PaymentIntent`, `QuoteSnapshot`, `Payment`, `Receipt`), `lib/money`, `POST /invoices`; agree `MarketService` interface | Read the Wallet recipe (to avoid copying it), contract sync, `lib/money`, wallet provider, invoice screen `/` | CoinGecko client + Redis cache, `GET /fx`, safety rules; agree `MarketService` interface |
+| **Sat 6** | Quote engine (devnet, `BigInt`, 60 s lock); publish `QuoteService` | `/pay/[id]`: bill, wallet connect, token picker + badges, mainnet preview panel, attribution | Wallet balances + token info, scan + preview endpoints, ranking |
+| **Sun 7** | Devnet transfer + `validateTransfer` verifier, receipts | Countdown, sign & pay, payment status, faucet link, QR | Routed-cost ranking (G2), Solana Pay transaction request |
+| **Mon 8** | Jupiter V2 build + reference instruction + `postTokenBalances` verifier, RPC proxy | `/receipt/[id]` + Solscan, error and outage states (§8) | Blink action + `actions.json` |
+| **Tue 9** | Deploy backend | Deploy frontend, 404/500 | dial.to test, draft the demo script |
+| **Wed 10** | Fix issues from QA | Fix issues from QA | Fresh-browser end-to-end on the live URLs, README screenshots, record the demo |
+| **Thu 11** | Form answers, **submit** (internal deadline) | Polish | Video final, credits |
 
 ---
 

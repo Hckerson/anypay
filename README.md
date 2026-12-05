@@ -61,8 +61,11 @@ docker compose -f backend/compose.yaml up -d
 
 # 2. Environment variables (never commit real keys)
 cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env.local
 #    backend/.env needs: COINGECKO_API_KEY, SOLANA_DEVNET_RPC_URL, SOLANA_MAINNET_RPC_URL, JUPITER_API_KEY
+pnpm --filter anypay-backend keys:generate   # prints the JWT key pair for backend/.env
+#    frontend/.env.local needs two lines:
+#      NEXT_PUBLIC_API_URL=http://localhost:5000
+#      JWT_PUBLIC_KEY=<the public key printed above>
 
 # 3. Install
 pnpm install
@@ -78,5 +81,6 @@ All AnyPay code was written from **4 December 2026**, inside the hackathon windo
 
 ## Team
 
-- **Aderibigbe Emmanuel ([@Hckerson](https://github.com/Hckerson))**: backend, payments, CoinGecko, Jupiter and Solana verification
-- *(Teammates and roles added here)*
+- **Aderibigbe Emmanuel ([@Hckerson](https://github.com/Hckerson))**: team lead; payments backend: invoices, quotes, Jupiter settlement, on-chain verification and receipts
+- **praiz**: frontend and buyer experience: invoice creator, checkout, receipt, wallet connect
+- **cage4d**: CoinGecko data, safety badges and ranking, Blinks and Solana Pay, QA and demo video
