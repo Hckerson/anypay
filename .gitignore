@@ -9,3 +9,5 @@ generated/
 *.tsbuildinfo
 .DS_Store
 .playwright-mcp/
+.vercel
+.env*
