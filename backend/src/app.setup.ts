@@ -1,11 +1,14 @@
 import { HttpStatus, INestApplication, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { Reflector } from '@nestjs/core';
 import { API_PREFIX } from './openapi';
 import {
     AUTHORIZATION_HEADER,
     CONTENT_TYPE_HEADER,
     REQUEST_ID_HEADER,
+    RETRY_AFTER_HEADER,
 } from './common/enums/observability';
+import { IDEMPOTENCY_KEY_HEADER } from './common/enums/pay';
 import { requestIdMiddleware } from './common/observability/request-id';
 import { createMetricsMiddleware } from './common/observability/metrics.middleware';
 import { MetricsService } from './common/observability/metrics.service';
@@ -28,8 +31,9 @@ export const configureApp = (app: INestApplication): void => {
             AUTHORIZATION_HEADER,
             CONTENT_TYPE_HEADER,
             REQUEST_ID_HEADER,
+            IDEMPOTENCY_KEY_HEADER,
         ],
-        exposedHeaders: [REQUEST_ID_HEADER],
+        exposedHeaders: [REQUEST_ID_HEADER, RETRY_AFTER_HEADER],
     });
 
     app.useGlobalPipes(
@@ -42,5 +46,5 @@ export const configureApp = (app: INestApplication): void => {
     );
 
     app.useGlobalFilters(new HttpExceptionFilter());
-    app.useGlobalInterceptors(new ResponseInterceptor());
+    app.useGlobalInterceptors(new ResponseInterceptor(app.get(Reflector)));
 };

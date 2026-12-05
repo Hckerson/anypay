@@ -73,6 +73,27 @@ export class CacheService implements OnModuleDestroy {
         return next;
     }
 
+    /** Set-if-absent with expiry; true when this caller now holds the lock. */
+    async acquireLock(key: string, ttlSeconds: number): Promise<boolean> {
+        if (this.redis) {
+            return (await this.redis.set(key, '1', 'EX', ttlSeconds, 'NX')) === 'OK';
+        }
+        if ((await this.getRaw(key)) !== null) return false;
+        this.memory.set(key, {
+            value: '1',
+            expiresAt: Date.now() + ttlSeconds * 1000,
+        });
+        return true;
+    }
+
+    async releaseLock(key: string): Promise<void> {
+        if (this.redis) {
+            await this.redis.del(key);
+            return;
+        }
+        this.memory.delete(key);
+    }
+
     async onModuleDestroy(): Promise<void> {
         if (this.redis) {
             await this.redis.quit();

@@ -7,3 +7,5 @@ export const THROTTLE_TTL_MS = 60_000;
 export const DEFAULT_THROTTLE_LIMIT = 100;
 
 export const AUTH_THROTTLE_LIMIT = 10;
+
+export const RPC_THROTTLE_LIMIT = 60;

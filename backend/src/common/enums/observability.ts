@@ -15,3 +15,5 @@ export const READY_PATH = '/ready';
 export const AUTHORIZATION_HEADER = 'Authorization';
 
 export const CONTENT_TYPE_HEADER = 'Content-Type';
+
+export const RETRY_AFTER_HEADER = 'Retry-After';

@@ -5,6 +5,14 @@ import {
     DEFAULT_SERVICE_NAME,
 } from '../enums/observability';
 import { DEFAULT_THROTTLE_LIMIT } from '../enums/cache';
+import {
+    DEFAULT_LIVE_ENABLED,
+    DEFAULT_QUOTE_TTL_MS,
+    DEFAULT_SLIPPAGE_BPS,
+    DEFAULT_VERIFY_WINDOW_MS,
+} from '../enums/pay';
+import { BPS_DENOMINATOR } from '../enums/money';
+import { DEFAULT_JUPITER_API_BASE_URL } from '../enums/external';
 
 const blankAsAbsent = (value: unknown): unknown =>
     typeof value === 'string' && value.trim() === '' ? undefined : value;
@@ -44,6 +52,38 @@ const envSchema = z
         OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: z.preprocess(
             blankAsAbsent,
             z.url().optional(),
+        ),
+        LIVE_ENABLED: z.preprocess(
+            blankAsAbsent,
+            z.stringbool().default(DEFAULT_LIVE_ENABLED),
+        ),
+        QUOTE_TTL_MS: z.preprocess(
+            blankAsAbsent,
+            z.coerce.number().int().positive().default(DEFAULT_QUOTE_TTL_MS),
+        ),
+        SLIPPAGE_BPS: z.preprocess(
+            blankAsAbsent,
+            z.coerce
+                .number()
+                .int()
+                .nonnegative()
+                .max(BPS_DENOMINATOR)
+                .default(DEFAULT_SLIPPAGE_BPS),
+        ),
+        JUPITER_API_BASE_URL: z.preprocess(
+            blankAsAbsent,
+            z.url().default(DEFAULT_JUPITER_API_BASE_URL),
+        ),
+        JUPITER_API_KEY: z.preprocess(blankAsAbsent, z.string().optional()),
+        SOLANA_DEVNET_RPC_URL: z.preprocess(blankAsAbsent, z.url().optional()),
+        SOLANA_MAINNET_RPC_URL: z.preprocess(blankAsAbsent, z.url().optional()),
+        VERIFY_WINDOW_MS: z.preprocess(
+            blankAsAbsent,
+            z.coerce
+                .number()
+                .int()
+                .positive()
+                .default(DEFAULT_VERIFY_WINDOW_MS),
         ),
     })
     .refine((data) => data.ADMIN_PORT !== data.PORT, {

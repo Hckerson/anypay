@@ -1,4 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PayErrorCode } from '../enums/pay';
 
 export class ApiErrorDto {
     @ApiProperty({ type: 'integer' })
@@ -12,4 +13,13 @@ export class ApiErrorDto {
 
     @ApiProperty({ format: 'date-time' })
     timestamp: string;
+
+    @ApiPropertyOptional({ enum: PayErrorCode, enumName: 'PayErrorCode' })
+    code?: PayErrorCode;
+
+    @ApiPropertyOptional({
+        type: 'integer',
+        description: 'Seconds to wait before retrying',
+    })
+    retryAfter?: number;
 }

@@ -8,17 +8,20 @@ import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-hos
 import { ApiErrorDto } from '../dto';
 import { USER_EXISTS } from '../enums/auth';
 import { RepoError } from '../errors/repo.error';
+import { PayError } from '../errors/pay.error';
+import { PAY_ERROR_MESSAGES, PayErrorCode } from '../enums/pay';
 import { HttpExceptionFilter } from './http-exception.filter';
 
 const respond = (exception: unknown) => {
     const json = jest.fn((body: ApiErrorDto) => body);
     const status = jest.fn(() => ({ json }));
+    const setHeader = jest.fn();
     new HttpExceptionFilter().catch(
         exception,
-        new ExecutionContextHost([{}, { status }]),
+        new ExecutionContextHost([{}, { status, setHeader }]),
     );
     const [[body]] = json.mock.calls;
-    return { status, body };
+    return { status, body, setHeader };
 };
 
 describe('HttpExceptionFilter', () => {
@@ -85,5 +88,32 @@ describe('HttpExceptionFilter', () => {
         expect(body.message).toBe('Internal Server Error');
         expect(body.error).toBe('Internal Server Error');
         expect(errorSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('adds the pay error code and keeps its user-safe message on a 5xx', () => {
+        const { status, body, setHeader } = respond(
+            new PayError(PayErrorCode.ROUTE_UNAVAILABLE),
+        );
+
+        expect(status).toHaveBeenCalledWith(HttpStatus.SERVICE_UNAVAILABLE);
+        expect(body.code).toBe(PayErrorCode.ROUTE_UNAVAILABLE);
+        expect(body.message).toBe(
+            PAY_ERROR_MESSAGES[PayErrorCode.ROUTE_UNAVAILABLE],
+        );
+        expect(body.retryAfter).toBeUndefined();
+        expect(setHeader).not.toHaveBeenCalled();
+    });
+
+    it('sends retryAfter in the body and the Retry-After header', () => {
+        const { status, body, setHeader } = respond(
+            new PayError(PayErrorCode.RATE_LIMITED, { retryAfter: 9 }),
+        );
+
+        expect(status).toHaveBeenCalledWith(HttpStatus.TOO_MANY_REQUESTS);
+        expect(body).toMatchObject({
+            code: PayErrorCode.RATE_LIMITED,
+            retryAfter: 9,
+        });
+        expect(setHeader).toHaveBeenCalledWith('Retry-After', 9);
     });
 });
