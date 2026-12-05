@@ -15,6 +15,7 @@
     "lint": "eslint \"{src,apps,libs,test,scripts}/**/*.ts\"",
     "type-check": "tsc --noEmit",
     "keys:generate": "tsx scripts/generate-keys.ts",
+    "preflight": "tsx scripts/preflight.ts",
     "openapi": "nest build && node dist/src/openapi.emit.js",
     "openapi:check": "nest build && node dist/src/openapi.emit.js --check",
     "bench": "nest build && node scripts/bench.mjs",
