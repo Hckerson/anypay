@@ -3,13 +3,13 @@ import {
     JWT_ALGORITHM,
     privateKeyFrom,
     publicKeyFrom,
-} from '@common/config/jwt-keys';
+} from '../../../common/config/jwt-keys';
 import { Module } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { ConfigService } from '@nestjs/config';
 import { AuthController } from './auth.controller';
 import { PassportModule } from '@nestjs/passport';
-import { UsersModule } from '@core/users/users.module';
+import { UsersModule } from '../users/users.module';
 import { JwtStrategy } from './strategies/jwt.strategy';
 
 @Module({

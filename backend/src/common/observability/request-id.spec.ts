@@ -1,4 +1,4 @@
-import { MAX_REQUEST_ID_LENGTH } from '@common/enums/observability';
+import { MAX_REQUEST_ID_LENGTH } from '../enums/observability';
 import { resolveRequestId } from './request-id';
 
 const UUID_PATTERN =

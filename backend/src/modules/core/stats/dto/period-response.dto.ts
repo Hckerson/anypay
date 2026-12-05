@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Period } from '@common/enums/period';
+import { Period } from '../../../../common/enums/period';
 
 export class PeriodBoundsDto {
     @ApiProperty({ enum: Period })

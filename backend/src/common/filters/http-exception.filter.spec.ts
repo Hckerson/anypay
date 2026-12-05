@@ -5,9 +5,9 @@ import {
     UnprocessableEntityException,
 } from '@nestjs/common';
 import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-host';
-import { ApiErrorDto } from '@common/dto';
-import { USER_EXISTS } from '@common/enums/auth';
-import { RepoError } from '@common/errors/repo.error';
+import { ApiErrorDto } from '../dto';
+import { USER_EXISTS } from '../enums/auth';
+import { RepoError } from '../errors/repo.error';
 import { HttpExceptionFilter } from './http-exception.filter';
 
 const respond = (exception: unknown) => {

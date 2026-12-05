@@ -5,15 +5,18 @@ import {
     HttpStatus,
     NotFoundException,
 } from '@nestjs/common';
-import { Prisma } from 'generated/prisma/client';
-import { UserRole } from 'generated/prisma/enums';
-import { UserRepo } from '@common/repos/user.repo';
-import { CacheService } from '@common/cache/cache.service';
-import { STATS_CACHE_VERSION_KEY } from '@common/enums/cache';
-import { RepoError } from '@common/errors/repo.error';
-import { RECORD_NOT_FOUND, UNIQUE_VIOLATION } from '@common/enums/prisma';
-import { PasswordUtil } from '@lib/password';
-import type { AuthUser } from '@common/security';
+import { Prisma } from '../../../../generated/prisma/client';
+import { UserRole } from '../../../../generated/prisma/enums';
+import { UserRepo } from '../../../common/repos/user.repo';
+import { CacheService } from '../../../common/cache/cache.service';
+import { STATS_CACHE_VERSION_KEY } from '../../../common/enums/cache';
+import { RepoError } from '../../../common/errors/repo.error';
+import {
+    RECORD_NOT_FOUND,
+    UNIQUE_VIOLATION,
+} from '../../../common/enums/prisma';
+import { PasswordUtil } from '../../../lib/password';
+import type { AuthUser } from '../../../common/security';
 import { UsersService } from './users.service';
 
 const DTO = {

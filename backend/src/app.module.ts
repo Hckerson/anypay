@@ -2,17 +2,17 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
-import { AuthModule } from '@core/auth/auth.module';
-import { UsersModule } from '@core/users/users.module';
-import { StatsModule } from '@core/stats/stats.module';
-import { HealthModule } from '@core/health/health.module';
-import { RepoModule } from '@common/repos/repo.module';
-import { PrismaModule } from '@common/database/prisma.module';
-import { ObservabilityModule } from '@common/observability/observability.module';
-import { CacheModule } from '@common/cache/cache.module';
-import { RedisThrottlerStorage } from '@common/cache/throttler.storage';
-import { THROTTLE_TTL_MS } from '@common/enums/cache';
-import { validateEnv } from '@common/config/env.validation';
+import { AuthModule } from './modules/core/auth/auth.module';
+import { UsersModule } from './modules/core/users/users.module';
+import { StatsModule } from './modules/core/stats/stats.module';
+import { HealthModule } from './modules/core/health/health.module';
+import { RepoModule } from './common/repos/repo.module';
+import { PrismaModule } from './common/database/prisma.module';
+import { ObservabilityModule } from './common/observability/observability.module';
+import { CacheModule } from './common/cache/cache.module';
+import { RedisThrottlerStorage } from './common/cache/throttler.storage';
+import { THROTTLE_TTL_MS } from './common/enums/cache';
+import { validateEnv } from './common/config/env.validation';
 
 @Module({
     imports: [

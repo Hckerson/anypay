@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { UserRole } from 'generated/prisma/enums';
+import { UserRole } from '../../../../../generated/prisma/enums';
 
 export class AuthResponseUserDto {
     @ApiProperty()

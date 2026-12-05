@@ -1,5 +1,5 @@
 import { DocumentBuilder, SwaggerDocumentOptions } from '@nestjs/swagger';
-import { ApiErrorDto } from '@common/dto';
+import { ApiErrorDto } from './common/dto';
 
 export const API_PREFIX = 'api';
 

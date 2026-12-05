@@ -1,5 +1,5 @@
 import type { ConfigService } from '@nestjs/config';
-import type { ReadinessService } from '@common/observability/readiness.service';
+import type { ReadinessService } from '../observability/readiness.service';
 import { CacheService } from './cache.service';
 
 const createMemoryCache = () => {

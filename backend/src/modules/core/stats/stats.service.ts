@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { UserRepo } from '@common/repos/user.repo';
-import { CacheService } from '@common/cache/cache.service';
+import { UserRepo } from '../../../common/repos/user.repo';
+import { CacheService } from '../../../common/cache/cache.service';
 import {
     STATS_CACHE_TTL_SECONDS,
     STATS_CACHE_VERSION_KEY,
-} from '@common/enums/cache';
-import { SERIES_LENGTH } from '@common/enums/period';
-import { countByKey, periodRange, periodSeries } from '@lib/period';
+} from '../../../common/enums/cache';
+import { SERIES_LENGTH } from '../../../common/enums/period';
+import { countByKey, periodRange, periodSeries } from '../../../lib/period';
 import {
     SeriesQueryDto,
     TotalQueryDto,

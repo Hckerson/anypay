@@ -5,12 +5,12 @@ import {
     AUTHORIZATION_HEADER,
     CONTENT_TYPE_HEADER,
     REQUEST_ID_HEADER,
-} from '@common/enums/observability';
-import { requestIdMiddleware } from '@common/observability/request-id';
-import { createMetricsMiddleware } from '@common/observability/metrics.middleware';
-import { MetricsService } from '@common/observability/metrics.service';
-import { HttpExceptionFilter } from '@common/filters/http-exception.filter';
-import { ResponseInterceptor } from '@common/interceptors/response.interceptor';
+} from './common/enums/observability';
+import { requestIdMiddleware } from './common/observability/request-id';
+import { createMetricsMiddleware } from './common/observability/metrics.middleware';
+import { MetricsService } from './common/observability/metrics.service';
+import { HttpExceptionFilter } from './common/filters/http-exception.filter';
+import { ResponseInterceptor } from './common/interceptors/response.interceptor';
 
 export const configureApp = (app: INestApplication): void => {
     const config = app.get(ConfigService);

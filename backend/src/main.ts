@@ -12,14 +12,14 @@ import {
     documentOptions,
     swaggerConfig,
 } from './openapi';
-import { METRICS_PATH, READY_PATH } from '@common/enums/observability';
+import { METRICS_PATH, READY_PATH } from './common/enums/observability';
 import {
     closeServer,
     createAdminServer,
     listenServer,
-} from '@common/observability/admin-server';
-import { MetricsService } from '@common/observability/metrics.service';
-import { ReadinessService } from '@common/observability/readiness.service';
+} from './common/observability/admin-server';
+import { MetricsService } from './common/observability/metrics.service';
+import { ReadinessService } from './common/observability/readiness.service';
 
 const bootstrapLogger = new NestLogger('Bootstrap');
 

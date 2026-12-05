@@ -1,10 +1,10 @@
 import { z } from 'zod';
-import { DEFAULT_FRONTEND_URL, DEFAULT_PORT, NodeEnv } from '@common/enums/env';
+import { DEFAULT_FRONTEND_URL, DEFAULT_PORT, NodeEnv } from '../enums/env';
 import {
     DEFAULT_ADMIN_PORT,
     DEFAULT_SERVICE_NAME,
-} from '@common/enums/observability';
-import { DEFAULT_THROTTLE_LIMIT } from '@common/enums/cache';
+} from '../enums/observability';
+import { DEFAULT_THROTTLE_LIMIT } from '../enums/cache';
 
 const blankAsAbsent = (value: unknown): unknown =>
     typeof value === 'string' && value.trim() === '' ? undefined : value;
