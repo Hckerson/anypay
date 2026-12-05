@@ -6,6 +6,11 @@ import { AuthModule } from './modules/core/auth/auth.module';
 import { UsersModule } from './modules/core/users/users.module';
 import { StatsModule } from './modules/core/stats/stats.module';
 import { HealthModule } from './modules/core/health/health.module';
+import { InvoicesModule } from './modules/pay/invoices/invoices.module';
+import { RoutingModule } from './modules/pay/routing/routing.module';
+import { RpcModule } from './modules/pay/rpc/rpc.module';
+import { CheckoutModule } from './modules/pay/checkout/checkout.module';
+import { ReceiptsModule } from './modules/pay/receipts/receipts.module';
 import { RepoModule } from './common/repos/repo.module';
 import { PrismaModule } from './common/database/prisma.module';
 import { ObservabilityModule } from './common/observability/observability.module';
@@ -45,6 +50,11 @@ import { validateEnv } from './common/config/env.validation';
         UsersModule,
         HealthModule,
         StatsModule,
+        InvoicesModule,
+        RoutingModule,
+        RpcModule,
+        CheckoutModule,
+        ReceiptsModule,
     ],
     providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
