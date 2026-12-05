@@ -25,7 +25,7 @@ Functional QA across the whole system. Visual quality is judged per page at buil
 - [ ] QA-A15 BigInt fields serialised as strings in every response
 - [ ] QA-A16 FX rate stored on the intent at creation and shown on the receipt
 - [ ] QA-A17 Overpay recorded and shown; never treated as an error
-- [ ] QA-A18 Mainnet verifier never calls `validateTransfer` on swaps
+- [ ] QA-A18 Verifier uses the BigInt post − pre delta helper on both networks; never `validateTransfer`
 
 ## B. Hackathon compliance
 

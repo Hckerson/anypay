@@ -69,7 +69,7 @@ Experiences come before pages. Each map traces to personas (`PER-*`), jobs (`JTB
 - **Emotional state:** brief suspense; relief at confirmation; vendor scepticism until proof.
 - **Failure paths:** transaction not found within the verification window; found but short (PARTIAL); wrong recipient or token (UNMATCHED); duplicate payment; RPC down.
 - **Recovery paths:** not found yet → keep waiting with honest elapsed time, then "We haven't seen it on-chain yet" with the explorer search; PARTIAL → shortfall + top-up; UNMATCHED → "This payment didn't match the invoice" with the transaction link and next step (contact vendor); duplicate → receipt notes the extra payment (vendor can refund, G4).
-- **System behaviour:** `findReference(reference, confirmed)`; mainnet: `post − pre` USDC on the vendor's account ≥ expected; devnet: `validateTransfer`; transition status once (INV-5); write `Receipt`; (G4) apply splits; (G5) sign the receipt.
+- **System behaviour:** `findReference(reference, confirmed)`; mainnet: `post − pre` USDC on the vendor's account ≥ expected; devnet: the same BigInt `post − pre` check on the transferred SOL or USDC; transition status once (INV-5); write `Receipt`; (G4) apply splits; (G5) sign the receipt.
 - **Completion criteria:** a `Receipt` exists linked to an on-chain signature; status is terminal for this payment.
 - **Dependencies:** Helius RPC; verification worker; `GET /api/receipts/{id}`.
 

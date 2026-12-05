@@ -187,7 +187,7 @@ Base `https://pro-api.coingecko.com/api/v3`, header `x-cg-pro-api-key`. **All ca
 ### Verification (server-side only, never trust the browser)
 - Find the transaction by `findReference(connection, reference, { finality: 'confirmed' })`.
 - **Mainnet swap:** `postTokenBalances − preTokenBalances` on the merchant's USDC ATA **≥** expected USDC minor units. **Never use `validateTransfer` on swaps.**
-- **Devnet direct transfer:** `validateTransfer`.
+- **Devnet direct transfer:** the same `post − pre` check in `BigInt` on the transferred SOL or USDC, plus the reference key and no transaction error. We don't use `validateTransfer`: it needs `bignumber.js` decimals, and one helper then serves both networks (decided 5 Dec).
 - Then write the `Receipt` and mark the intent paid (idempotent).
 
 ### Blinks
@@ -246,7 +246,7 @@ Base `https://pro-api.coingecko.com/api/v3`, header `x-cg-pro-api-key`. **All ca
 |---|---|---|---|
 | **Fri 5** | Vercel staging, Neon + Upstash, Prisma schema (`PaymentIntent`, `QuoteSnapshot`, `Payment`, `Receipt`), `lib/money`, `POST /invoices`; agree `MarketService` interface | Read the Wallet recipe (to avoid copying it), contract sync, `lib/money`, wallet provider, invoice screen `/` | CoinGecko client + Redis cache, `GET /fx`, safety rules; agree `MarketService` interface |
 | **Sat 6** | Quote engine (devnet, `BigInt`, 60 s lock); publish `QuoteService` | `/pay/[id]`: bill, wallet connect, token picker + badges, mainnet preview panel, attribution | Wallet balances + token info, scan + preview endpoints, ranking |
-| **Sun 7** | Devnet transfer + `validateTransfer` verifier, receipts | Countdown, sign & pay, payment status, faucet link, QR | Routed-cost ranking (G2), Solana Pay transaction request |
+| **Sun 7** | Devnet transfer + `post − pre` delta verifier, receipts | Countdown, sign & pay, payment status, faucet link, QR | Routed-cost ranking (G2), Solana Pay transaction request |
 | **Mon 8** | Jupiter V2 build + reference instruction + `postTokenBalances` verifier, RPC proxy | `/receipt/[id]` + Solscan, error and outage states (§8) | Blink action + `actions.json` |
 | **Tue 9** | Deploy backend | Deploy frontend, 404/500 | dial.to test, draft the demo script |
 | **Wed 10** | Fix issues from QA | Fix issues from QA | Fresh-browser end-to-end on the live URLs, README screenshots, record the demo |

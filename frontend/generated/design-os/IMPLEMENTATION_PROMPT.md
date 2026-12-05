@@ -436,7 +436,7 @@ for each PENDING payment, until VERIFY_WINDOW_MS:
   tx  = getTransaction(sig, { maxSupportedTransactionVersion: 0 })
   (INV-2 enforced at submission; blockhash lastValidBlockHeight bounds late landing; no grace window)
   MAINNET: delta = post − pre USDC on vendor ATA   (never validateTransfer on swaps)
-  DEVNET:  validateTransfer({ recipient, amount, reference, splToken? })
+  DEVNET:  same BigInt delta helper on getTransaction meta: reference in account keys, meta.err null, destination SOL (lamports) or USDC (owner + mint) post − pre ≥ quote.inBaseUnits. No validateTransfer: it needs bignumber.js (not a direct dependency) and decimal amounts; one helper serves both networks (decided 5 Dec)
   payment → CONFIRMED | SHORT | UNMATCHED
   intent: Σ confirmed deltas vs target → PAID | PARTIAL; first PAID writes Receipt (unique)
   later payments on PAID intent → DUPLICATE

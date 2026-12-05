@@ -61,7 +61,7 @@ model PaymentIntent {
   status           IntentStatus  @default(OPEN)
   fiatCurrency     FiatCurrency
   fiatMinor        BigInt
-  fxRateScaled     BigInt        // fiat minor per 1 USDC, scaled 1e6, at creation
+  fxRateScaled     BigInt        // fiat units per 1 USDC, scaled 1e6, at creation
   usdcTargetMinor  BigInt        // 6 decimals
   usdcReceivedMinor BigInt       @default(0)
   destination      String        // vendor wallet
@@ -86,7 +86,7 @@ model QuoteSnapshot {
   decimals      Int
   inBaseUnits   BigInt
   outUsdcMinor  BigInt
-  priceUsdScaled BigInt  // 1e12 scale, from CoinGecko at quote time
+  priceUsdScaled BigInt  // USD per whole token, scaled 1e12, from CoinGecko at quote time
   premiumBps    Int?     // G2
   safety        SafetyLevel
   route         Json?    // Jupiter order summary (mainnet)
@@ -175,7 +175,7 @@ Notes: amounts are `BigInt` everywhere; JSON responses serialise them as decimal
 
 ```
 decimalToScaled(value: string | number, scale: bigint): bigint   // CoinGecko decimal → integer, via string parsing, never float math
-fiatToUsdcMinor(fiatMinor, fiatDecimals, fxScaled): bigint      // ceil — vendor's favour (BR-2)
+fiatToUsdcMinor(fiatMinor, fiatDecimals, fxScaled): bigint      // fxScaled = fiat units per 1 USDC × 1e6; ceil — vendor's favour (BR-2)
 usdcToTokenBaseUnits(usdcMinor, priceUsdScaled, decimals): bigint // ceil — devnet direct transfer
 premiumBps(costUsdMinor, targetUsdMinor): number
 ```
@@ -251,7 +251,7 @@ VerificationWorker (interval 2 s, per PENDING payment, until VERIFY_WINDOW_MS):
   tx  = getTransaction(sig, maxSupportedTransactionVersion: 0)
   (INV-2 is enforced at submission: `POST /pay/{id}/payments` rejects when now ≥ quote.expiresAt; the quote transaction's blockhash `lastValidBlockHeight` bounds any later landing, so the verifier needs no grace window)
   MAINNET: delta = post − pre USDC on vendor ATA                        // never validateTransfer on swaps
-  DEVNET:  validateTransfer({ recipient, amount, reference, splToken? })
+  DEVNET:  same BigInt delta helper on getTransaction meta: reference in account keys, meta.err null, destination SOL (lamports) or USDC (owner + mint) post − pre ≥ quote.inBaseUnits. No validateTransfer: it needs bignumber.js (not a direct dependency) and decimal amounts; one helper serves both networks (decided 5 Dec)
   payment.status = CONFIRMED | SHORT | UNMATCHED
   intent: Σ confirmed deltas vs target → PAID | PARTIAL ; first PAID writes Receipt (unique intentId → idempotent, INV-5)
   later payments on PAID intent → DUPLICATE
