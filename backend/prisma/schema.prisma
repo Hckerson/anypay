@@ -36,3 +36,116 @@ model User {
 
   @@index([createdAt])
 }
+
+enum Network {
+  DEVNET
+  MAINNET
+}
+
+enum FiatCurrency {
+  NGN
+  USD
+  EUR
+  GBP
+}
+
+enum IntentStatus {
+  OPEN
+  PARTIAL
+  PAID
+  UNMATCHED
+  EXPIRED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  CONFIRMED
+  SHORT
+  UNMATCHED
+  DUPLICATE
+  FAILED
+}
+
+enum SafetyLevel {
+  SAFE
+  CAUTION
+  RISKY
+  UNKNOWN
+}
+
+model PaymentIntent {
+  id                String       @id @default(uuid())
+  idempotencyKey    String       @unique
+  network           Network
+  status            IntentStatus @default(OPEN)
+  fiatCurrency      FiatCurrency
+  fiatMinor         BigInt
+  fxRateScaled      BigInt // fiat units per 1 USDC, scaled 1e6, at creation
+  usdcTargetMinor   BigInt // 6 decimals
+  usdcReceivedMinor BigInt       @default(0)
+  destination       String // vendor wallet
+  note              String?
+  reference         String       @unique // base58 public key (Solana Pay transfer request)
+  createdAt         DateTime     @default(now())
+  paidAt            DateTime?
+
+  quotes   QuoteSnapshot[]
+  payments Payment[]
+  receipt  Receipt?
+
+  @@index([status])
+}
+
+model QuoteSnapshot {
+  id                   String      @id @default(uuid())
+  intentId             String
+  mint                 String
+  decimals             Int
+  inBaseUnits          BigInt
+  outUsdcMinor         BigInt
+  priceUsdScaled       BigInt // USD per whole token, scaled 1e12, at quote time
+  premiumBps           Int?
+  safety               SafetyLevel
+  route                Json? // Jupiter order summary (mainnet)
+  reference            String      @unique // per-payment reference
+  blockhash            String
+  lastValidBlockHeight BigInt
+  expiresAt            DateTime
+  createdAt            DateTime    @default(now())
+
+  intent  PaymentIntent @relation(fields: [intentId], references: [id])
+  payment Payment?
+
+  @@index([intentId])
+}
+
+model Payment {
+  id             String        @id @default(uuid())
+  intentId       String
+  quoteId        String        @unique
+  signature      String?       @unique
+  payer          String?
+  status         PaymentStatus @default(PENDING)
+  usdcDeltaMinor BigInt?
+  inBaseUnits    BigInt?
+  submittedAt    DateTime      @default(now())
+  confirmedAt    DateTime?
+
+  intent PaymentIntent @relation(fields: [intentId], references: [id])
+  quote  QuoteSnapshot @relation(fields: [quoteId], references: [id])
+
+  @@index([intentId])
+  @@index([status, submittedAt])
+}
+
+model Receipt {
+  id           String   @id @default(uuid())
+  intentId     String   @unique
+  signatures   String[]
+  overpayMinor BigInt   @default(0)
+  proof        String? // G5 signed receipt token
+  createdAt    DateTime @default(now())
+
+  intent PaymentIntent @relation(fields: [intentId], references: [id])
+}
