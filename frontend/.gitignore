@@ -48,4 +48,5 @@ __pycache__/
 /.claude/
 
 # generated output (design OS and other generators)
-/generated/
+/generated/*
+!/generated/design-os/

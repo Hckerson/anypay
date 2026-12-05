@@ -23,7 +23,7 @@ Each placeholder below is defined once here and referenced everywhere else in th
 - **{{PAGE_COUNT}}** — target page count.
 - **{{TIMELINE_WEEKS}}** — implementation timeline in weeks.
 - **{{QA_ITEM_COUNT}}** — target QA item count.
-- **{{OUTPUT_DIR}}** — the directory all generated files are written to (default: `generated/design-os/`). The seed prompt itself lives in `design-os/`; `generated/design-os/` holds generated output only and is untracked (`/generated/` is in `.gitignore`).
+- **{{OUTPUT_DIR}}** — the directory all generated files are written to (default: `generated/design-os/`). The seed prompt itself lives in `design-os/`; `generated/design-os/` holds generated output only. In AnyPay it is tracked in git so the team shares it; everything else under `generated/` stays ignored (`/generated/*` with a `!/generated/design-os/` exception in `.gitignore`).
 
 You are operating as a **Product Strategist**, **UX Architect**, **Information Architect**, **Frontend System Architect**, and **Senior Next.js Engineer**.
 
