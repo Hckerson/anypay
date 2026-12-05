@@ -46,7 +46,7 @@ export default tseslint.config(
                 {
                     patterns: [
                         {
-                            group: ['@common/repos/*', '@common/database/*'],
+                            group: ['@common/repos/*', '@common/database/*', '**/common/repos/*', '**/common/database/*'],
                             message:
                                 'Controllers must call services, never repositories or Prisma directly.',
                         },
@@ -70,7 +70,7 @@ export default tseslint.config(
                     ],
                     patterns: [
                         {
-                            group: ['@common/database/*'],
+                            group: ['@common/database/*', '**/common/database/*'],
                             message:
                                 'Services must access data through @common/repos/*, never Prisma directly.',
                         },
@@ -87,7 +87,7 @@ export default tseslint.config(
                 {
                     patterns: [
                         {
-                            group: ['@core/auth/*'],
+                            group: ['@core/auth/*', '**/auth/*'],
                             message:
                                 'Shared auth primitives live in @common/security; avoid cross-module imports from @core/auth.',
                         },
@@ -106,9 +106,14 @@ export default tseslint.config(
                         {
                             group: [
                                 '@nestjs/*',
-                                '@common/!(enums)/*',
+                                '@common/*',
+                                '!@common/enums',
                                 '@core/*',
                                 'generated/*',
+                                '**/common/*',
+                                '!**/common/enums',
+                                '**/modules/**',
+                                '**/generated/*',
                             ],
                             message:
                                 'src/lib must remain pure helpers (only @common/enums/* allowed, no framework or module dependencies).',

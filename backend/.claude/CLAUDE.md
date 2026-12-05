@@ -13,7 +13,7 @@ Reusable **NestJS + Prisma + Redis backend starter**: strict, layered, observabl
 7. **No hardcoding.** Config, secrets, URLs, ports, magic numbers, role names and repeated literals live in validated env (`ConfigService` via `common/config/env.validation.ts`) or `common/enums/`. Never read `process.env` directly inside Nest providers.
 8. **No dead code, stubs or placeholders.** Repositories expose only the Prisma methods the application actually calls.
 9. **No `console.*` in `src/`.** Use the Nest/Pino logger. `no-console: error` enforces this.
-10. **Absolute imports** via `@common/*`, `@core/*`, and `@lib/*`.
+10. **Relative imports in `src/`.** `tsc` does not rewrite path aliases, so compiled code must not depend on them. The `@common/*`, `@core/*` and `@lib/*` aliases remain only for `test/`. Lint boundary rules match both forms.
 
 Don't invent locations; if unsure where something goes, the design is broken, so re-read this.
 
