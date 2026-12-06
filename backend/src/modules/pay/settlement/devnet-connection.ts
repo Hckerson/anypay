@@ -1,11 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Connection, SendTransactionError } from '@solana/web3.js';
+import { Connection } from '@solana/web3.js';
 import { PayError } from '../../../common/errors/pay.error';
 import { PayErrorCode } from '../../../common/enums/pay';
 import { RPC_URL_ENV } from '../../../common/enums/solana';
-import { BLOCKHASH_NOT_FOUND } from '../../../common/enums/checkout';
 import { Network } from '../../../../generated/prisma/enums';
+import { connectionConfig, mapRpcError } from './rpc-errors';
 
 /**
  * The devnet RPC connection. Its URL carries the API key, so neither the URL nor
@@ -23,17 +23,15 @@ export class DevnetConnection {
         try {
             return await op(connection);
         } catch (error) {
-            if (error instanceof PayError) throw error;
-            if (error instanceof SendTransactionError) {
-                throw new PayError(
-                    error.message.includes(BLOCKHASH_NOT_FOUND)
-                        ? PayErrorCode.QUOTE_EXPIRED
-                        : PayErrorCode.VALIDATION,
-                );
+            const mapped = mapRpcError(error);
+            if (
+                !(error instanceof PayError) &&
+                mapped.code === PayErrorCode.RPC_UNAVAILABLE
+            ) {
+                const reason = error instanceof Error ? error.name : 'unknown';
+                this.logger.warn(`devnet rpc failed: ${reason}`);
             }
-            const reason = error instanceof Error ? error.name : 'unknown';
-            this.logger.warn(`devnet rpc failed: ${reason}`);
-            throw new PayError(PayErrorCode.RPC_UNAVAILABLE);
+            throw mapped;
         }
     }
 
@@ -44,10 +42,7 @@ export class DevnetConnection {
             this.logger.warn(`${RPC_URL_ENV[Network.DEVNET]} unset`);
             throw new PayError(PayErrorCode.RPC_UNAVAILABLE);
         }
-        this.connection = new Connection(url, {
-            commitment: 'confirmed',
-            disableRetryOnRateLimit: true,
-        });
+        this.connection = new Connection(url, connectionConfig());
         return this.connection;
     }
 }

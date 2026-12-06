@@ -6,13 +6,13 @@ export interface ExactOutQuoteInput {
     taker: string;
 }
 
-/** JSON-safe summary of the route, fit for `QuoteSnapshot.route`. */
-export interface RouteSummary {
+/** JSON-safe summary of the route, fit for `QuoteSnapshot.route` (a type alias, so Prisma accepts it as JSON). */
+export type RouteSummary = {
     router: string | null;
     swapType: string | null;
     priceImpactPct: string | null;
     hops: { label: string; percent: number }[];
-}
+};
 
 export interface ExactOutQuote {
     inAmount: bigint;

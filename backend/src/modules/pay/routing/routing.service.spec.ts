@@ -25,7 +25,8 @@ const BASE = 'https://jupiter.test';
 const KEY = 'test-key';
 const SOL = 'So11111111111111111111111111111111111111112';
 const TAKER = '2CUGpcFsdZh6tkRYWzHfaUCC2SWXwsykaHwg5kTpqznq';
-const VENDOR_ATA = '9NDyWaMKbAVYtspBGqYxjthSGvXqQ6LXhg8wnd76LiLR';
+/** USDC ATA of the vendor wallet the /build fixture was recorded for (Grr9…). */
+const VENDOR_ATA = '8Ti6AMEkfZnFjKTa3kJw9mNsyjgKC5vwCxViqgViMj9S';
 
 const json = (body: unknown, status = 200, headers?: HeadersInit) =>
     new Response(JSON.stringify(body), { status, headers });
@@ -138,7 +139,7 @@ describe('RoutingService', () => {
 
             const build = await setup().buildExactIn({
                 inputMint: SOL,
-                inAmount: 17_871_330n,
+                inAmount: 18_050_044n,
                 taker: TAKER,
                 destinationTokenAccount: VENDOR_ATA,
                 slippageBps: 100,
@@ -149,16 +150,16 @@ describe('RoutingService', () => {
             expect(Object.fromEntries(url.searchParams)).toEqual({
                 inputMint: SOL,
                 outputMint: USDC_MINT.MAINNET,
-                amount: '17871330',
+                amount: '18050044',
                 taker: TAKER,
                 destinationTokenAccount: VENDOR_ATA,
                 slippageBps: '100',
             });
-            expect(build.inAmount).toBe(17_871_330n);
-            expect(build.outAmount).toBe(1_000_444n);
-            expect(build.minOutAmount).toBe(990_440n);
+            expect(build.inAmount).toBe(18_050_044n);
+            expect(build.outAmount).toBe(1_015_823n);
+            expect(build.minOutAmount).toBe(1_005_665n);
             expect(build.instructions.computeBudget).toHaveLength(1);
-            expect(build.instructions.setup).toHaveLength(5);
+            expect(build.instructions.setup).toHaveLength(4);
             expect(build.instructions.swap.programId).toBe(
                 'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4',
             );
@@ -168,10 +169,9 @@ describe('RoutingService', () => {
             expect(build.instructions.cleanup).not.toBeNull();
             expect(build.instructions.tip).toBeNull();
             expect(build.addressLookupTableAddresses).toEqual([
-                'CYN8QfFfXEtMZZKppoNxQwuuqnZZKHfk9G6DzprNRjBS',
-                'E5YPrwXTW7iFPCPtamx5pcU9jdxHKnqZFmsf3do9sXsc',
-                'EL4xUaLz4fqdKqoKxSPsWXZfW9SuLCAK9A4dnNWft7FF',
-                '4tgfVa1ip67x4v3YtFGA4Cyd62UBuNST9aNKnVYVM5KR',
+                '2L7GWmF1VNcc6njs71GAQ4XiafW8wLDcPcSsDtNP3r9u',
+                'EMyPMBawgsAJ528GhvC4yfg96ixZzVeUN892FUospSpr',
+                'CdASjXYwMVqf4PSq6j3uTrqDRKJoKEP6wtFLXhJYpUCi',
             ]);
         });
     });

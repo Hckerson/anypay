@@ -1,10 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import {
     NATIVE_MINT,
-    TokenAccountNotFoundError,
     createAssociatedTokenAccountIdempotentInstruction,
     createTransferCheckedInstruction,
-    getAccount,
     getAssociatedTokenAddressSync,
 } from '@solana/spl-token';
 import {
@@ -35,22 +33,9 @@ export interface BuiltTransfer {
 export class SettlementService {
     constructor(private readonly devnet: DevnetConnection) {}
 
-    /** The owner's balance of `mint` in base units (lamports for native SOL). */
-    balanceOf(owner: PublicKey, mint: PublicKey): Promise<bigint> {
-        return this.devnet.run(async (c) => {
-            if (mint.equals(NATIVE_MINT)) return BigInt(await c.getBalance(owner));
-            const ata = getAssociatedTokenAddressSync(mint, owner);
-            return getAccount(c, ata).then(
-                (account) => account.amount,
-                (error: unknown) => {
-                    if (error instanceof TokenAccountNotFoundError) return 0n;
-                    throw error;
-                },
-            );
-        });
-    }
-
-    async buildDevnetTransfer(transfer: DevnetTransfer): Promise<BuiltTransfer> {
+    async buildDevnetTransfer(
+        transfer: DevnetTransfer,
+    ): Promise<BuiltTransfer> {
         const { blockhash, lastValidBlockHeight } = await this.devnet.run((c) =>
             c.getLatestBlockhash(),
         );
