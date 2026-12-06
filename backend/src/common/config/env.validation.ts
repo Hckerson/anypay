@@ -14,6 +14,8 @@ import {
 } from '../enums/pay';
 import { BPS_DENOMINATOR } from '../enums/money';
 import { DEFAULT_JUPITER_API_BASE_URL } from '../enums/external';
+import { DEFAULT_COINGECKO_API_BASE_URL } from '../enums/market';
+import { DEFAULT_PUBLIC_API_URL } from '../enums/actions';
 
 const blankAsAbsent = (value: unknown): unknown =>
     typeof value === 'string' && value.trim() === '' ? undefined : value;
@@ -76,6 +78,15 @@ const envSchema = z
             z.url().default(DEFAULT_JUPITER_API_BASE_URL),
         ),
         JUPITER_API_KEY: z.preprocess(blankAsAbsent, z.string().optional()),
+        COINGECKO_API_BASE_URL: z.preprocess(
+            blankAsAbsent,
+            z.url().default(DEFAULT_COINGECKO_API_BASE_URL),
+        ),
+        COINGECKO_API_KEY: z.preprocess(blankAsAbsent, z.string().optional()),
+        PUBLIC_API_URL: z.preprocess(
+            blankAsAbsent,
+            z.url().default(DEFAULT_PUBLIC_API_URL),
+        ),
         SOLANA_DEVNET_RPC_URL: z.preprocess(blankAsAbsent, z.url().optional()),
         SOLANA_MAINNET_RPC_URL: z.preprocess(blankAsAbsent, z.url().optional()),
         CRON_SECRET: z.preprocess(
