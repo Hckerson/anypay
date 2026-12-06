@@ -38,7 +38,7 @@ Ownership (Emmanuel: money path; praiz: buyer experience, all of `frontend/`; ca
 | Fri 5 | Vercel staging, Neon + Upstash, Prisma models, `lib/money`, CoinGecko client + cache, `GET /fx`, `POST /invoices`, `@ApiEnvelope` on all | Contract sync, `components/ui` primitives needed by P-01, `lib/money`, P-01 (S-01.*), wallet provider |
 | Sat 6 | Scan (balances + safety + ranking), token safety endpoint, quote engine (devnet), preview scan | P-02: S-02.1–S-02.3, S-02.7, attribution S-X.1, network S-X.2 |
 | Sun 7 | Devnet transaction + verifier worker + receipts | S-02.4 countdown/quote, S-02.5 status, S-02.8 funding, QR |
-| Mon 8 | Jupiter order/build + reference memo + delta verifier; G2 cost endpoint | P-03 receipt, error states (S-X.3, brief §8), G2 premium copy |
+| Mon 8 | Jupiter order/build + reference self-transfer + delta verifier; G2 cost endpoint | P-03 receipt, error states (S-X.3, brief §8), G2 premium copy |
 | Tue 9 | Blink actions + `actions.json` + Solana Pay transaction request, deploy backend | Deploy frontend, dial.to test, P-13/P-14 |
 | Wed 10 | Fresh-browser E2E on live URLs, fixes | README (setup, endpoints, screenshots), record demo |
 | Thu 11 | **Submit** | Final video, credits |

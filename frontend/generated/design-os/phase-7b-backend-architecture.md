@@ -30,7 +30,7 @@ backend/src/
         ├── routing/      JupiterClient + RoutingService (order ExactOut, build ExactIn) — G1 mainnet, G2 cost
         ├── invoices/     create/read intents (public + vendor projections)
         ├── checkout/     scan, quotes, payment submission, status
-        ├── settlement/   transaction assembly (swap or transfer + reference memo; G4 splits)
+        ├── settlement/   transaction assembly (swap or transfer + reference key; G4 splits)
         ├── verification/ VerifierService + VerificationWorker (findReference, deltas, state machine)
         ├── receipts/     public receipt read; G5 signing
         ├── actions/      Blink GET/POST + actions.json
@@ -236,7 +236,7 @@ re-price mint (market.tokenPrices, include 24h + reserve)
 MAINNET: order = jupiter /swap/v2/order?swapMode=ExactOut&amount=target
          inBaseUnits = order.inAmount
          build = jupiter /swap/v2/build (ExactIn, amount = ceil(inBaseUnits × (1 + SLIPPAGE_BPS)), destinationTokenAccount = vendor USDC ATA, taker = owner)
-         tx = v0 message: [create vendor ATA if missing] + build.instructions + memo(reference as read-only key)
+         tx = v0 message: [create vendor ATA if missing] + build.instructions + 0-lamport self-transfer carrying the reference as a read-only key (Memo rejects non-signer accounts)
 DEVNET:  inBaseUnits = usdcToTokenBaseUnits(target, price, decimals) (SOL) or target (USDC)
          tx = transfer (SystemProgram / spl-token) + reference key
 blockhash: recent; lastValidBlockHeight stored → bounds signing window

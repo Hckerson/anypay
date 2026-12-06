@@ -419,7 +419,7 @@ re-price mint (token price + 24h + reserve)
 MAINNET: order = /swap/v2/order?swapMode=ExactOut&amount=target   → inBaseUnits
          build = /swap/v2/build ExactIn, amount = ceil(inBaseUnits × (1 + SLIPPAGE_BPS)),
                  destinationTokenAccount = vendor USDC ATA, taker = owner
-         tx = v0: [create vendor ATA if missing] + build.instructions + memo(reference, read-only key)
+         tx = v0: [create vendor ATA if missing] + build.instructions + 0-lamport self-transfer carrying the reference (read-only key; Memo rejects non-signer accounts)
 DEVNET:  inBaseUnits = usdcToTokenBaseUnits(...) for SOL, or target for USDC
          tx = transfer + reference key
 store lastValidBlockHeight; persist QuoteSnapshot { expiresAt = now + QUOTE_TTL_MS }
@@ -527,7 +527,7 @@ Exit: a devnet payment reaches PAID by server verification; receipt with Solscan
 
 | Side | Build | IDs |
 |---|---|---|
-| Backend | Jupiter `/order` + `/build` + reference memo + delta verifier; `GET /tokens/{mint}/cost` | BR-5, INV-6 |
+| Backend | Jupiter `/order` + `/build` + reference self-transfer + delta verifier; `GET /tokens/{mint}/cost` | BR-5, INV-6 |
 | Frontend | P-03 receipt; error states; G2 premium copy | P-03, S-03.1, S-03.2, S-03.3, S-X.3, IC-17, IC-32, F-19 |
 
 Exit: one small real mainnet payment from a team wallet verified by delta.

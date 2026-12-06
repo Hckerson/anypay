@@ -181,7 +181,7 @@ Base `https://pro-api.coingecko.com/api/v3`, header `x-cg-pro-api-key`. **All ca
   1. Quote with `/order?swapMode=ExactOut&amount=<invoice USDC>` → the exact `inAmount` needed for the invoice.
   2. Build with `/build` ExactIn, `amount = inAmount × (1 + slippageBps)`, `destinationTokenAccount = merchant's USDC ATA` → add our `reference` instruction.
   3. Verify the merchant received **≥** the invoice. The receipt shows any small overpay.
-- Add the Solana Pay **`reference`** as a read-only, non-signer key on an instruction we append (e.g. a memo instruction), never by editing Jupiter's swap instruction.
+- Add the Solana Pay **`reference`** as a read-only, non-signer key on an instruction we append (a 0-lamport self-transfer; the SPL Memo program rejects non-signer accounts, verified 5 Dec), never by editing Jupiter's swap instruction.
 - Jupiter routes on **mainnet only**, so devnet uses a direct transfer (§5).
 
 ### Verification (server-side only, never trust the browser)
