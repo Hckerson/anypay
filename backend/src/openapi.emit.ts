@@ -25,9 +25,11 @@ async function emit() {
 
     const { AppModule } = await import('./app.module.js');
 
+    // abortOnError: false lets a boot failure reach the catch below instead of a silent exit.
     const app = await NestFactory.create(AppModule, {
         preview: true,
         logger: false,
+        abortOnError: false,
     });
 
     app.setGlobalPrefix(API_PREFIX);
@@ -61,4 +63,9 @@ async function emit() {
     );
 }
 
-void emit();
+emit().catch((error: unknown) => {
+    process.stderr.write(
+        `openapi emit failed: ${error instanceof Error ? `${error.name}: ${error.message}` : String(error)}\n`,
+    );
+    process.exit(1);
+});
