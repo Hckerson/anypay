@@ -1,43 +1,29 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { findReference, FindReferenceError } from '@solana/pay';
-import { NATIVE_MINT } from '@solana/spl-token';
-import { Connection, PublicKey } from '@solana/web3.js';
 import { Prisma } from '../../../../generated/prisma/client';
-import {
-    IntentStatus,
-    Network,
-    PaymentStatus,
-} from '../../../../generated/prisma/enums';
+import { Network, PaymentStatus } from '../../../../generated/prisma/enums';
 import { CacheService } from '../../../common/cache/cache.service';
 import { PayError } from '../../../common/errors/pay.error';
+import { RepoError } from '../../../common/errors/repo.error';
 import { PayErrorCode } from '../../../common/enums/pay';
+import { RECORD_NOT_FOUND } from '../../../common/enums/prisma';
 import {
     VERIFY_LOCK_PREFIX,
     VERIFY_LOCK_TTL_SECONDS,
+    VERIFY_RPC_TIMEOUT_MS,
 } from '../../../common/enums/verification';
 import { PaymentRepo } from '../../../common/repos/payment.repo';
-import { transferDelta } from '../../../lib/transfer-delta';
+import { withTimeout } from '../../../lib/with-timeout';
 import { DevnetConnection } from '../settlement/devnet-connection';
+import { MainnetConnection } from '../settlement/mainnet-connection';
 import { IntentSettlerService } from './intent-settler.service';
+import {
+    type Outcome,
+    type PendingPayment,
+    PaymentInspectorService,
+    pendingSelect,
+} from './payment-inspector.service';
 
-const pendingSelect = {
-    id: true,
-    intentId: true,
-    signature: true,
-    submittedAt: true,
-    quote: {
-        select: { mint: true, reference: true, inBaseUnits: true, outUsdcMinor: true },
-    },
-    intent: { select: { network: true, destination: true, status: true } },
-} as const satisfies Prisma.PaymentSelect;
-
-type PendingPayment = Prisma.PaymentGetPayload<{ select: typeof pendingSelect }>;
-
-type Outcome = Pick<
-    Prisma.PaymentUpdateInput,
-    'status' | 'signature' | 'usdcDeltaMinor' | 'inBaseUnits' | 'confirmedAt'
-> & { status: PaymentStatus };
+const COUNTED: PaymentStatus[] = [PaymentStatus.CONFIRMED, PaymentStatus.SHORT];
 
 /** The only writer of payment and intent status (INV-4). */
 @Injectable()
@@ -46,10 +32,11 @@ export class VerifierService {
 
     constructor(
         private readonly paymentRepo: PaymentRepo,
+        private readonly inspector: PaymentInspectorService,
         private readonly settler: IntentSettlerService,
         private readonly cache: CacheService,
         private readonly devnet: DevnetConnection,
-        private readonly config: ConfigService,
+        private readonly mainnet: MainnetConnection,
     ) {}
 
     verifyIntent(intentId: string): Promise<void> {
@@ -66,82 +53,82 @@ export class VerifierService {
             select: pendingSelect,
             orderBy: { submittedAt: 'asc' },
         });
-        for (const payment of payments) await this.verifyLocked(payment);
+        for (const payment of payments) {
+            // One failing payment never starves the rest of the sweep.
+            try {
+                await this.verifyLocked(payment);
+            } catch (error) {
+                const reason = error instanceof Error ? error.name : 'unknown';
+                this.logger.error(
+                    `payment ${payment.id} verification failed: ${reason}`,
+                );
+            }
+        }
     }
 
     private async verifyLocked(payment: PendingPayment): Promise<void> {
-        // MAINNET: task 6b adds the post − pre USDC delta check on the vendor's account.
-        if (payment.intent.network !== Network.DEVNET) return;
         const lock = `${VERIFY_LOCK_PREFIX}${payment.id}`;
-        if (!(await this.cache.acquireLock(lock, VERIFY_LOCK_TTL_SECONDS))) return;
+        const token = await this.cache.acquireLock(
+            lock,
+            VERIFY_LOCK_TTL_SECONDS,
+        );
+        if (!token) return;
         try {
             await this.verify(payment);
         } finally {
-            await this.cache.releaseLock(lock);
+            await this.cache.releaseLock(lock, token);
         }
     }
 
     private async verify(payment: PendingPayment): Promise<void> {
         let outcome: Outcome | null;
         try {
-            outcome = await this.devnet.run((c) => this.inspect(c, payment));
+            const rpc =
+                payment.intent.network === Network.MAINNET
+                    ? this.mainnet
+                    : this.devnet;
+            outcome = await rpc.run((c) =>
+                withTimeout(
+                    this.inspector.inspect(c, payment),
+                    VERIFY_RPC_TIMEOUT_MS,
+                ),
+            );
         } catch (error) {
-            // DevnetConnection has logged it; the payment stays PENDING for the next sweep.
-            if (error instanceof PayError && error.code === PayErrorCode.RPC_UNAVAILABLE) return;
+            // The connection has logged it; the payment stays PENDING for the next sweep.
+            if (
+                error instanceof PayError &&
+                error.code === PayErrorCode.RPC_UNAVAILABLE
+            )
+                return;
             throw error;
         }
-        if (!outcome) return;
-        await this.paymentRepo.update({ where: { id: payment.id }, data: outcome });
-        if (outcome.status === PaymentStatus.CONFIRMED || outcome.status === PaymentStatus.SHORT) {
-            await this.settler.settle(payment.intentId);
-        }
-    }
-
-    /** null = not on-chain yet and still inside the window. */
-    private async inspect(c: Connection, payment: PendingPayment): Promise<Outcome | null> {
-        const signature = payment.signature ?? (await this.findSignature(c, payment.quote.reference));
-        const tx = signature
-            ? await c.getTransaction(signature, {
-                  commitment: 'confirmed',
-                  maxSupportedTransactionVersion: 0,
-              })
-            : null;
-        if (!signature || !tx) {
-            const windowMs = this.config.getOrThrow<number>('VERIFY_WINDOW_MS');
-            const expired = Date.now() - payment.submittedAt.getTime() >= windowMs;
-            return expired ? { status: PaymentStatus.FAILED } : null;
-        }
-        const { quote } = payment;
-        const result = transferDelta(tx, {
-            reference: quote.reference,
-            destination: payment.intent.destination,
-            mint: quote.mint === NATIVE_MINT.toBase58() ? null : quote.mint,
-        });
-        if ('mismatch' in result) {
-            this.logger.warn(`payment ${payment.id} unmatched: ${result.mismatch}`);
-            return { status: PaymentStatus.UNMATCHED, signature };
-        }
-        const full = result.delta >= quote.inBaseUnits;
-        let status: PaymentStatus = full ? PaymentStatus.CONFIRMED : PaymentStatus.SHORT;
-        if (payment.intent.status === IntentStatus.PAID) status = PaymentStatus.DUPLICATE;
-        return {
-            status,
-            signature,
-            inBaseUnits: result.delta,
-            // A short payment counts pro-rata, rounded down (vendor's favour).
-            usdcDeltaMinor: full
-                ? quote.outUsdcMinor
-                : (result.delta * quote.outUsdcMinor) / quote.inBaseUnits,
-            confirmedAt: new Date(),
-        };
-    }
-
-    private findSignature(c: Connection, reference: string): Promise<string | null> {
-        return findReference(c, new PublicKey(reference), { finality: 'confirmed' })
-            .then((found) => found.signature)
-            .catch((error: unknown) => {
-                if (error instanceof FindReferenceError) return null;
-                throw error;
+        if (!outcome || !(await this.writeOnce(payment.id, outcome))) return;
+        if (outcome.signature && COUNTED.includes(outcome.status)) {
+            await this.settler.settle(payment.intentId, {
+                id: payment.id,
+                signature: outcome.signature,
             });
+        }
+    }
+
+    /** Writes only over PENDING; false when another run already verified it. */
+    private writeOnce(id: string, outcome: Outcome): Promise<boolean> {
+        return this.paymentRepo
+            .update({
+                where: { id, status: PaymentStatus.PENDING },
+                data: outcome,
+            })
+            .then(
+                () => true,
+                (error: unknown) => {
+                    if (
+                        error instanceof RepoError &&
+                        error.hasPrismaCode(RECORD_NOT_FOUND)
+                    ) {
+                        return false;
+                    }
+                    throw error;
+                },
+            );
     }
 }
