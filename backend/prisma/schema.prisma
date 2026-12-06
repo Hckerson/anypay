@@ -100,6 +100,7 @@ model PaymentIntent {
 model QuoteSnapshot {
   id                   String      @id @default(uuid())
   intentId             String
+  owner                String // the buyer wallet the quote was built for; the only accepted payer
   mint                 String
   decimals             Int
   inBaseUnits          BigInt
