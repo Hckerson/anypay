@@ -66,12 +66,22 @@ export const transferDelta = (
     if (expected.mint === null) {
         const index = keys.indexOf(expected.destination);
         if (index >= 0) {
-            delta = BigInt(meta.postBalances[index]) - BigInt(meta.preBalances[index]);
+            delta =
+                BigInt(meta.postBalances[index]) -
+                BigInt(meta.preBalances[index]);
         }
     } else {
         delta =
-            ownedAmount(meta.postTokenBalances, expected.destination, expected.mint) -
-            ownedAmount(meta.preTokenBalances, expected.destination, expected.mint);
+            ownedAmount(
+                meta.postTokenBalances,
+                expected.destination,
+                expected.mint,
+            ) -
+            ownedAmount(
+                meta.preTokenBalances,
+                expected.destination,
+                expected.mint,
+            );
     }
     return delta > 0n ? { delta } : { mismatch: TransferMismatch.NO_DELTA };
 };

@@ -10,6 +10,8 @@ export enum PayErrorCode {
     RPC_UNAVAILABLE = 'RPC_UNAVAILABLE',
     RATE_LIMITED = 'RATE_LIMITED',
     INSUFFICIENT_BALANCE = 'INSUFFICIENT_BALANCE',
+    SIMULATION_FAILED = 'SIMULATION_FAILED',
+    AMOUNT_TOO_SMALL = 'AMOUNT_TOO_SMALL',
 }
 
 export const PAY_ERROR_MESSAGES: Record<PayErrorCode, string> = {
@@ -27,6 +29,10 @@ export const PAY_ERROR_MESSAGES: Record<PayErrorCode, string> = {
     [PayErrorCode.RATE_LIMITED]: 'Too many requests. Try again shortly',
     [PayErrorCode.INSUFFICIENT_BALANCE]:
         'Your wallet does not hold enough of this token to cover the invoice',
+    [PayErrorCode.SIMULATION_FAILED]:
+        'The network rejected this payment. Nothing was charged. Try again or pick another token.',
+    [PayErrorCode.AMOUNT_TOO_SMALL]:
+        'This amount is too small to send in SOL to a new wallet. Pay with USDC instead.',
 };
 
 export const PAY_ERROR_STATUS: Record<PayErrorCode, HttpStatus> = {
@@ -39,7 +45,19 @@ export const PAY_ERROR_STATUS: Record<PayErrorCode, HttpStatus> = {
     [PayErrorCode.RPC_UNAVAILABLE]: HttpStatus.SERVICE_UNAVAILABLE,
     [PayErrorCode.RATE_LIMITED]: HttpStatus.TOO_MANY_REQUESTS,
     [PayErrorCode.INSUFFICIENT_BALANCE]: HttpStatus.UNPROCESSABLE_ENTITY,
+    [PayErrorCode.SIMULATION_FAILED]: HttpStatus.UNPROCESSABLE_ENTITY,
+    [PayErrorCode.AMOUNT_TOO_SMALL]: HttpStatus.UNPROCESSABLE_ENTITY,
 };
+
+/**
+ * Broadcast errors meaning the cluster refused the transaction before forwarding it: it can never
+ * land. Not QUOTE_EXPIRED: an aged-out blockhash on a resend says nothing about the first send.
+ */
+export const BROADCAST_REJECTED_CODES: readonly PayErrorCode[] = [
+    PayErrorCode.SIMULATION_FAILED,
+    PayErrorCode.INSUFFICIENT_BALANCE,
+    PayErrorCode.VALIDATION,
+];
 
 export const DEFAULT_QUOTE_TTL_MS = 60_000;
 

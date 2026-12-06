@@ -11,9 +11,8 @@ const keyPipe = new ParseUUIDPipe({
     exceptionFactory: () => new PayError(PayErrorCode.VALIDATION),
 });
 
-const header = createParamDecorator(
-    (_: unknown, ctx: ExecutionContext) =>
-        ctx.switchToHttp().getRequest<Request>().header(IDEMPOTENCY_KEY_HEADER),
+const header = createParamDecorator((_: unknown, ctx: ExecutionContext) =>
+    ctx.switchToHttp().getRequest<Request>().header(IDEMPOTENCY_KEY_HEADER),
 );
 
 /** The Idempotency-Key header as a UUID; missing or malformed → PayError(VALIDATION). */

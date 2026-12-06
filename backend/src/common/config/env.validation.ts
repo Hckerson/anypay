@@ -5,6 +5,7 @@ import {
     DEFAULT_SERVICE_NAME,
 } from '../enums/observability';
 import { DEFAULT_THROTTLE_LIMIT } from '../enums/cache';
+import { CRON_SECRET_MIN_LENGTH } from '../enums/auth';
 import {
     DEFAULT_LIVE_ENABLED,
     DEFAULT_QUOTE_TTL_MS,
@@ -77,6 +78,10 @@ const envSchema = z
         JUPITER_API_KEY: z.preprocess(blankAsAbsent, z.string().optional()),
         SOLANA_DEVNET_RPC_URL: z.preprocess(blankAsAbsent, z.url().optional()),
         SOLANA_MAINNET_RPC_URL: z.preprocess(blankAsAbsent, z.url().optional()),
+        CRON_SECRET: z.preprocess(
+            blankAsAbsent,
+            z.string().min(CRON_SECRET_MIN_LENGTH).optional(),
+        ),
         VERIFY_WINDOW_MS: z.preprocess(
             blankAsAbsent,
             z.coerce

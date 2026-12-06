@@ -14,8 +14,20 @@ export const PAYABLE_INTENT_STATUSES: readonly IntentStatus[] = [
     IntentStatus.PARTIAL,
 ];
 
-/** Substring of the RPC error when a transaction's blockhash has already expired. */
-export const BLOCKHASH_NOT_FOUND = 'Blockhash not found';
-
 /** USDC is the unit of account: one whole token is exactly one dollar. */
 export const USDC_PRICE_USD_SCALED = 10n ** BigInt(PRICE_USD_SCALE);
+
+/** Data size of a plain wallet (system) account, for its rent-exempt minimum. */
+export const SYSTEM_ACCOUNT_SPACE = 0;
+
+/** A status poll runs the verifier at most once per this interval per intent. */
+export const STATUS_VERIFY_MIN_INTERVAL_MS = 2_000;
+
+export const STATUS_VERIFY_TTL_SECONDS = Math.ceil(
+    STATUS_VERIFY_MIN_INTERVAL_MS / 1000,
+);
+
+export const STATUS_VERIFY_KEY_PREFIX = 'pay:status-verify:';
+
+/** A status poll waits at most this long for verification, then answers from the database. */
+export const STATUS_VERIFY_BUDGET_MS = 2_500;

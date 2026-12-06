@@ -25,3 +25,47 @@ export const JSON_RPC_INVALID_REQUEST = -32600;
 export const JSON_RPC_METHOD_NOT_FOUND = -32601;
 
 export const RPC_TIMEOUT_MS = 10_000;
+
+/** Builds tried for a mainnet swap: each adds another SLIPPAGE_BPS of input pad. */
+export const MAINNET_SWAP_PAD_ATTEMPTS = 2;
+
+/** Smallest input pad per attempt, so SLIPPAGE_BPS=0 still widens the second build. */
+export const MIN_SWAP_PAD_BPS = 50;
+
+/** Fee maths for a quote's funding check (runtime defaults when no SetComputeUnitLimit is sent). */
+export const LAMPORTS_PER_SIGNATURE = 5_000n;
+
+export const DEFAULT_COMPUTE_UNITS_PER_INSTRUCTION = 200_000n;
+
+export const MAX_COMPUTE_UNIT_LIMIT = 1_400_000n;
+
+export const MICRO_LAMPORTS_PER_LAMPORT = 1_000_000n;
+
+/** RPC message when a rebroadcast lands a transaction the cluster already has. */
+export const ALREADY_PROCESSED = 'already been processed';
+
+/** Simulation error kinds meaning the payer cannot cover the payment, its fee or new-account rent. */
+export const INSUFFICIENT_FUNDS_ERROR_KINDS: readonly string[] = [
+    'AccountNotFound',
+    'InsufficientFundsForFee',
+    'InsufficientFundsForRent',
+];
+
+/**
+ * Simulation text with the same meaning. Matched on words, never on a bare custom error
+ * code: those are numbered per program. "No record of a prior credit" is a fee payer with 0 SOL.
+ */
+export const INSUFFICIENT_FUNDS_TEXT =
+    /insufficient (funds|lamports)|no record of a prior credit/i;
+
+/** Substring of the RPC error when a transaction's blockhash has already expired. */
+export const BLOCKHASH_NOT_FOUND = 'Blockhash not found';
+
+/** web3.js reports a non-OK RPC response as `${status} ${statusText}: ${body}`; this is the rate-limit one. */
+export const RPC_RATE_LIMITED_MESSAGE = /^429\b/;
+
+/** DER SPKI header of an Ed25519 public key: prefixed to a 32-byte Solana key, node:crypto can verify with it. */
+export const ED25519_SPKI_PREFIX = Buffer.from(
+    '302a300506032b6570032100',
+    'hex',
+);

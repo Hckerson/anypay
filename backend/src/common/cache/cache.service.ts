@@ -1,7 +1,14 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { randomUUID } from 'node:crypto';
 import Redis from 'ioredis';
 import { ReadinessService } from '../observability/readiness.service';
+import { LOCK_REDIS_TIMEOUT_MS, MEMORY_SWEEP_THRESHOLD } from '../enums/cache';
+import { withTimeout } from '../../lib/with-timeout';
+
+// Deletes the key only while it still holds this caller's token.
+const RELEASE_IF_OWNER =
+    "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end";
 
 interface MemoryEntry {
     value: string;
@@ -13,6 +20,8 @@ export class CacheService implements OnModuleDestroy {
     private readonly logger = new Logger(CacheService.name);
     private readonly redis: Redis | null;
     private readonly memory = new Map<string, MemoryEntry>();
+    private lockFallbackNoted = false;
+    private redisErrorNoted = false;
 
     constructor(config: ConfigService, readiness: ReadinessService) {
         const redisUrl = config.get<string>('REDIS_URL');
@@ -21,8 +30,16 @@ export class CacheService implements OnModuleDestroy {
                 maxRetriesPerRequest: 2,
                 enableReadyCheck: true,
             });
-            this.redis.on('error', (err: Error) => {
-                this.logger.warn(`Redis error: ${err.message}`);
+            // The message carries host:port, so only name and code are logged, once per outage.
+            this.redis.on('error', (err: NodeJS.ErrnoException) => {
+                if (this.redisErrorNoted) return;
+                this.redisErrorNoted = true;
+                this.logger.warn(
+                    `Redis error: ${err.name}${err.code ? ` (${err.code})` : ''}`,
+                );
+            });
+            this.redis.on('ready', () => {
+                this.redisErrorNoted = false;
             });
             readiness.register('redis', async () => {
                 await this.redis?.ping();
@@ -73,25 +90,50 @@ export class CacheService implements OnModuleDestroy {
         return next;
     }
 
-    /** Set-if-absent with expiry; true when this caller now holds the lock. */
-    async acquireLock(key: string, ttlSeconds: number): Promise<boolean> {
+    /**
+     * Set-if-absent with expiry. Returns an owner token while this caller holds
+     * the lock, or null when someone else does. If Redis is configured but failing,
+     * the in-process lock takes over: lock users guard their writes, so a rare
+     * double run across instances is harmless, while refusing would stop all work.
+     */
+    async acquireLock(key: string, ttlSeconds: number): Promise<string | null> {
+        const token = randomUUID();
         if (this.redis) {
-            return (await this.redis.set(key, '1', 'EX', ttlSeconds, 'NX')) === 'OK';
+            try {
+                const set = await withTimeout(
+                    this.redis.set(key, token, 'EX', ttlSeconds, 'NX'),
+                    LOCK_REDIS_TIMEOUT_MS,
+                );
+                this.lockFallbackNoted = false;
+                return set === 'OK' ? token : null;
+            } catch (error) {
+                this.noteLockFallback(error);
+            }
         }
-        if ((await this.getRaw(key)) !== null) return false;
+        if (this.memory.size > MEMORY_SWEEP_THRESHOLD) this.pruneExpired();
+        // No await between check and set: atomic within the process.
+        if (this.readMemory(key) !== null) return null;
         this.memory.set(key, {
-            value: '1',
+            value: token,
             expiresAt: Date.now() + ttlSeconds * 1000,
         });
-        return true;
+        return token;
     }
 
-    async releaseLock(key: string): Promise<void> {
+    /** Releases only a lock this caller still owns (compare-and-delete), wherever it was taken. */
+    async releaseLock(key: string, token: string): Promise<void> {
         if (this.redis) {
-            await this.redis.del(key);
-            return;
+            try {
+                await withTimeout(
+                    this.redis.eval(RELEASE_IF_OWNER, 1, key, token),
+                    LOCK_REDIS_TIMEOUT_MS,
+                );
+                this.lockFallbackNoted = false;
+            } catch (error) {
+                this.noteLockFallback(error);
+            }
         }
-        this.memory.delete(key);
+        if (this.readMemory(key) === token) this.memory.delete(key);
     }
 
     async onModuleDestroy(): Promise<void> {
@@ -105,6 +147,29 @@ export class CacheService implements OnModuleDestroy {
         if (this.redis) {
             return this.redis.get(key);
         }
+        return this.readMemory(key);
+    }
+
+    /** Logged once per outage; the next successful Redis lock call re-arms it. */
+    private noteLockFallback(error: unknown): void {
+        if (this.lockFallbackNoted) return;
+        this.lockFallbackNoted = true;
+        const reason = error instanceof Error ? error.name : 'unknown';
+        this.logger.warn(
+            `Redis lock failed (${reason}); using in-process locks`,
+        );
+    }
+
+    private pruneExpired(): void {
+        const now = Date.now();
+        for (const [key, entry] of this.memory) {
+            if (entry.expiresAt !== null && entry.expiresAt <= now) {
+                this.memory.delete(key);
+            }
+        }
+    }
+
+    private readMemory(key: string): string | null {
         const entry = this.memory.get(key);
         if (!entry) return null;
         if (entry.expiresAt !== null && entry.expiresAt <= Date.now()) {
