@@ -97,7 +97,10 @@ export class InvoicesService {
         error: unknown,
         idempotencyKey: string,
     ): Promise<InvoiceRow> {
-        if (error instanceof RepoError && error.hasPrismaCode(UNIQUE_VIOLATION)) {
+        if (
+            error instanceof RepoError &&
+            error.hasPrismaCode(UNIQUE_VIOLATION)
+        ) {
             const winner = await this.findRow({ idempotencyKey });
             if (winner) return winner;
         }

@@ -80,7 +80,8 @@ export type InvoiceRow = Prisma.PaymentIntentGetPayload<{
     select: typeof invoiceSelect;
 }>;
 
-type BigIntField = 'fiatMinor' | 'fxRateScaled' | 'usdcTargetMinor' | 'usdcReceivedMinor';
+type BigIntField =
+    'fiatMinor' | 'fxRateScaled' | 'usdcTargetMinor' | 'usdcReceivedMinor';
 
 export type InvoiceResponse = Omit<InvoiceRow, BigIntField> &
     Record<BigIntField, string> &

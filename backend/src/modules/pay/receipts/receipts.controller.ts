@@ -13,7 +13,8 @@ export class ReceiptsController {
 
     @Get(':id')
     @ApiOperation({
-        summary: 'Receipt for an intent; before PAID it carries the status only',
+        summary:
+            'Receipt for an intent; before PAID it carries the status only',
     })
     @ApiParam({ name: 'id', format: 'uuid', description: 'The intent id' })
     @ApiEnvelope(ReceiptResponseDto)

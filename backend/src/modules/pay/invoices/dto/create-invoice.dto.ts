@@ -1,5 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import {
+    IsEnum,
+    IsOptional,
+    IsString,
+    Matches,
+    MaxLength,
+} from 'class-validator';
 import { FiatCurrency, Network } from '../../../../../generated/prisma/enums';
 import { INVOICE_NOTE_MAX_LENGTH } from '../../../../common/enums/pay';
 

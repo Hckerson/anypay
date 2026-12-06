@@ -21,7 +21,12 @@ import type { CreateInvoiceDto } from './dto';
 
 const KEY = '7c1f4c5e-2f43-4b8e-9d1a-3c5b2e6f7a80';
 const NGN_PER_USDC = 1_550_000_000n; // ₦1,550 per USDC, scaled 1e6
-const FX = { NGN: NGN_PER_USDC, USD: 1_000_000n, EUR: 1_080_000n, GBP: 790_000n };
+const FX = {
+    NGN: NGN_PER_USDC,
+    USD: 1_000_000n,
+    EUR: 1_080_000n,
+    GBP: 790_000n,
+};
 
 const [PROGRAM_ADDRESS] = PublicKey.findProgramAddressSync(
     [Buffer.from('anypay')],
@@ -72,7 +77,9 @@ const serviceWith = async ({
             { provide: MARKET_SERVICE, useValue: { fxRates } },
             {
                 provide: ConfigService,
-                useValue: { getOrThrow: jest.fn().mockReturnValue(liveEnabled) },
+                useValue: {
+                    getOrThrow: jest.fn().mockReturnValue(liveEnabled),
+                },
             },
         ],
     }).compile();
@@ -181,7 +188,10 @@ describe('InvoicesService.create', () => {
             fxRates: jest.fn().mockRejectedValue(new Error('CoinGecko down')),
         });
 
-        await rejectsWith(service.create(KEY, DTO), PayErrorCode.PRICE_UNAVAILABLE);
+        await rejectsWith(
+            service.create(KEY, DTO),
+            PayErrorCode.PRICE_UNAVAILABLE,
+        );
         expect(create).not.toHaveBeenCalled();
     });
 
@@ -189,7 +199,10 @@ describe('InvoicesService.create', () => {
         const service = await serviceWith({
             fxRates: jest.fn().mockResolvedValue({ ...FX, NGN: undefined }),
         });
-        await rejectsWith(service.create(KEY, DTO), PayErrorCode.PRICE_UNAVAILABLE);
+        await rejectsWith(
+            service.create(KEY, DTO),
+            PayErrorCode.PRICE_UNAVAILABLE,
+        );
     });
 
     it('stores the USDC target from fiatToUsdcMinor and a fresh reference', async () => {
@@ -224,7 +237,9 @@ describe('InvoicesService.create', () => {
 describe('InvoicesService.findPublic', () => {
     it('answers NOT_FOUND for an unknown invoice', async () => {
         const service = await serviceWith({});
-        await rejectsWith(service.findPublic('missing'), PayErrorCode.NOT_FOUND);
+        await rejectsWith(
+            service.findPublic('missing'),
+            PayErrorCode.NOT_FOUND,
+        );
     });
 });
-

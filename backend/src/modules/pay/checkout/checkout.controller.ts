@@ -1,4 +1,12 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
+import {
+    Body,
+    Controller,
+    Get,
+    HttpCode,
+    HttpStatus,
+    Param,
+    Post,
+} from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ApiEnvelope } from '../../../common/decorators/api-envelope.decorator';
 import { uuidPipe } from '../../../common/pipes/uuid.pipe';
@@ -16,6 +24,7 @@ import {
 } from './dto';
 import { PaymentsService } from './payments.service';
 import { QuotesService } from './quotes.service';
+import { StatusService } from './status.service';
 
 const errorResponse = (code: PayErrorCode) =>
     ApiResponse({
@@ -30,11 +39,15 @@ export class CheckoutController {
     constructor(
         private readonly quotesService: QuotesService,
         private readonly paymentsService: PaymentsService,
+        private readonly statusService: StatusService,
     ) {}
 
     @Post('quotes')
     @HttpCode(HttpStatus.OK)
-    @ApiOperation({ summary: 'Quote the remaining amount and build the unsigned transaction' })
+    @ApiOperation({
+        summary:
+            'Quote the remaining amount and build the unsigned transaction',
+    })
     @ApiEnvelope(QuoteResponseDto)
     @errorResponse(PayErrorCode.INVOICE_NOT_PAYABLE)
     @errorResponse(PayErrorCode.INSUFFICIENT_BALANCE)
@@ -46,7 +59,8 @@ export class CheckoutController {
     @Post('payments')
     @HttpCode(HttpStatus.OK)
     @ApiOperation({
-        summary: 'Broadcast a signed quote transaction; resubmitting a quote returns its payment',
+        summary:
+            'Broadcast a signed quote transaction; resubmitting a quote returns its payment',
     })
     @ApiEnvelope(PaymentResponseDto)
     @errorResponse(PayErrorCode.QUOTE_EXPIRED)
@@ -60,6 +74,6 @@ export class CheckoutController {
     @ApiEnvelope(StatusResponseDto)
     @errorResponse(PayErrorCode.NOT_FOUND)
     status(@Param('id', uuidPipe) id: string) {
-        return this.paymentsService.status(id);
+        return this.statusService.status(id);
     }
 }

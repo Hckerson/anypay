@@ -1,54 +1,31 @@
 import { Injectable } from '@nestjs/common';
-import { PublicKey, Transaction } from '@solana/web3.js';
-import { InvoiceRepo } from '../../../common/repos/invoice.repo';
+import { Network, PaymentStatus } from '../../../../generated/prisma/enums';
 import { PaymentRepo } from '../../../common/repos/payment.repo';
 import { QuoteRepo } from '../../../common/repos/quote.repo';
 import { RepoError } from '../../../common/errors/repo.error';
 import { PayError } from '../../../common/errors/pay.error';
 import { PayErrorCode } from '../../../common/enums/pay';
-import { UNIQUE_VIOLATION } from '../../../common/enums/prisma';
-import { DevnetConnection } from '../settlement/devnet-connection';
 import {
-    PaymentRow,
-    StatusResponseDto,
-    SubmitPaymentDto,
-    paymentSelect,
-} from './dto';
+    RECORD_NOT_FOUND,
+    UNIQUE_VIOLATION,
+} from '../../../common/enums/prisma';
+import { PAYABLE_INTENT_STATUSES } from '../../../common/enums/checkout';
+import { DevnetConnection } from '../settlement/devnet-connection';
+import { MainnetConnection } from '../settlement/mainnet-connection';
+import { refusedBeforeForwarding, sendSigned } from './broadcast';
+import { PaymentRow, SubmitPaymentDto, paymentSelect } from './dto';
+import { parseSigned } from './signed-transaction';
 
-interface QuoteBinding {
-    reference: string;
-    blockhash: string;
-}
-
-/** The signed transaction must be the one quoted: same blockhash, carrying the quote reference. */
-const parseSigned = (raw: Buffer, quote: QuoteBinding): Transaction => {
-    let transaction: Transaction;
-    try {
-        transaction = Transaction.from(raw);
-    } catch {
-        throw new PayError(PayErrorCode.VALIDATION);
-    }
-    const reference = new PublicKey(quote.reference);
-    const carriesReference = transaction.instructions.some((ix) =>
-        ix.keys.some((key) => key.pubkey.equals(reference)),
-    );
-    if (
-        transaction.recentBlockhash !== quote.blockhash ||
-        !carriesReference ||
-        !transaction.verifySignatures()
-    ) {
-        throw new PayError(PayErrorCode.VALIDATION);
-    }
-    return transaction;
-};
+const isPrismaError = (error: unknown, code: string) =>
+    error instanceof RepoError && error.hasPrismaCode(code);
 
 @Injectable()
 export class PaymentsService {
     constructor(
-        private readonly invoiceRepo: InvoiceRepo,
         private readonly quoteRepo: QuoteRepo,
         private readonly paymentRepo: PaymentRepo,
         private readonly devnet: DevnetConnection,
+        private readonly mainnet: MainnetConnection,
     ) {}
 
     async submit(intentId: string, dto: SubmitPaymentDto): Promise<PaymentRow> {
@@ -58,64 +35,99 @@ export class PaymentsService {
                 intentId: true,
                 reference: true,
                 blockhash: true,
+                owner: true,
                 inBaseUnits: true,
                 expiresAt: true,
+                intent: { select: { network: true, status: true } },
                 payment: { select: paymentSelect },
             },
         });
         if (!quote || quote.intentId !== intentId) {
             throw new PayError(PayErrorCode.VALIDATION);
         }
-        if (quote.payment) return quote.payment;
+        const existing = quote.payment;
         // INV-2: an expired quote is refused before anything is broadcast.
-        if (Date.now() >= quote.expiresAt.getTime()) {
-            throw new PayError(PayErrorCode.QUOTE_EXPIRED);
+        const expired = Date.now() >= quote.expiresAt.getTime();
+        const payable = PAYABLE_INTENT_STATUSES.includes(quote.intent.status);
+        if (
+            existing &&
+            (existing.status !== PaymentStatus.PENDING || expired || !payable)
+        ) {
+            return existing;
         }
+        if (expired) throw new PayError(PayErrorCode.QUOTE_EXPIRED);
+        if (!payable) throw new PayError(PayErrorCode.INVOICE_NOT_PAYABLE);
 
         const raw = Buffer.from(dto.signedTransaction, 'base64');
-        const transaction = parseSigned(raw, quote);
-        const signature = await this.devnet.run((c) => c.sendRawTransaction(raw));
-        return this.paymentRepo
-            .create({
-                data: {
-                    intentId,
-                    quoteId: dto.quoteId,
-                    signature,
-                    payer: transaction.feePayer?.toBase58(),
-                    inBaseUnits: quote.inBaseUnits,
-                },
-                select: paymentSelect,
-            })
-            .catch((error: unknown) => this.replayRace(error, dto.quoteId));
+        const { payer, signature } = parseSigned(
+            raw,
+            quote,
+            quote.intent.network,
+        );
+        // The row comes first, so a transaction that lands always has a payment to verify.
+        let created = false;
+        const row =
+            existing ??
+            (await this.paymentRepo
+                .create({
+                    data: {
+                        intentId,
+                        quoteId: dto.quoteId,
+                        signature,
+                        payer,
+                        inBaseUnits: quote.inBaseUnits,
+                    },
+                    select: paymentSelect,
+                })
+                .then(
+                    (fresh) => {
+                        created = true;
+                        return fresh;
+                    },
+                    (error: unknown) => this.replayRace(error, dto.quoteId),
+                ));
+        // A different signed transaction holds this quote and may still land: never send a second.
+        if (row.signature !== signature) {
+            throw new PayError(PayErrorCode.QUOTE_EXPIRED);
+        }
+        const rpc =
+            quote.intent.network === Network.MAINNET
+                ? this.mainnet
+                : this.devnet;
+        await sendSigned(rpc, raw).catch((error: unknown) =>
+            this.failIfRejected(row.id, error, created),
+        );
+        return row;
     }
 
-    async status(intentId: string): Promise<StatusResponseDto> {
-        const intent = await this.invoiceRepo.findUnique({
-            where: { id: intentId },
-            select: {
-                status: true,
-                usdcTargetMinor: true,
-                usdcReceivedMinor: true,
-                payments: {
-                    select: paymentSelect,
-                    orderBy: { submittedAt: 'asc' },
-                },
-            },
-        });
-        if (!intent) throw new PayError(PayErrorCode.NOT_FOUND);
-        const remaining = intent.usdcTargetMinor - intent.usdcReceivedMinor;
-        return {
-            status: intent.status,
-            usdcTargetMinor: intent.usdcTargetMinor.toString(),
-            usdcReceivedMinor: intent.usdcReceivedMinor.toString(),
-            remainingMinor: (remaining > 0n ? remaining : 0n).toString(),
-            payments: intent.payments,
-        };
+    // A first send refused before forwarding can never land: FAILED now. A timeout, rate
+    // limit or outage may have sent it, and a resend may follow a send that landed, so
+    // those rows stay PENDING for the verifier.
+    private async failIfRejected(
+        id: string,
+        error: unknown,
+        firstSend: boolean,
+    ): Promise<never> {
+        if (firstSend && refusedBeforeForwarding(error)) {
+            await this.paymentRepo
+                .update({
+                    where: { id, status: PaymentStatus.PENDING },
+                    data: { status: PaymentStatus.FAILED },
+                })
+                // Not found: the verifier settled the row first.
+                .catch((lost: unknown) => {
+                    if (!isPrismaError(lost, RECORD_NOT_FOUND)) throw lost;
+                });
+        }
+        throw error;
     }
 
     // The same quote submitted twice at once: the loser of the unique index replays the winner.
-    private async replayRace(error: unknown, quoteId: string): Promise<PaymentRow> {
-        if (error instanceof RepoError && error.hasPrismaCode(UNIQUE_VIOLATION)) {
+    private async replayRace(
+        error: unknown,
+        quoteId: string,
+    ): Promise<PaymentRow> {
+        if (isPrismaError(error, UNIQUE_VIOLATION)) {
             const winner = await this.paymentRepo.findUnique({
                 where: { quoteId },
                 select: paymentSelect,

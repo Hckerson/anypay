@@ -12,13 +12,15 @@ import {
     PAYABLE_INTENT_STATUSES,
     SETTLEMENT_ASSET_SAFETY,
     SOL_DECIMALS,
-    SOL_FEE_HEADROOM_LAMPORTS,
     USDC_PRICE_USD_SCALED,
 } from '../../../common/enums/checkout';
 import { Network } from '../../../../generated/prisma/enums';
 import { usdcToTokenBaseUnits } from '../../../lib/money';
 import { MARKET_SERVICE, type MarketService } from '../market/market.port';
 import { SettlementService } from '../settlement/settlement.service';
+import { FundingService } from './funding.service';
+import { MainnetQuotesService } from './mainnet-quotes.service';
+import { toPublicKey, usdPrice } from './quote-inputs';
 import { CreateQuoteDto, QuoteResponseDto } from './dto';
 
 interface PricedAmount {
@@ -27,25 +29,22 @@ interface PricedAmount {
     priceUsdScaled: bigint;
 }
 
-const toPublicKey = (value: string): PublicKey => {
-    try {
-        return new PublicKey(value);
-    } catch {
-        throw new PayError(PayErrorCode.VALIDATION);
-    }
-};
-
 @Injectable()
 export class QuotesService {
     constructor(
         private readonly invoiceRepo: InvoiceRepo,
         private readonly quoteRepo: QuoteRepo,
         private readonly settlement: SettlementService,
+        private readonly funding: FundingService,
         @Inject(MARKET_SERVICE) private readonly market: MarketService,
         private readonly config: ConfigService,
+        private readonly mainnet: MainnetQuotesService,
     ) {}
 
-    async create(intentId: string, dto: CreateQuoteDto): Promise<QuoteResponseDto> {
+    async create(
+        intentId: string,
+        dto: CreateQuoteDto,
+    ): Promise<QuoteResponseDto> {
         const intent = await this.invoiceRepo.findUnique({
             where: { id: intentId },
             select: {
@@ -58,24 +57,37 @@ export class QuotesService {
         });
         if (!intent) throw new PayError(PayErrorCode.NOT_FOUND);
         const remaining = intent.usdcTargetMinor - intent.usdcReceivedMinor;
-        if (!PAYABLE_INTENT_STATUSES.includes(intent.status) || remaining <= 0n) {
+        if (
+            !PAYABLE_INTENT_STATUSES.includes(intent.status) ||
+            remaining <= 0n
+        ) {
             throw new PayError(PayErrorCode.INVOICE_NOT_PAYABLE);
         }
-        // Task 6b adds the Jupiter swap path for mainnet intents.
-        if (intent.network === Network.MAINNET) {
-            throw new PayError(PayErrorCode.ROUTE_UNAVAILABLE);
-        }
-
         const owner = toPublicKey(dto.owner);
         const mint = toPublicKey(dto.mint);
+        if (intent.network === Network.MAINNET) {
+            return this.mainnet.create(
+                intentId,
+                intent.destination,
+                owner,
+                mint,
+                remaining,
+            );
+        }
         const priced = await this.price(mint, remaining);
-        await this.assertBalance(owner, mint, priced.inBaseUnits);
+        const destination = new PublicKey(intent.destination);
+        await this.funding.assertFundable(
+            owner,
+            destination,
+            mint,
+            priced.inBaseUnits,
+        );
 
         const reference = Keypair.generate().publicKey;
         const { transaction, blockhash, lastValidBlockHeight } =
             await this.settlement.buildDevnetTransfer({
                 owner,
-                destination: new PublicKey(intent.destination),
+                destination,
                 mint,
                 amount: priced.inBaseUnits,
                 reference,
@@ -83,6 +95,7 @@ export class QuotesService {
         const quote = await this.quoteRepo.create({
             data: {
                 intentId,
+                owner: owner.toBase58(),
                 mint: mint.toBase58(),
                 ...priced,
                 outUsdcMinor: remaining,
@@ -110,7 +123,10 @@ export class QuotesService {
     }
 
     // Devnet settles only native SOL (priced at the real mainnet rate, BR-8) or devnet USDC.
-    private async price(mint: PublicKey, remaining: bigint): Promise<PricedAmount> {
+    private async price(
+        mint: PublicKey,
+        remaining: bigint,
+    ): Promise<PricedAmount> {
         if (mint.toBase58() === USDC_MINT[Network.DEVNET]) {
             return {
                 decimals: USDC_DECIMALS,
@@ -118,35 +134,14 @@ export class QuotesService {
                 priceUsdScaled: USDC_PRICE_USD_SCALED,
             };
         }
-        if (!mint.equals(NATIVE_MINT)) throw new PayError(PayErrorCode.VALIDATION);
+        if (!mint.equals(NATIVE_MINT))
+            throw new PayError(PayErrorCode.VALIDATION);
 
-        const solMint = NATIVE_MINT.toBase58();
-        const prices = await this.market
-            .tokenPrices([solMint])
-            .catch((cause: unknown) => {
-                throw new PayError(PayErrorCode.PRICE_UNAVAILABLE, { cause });
-            });
-        const price = prices[solMint] ?? null;
-        if (price === null || price <= 0n) {
-            throw new PayError(PayErrorCode.PRICE_UNAVAILABLE);
-        }
+        const price = await usdPrice(this.market, NATIVE_MINT.toBase58());
         return {
             decimals: SOL_DECIMALS,
             inBaseUnits: usdcToTokenBaseUnits(remaining, price, SOL_DECIMALS),
             priceUsdScaled: price,
         };
-    }
-
-    private async assertBalance(
-        owner: PublicKey,
-        mint: PublicKey,
-        amount: bigint,
-    ): Promise<void> {
-        const needed = mint.equals(NATIVE_MINT)
-            ? amount + SOL_FEE_HEADROOM_LAMPORTS
-            : amount;
-        if ((await this.settlement.balanceOf(owner, mint)) < needed) {
-            throw new PayError(PayErrorCode.INSUFFICIENT_BALANCE);
-        }
     }
 }

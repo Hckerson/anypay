@@ -33,7 +33,8 @@ export class InvoicesController {
     @Post('invoices')
     @HttpCode(HttpStatus.OK)
     @ApiOperation({
-        summary: 'Create an invoice; a repeated Idempotency-Key returns the original',
+        summary:
+            'Create an invoice; a repeated Idempotency-Key returns the original',
     })
     @ApiHeader({
         name: IDEMPOTENCY_KEY_HEADER,

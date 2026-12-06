@@ -9,6 +9,7 @@ import { HealthModule } from './modules/core/health/health.module';
 import { InvoicesModule } from './modules/pay/invoices/invoices.module';
 import { RoutingModule } from './modules/pay/routing/routing.module';
 import { RpcModule } from './modules/pay/rpc/rpc.module';
+import { SweepModule } from './modules/pay/sweep/sweep.module';
 import { CheckoutModule } from './modules/pay/checkout/checkout.module';
 import { ReceiptsModule } from './modules/pay/receipts/receipts.module';
 import { RepoModule } from './common/repos/repo.module';
@@ -53,6 +54,7 @@ import { validateEnv } from './common/config/env.validation';
         InvoicesModule,
         RoutingModule,
         RpcModule,
+        SweepModule,
         CheckoutModule,
         ReceiptsModule,
     ],

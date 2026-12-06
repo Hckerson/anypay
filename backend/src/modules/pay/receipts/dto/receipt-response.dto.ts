@@ -14,7 +14,8 @@ export class ReceiptPaymentDto {
     @ApiProperty({
         type: String,
         format: 'int64',
-        description: 'Token base units received once verified, quoted amount before',
+        description:
+            'Token base units received once verified, quoted amount before',
     })
     inBaseUnits: string;
 
