@@ -12,6 +12,9 @@ import { RpcModule } from './modules/pay/rpc/rpc.module';
 import { SweepModule } from './modules/pay/sweep/sweep.module';
 import { CheckoutModule } from './modules/pay/checkout/checkout.module';
 import { ReceiptsModule } from './modules/pay/receipts/receipts.module';
+import { MarketModule } from './modules/pay/market/market.module';
+import { ScanModule } from './modules/pay/scan/scan.module';
+import { ActionsModule } from './modules/pay/actions/actions.module';
 import { RepoModule } from './common/repos/repo.module';
 import { PrismaModule } from './common/database/prisma.module';
 import { ObservabilityModule } from './common/observability/observability.module';
@@ -57,6 +60,9 @@ import { validateEnv } from './common/config/env.validation';
         SweepModule,
         CheckoutModule,
         ReceiptsModule,
+        MarketModule,
+        ScanModule,
+        ActionsModule,
     ],
     providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
