@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { SettlementModule } from '../settlement/settlement.module';
 import { VerificationModule } from '../verification/verification.module';
+import { MarketModule } from '../market/market.module';
 import { CheckoutController } from './checkout.controller';
 import { PaymentsService } from './payments.service';
 import { FundingService } from './funding.service';
@@ -9,9 +10,8 @@ import { MainnetQuotesService } from './mainnet-quotes.service';
 import { QuotesService } from './quotes.service';
 import { StatusService } from './status.service';
 
-// MARKET_SERVICE is provided by cage4d's market module; import it here once it lands.
 @Module({
-    imports: [SettlementModule, VerificationModule],
+    imports: [SettlementModule, VerificationModule, MarketModule],
     controllers: [CheckoutController],
     providers: [
         QuotesService,
@@ -21,5 +21,7 @@ import { StatusService } from './status.service';
         FundingService,
         MainnetFundingService,
     ],
+    // Blink and Solana Pay requests wrap the same quote engine (brief §4, QuoteService seam).
+    exports: [QuotesService],
 })
 export class CheckoutModule {}

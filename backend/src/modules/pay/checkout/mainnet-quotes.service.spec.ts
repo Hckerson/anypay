@@ -15,6 +15,7 @@ import {
     USDC_PRICE_USD_SCALED,
 } from '../../../common/enums/checkout';
 import { SafetyLevel } from '../../../../generated/prisma/enums';
+import type { TokenSafetyService } from '../market/token-safety.service';
 import type { MarketService } from '../market/market.port';
 import type { MainnetConnection } from '../settlement/mainnet-connection';
 import type {
@@ -113,6 +114,9 @@ const setup = ({
                 op({ getAccountInfo }),
         } as unknown as MainnetConnection,
         { getOrThrow: (key: string) => env[key] } as unknown as ConfigService,
+        {
+            assess: jest.fn().mockResolvedValue({ level: SafetyLevel.CAUTION }),
+        } as unknown as TokenSafetyService,
     );
     return {
         service,
@@ -162,8 +166,7 @@ describe('MainnetQuotesService.create', () => {
             inBaseUnits: BONK_IN,
             outUsdcMinor: REMAINING,
             premiumBps: 1_000,
-            // Until cage4d's token-info safety lands.
-            safety: SafetyLevel.UNKNOWN,
+            safety: SafetyLevel.CAUTION,
             route: payment().route,
             blockhash: BLOCKHASH,
             lastValidBlockHeight: 99n,

@@ -1,9 +1,10 @@
 import { Module } from '@nestjs/common';
 import { InvoicesController } from './invoices.controller';
 import { InvoicesService } from './invoices.service';
+import { MarketModule } from '../market/market.module';
 
-// MARKET_SERVICE is provided by cage4d's market module; import it here once it lands.
 @Module({
+    imports: [MarketModule],
     controllers: [InvoicesController],
     providers: [InvoicesService],
 })
