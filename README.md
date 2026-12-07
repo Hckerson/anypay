@@ -39,7 +39,9 @@ Judge mode runs on **devnet** by default, so testing costs nothing and nothing i
 2. In **"Preview with a real wallet"**, paste any mainnet Solana address to see its real tokens priced and badged by CoinGecko.
 3. Pay the invoice from a devnet wallet (a faucet link is on the page) and open the verified receipt.
 
-*Live URL, demo video and screenshots are added before submission.*
+Live API: [anypay-backend.vercel.app/api/health](https://anypay-backend.vercel.app/api/health). Live exchange rates: [/api/fx](https://anypay-backend.vercel.app/api/fx). Blink rules: [/actions.json](https://anypay-backend.vercel.app/actions.json).
+
+*App URL, demo video and screenshots are added before submission.*
 
 ---
 

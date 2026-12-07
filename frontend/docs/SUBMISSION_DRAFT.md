@@ -1,6 +1,6 @@
 # Superteam Earn submission: draft answers
 
-Draft for Emmanuel to edit and paste into the form. Track: Consumer Apps. Plain words, no claims beyond what the product does. Anything not built yet at drafting time (5 Dec) is listed at the end under **Check before submitting**.
+Draft for Emmanuel to edit and paste into the form. Track: Consumer Apps. Plain words, no claims beyond what the product does. Anything not built or not yet confirmed live is listed at the end under **Check before submitting**.
 
 ---
 
@@ -56,17 +56,17 @@ None of these were observed first-hand by the person drafting; each comes from t
 
 Each item below is described in the answers as what the product does. Confirm it works in the live app, or reword the answer.
 
-| Item | Where it shows up | State at drafting (5 Dec) |
+| Item | Where it shows up | State (7 Dec) |
 |---|---|---|
-| CoinGecko market client (FX, token prices) | §2 all bullets | Interface only (`market.port.ts`); implementation owned by Emmanuel (from 7 Dec) |
-| Wallet scan: only tokens that cover the bill | §2 wallet balances | Not built |
-| Safety badge from token info | §2 token info | Not built |
-| Read-only mainnet preview | §2 last bullet, §4 first bullet | Not built |
-| Wallet connect (Phantom / Solflare) | §3 opening line | Frontend has only a root layout |
-| Mainnet swap (Jupiter quote + build + minimum-output guard) | §3 Jupiter bullet | Builder written (`settlement/mainnet-swap.builder.ts`); not yet wired into quotes; checks pending |
-| Mainnet verification by USDC balance change | §3 verification bullet | Devnet path built; mainnet branch pending |
-| Blinks / Solana Actions on dial.to | §3 Blinks bullet | Not built |
-| Devnet judge mode end to end | §3 judge mode bullet | Backend devnet path built; needs the frontend and a live run |
-| Receipt page | §3 verification bullet | Backend `GET /receipts/:id` built; page not built |
-| CoinGecko attribution next to every price | Required by the rules, not in the answers | Not built |
+| CoinGecko market client (FX, token prices) | §2 all bullets | Live: `GET /api/fx` returns real rates on production |
+| Wallet scan: only tokens that cover the bill | §2 wallet balances | Backend built (`POST /api/pay/{id}/scan`), using the same balance rules as the quote, including fees and rent; tokens that need SOL for fees are listed with that reason. Page not built |
+| Safety badge from token info | §2 token info | Backend built (`GET /api/tokens/{mint}/safety`); page not built |
+| Read-only mainnet preview | §2 last bullet, §4 first bullet | Backend built (`POST /api/preview/scan`); page not built |
+| Wallet connect (Phantom / Solflare) | §3 opening line | Not built (cage4d) |
+| Mainnet swap (Jupiter quote + build + minimum-output guard) | §3 Jupiter bullet | Built and wired into quotes; USDC pays by direct transfer. Mainnet is off on production (`LIVE_ENABLED=false`), so judges can't pay on mainnet |
+| Mainnet verification by USDC balance change | §3 verification bullet | Built; runs only when mainnet is on |
+| Blinks / Solana Actions on dial.to | §3 Blinks bullet | Backend live (`/actions.json` and the icon return 200); the dial.to test hasn't been run yet |
+| Devnet judge mode end to end | §3 judge mode bullet | Backend built; live devnet test running on 7 Dec; needs the frontend |
+| Receipt page | §3 verification bullet | Backend `GET /api/receipts/{id}` built; page not built |
+| CoinGecko attribution next to every price | Required by the rules, not in the answers | Not built (frontend) |
 | Word counts | §2 and §3 must stay ≤ 200 words after edits | Re-count after editing |
