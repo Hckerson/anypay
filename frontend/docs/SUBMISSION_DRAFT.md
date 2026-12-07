@@ -58,7 +58,7 @@ Each item below is described in the answers as what the product does. Confirm it
 
 | Item | Where it shows up | State at drafting (5 Dec) |
 |---|---|---|
-| CoinGecko market client (FX, token prices) | §2 all bullets | Interface only (`market.port.ts`); implementation owned by cage4d |
+| CoinGecko market client (FX, token prices) | §2 all bullets | Interface only (`market.port.ts`); implementation owned by Emmanuel (from 7 Dec) |
 | Wallet scan: only tokens that cover the bill | §2 wallet balances | Not built |
 | Safety badge from token info | §2 token info | Not built |
 | Read-only mainnet preview | §2 last bullet, §4 first bullet | Not built |

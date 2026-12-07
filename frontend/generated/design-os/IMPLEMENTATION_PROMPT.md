@@ -481,7 +481,7 @@ Until a backend endpoint exists (the backend has no stub controllers, rule 8), t
 
 ## 8. Phase 8 Implementation — Sprint Breakdown
 
-Timeline: **1 week**, 5–11 Dec 2026. Who builds each row (Emmanuel: money path; praiz: all of `frontend/`; cage4d: CoinGecko `market/`, safety, ranking, scan, preview, Blinks, Solana Pay request, QA, video) is set in `docs/TEAM_BRIEFING.md` §4 and §11; the "Backend" rows below are split between Emmanuel and cage4d there. Submit 11 Dec; hard deadline 15 Dec 23:59 UTC (16 Dec 00:59 WAT). Source: [Phase 8 §3](phase-8-implementation-roadmap.md).
+Timeline: **1 week**, 5–11 Dec 2026. Who builds each row (from 7 Dec, two people: Emmanuel owns all of `backend/`, including CoinGecko `market/`, safety, ranking, scan, preview, Blinks and the Solana Pay request; cage4d owns all of `frontend/` plus QA and the video) is set in `docs/TEAM_BRIEFING.md` §4 and §11; the "Backend" rows below are Emmanuel's and the "Frontend" rows are cage4d's. Submit 11 Dec; hard deadline 15 Dec 23:59 UTC (16 Dec 00:59 WAT). Source: [Phase 8 §3](phase-8-implementation-roadmap.md).
 
 ### Priority order
 

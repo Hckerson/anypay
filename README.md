@@ -81,6 +81,5 @@ All AnyPay code was written from **4 December 2026**, inside the hackathon windo
 
 ## Team
 
-- **Aderibigbe Emmanuel ([@Hckerson](https://github.com/Hckerson))**: team lead; payments backend: invoices, quotes, Jupiter settlement, on-chain verification and receipts
-- **praiz**: frontend and buyer experience: invoice creator, checkout, receipt, wallet connect
-- **cage4d**: CoinGecko data, safety badges and ranking, Blinks and Solana Pay, QA and demo video
+- **Aderibigbe Emmanuel ([@Hckerson](https://github.com/Hckerson))**: team lead; the whole backend: invoices, CoinGecko data, safety badges and ranking, quotes, Jupiter settlement, on-chain verification, receipts, Blinks and Solana Pay
+- **cage4d**: the whole frontend: invoice creator, checkout, wallet connect and receipt; QA, screenshots and demo video

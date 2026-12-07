@@ -31,7 +31,7 @@ The only place build status lives. Phases 1–7b record intent; this file record
 
 ## 3. Sprint Breakdown (D1, daily)
 
-Ownership (Emmanuel: money path; praiz: buyer experience, all of `frontend/`; cage4d: data, distribution, proof) is defined once in `docs/TEAM_BRIEFING.md` §4 "Who owns what" and its day plan in §11; the table below is the work, the brief is who does it.
+Ownership (from 7 Dec: Emmanuel owns all of `backend/`; cage4d owns all of `frontend/`, QA and the video) is defined once in `docs/TEAM_BRIEFING.md` §4 "Who owns what" and its day plan in §11; the table below is the work, the brief is who does it.
 
 | Day | Backend (Emmanuel) | Frontend / demo |
 |---|---|---|
