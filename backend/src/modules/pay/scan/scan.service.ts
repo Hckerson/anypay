@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { PublicKey } from '@solana/web3.js';
 import { InvoiceRepo } from '../../../common/repos/invoice.repo';
 import { PayError } from '../../../common/errors/pay.error';
 import { PayErrorCode } from '../../../common/enums/pay';
@@ -6,16 +7,14 @@ import { PAYABLE_INTENT_STATUSES } from '../../../common/enums/checkout';
 import {
     ExcludedReason,
     MARKET_DATA_SOURCE,
-    SCAN_DETAIL_LIMIT,
 } from '../../../common/enums/market';
-import { byValueDesc, rankOptions, suggestedIndex } from '../../../lib/ranking';
-import { Network } from '../../../../generated/prisma/enums';
+import { rankOptions, suggestedIndex } from '../../../lib/ranking';
 import { toPublicKey } from '../checkout/quote-inputs';
-import { TokenSafetyService } from '../market/token-safety.service';
+import { judge, spotInBaseUnits } from './funding-context';
 import { HoldingsService } from './holdings.service';
-import { TokenCostService } from './token-cost.service';
+import { ScanFundingService } from './scan-funding.service';
+import { ScanDetailService, type ScanTarget } from './scan-detail.service';
 import {
-    type Candidate,
     isPriced,
     toCandidate,
     toExcludedDto,
@@ -25,16 +24,17 @@ import { ExcludedTokenDto, ScanRequestDto, ScanResponseDto } from './dto';
 
 /**
  * Checkout scan (IC-07): which of the buyer's tokens can pay what's still owed, how safe each
- * is, and what each really costs. The top SCAN_DETAIL_LIMIT by value (those that cover first)
- * get a safety check and a routed cost now; the rest resolve on expand via /tokens/{mint}/*.
+ * is, and what each really costs. "Covers" follows lib/funding, the rules the quote enforces.
+ * The top SCAN_DETAIL_LIMIT get a safety check and a routed cost now; the rest resolve on
+ * expand via /tokens/{mint}/*.
  */
 @Injectable()
 export class ScanService {
     constructor(
         private readonly invoiceRepo: InvoiceRepo,
         private readonly holdings: HoldingsService,
-        private readonly safety: TokenSafetyService,
-        private readonly costs: TokenCostService,
+        private readonly fundingReader: ScanFundingService,
+        private readonly details: ScanDetailService,
     ) {}
 
     async scan(
@@ -46,6 +46,7 @@ export class ScanService {
             select: {
                 network: true,
                 status: true,
+                destination: true,
                 usdcTargetMinor: true,
                 usdcReceivedMinor: true,
             },
@@ -59,39 +60,46 @@ export class ScanService {
             throw new PayError(PayErrorCode.INVOICE_NOT_PAYABLE);
         }
         const owner = toPublicKey(dto.owner);
-        const held = await this.holdings.of(owner, intent.network);
+        const [held, funding] = await Promise.all([
+            this.holdings.of(owner, intent.network),
+            this.fundingReader.context(
+                intent.network,
+                owner,
+                new PublicKey(intent.destination),
+            ),
+        ]);
+        const target: ScanTarget = {
+            network: intent.network,
+            owner: owner.toBase58(),
+            remaining,
+            funding,
+        };
 
         const excluded: ExcludedTokenDto[] = held
             .filter((h) => !isPriced(h))
             .map((h) => toExcludedDto(h, ExcludedReason.NO_PRICE));
-        let candidates = held
-            .filter(isPriced)
-            .map((h) => toCandidate(h, remaining));
+        let candidates = held.filter(isPriced).map((h) => {
+            const c = toCandidate(h, remaining);
+            if (c.covers) judge(funding, c, spotInBaseUnits(h, remaining));
+            return c;
+        });
 
-        const detailed = [
-            ...byValueDesc(candidates.filter((c) => c.covers)),
-            ...byValueDesc(candidates.filter((c) => !c.covers)),
-        ].slice(0, SCAN_DETAIL_LIMIT);
-        const unroutable = new Set<Candidate>();
-        await Promise.all(
-            detailed.map((c) =>
-                this.detail(
-                    c,
-                    intent.network,
-                    owner.toBase58(),
-                    remaining,
-                    unroutable,
-                ),
+        const unroutable = await this.details.detailTop(candidates, target);
+        // Tokens with no route, or enough of the token but no SOL for fees, are shown with a reason.
+        const dropped = new Map<(typeof candidates)[number], ExcludedReason>(
+            [...unroutable].map((c) => [c, ExcludedReason.NO_ROUTE]),
+        );
+        for (const c of candidates) {
+            if (c.needsSol && !dropped.has(c)) {
+                dropped.set(c, ExcludedReason.NEEDS_SOL_FOR_FEES);
+            }
+        }
+        excluded.push(
+            ...[...dropped].map(([c, reason]) =>
+                toExcludedDto(c.holding, reason),
             ),
         );
-        if (unroutable.size > 0) {
-            excluded.push(
-                ...[...unroutable].map((c) =>
-                    toExcludedDto(c.holding, ExcludedReason.NO_ROUTE),
-                ),
-            );
-            candidates = candidates.filter((c) => !unroutable.has(c));
-        }
+        candidates = candidates.filter((c) => !dropped.has(c));
 
         const ranked = rankOptions(candidates);
         return {
@@ -103,39 +111,5 @@ export class ScanService {
             scannedAt: new Date(),
             source: MARKET_DATA_SOURCE,
         };
-    }
-
-    /** Safety for every detailed token; routed cost only for those that cover the bill. */
-    private async detail(
-        c: Candidate,
-        network: Network,
-        owner: string,
-        remaining: bigint,
-        unroutable: Set<Candidate>,
-    ): Promise<void> {
-        const { holding } = c;
-        const [safety, cost] = await Promise.allSettled([
-            this.safety.assess(holding.mint, holding.market),
-            c.covers
-                ? this.costs.cost({
-                      network,
-                      mint: holding.mint,
-                      owner,
-                      decimals: holding.decimals,
-                      priceUsdScaled: holding.market.priceUsdScaled,
-                      remainingUsdcMinor: remaining,
-                  })
-                : Promise.resolve(null),
-        ]);
-        if (safety.status === 'fulfilled') {
-            c.safety = safety.value.level;
-            c.reasons = safety.value.reasons;
-            c.logoUrl = safety.value.info?.imageUrl ?? null;
-        }
-        if (cost.status === 'fulfilled') {
-            c.premiumBps = cost.value?.premiumBps ?? null;
-        } else if (this.costs.isUnroutable(cost.reason)) {
-            unroutable.add(c);
-        }
     }
 }

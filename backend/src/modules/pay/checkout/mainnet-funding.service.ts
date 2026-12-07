@@ -12,6 +12,7 @@ import { PayErrorCode } from '../../../common/enums/pay';
 import { SYSTEM_ACCOUNT_SPACE } from '../../../common/enums/checkout';
 import { Network } from '../../../../generated/prisma/enums';
 import { token2022AtaSpace } from '../../../lib/token-account';
+import { mainnetShortfall } from '../../../lib/funding';
 import type { MainnetPayment } from '../settlement/mainnet-swap.builder';
 import { ChainReader } from '../settlement/chain-reader.service';
 import { isInsufficientFunds } from '../settlement/rpc-errors';
@@ -58,9 +59,9 @@ export class MainnetFundingService {
     constructor(private readonly settlement: ChainReader) {}
 
     /**
-     * The buyer's lamports must cover the native input, fee, tip and rent
-     * for every account the transaction creates; then a simulation catches the rest.
-     * The vendor receives USDC here, so the devnet rent-exemption rule does not apply.
+     * The rules in lib/funding.ts (native input, fee, tip, new-account rent, payer rent);
+     * then a simulation catches the rest. The vendor receives USDC here, so the devnet
+     * empty-wallet rule does not apply.
      */
     async assertMainnetFundable(
         owner: PublicKey,
@@ -74,20 +75,17 @@ export class MainnetFundingService {
             this.missingAtaRent(payment.createdAtas),
             this.settlement.rentExemptMinimum(SYSTEM_ACCOUNT_SPACE, MAINNET),
         ]);
-        // The payer must stay rent-exempt afterwards; ending at exactly 0 is not
-        // planned for, because the fee is an upper bound and Jupiter refunds wSOL rent.
-        const lamportsNeeded =
-            (nativeInput ? payment.inBaseUnits : 0n) +
-            payment.feeLamports +
-            payment.tipLamports +
-            rent +
-            payerRent;
-        if (
-            lamports < lamportsNeeded ||
-            (!nativeInput && tokens < payment.inBaseUnits)
-        ) {
-            throw new PayError(PayErrorCode.INSUFFICIENT_BALANCE);
-        }
+        const shortfall = mainnetShortfall({
+            nativeInput,
+            inBaseUnits: payment.inBaseUnits,
+            feeLamports: payment.feeLamports,
+            tipLamports: payment.tipLamports,
+            missingAtaRent: rent,
+            rentExempt: payerRent,
+            lamports,
+            tokens,
+        });
+        if (shortfall) throw new PayError(shortfall);
         const { value } = await this.settlement.on(MAINNET).run((c) =>
             c.simulateTransaction(payment.transaction, {
                 sigVerify: false,

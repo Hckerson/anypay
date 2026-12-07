@@ -7,6 +7,7 @@ import {
     ceilDiv,
     decimalToScaled,
     fiatToUsdcMinor,
+    isDecimal,
     premiumBps,
     usdcToTokenBaseUnits,
 } from './money';
@@ -73,6 +74,16 @@ describe('decimalToScaled', () => {
 
     it.each([-1, 1.5, NaN])('rejects scale %p', (scale) => {
         expect(() => decimalToScaled('1', scale)).toThrow(INVALID_SCALE);
+    });
+});
+
+describe('isDecimal', () => {
+    it.each(['0', '1.5', '.5', '1.2e-7'])('accepts %p', (value) => {
+        expect(isDecimal(value)).toBe(true);
+    });
+
+    it.each(['', 'NaN', 'N/A', '-0.5', '1e101'])('rejects %p', (value) => {
+        expect(isDecimal(value)).toBe(false);
     });
 });
 

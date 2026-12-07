@@ -16,6 +16,8 @@ export interface Candidate {
     holding: PricedHolding;
     valueUsdMicro: bigint;
     covers: boolean;
+    /** The token amount is there; the wallet lacks SOL for fees and rent. */
+    needsSol: boolean;
     safety: SafetyLevel | null;
     reasons: SafetyReason[];
     premiumBps: number | null;
@@ -38,6 +40,7 @@ export const toCandidate = (
         holding,
         valueUsdMicro: value,
         covers: remainingUsdcMinor !== null && value >= remainingUsdcMinor,
+        needsSol: false,
         safety: null,
         reasons: [],
         premiumBps: null,

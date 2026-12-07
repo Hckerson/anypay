@@ -31,3 +31,9 @@ export const STATUS_VERIFY_KEY_PREFIX = 'pay:status-verify:';
 
 /** A status poll waits at most this long for verification, then answers from the database. */
 export const STATUS_VERIFY_BUDGET_MS = 2_500;
+
+/**
+ * The scan's estimate of a mainnet swap's network + priority fee and tip, for "covers" only.
+ * The quote then checks the built transaction's exact fee.
+ */
+export const MAINNET_SCAN_FEE_ESTIMATE_LAMPORTS = 100_000n;

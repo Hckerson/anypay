@@ -1,38 +1,27 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { NATIVE_MINT } from '@solana/spl-token';
 import { PublicKey } from '@solana/web3.js';
-import { z } from 'zod';
 import { Network } from '../../../../generated/prisma/enums';
 import { USDC_DECIMALS } from '../../../common/enums/money';
 import { USDC_MINT } from '../../../common/enums/solana';
 import {
     SOL_DECIMALS,
-    SOL_FEE_HEADROOM_LAMPORTS,
     USDC_PRICE_USD_SCALED,
 } from '../../../common/enums/checkout';
 import { DEVNET_TOKEN_LABEL } from '../../../common/enums/market';
-import { CoinGeckoMarketService } from '../market/market.service';
-import type { WalletHolding } from '../market/market.port';
-import { DevnetConnection } from '../settlement/devnet-connection';
-
-const parsedAmountSchema = z.object({
-    info: z.object({
-        tokenAmount: z.object({ amount: z.string().regex(/^\d+$/) }),
-    }),
-});
-
-/** Base units in a jsonParsed SPL token account; anything unexpected counts as zero. */
-const parsedTokenAmount = (parsed: unknown): bigint => {
-    const result = parsedAmountSchema.safeParse(parsed);
-    return result.success ? BigInt(result.data.info.tokenAmount.amount) : 0n;
-};
+import {
+    MARKET_DATA_SERVICE,
+    type MarketDataService,
+    type WalletHolding,
+} from '../market/market.port';
+import { ChainReader } from '../settlement/chain-reader.service';
 
 /** What a buyer's wallet holds, priced: CoinGecko on mainnet, the devnet RPC on devnet. */
 @Injectable()
 export class HoldingsService {
     constructor(
-        private readonly market: CoinGeckoMarketService,
-        private readonly devnet: DevnetConnection,
+        @Inject(MARKET_DATA_SERVICE) private readonly market: MarketDataService,
+        private readonly chain: ChainReader,
     ) {}
 
     async of(owner: PublicKey, network: Network): Promise<WalletHolding[]> {
@@ -42,37 +31,26 @@ export class HoldingsService {
     }
 
     /**
-     * Devnet settles only native SOL and devnet USDC (BR-5). Balances come from the devnet
-     * RPC; SOL is priced at the real mainnet CoinGecko rate (BR-8), USDC is the unit of account.
-     * The SOL fee headroom is held back so "covers" never promises lamports the fee needs.
+     * Devnet settles only native SOL and devnet USDC (BR-5). Balances are read the way the
+     * quote reads them (lamports, and the USDC ATA only); SOL is priced at the real mainnet
+     * CoinGecko rate (BR-8), USDC is the unit of account. Whether each covers the bill is the
+     * scan's call, with lib/funding's rules.
      */
     private async devnetHoldings(owner: PublicKey): Promise<WalletHolding[]> {
         const usdcMint = new PublicKey(USDC_MINT[Network.DEVNET]);
-        const [lamports, usdcAccounts, solMarket] = await Promise.all([
-            this.devnet.run((c) => c.getBalance(owner, 'confirmed')),
-            this.devnet.run((c) =>
-                c.getParsedTokenAccountsByOwner(
-                    owner,
-                    { mint: usdcMint },
-                    'confirmed',
-                ),
-            ),
-            this.market
-                .tokenMarkets([NATIVE_MINT.toBase58()])
-                .then((m) => m[NATIVE_MINT.toBase58()] ?? null),
+        const native = NATIVE_MINT.toBase58();
+        const [lamports, usdc, solMarket] = await Promise.all([
+            this.chain.balanceOf(owner, NATIVE_MINT, Network.DEVNET),
+            this.chain.balanceOf(owner, usdcMint, Network.DEVNET),
+            this.market.tokenMarkets([native]).then((m) => m[native] ?? null),
         ]);
-        const usdc = usdcAccounts.value.reduce(
-            (sum, { account }) => sum + parsedTokenAmount(account.data.parsed),
-            0n,
-        );
-        const spendable = BigInt(lamports) - SOL_FEE_HEADROOM_LAMPORTS;
         const holdings: WalletHolding[] = [];
-        if (spendable > 0n) {
+        if (lamports > 0n) {
             holdings.push({
-                mint: NATIVE_MINT.toBase58(),
+                mint: native,
                 ...DEVNET_TOKEN_LABEL.SOL,
                 decimals: SOL_DECIMALS,
-                balanceBaseUnits: spendable,
+                balanceBaseUnits: lamports,
                 market: solMarket,
             });
         }

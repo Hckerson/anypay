@@ -5,6 +5,8 @@ import { SettlementModule } from '../settlement/settlement.module';
 import { HoldingsService } from './holdings.service';
 import { PreviewService } from './preview.service';
 import { ScanController } from './scan.controller';
+import { ScanDetailService } from './scan-detail.service';
+import { ScanFundingService } from './scan-funding.service';
 import { ScanService } from './scan.service';
 import { TokenCostService } from './token-cost.service';
 import { TokensController } from './tokens.controller';
@@ -17,6 +19,8 @@ import { TokensService } from './tokens.service';
         HoldingsService,
         TokenCostService,
         ScanService,
+        ScanDetailService,
+        ScanFundingService,
         PreviewService,
         TokensService,
     ],

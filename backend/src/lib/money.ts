@@ -32,6 +32,16 @@ export const decimalToScaled = (
     return BigInt(digits.slice(0, point).padEnd(point, '0'));
 };
 
+/** True when `decimalToScaled` accepts the value; vendor decimals are checked with it at the edge. */
+export const isDecimal = (value: string): boolean => {
+    try {
+        decimalToScaled(value, 0);
+        return true;
+    } catch {
+        return false;
+    }
+};
+
 export const ceilDiv = (a: bigint, b: bigint): bigint => {
     if (a < 0n || b <= 0n) throw new RangeError(INVALID_DIVISION);
     return (a + b - 1n) / b;

@@ -8,11 +8,26 @@ import type { TokenSafetyService } from '../market/token-safety.service';
 import type { WalletHolding } from '../market/market.port';
 import type { HoldingsService } from './holdings.service';
 import type { TokenCostService } from './token-cost.service';
+import type { FundingContext } from './funding-context';
+import { ScanDetailService } from './scan-detail.service';
+import type { ScanFundingService } from './scan-funding.service';
 import { ScanService } from './scan.service';
 
 const OWNER = Keypair.generate().publicKey.toBase58();
 const INTENT = '3f2b7c1e-0000-4000-8000-000000000001';
 const PRICE_1_USD = 10n ** 12n;
+const VENDOR = Keypair.generate().publicKey.toBase58();
+/** A wallet with plenty of SOL for fees and rent, so only the token amount decides. */
+const FUNDED: FundingContext = {
+    network: Network.MAINNET,
+    lamports: 10n ** 12n,
+    rentExempt: 890_880n,
+    tokenAccountRent: 2_039_280n,
+    vendorLamports: 10n ** 9n,
+    vendorHasUsdcAccount: true,
+    padBps: 50,
+    feeEstimate: 100_000n,
+};
 
 const holding = (
     mint: string,
@@ -35,6 +50,8 @@ const holding = (
 
 interface SetupOptions {
     held?: WalletHolding[];
+    funding?: Partial<FundingContext>;
+    network?: Network;
     status?: IntentStatus;
     safety?: (mint: string) => SafetyLevel;
     cost?: (
@@ -44,6 +61,8 @@ interface SetupOptions {
 
 const setup = ({
     held = [],
+    funding = {},
+    network = Network.MAINNET,
     status = IntentStatus.OPEN,
     safety = (mint: string) =>
         mint === 'risky' ? SafetyLevel.RISKY : SafetyLevel.SAFE,
@@ -59,8 +78,9 @@ const setup = ({
 }: SetupOptions = {}) => {
     const repo = {
         findUnique: jest.fn().mockResolvedValue({
-            network: Network.MAINNET,
+            network,
             status,
+            destination: VENDOR,
             usdcTargetMinor: 20_000_000n,
             usdcReceivedMinor: 0n,
         }),
@@ -82,11 +102,19 @@ const setup = ({
         isUnroutable: (e: unknown) =>
             e instanceof PayError && e.code === PayErrorCode.ROUTE_UNAVAILABLE,
     } as unknown as TokenCostService;
+    const fundingReader = {
+        context: jest
+            .fn()
+            .mockResolvedValue({ ...FUNDED, network, ...funding }),
+    } as unknown as ScanFundingService;
     const service = new ScanService(
         repo,
         holdings,
-        { assess } as unknown as TokenSafetyService,
-        costs,
+        fundingReader,
+        new ScanDetailService(
+            { assess } as unknown as TokenSafetyService,
+            costs,
+        ),
     );
     return { service, assess, costFn };
 };
@@ -160,6 +188,66 @@ describe('ScanService.scan', () => {
             service.scan(INTENT, { owner: 'nope' }),
         ).rejects.toMatchObject({
             code: PayErrorCode.VALIDATION,
+        });
+    });
+
+    it('shows tokens it could spend, but for SOL, as excluded: NEEDS_SOL_FOR_FEES', async () => {
+        const { service } = setup({
+            held: [
+                holding('cheap', 30n),
+                holding('pricey', 100n),
+                holding('small', 5n),
+            ],
+            funding: { lamports: 0n },
+        });
+        const result = await service.scan(INTENT, { owner: OWNER });
+        expect(result.options.map((o) => [o.mint, o.covers])).toEqual([
+            ['small', false],
+        ]);
+        expect(result.suggestedIndex).toBeNull();
+        expect(result.excluded.map((e) => [e.mint, e.reason]).sort()).toEqual([
+            ['cheap', ExcludedReason.NEEDS_SOL_FOR_FEES],
+            ['pricey', ExcludedReason.NEEDS_SOL_FOR_FEES],
+        ]);
+    });
+
+    it('keeps a token short of the bill as an option, not a needs-SOL exclusion', async () => {
+        const { service } = setup({
+            held: [holding('small', 5n)],
+            funding: { lamports: 0n },
+        });
+        const result = await service.scan(INTENT, { owner: OWNER });
+        expect(result.excluded).toEqual([]);
+        expect(result.options[0]).toMatchObject({
+            mint: 'small',
+            covers: false,
+        });
+    });
+
+    it('re-judges covers on the routed input, padded, not on spot value', async () => {
+        // $21 of a $1 token covers $20 at spot, but the route needs 20.9 tokens, padded 0.5% → 21.0045.
+        const { service } = setup({
+            held: [holding('thin', 21n)],
+            cost: () =>
+                Promise.resolve({ inBaseUnits: 20_900_000n, premiumBps: 450 }),
+        });
+        const result = await service.scan(INTENT, { owner: OWNER });
+        expect(result.options[0]).toMatchObject({
+            mint: 'thin',
+            covers: false,
+        });
+    });
+
+    it('keeps a token covering when the padded routed input still fits', async () => {
+        const { service } = setup({
+            held: [holding('roomy', 21n)],
+            cost: () =>
+                Promise.resolve({ inBaseUnits: 20_000_000n, premiumBps: 0 }),
+        });
+        const result = await service.scan(INTENT, { owner: OWNER });
+        expect(result.options[0]).toMatchObject({
+            mint: 'roomy',
+            covers: true,
         });
     });
 });

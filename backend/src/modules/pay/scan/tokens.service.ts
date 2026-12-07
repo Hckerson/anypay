@@ -1,16 +1,30 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { InvoiceRepo } from '../../../common/repos/invoice.repo';
 import { PayError } from '../../../common/errors/pay.error';
 import { PayErrorCode } from '../../../common/enums/pay';
-import { PAYABLE_INTENT_STATUSES } from '../../../common/enums/checkout';
+import {
+    PAYABLE_INTENT_STATUSES,
+    SOL_DECIMALS,
+    USDC_PRICE_USD_SCALED,
+} from '../../../common/enums/checkout';
 import { MARKET_DATA_SOURCE } from '../../../common/enums/market';
 import { toPublicKey, usdPrice } from '../checkout/quote-inputs';
-import { CoinGeckoMarketService } from '../market/market.service';
+import {
+    MARKET_DATA_SERVICE,
+    type MarketDataService,
+} from '../market/market.port';
 import { TokenSafetyService } from '../market/token-safety.service';
 import { MainnetConnection } from '../settlement/mainnet-connection';
-import { DevnetConnection } from '../settlement/devnet-connection';
 import { Network } from '../../../../generated/prisma/enums';
-import { unpackMint } from '@solana/spl-token';
+import {
+    NATIVE_MINT,
+    TOKEN_2022_PROGRAM_ID,
+    TOKEN_PROGRAM_ID,
+    unpackMint,
+} from '@solana/spl-token';
+import type { PublicKey } from '@solana/web3.js';
+import { USDC_DECIMALS } from '../../../common/enums/money';
+import { USDC_MINT } from '../../../common/enums/solana';
 import { TokenCostService } from './token-cost.service';
 import { toReasonDtos } from './token-option';
 import {
@@ -19,16 +33,17 @@ import {
     TokenSafetyResponseDto,
 } from './dto';
 
+const TOKEN_PROGRAMS = [TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID];
+
 /** Per-token detail fetched on expand (IC-09) for tokens beyond the scan's top 8. */
 @Injectable()
 export class TokensService {
     constructor(
         private readonly invoiceRepo: InvoiceRepo,
-        private readonly market: CoinGeckoMarketService,
+        @Inject(MARKET_DATA_SERVICE) private readonly market: MarketDataService,
         private readonly safety: TokenSafetyService,
         private readonly costs: TokenCostService,
         private readonly mainnet: MainnetConnection,
-        private readonly devnet: DevnetConnection,
     ) {}
 
     async safetyOf(mintInput: string): Promise<TokenSafetyResponseDto> {
@@ -69,10 +84,13 @@ export class TokensService {
         ) {
             throw new PayError(PayErrorCode.INVOICE_NOT_PAYABLE);
         }
-        const [priceUsdScaled, decimals] = await Promise.all([
-            usdPrice(this.market, mint.toBase58()),
-            this.decimals(mint, intent.network),
-        ]);
+        const [priceUsdScaled, decimals] =
+            intent.network === Network.DEVNET
+                ? await this.devnetAsset(mint)
+                : await Promise.all([
+                      usdPrice(this.market, mint.toBase58()),
+                      this.mainnetDecimals(mint),
+                  ]);
         const cost = await this.costs.cost({
             network: intent.network,
             mint: mint.toBase58(),
@@ -89,16 +107,31 @@ export class TokensService {
         };
     }
 
-    /** The mint's on-chain decimals (Token or Token-2022) on the invoice's network. */
-    private decimals(
-        mint: ReturnType<typeof toPublicKey>,
-        network: Network,
-    ): Promise<number> {
-        const rpc = network === Network.MAINNET ? this.mainnet : this.devnet;
-        return rpc.run(async (c) => {
+    /** Devnet settles only native SOL (at the real mainnet price, BR-8) and devnet USDC (at par). */
+    private async devnetAsset(mint: PublicKey): Promise<[bigint, number]> {
+        if (mint.toBase58() === USDC_MINT[Network.DEVNET]) {
+            return [USDC_PRICE_USD_SCALED, USDC_DECIMALS];
+        }
+        if (!mint.equals(NATIVE_MINT))
+            throw new PayError(PayErrorCode.VALIDATION);
+        return [
+            await usdPrice(this.market, NATIVE_MINT.toBase58()),
+            SOL_DECIMALS,
+        ];
+    }
+
+    /** The mint's on-chain decimals; only an account owned by Token or Token-2022 is a mint. */
+    private mainnetDecimals(mint: PublicKey): Promise<number> {
+        return this.mainnet.run(async (c) => {
             const account = await c.getAccountInfo(mint);
+            if (
+                !account ||
+                !TOKEN_PROGRAMS.some((p) => p.equals(account.owner))
+            ) {
+                throw new PayError(PayErrorCode.VALIDATION);
+            }
             try {
-                return unpackMint(mint, account, account?.owner).decimals;
+                return unpackMint(mint, account, account.owner).decimals;
             } catch (cause) {
                 throw new PayError(PayErrorCode.VALIDATION, { cause });
             }

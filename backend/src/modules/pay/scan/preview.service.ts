@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import {
     ExcludedReason,
     MARKET_DATA_SOURCE,
@@ -6,7 +6,10 @@ import {
 } from '../../../common/enums/market';
 import { byValueDesc } from '../../../lib/ranking';
 import { toPublicKey } from '../checkout/quote-inputs';
-import { CoinGeckoMarketService } from '../market/market.service';
+import {
+    MARKET_DATA_SERVICE,
+    type MarketDataService,
+} from '../market/market.port';
 import { TokenSafetyService } from '../market/token-safety.service';
 import {
     isPriced,
@@ -23,7 +26,7 @@ import { PreviewRequestDto, PreviewResponseDto } from './dto';
 @Injectable()
 export class PreviewService {
     constructor(
-        private readonly market: CoinGeckoMarketService,
+        @Inject(MARKET_DATA_SERVICE) private readonly market: MarketDataService,
         private readonly safety: TokenSafetyService,
     ) {}
 
