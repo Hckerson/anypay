@@ -3,7 +3,11 @@ import { NATIVE_MINT } from '@solana/spl-token';
 import { Keypair } from '@solana/web3.js';
 import { IntentStatus, Network } from '../../../../generated/prisma/enums';
 import { USDC_MINT } from '../../../common/enums/solana';
-import { PayErrorCode } from '../../../common/enums/pay';
+import { PAY_ERROR_MESSAGES, PayErrorCode } from '../../../common/enums/pay';
+import {
+    ACTION_LIVE_DISABLED_MESSAGE,
+    ACTION_SENT_MESSAGE,
+} from '../../../common/enums/actions';
 import type { InvoiceSummary } from './invoice-summary';
 import type { WalletRequestService } from './wallet-request.service';
 import { ActionsService } from './actions.service';
@@ -24,7 +28,7 @@ const intent = (o: Partial<InvoiceSummary> = {}): InvoiceSummary => ({
     ...o,
 });
 
-const setup = (summary = intent()) => {
+const setup = (summary = intent(), live = true) => {
     const requests = {
         summary: jest.fn().mockResolvedValue(summary),
         build: jest
@@ -32,7 +36,8 @@ const setup = (summary = intent()) => {
             .mockResolvedValue({ transaction: 'BASE64TX', intent: summary }),
     };
     const config = {
-        getOrThrow: () => 'https://api.anypay.test/',
+        getOrThrow: (key: string) =>
+            key === 'LIVE_ENABLED' ? live : 'https://api.anypay.test/',
     } as unknown as ConfigService;
     return {
         requests,
@@ -87,7 +92,22 @@ describe('ActionsService', () => {
         const { service } = setup(intent({ status: IntentStatus.PAID }));
         const { body } = await service.metadata(ID);
         expect(body.disabled).toBe(true);
-        expect(body.error?.message).toBeDefined();
+        expect(body.error?.message).toBe(
+            PAY_ERROR_MESSAGES[PayErrorCode.INVOICE_NOT_PAYABLE],
+        );
+    });
+
+    it('disables a mainnet Blink honestly while live payments are off', async () => {
+        const { service } = setup(intent({ network: Network.MAINNET }), false);
+        const { body } = await service.metadata(ID);
+        expect(body.disabled).toBe(true);
+        expect(body.error?.message).toBe(ACTION_LIVE_DISABLED_MESSAGE);
+    });
+
+    it('keeps a devnet Blink open while live payments are off', async () => {
+        const { service } = setup(intent(), false);
+        const { body } = await service.metadata(ID);
+        expect(body.disabled).toBeUndefined();
     });
 
     it('builds the transaction through the shared quote path', async () => {
@@ -95,9 +115,10 @@ describe('ActionsService', () => {
         const account = Keypair.generate().publicKey.toBase58();
         const { body } = await service.transaction(ID, account, undefined);
         expect(requests.build).toHaveBeenCalledWith(ID, account, undefined);
-        expect(body).toMatchObject({
+        expect(body).toEqual({
             type: 'transaction',
             transaction: 'BASE64TX',
+            message: ACTION_SENT_MESSAGE,
         });
     });
 

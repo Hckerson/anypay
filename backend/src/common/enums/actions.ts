@@ -68,3 +68,23 @@ export const ACTION_PAY_LABEL = 'Pay';
 export const ACTION_OTHER_TOKEN_LABEL = 'Pay with another token';
 
 export const ACTION_MINT_PARAM_LABEL = 'Token mint address';
+
+/** Response header carrying the Actions spec version, set on every action response, errors too. */
+export const ACTION_VERSION_HEADER = 'X-Action-Version';
+
+/** Per-IP POSTs a minute to a Blink or Solana Pay route: each one can quote and book a row. */
+export const ACTION_POST_THROTTLE_LIMIT = 10;
+
+/** Signature-less PENDING payments an invoice may hold inside the verify window; more is refused. */
+export const WALLET_REQUEST_MAX_OPEN = 5;
+
+/** Cache key prefix of a wallet request's quote, reused while unexpired for the same buyer and token. */
+export const WALLET_QUOTE_CACHE_PREFIX = 'wallet-quote:';
+
+/** Shown after the wallet signs: the payment is sent, not yet confirmed. */
+export const ACTION_SENT_MESSAGE =
+    'Payment sent. The receipt appears once the network confirms it.';
+
+/** A mainnet invoice while live payments are off. */
+export const ACTION_LIVE_DISABLED_MESSAGE =
+    'Payments for this invoice are not open yet. Try again later.';

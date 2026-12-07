@@ -1,34 +1,33 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { NATIVE_MINT } from '@solana/spl-token';
 import type {
     ActionGetResponse,
     ActionPostResponse,
     ActionsJson,
-    LinkedAction,
 } from '@solana/actions';
 import { Network } from '../../../../generated/prisma/enums';
-import { USDC_MINT } from '../../../common/enums/solana';
 import { CHECKOUT_PATH_PREFIX } from '../../../common/enums/pay';
 import {
     ACTION_ICON_PATH,
-    ACTION_MINT_PARAM_LABEL,
-    ACTION_OTHER_TOKEN_LABEL,
     ACTION_PAY_LABEL,
     ACTION_PAY_PATH,
+    ACTION_SENT_MESSAGE,
     ACTION_TITLE,
     BLINK_ACTION_PROTOCOL,
     DIAL_TO_CLUSTER,
     DIAL_TO_URL,
-    MINT_QUERY_PARAM,
     SOLANA_PAY_LABEL,
     SOLANA_PAY_PATH,
     SOLANA_PAY_PROTOCOL,
 } from '../../../common/enums/actions';
 import { API_PREFIX } from '../../../openapi';
 import { toPublicKey } from '../checkout/quote-inputs';
-import { PAY_ERROR_MESSAGES, PayErrorCode } from '../../../common/enums/pay';
-import { amountText, describeInvoice, isPayable } from './invoice-summary';
+import {
+    amountText,
+    describeInvoice,
+    unpayableReason,
+} from './invoice-summary';
+import { blinkActions } from './blink-actions';
 import { WalletRequestService } from './wallet-request.service';
 import { ShareLinksResponseDto } from './dto';
 
@@ -43,18 +42,6 @@ export interface ActionResult<T> {
     network: Network;
 }
 
-/** Fixed buttons per network: devnet settles only SOL or devnet USDC (BR-5). */
-const BUTTONS: Record<Network, { symbol: string; mint: string }[]> = {
-    [Network.DEVNET]: [
-        { symbol: 'SOL', mint: NATIVE_MINT.toBase58() },
-        { symbol: 'USDC', mint: USDC_MINT[Network.DEVNET] },
-    ],
-    [Network.MAINNET]: [
-        { symbol: 'USDC', mint: USDC_MINT[Network.MAINNET] },
-        { symbol: 'SOL', mint: NATIVE_MINT.toBase58() },
-    ],
-};
-
 /** Solana Actions (Blinks) and Solana Pay transaction requests for an invoice. */
 @Injectable()
 export class ActionsService {
@@ -65,29 +52,11 @@ export class ActionsService {
 
     async metadata(intentId: string): Promise<ActionResult<ActionGetResponse>> {
         const intent = await this.requests.summary(intentId);
-        const href = (mint: string) =>
-            `/${API_PREFIX}/${ACTION_PAY_PATH}/${intent.id}?${MINT_QUERY_PARAM}=${mint}`;
-        const actions: LinkedAction[] = BUTTONS[intent.network].map((b) => ({
-            type: 'transaction',
-            label: `${ACTION_PAY_LABEL} with ${b.symbol}`,
-            href: href(b.mint),
-        }));
-        // Mainnet swaps any token to USDC, so the long tail gets its own input.
-        if (intent.network === Network.MAINNET) {
-            actions.push({
-                type: 'transaction',
-                label: ACTION_OTHER_TOKEN_LABEL,
-                href: href(`{${MINT_QUERY_PARAM}}`),
-                parameters: [
-                    {
-                        name: MINT_QUERY_PARAM,
-                        label: ACTION_MINT_PARAM_LABEL,
-                        required: true,
-                    },
-                ],
-            });
-        }
-        const payable = isPayable(intent);
+        const actions = blinkActions(intent.id, intent.network);
+        const reason = unpayableReason(
+            intent,
+            this.config.getOrThrow<boolean>('LIVE_ENABLED'),
+        );
         return {
             network: intent.network,
             body: {
@@ -97,17 +66,9 @@ export class ActionsService {
                 description: describeInvoice(intent),
                 label: ACTION_PAY_LABEL,
                 links: { actions },
-                ...(payable
-                    ? {}
-                    : {
-                          disabled: true,
-                          error: {
-                              message:
-                                  PAY_ERROR_MESSAGES[
-                                      PayErrorCode.INVOICE_NOT_PAYABLE
-                                  ],
-                          },
-                      }),
+                ...(reason
+                    ? { disabled: true, error: { message: reason } }
+                    : {}),
             },
         };
     }
@@ -128,7 +89,7 @@ export class ActionsService {
             body: {
                 type: 'transaction',
                 transaction,
-                message: `${amountText(intent)} paid to ${ACTION_TITLE}. The receipt appears once the network confirms it.`,
+                message: ACTION_SENT_MESSAGE,
             },
         };
     }

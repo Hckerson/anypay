@@ -16,44 +16,34 @@ import {
     ApiParam,
     ApiTags,
 } from '@nestjs/swagger';
-import {
-    type ActionGetResponse,
-    type ActionsJson,
-    createActionHeaders,
-} from '@solana/actions';
+import { type ActionGetResponse, type ActionsJson } from '@solana/actions';
+import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { RawResponse } from '../../../common/decorators/raw-response.decorator';
+import { ApiErrors } from '../../../common/decorators/api-errors.decorator';
 import { uuidPipe } from '../../../common/pipes/uuid.pipe';
 import {
-    ACTION_CHAIN,
     ACTION_ICON_CACHE_CONTROL,
     ACTION_ICON_PATH,
     ACTION_ICON_SVG,
     ACTION_PAY_PATH,
-    ACTION_VERSION,
     ACTIONS_JSON_PATH,
     SOLANA_PAY_PATH,
     SVG_CONTENT_TYPE,
 } from '../../../common/enums/actions';
 import { ActionMintQueryDto, ActionPostDto } from './dto';
+import { type ActionTransaction, ActionsService } from './actions.service';
 import {
-    type ActionResult,
-    type ActionTransaction,
-    ActionsService,
-} from './actions.service';
+    POST_THROTTLE,
+    QUOTE_ERRORS,
+    READ_ERRORS,
+    send,
+} from './action-routes';
 
-/** Sets the Actions spec version and chain headers, then hands back the body. */
-const send = <T>(res: Response, { body, network }: ActionResult<T>): T => {
-    res.set(
-        createActionHeaders({
-            chainId: ACTION_CHAIN[network],
-            actionVersion: ACTION_VERSION,
-        }),
-    );
-    return body;
-};
-
-/** Raw (unenveloped) Solana Actions and Solana Pay endpoints, open to any origin. */
+/**
+ * Raw (unenveloped) Solana Actions and Solana Pay endpoints, open to any origin: their
+ * shapes are fixed by those external specs, so they never take the API envelope.
+ */
 @ApiTags('actions')
 @RawResponse()
 @Controller()
@@ -82,6 +72,7 @@ export class ActionsController {
         summary: 'Blink metadata for an invoice (Solana Action GET)',
     })
     @ApiOkResponse({ description: 'Solana Actions ActionGetResponse' })
+    @ApiErrors(...READ_ERRORS)
     async metadata(
         @Param('id', uuidPipe) id: string,
         @Res({ passthrough: true }) res: Response,
@@ -91,12 +82,14 @@ export class ActionsController {
 
     @Post(`${ACTION_PAY_PATH}/:id`)
     @HttpCode(HttpStatus.OK)
+    @Throttle(POST_THROTTLE)
     @ApiParam({ name: 'id', format: 'uuid' })
     @ApiOperation({
         summary:
             'Unsigned payment transaction for a Blink (Solana Action POST)',
     })
     @ApiOkResponse({ description: 'Solana Actions ActionPostResponse' })
+    @ApiErrors(...QUOTE_ERRORS)
     async pay(
         @Param('id', uuidPipe) id: string,
         @Query() query: ActionMintQueryDto,
@@ -113,6 +106,7 @@ export class ActionsController {
     @ApiParam({ name: 'id', format: 'uuid' })
     @ApiOperation({ summary: 'Solana Pay transaction request: label and icon' })
     @ApiOkResponse({ description: '{ label, icon }' })
+    @ApiErrors(...READ_ERRORS)
     solanaPayLabel(
         @Param('id', uuidPipe) id: string,
     ): Promise<{ label: string; icon: string }> {
@@ -121,11 +115,13 @@ export class ActionsController {
 
     @Post(`${SOLANA_PAY_PATH}/:id`)
     @HttpCode(HttpStatus.OK)
+    @Throttle(POST_THROTTLE)
     @ApiParam({ name: 'id', format: 'uuid' })
     @ApiOperation({
         summary: 'Solana Pay transaction request: the unsigned transaction',
     })
     @ApiOkResponse({ description: '{ transaction, message }' })
+    @ApiErrors(...QUOTE_ERRORS)
     async solanaPay(
         @Param('id', uuidPipe) id: string,
         @Query() query: ActionMintQueryDto,
