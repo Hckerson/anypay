@@ -1,7 +1,12 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { NestFactory } from '@nestjs/core';
 import { SwaggerModule } from '@nestjs/swagger';
-import { API_PREFIX, documentOptions, swaggerConfig } from './openapi';
+import {
+    API_PREFIX,
+    GLOBAL_PREFIX_OPTIONS,
+    documentOptions,
+    swaggerConfig,
+} from './openapi';
 
 const OUTPUT_PATH = 'openapi.json';
 const CHECK_MODE = process.argv.includes('--check');
@@ -32,7 +37,7 @@ async function emit() {
         abortOnError: false,
     });
 
-    app.setGlobalPrefix(API_PREFIX);
+    app.setGlobalPrefix(API_PREFIX, GLOBAL_PREFIX_OPTIONS);
 
     const document = SwaggerModule.createDocument(
         app,

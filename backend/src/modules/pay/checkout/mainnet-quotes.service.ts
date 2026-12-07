@@ -14,6 +14,7 @@ import {
 import { Network, SafetyLevel } from '../../../../generated/prisma/enums';
 import { premiumBps } from '../../../lib/money';
 import { MARKET_SERVICE, type MarketService } from '../market/market.port';
+import { TokenSafetyService } from '../market/token-safety.service';
 import { MainnetConnection } from '../settlement/mainnet-connection';
 import { MainnetSwapBuilder } from '../settlement/mainnet-swap.builder';
 import { MainnetFundingService } from './mainnet-funding.service';
@@ -36,6 +37,7 @@ export class MainnetQuotesService {
         @Inject(MARKET_SERVICE) private readonly market: MarketService,
         private readonly mainnet: MainnetConnection,
         private readonly config: ConfigService,
+        private readonly safety: TokenSafetyService,
     ) {}
 
     async create(
@@ -105,7 +107,7 @@ export class MainnetQuotesService {
 
     /** Live CoinGecko price plus the mint's on-chain decimals (Token or Token-2022). */
     private async price(mint: PublicKey): Promise<MainnetPricing> {
-        const [priceUsdScaled, decimals] = await Promise.all([
+        const [priceUsdScaled, decimals, safety] = await Promise.all([
             usdPrice(this.market, mint.toBase58()),
             this.mainnet.run(async (c) => {
                 const account = await c.getAccountInfo(mint);
@@ -115,12 +117,8 @@ export class MainnetQuotesService {
                     throw new PayError(PayErrorCode.VALIDATION, { cause });
                 }
             }),
+            this.safety.assess(mint.toBase58()),
         ]);
-        return {
-            decimals,
-            priceUsdScaled,
-            // UNKNOWN until cage4d's token-info safety (market tokenInfo + lib/safety) lands.
-            safety: SafetyLevel.UNKNOWN,
-        };
+        return { decimals, priceUsdScaled, safety: safety.level };
     }
 }

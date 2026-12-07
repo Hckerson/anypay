@@ -14,21 +14,23 @@ Every price, value and safety signal in AnyPay comes from the CoinGecko API (`ht
 
 | Endpoint | What it powers in AnyPay |
 |---|---|
-| `GET /onchain/wallets/{address}/balances?networks=solana` | The buyer's wallet scan and the read-only **mainnet wallet preview**: every SPL token with balance, USD value, 24h change and pool liquidity in one call |
-| `GET /onchain/networks/solana/tokens/{address}/info` | The **safety badge**: GT Score, mint and freeze authority, honeypot status, top-10 holders' share |
-| `GET /onchain/simple/networks/solana/token_price/{addresses}` | Re-pricing the chosen token when the 60-second quote is locked |
-| `GET /simple/price?ids=usd-coin,solana&vs_currencies=usd,ngn,eur,gbp` | Converting the merchant's fiat price into USDC |
+| `GET /onchain/wallets/{address}/balances?networks=solana` | The buyer's wallet scan (`POST /api/pay/[id]/scan`) and the read-only **mainnet wallet preview** (`POST /api/preview/scan`): every SPL token with balance, USD value, 24h change and pool liquidity in one call |
+| `GET /onchain/networks/solana/tokens/{address}/info` | The **safety badge** (`GET /api/tokens/[mint]/safety`): GT Score, mint and freeze authority, honeypot status, top-10 holders' share |
+| `GET /onchain/simple/networks/solana/token_price/{addresses}` | Re-pricing the chosen token when the 60-second quote is locked, and pricing devnet SOL at the real mainnet rate (with 24h change and liquidity for the badge) |
+| `GET /simple/price?ids=usd-coin&vs_currencies=ngn,usd,eur,gbp` | Converting the merchant's fiat price into USDC (`GET /api/fx`, invoice creation) |
+
+Safety rules, stated in the UI next to each badge: **Risky** if the mint or freeze authority is still on, it may be a honeypot, the top 10 holders own over 50%, or the GT Score is under 40; **May cost more** if pool liquidity is under $10k or the price moved over 10% in 24 hours. Tokens are ranked by whether they cover the bill, then safety, then their **routed cost** (a Jupiter exact-output quote priced at the CoinGecko spot rate), so a token that is cheap to hold but costly to sell ranks lower. Code: `backend/src/modules/pay/market/` (the only code that calls CoinGecko), `backend/src/lib/safety.ts`, `backend/src/lib/ranking.ts`.
 
 On-chain data is attributed on every screen where it appears ("On-chain data provided by GeckoTerminal" / "Powered by CoinGecko API", linked to coingecko.com), following CoinGecko's [attribution guide](https://brand.coingecko.com/resources/attribution-guide).
 
 ## How Solana Is Used
 
 - **Wallets:** Phantom and Solflare through the Solana wallet adapter (Wallet Standard).
-- **Solana Pay:** every invoice gets a unique `reference` key and a scannable QR.
+- **Solana Pay:** each invoice's QR is a Solana Pay **transaction request** (`/api/solana-pay/[id]`): the wallet fetches the same quoted transaction as the web checkout, and every payment carries its own `reference` key.
 - **Settlement (mainnet):** the chosen token is swapped to USDC into the merchant's account in one transaction, built from Jupiter Swap API V2 instructions, with the `reference` attached.
 - **Settlement (devnet, judge mode):** a direct SOL or USDC transfer, priced with live mainnet CoinGecko data.
 - **Verification:** the backend finds the transaction by its `reference` and checks the merchant's USDC balance change on-chain before issuing a receipt. It never trusts the browser.
-- **Blinks:** each invoice is also a Solana Action (`/api/actions/pay/[id]`), payable from a link on [dial.to](https://dial.to).
+- **Blinks:** each invoice is also a Solana Action (`/api/actions/pay/[id]`, rules at `/actions.json`), payable from a link on [dial.to](https://dial.to). `GET /api/pay/[id]/links` returns the Blink and QR links. Blink and QR payments go through the same quote engine and the same server-side verifier as the web checkout.
 
 ## Try It (Judges)
 
@@ -62,6 +64,7 @@ docker compose -f backend/compose.yaml up -d
 # 2. Environment variables (never commit real keys)
 cp backend/.env.example backend/.env
 #    backend/.env needs: COINGECKO_API_KEY, SOLANA_DEVNET_RPC_URL, SOLANA_MAINNET_RPC_URL, JUPITER_API_KEY
+#    and PUBLIC_API_URL (the backend's public origin, used in Blink and Solana Pay QR links)
 pnpm --filter anypay-backend keys:generate   # prints the JWT key pair for backend/.env
 #    frontend/.env.local needs two lines:
 #      NEXT_PUBLIC_API_URL=http://localhost:5000
