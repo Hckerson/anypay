@@ -1,8 +1,9 @@
 import { Controller, Get, Param } from '@nestjs/common';
-import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { ApiEnvelope } from '../../../common/decorators/api-envelope.decorator';
 import { uuidPipe } from '../../../common/pipes/uuid.pipe';
-import { PAY_ERROR_MESSAGES, PayErrorCode } from '../../../common/enums/pay';
+import { ApiErrors } from '../../../common/decorators/api-errors.decorator';
+import { PayErrorCode } from '../../../common/enums/pay';
 import { ReceiptResponseDto } from './dto';
 import { ReceiptsService } from './receipts.service';
 
@@ -18,10 +19,7 @@ export class ReceiptsController {
     })
     @ApiParam({ name: 'id', format: 'uuid', description: 'The intent id' })
     @ApiEnvelope(ReceiptResponseDto)
-    @ApiResponse({
-        status: 404,
-        description: PAY_ERROR_MESSAGES[PayErrorCode.NOT_FOUND],
-    })
+    @ApiErrors(PayErrorCode.NOT_FOUND)
     findOne(@Param('id', uuidPipe) id: string) {
         return this.receiptsService.findOne(id);
     }

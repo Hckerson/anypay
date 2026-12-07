@@ -1,6 +1,5 @@
 import { DocumentBuilder, SwaggerDocumentOptions } from '@nestjs/swagger';
 import { ApiErrorDto } from './common/dto';
-
 import { ACTIONS_JSON_PATH } from './common/enums/actions';
 
 export const API_PREFIX = 'api';

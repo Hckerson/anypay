@@ -7,19 +7,13 @@ import {
     Param,
     Post,
 } from '@nestjs/common';
-import {
-    ApiHeader,
-    ApiOperation,
-    ApiParam,
-    ApiResponse,
-    ApiTags,
-} from '@nestjs/swagger';
+import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { ApiEnvelope } from '../../../common/decorators/api-envelope.decorator';
+import { ApiErrors } from '../../../common/decorators/api-errors.decorator';
 import { IdempotencyKey } from '../../../common/decorators/idempotency-key.decorator';
 import { uuidPipe } from '../../../common/pipes/uuid.pipe';
 import {
     IDEMPOTENCY_KEY_HEADER,
-    PAY_ERROR_MESSAGES,
     PayErrorCode,
 } from '../../../common/enums/pay';
 import { CreateInvoiceDto, InvoiceResponseDto } from './dto';
@@ -42,14 +36,11 @@ export class InvoicesController {
         schema: { type: 'string', format: 'uuid' },
     })
     @ApiEnvelope(InvoiceResponseDto)
-    @ApiResponse({
-        status: 422,
-        description: PAY_ERROR_MESSAGES[PayErrorCode.VALIDATION],
-    })
-    @ApiResponse({
-        status: 503,
-        description: PAY_ERROR_MESSAGES[PayErrorCode.PRICE_UNAVAILABLE],
-    })
+    @ApiErrors(
+        PayErrorCode.VALIDATION,
+        PayErrorCode.PRICE_UNAVAILABLE,
+        PayErrorCode.RATE_LIMITED,
+    )
     create(
         @IdempotencyKey() idempotencyKey: string,
         @Body() dto: CreateInvoiceDto,
@@ -61,10 +52,7 @@ export class InvoicesController {
     @ApiOperation({ summary: 'Public invoice projection for checkout' })
     @ApiParam({ name: 'id', format: 'uuid' })
     @ApiEnvelope(InvoiceResponseDto)
-    @ApiResponse({
-        status: 404,
-        description: PAY_ERROR_MESSAGES[PayErrorCode.NOT_FOUND],
-    })
+    @ApiErrors(PayErrorCode.NOT_FOUND)
     findPublic(@Param('id', uuidPipe) id: string) {
         return this.invoicesService.findPublic(id);
     }
