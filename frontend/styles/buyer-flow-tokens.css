@@ -1,0 +1,24 @@
+.buyer-flow {
+  --font-manrope: system-ui;
+  --bg: #090a09;
+  --bg-raised: #0f100f;
+  --surface: #131513;
+  --surface-2: #181a18;
+  --surface-3: #202320;
+  --border: #292c29;
+  --border-strong: #3a3e3a;
+  --text: #f5f6f2;
+  --text-soft: #c1c5bd;
+  --muted: #858b82;
+  --lime: #c9ff5b;
+  --lime-soft: #dfff9e;
+  --green: #55d68b;
+  --amber: #f1bd61;
+  --red: #f27c76;
+  --blue: #83b7ff;
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 18px;
+  --shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+  --content: 1180px;
+}
