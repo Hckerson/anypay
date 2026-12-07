@@ -4,12 +4,10 @@ import { PayError } from '../../../common/errors/pay.error';
 import { PayErrorCode } from '../../../common/enums/pay';
 import { FX_RATE_SCALE } from '../../../common/enums/money';
 import {
-    AUTHORITY_RENOUNCED,
     COINGECKO_NATIVE_TOKEN_TYPE,
     FIAT_VS_CURRENCY,
-    HONEYPOT_UNKNOWN,
     USDC_COIN_ID,
-} from '../../../common/enums/market';
+} from '../../../common/enums/coingecko';
 import { decimalToScaled } from '../../../lib/money';
 import {
     percentToBps,
@@ -19,32 +17,10 @@ import {
 } from '../../../lib/valuation';
 import type {
     SimplePrice,
-    TokenInfoBody,
     TokenPriceBody,
     WalletBalanceRow,
 } from './coingecko.schema';
-import type { TokenInfo, TokenMarket, WalletHolding } from './market.port';
-
-/** JSON-safe cache form of a TokenMarket (bigints as decimal strings). */
-export type CachedMarket = {
-    p: string;
-    c: number | null;
-    r: string | null;
-} | null;
-
-export const toCachedMarket = (m: TokenMarket | null): CachedMarket =>
-    m && {
-        p: m.priceUsdScaled.toString(),
-        c: m.change24hBps,
-        r: m.reserveUsdMicro?.toString() ?? null,
-    };
-
-export const fromCachedMarket = (c: CachedMarket): TokenMarket | null =>
-    c && {
-        priceUsdScaled: BigInt(c.p),
-        change24hBps: c.c,
-        reserveUsdMicro: c.r === null ? null : BigInt(c.r),
-    };
+import type { TokenMarket, WalletHolding } from './market.port';
 
 /** A zero or missing price is no price (BR-6), never a free token. */
 const toMarket = (
@@ -114,35 +90,10 @@ export const holdingValue = (h: WalletHolding): bigint =>
         ? valueUsdMicro(h.balanceBaseUnits, h.market.priceUsdScaled, h.decimals)
         : 0n;
 
-const authority = (value: string | null | undefined): boolean | null =>
-    value == null
-        ? null
-        : !AUTHORITY_RENOUNCED.includes(value.trim().toLowerCase());
-
-const honeypot = (
-    value: boolean | string | null | undefined,
-): boolean | null => {
-    if (typeof value === 'boolean') return value;
-    if (value == null || value === HONEYPOT_UNKNOWN) return null;
-    return value.toLowerCase() === 'true' || value.toLowerCase() === 'yes';
-};
-
-export const toTokenInfo = (body: TokenInfoBody): TokenInfo => {
-    const a = body.data.attributes;
-    const score = a.gt_score == null ? NaN : Number(a.gt_score);
-    return {
-        mint: a.address,
-        symbol: a.symbol ?? null,
-        name: a.name ?? null,
-        imageUrl: a.image_url ?? null,
-        gtScore: Number.isFinite(score) ? score : null,
-        mintAuthority: authority(a.mint_authority),
-        freezeAuthority: authority(a.freeze_authority),
-        honeypot: honeypot(a.is_honeypot),
-        top10Bps: percentToBps(
-            a.holders?.distribution_percentage?.top_10 ?? null,
-        ),
-    };
+/** Largest USD value first. */
+export const byHoldingValueDesc = (a: WalletHolding, b: WalletHolding) => {
+    const d = holdingValue(b) - holdingValue(a);
+    return d === 0n ? 0 : d > 0n ? 1 : -1;
 };
 
 /** Native SOL and a wrapped-SOL account share a mint: one holding, balances summed. */

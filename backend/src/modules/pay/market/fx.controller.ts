@@ -1,11 +1,9 @@
 import { Controller, Get } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiEnvelope } from '../../../common/decorators/api-envelope.decorator';
-import {
-    PAY_ERROR_MESSAGES,
-    PAY_ERROR_STATUS,
-    PayErrorCode,
-} from '../../../common/enums/pay';
+import { ApiErrors } from '../../../common/decorators/api-errors.decorator';
+import { PayErrorCode } from '../../../common/enums/pay';
+import { FX_UNAVAILABLE_DESCRIPTION } from '../../../common/enums/market';
 import { FxResponseDto } from './dto';
 import { FxService } from './fx.service';
 
@@ -20,10 +18,13 @@ export class FxController {
             'Live fiat per USDC (CoinGecko) and invoice limits per currency',
     })
     @ApiEnvelope(FxResponseDto)
-    @ApiResponse({
-        status: PAY_ERROR_STATUS[PayErrorCode.PRICE_UNAVAILABLE],
-        description: PAY_ERROR_MESSAGES[PayErrorCode.PRICE_UNAVAILABLE],
-    })
+    @ApiErrors(
+        {
+            code: PayErrorCode.PRICE_UNAVAILABLE,
+            description: FX_UNAVAILABLE_DESCRIPTION,
+        },
+        PayErrorCode.RATE_LIMITED,
+    )
     table() {
         return this.fxService.table();
     }

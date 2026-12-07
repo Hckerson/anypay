@@ -4,6 +4,8 @@ import type { SafetyInfo } from '../../../lib/safety';
 
 export const MARKET_SERVICE = Symbol('MARKET_SERVICE');
 
+export const MARKET_DATA_SERVICE = Symbol('MARKET_DATA_SERVICE');
+
 /** Live market data for one mint. All money is integer-scaled. */
 export interface TokenMarket {
     /** USD per whole token, scaled by 10^PRICE_USD_SCALE. */

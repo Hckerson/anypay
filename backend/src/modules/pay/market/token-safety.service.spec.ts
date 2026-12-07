@@ -1,6 +1,6 @@
 import { NATIVE_MINT } from '@solana/spl-token';
 import { SafetyLevel } from '../../../common/enums/market';
-import type { CoinGeckoMarketService } from './market.service';
+import type { MarketDataService } from './market.port';
 import { TokenSafetyService } from './token-safety.service';
 
 const BONK = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
@@ -27,7 +27,7 @@ const setup = (tokenInfo = jest.fn().mockResolvedValue(info)) => {
     const market = {
         tokenInfo,
         tokenMarkets,
-    } as unknown as CoinGeckoMarketService;
+    } as unknown as MarketDataService;
     return { tokenInfo, tokenMarkets, service: new TokenSafetyService(market) };
 };
 

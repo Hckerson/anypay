@@ -8,7 +8,7 @@ import { RATE_LIMIT_RESET_HEADER } from '../../../common/enums/external';
 import {
     COINGECKO_API_KEY_HEADER,
     COINGECKO_TIMEOUT_MS,
-} from '../../../common/enums/market';
+} from '../../../common/enums/coingecko';
 import { retryAfterSeconds } from '../../../lib/retry-after';
 
 type Params = Record<string, string>;

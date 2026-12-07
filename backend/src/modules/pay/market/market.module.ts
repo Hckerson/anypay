@@ -2,11 +2,11 @@ import { Module } from '@nestjs/common';
 import { CoinGeckoClient } from './coingecko.client';
 import { FxController } from './fx.controller';
 import { FxService } from './fx.service';
-import { MARKET_SERVICE } from './market.port';
+import { MARKET_DATA_SERVICE, MARKET_SERVICE } from './market.port';
 import { CoinGeckoMarketService } from './market.service';
 import { TokenSafetyService } from './token-safety.service';
 
-/** The only module that calls CoinGecko. Others inject MARKET_SERVICE or CoinGeckoMarketService. */
+/** The only module that calls CoinGecko. Others inject MARKET_SERVICE or MARKET_DATA_SERVICE. */
 @Module({
     controllers: [FxController],
     providers: [
@@ -15,7 +15,16 @@ import { TokenSafetyService } from './token-safety.service';
         FxService,
         TokenSafetyService,
         { provide: MARKET_SERVICE, useExisting: CoinGeckoMarketService },
+        {
+            provide: MARKET_DATA_SERVICE,
+            useExisting: CoinGeckoMarketService,
+        },
     ],
-    exports: [MARKET_SERVICE, CoinGeckoMarketService, TokenSafetyService],
+    exports: [
+        MARKET_SERVICE,
+        MARKET_DATA_SERVICE,
+        CoinGeckoMarketService,
+        TokenSafetyService,
+    ],
 })
 export class MarketModule {}

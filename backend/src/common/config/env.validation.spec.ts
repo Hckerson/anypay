@@ -50,6 +50,7 @@ describe('environment validation', () => {
             PORT: '8080',
             ADMIN_PORT: '9090',
             NODE_ENV: 'production',
+            COINGECKO_API_KEY: 'cg-key',
             REDIS_URL: 'redis://localhost:6379',
             THROTTLE_LIMIT: '250',
             OTEL_SERVICE_NAME: 'custom-api',
@@ -65,6 +66,20 @@ describe('environment validation', () => {
         expect(parsed.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT).toBe(
             'http://jaeger:4318/v1/traces',
         );
+    });
+
+    it('refuses to boot in production without the CoinGecko key', () => {
+        expect(() =>
+            validateEnv({ ...complete, NODE_ENV: 'production' }),
+        ).toThrow(/COINGECKO_API_KEY/);
+        expect(() =>
+            validateEnv({
+                ...complete,
+                NODE_ENV: 'production',
+                COINGECKO_API_KEY: '  ',
+            }),
+        ).toThrow(/COINGECKO_API_KEY/);
+        expect(validateEnv(complete).COINGECKO_API_KEY).toBeUndefined();
     });
 
     it('rejects a frontend URL that is not a URL', () => {

@@ -4,10 +4,14 @@ import {
     mergeByMint,
     toFxRates,
     toHolding,
-    toTokenInfo,
     toTokenMarkets,
 } from './market.mappers';
-import type { WalletBalanceRow } from './coingecko.schema';
+import {
+    type WalletBalanceRow,
+    simplePriceSchema,
+    tokenPriceSchema,
+    walletBalancesSchema,
+} from './coingecko.schema';
 
 const BONK = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
 const JUP = 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN';
@@ -95,33 +99,35 @@ describe('market mappers', () => {
         expect(merged[0].balanceBaseUnits).toBe(12n);
     });
 
-    it('reads safety signals, keeping unknowns as null', () => {
-        const info = toTokenInfo({
+    it('leaves a mint with a malformed price unpriced, and prices the rest', () => {
+        const body = tokenPriceSchema.parse({
             data: {
                 attributes: {
-                    address: BONK,
-                    name: 'Bonk',
-                    symbol: 'BONK',
-                    image_url: 'https://img.test/bonk.png',
-                    gt_score: '72.75',
-                    mint_authority: 'no',
-                    freeze_authority:
-                        '9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin',
-                    is_honeypot: 'unknown',
-                    holders: { distribution_percentage: { top_10: '32.9547' } },
+                    token_prices: { [BONK]: 'N/A', [JUP]: '0.5' },
+                    h24_price_change_percentage: { [BONK]: '', [JUP]: '-1.5' },
+                    total_reserve_in_usd: { [JUP]: 'NaN' },
                 },
             },
         });
-        expect(info).toEqual({
-            mint: BONK,
-            name: 'Bonk',
-            symbol: 'BONK',
-            imageUrl: 'https://img.test/bonk.png',
-            gtScore: 72.75,
-            mintAuthority: false,
-            freezeAuthority: true,
-            honeypot: null,
-            top10Bps: 3_295,
+        expect(toTokenMarkets(body, [BONK, JUP])).toEqual({
+            [BONK]: null,
+            [JUP]: {
+                priceUsdScaled: 500_000_000_000n,
+                change24hBps: -150,
+                reserveUsdMicro: null,
+            },
         });
+        const holding = walletBalancesSchema.parse({
+            data: { attributes: { balances: [row({ price_usd: '-1' })] } },
+        });
+        const [unpriced] = holding.data.attributes.balances;
+        expect(toHolding(unpriced).market).toBeNull();
+    });
+
+    it('refuses the whole FX table when one rate is malformed', () => {
+        const parsed = simplePriceSchema.safeParse({
+            'usd-coin': { ngn: 'N/A', usd: '1', eur: '0.9', gbp: '0.8' },
+        });
+        expect(parsed.success).toBe(false);
     });
 });

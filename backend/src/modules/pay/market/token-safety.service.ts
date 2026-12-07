@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { NATIVE_MINT } from '@solana/spl-token';
 import { USDC_MINT } from '../../../common/enums/solana';
 import {
@@ -6,8 +6,12 @@ import {
     assessSafety,
     settlementAssetSafety,
 } from '../../../lib/safety';
-import { CoinGeckoMarketService } from './market.service';
-import type { TokenInfo, TokenMarket } from './market.port';
+import {
+    MARKET_DATA_SERVICE,
+    type MarketDataService,
+    type TokenInfo,
+    type TokenMarket,
+} from './market.port';
 
 /** Settlement assets on either network: never risk-flagged (`SETTLEMENT_ASSET_SAFETY`). */
 const SETTLEMENT_MINTS = new Set<string>([
@@ -22,7 +26,9 @@ export interface TokenSafety extends SafetyAssessment {
 /** The safety badge for a mint: CoinGecko token info + live market signals through `lib/safety`. */
 @Injectable()
 export class TokenSafetyService {
-    constructor(private readonly market: CoinGeckoMarketService) {}
+    constructor(
+        @Inject(MARKET_DATA_SERVICE) private readonly market: MarketDataService,
+    ) {}
 
     isSettlementAsset(mint: string): boolean {
         return SETTLEMENT_MINTS.has(mint);

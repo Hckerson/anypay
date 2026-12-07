@@ -14,7 +14,7 @@ import {
 } from '../enums/pay';
 import { BPS_DENOMINATOR } from '../enums/money';
 import { DEFAULT_JUPITER_API_BASE_URL } from '../enums/external';
-import { DEFAULT_COINGECKO_API_BASE_URL } from '../enums/market';
+import { DEFAULT_COINGECKO_API_BASE_URL } from '../enums/coingecko';
 import { DEFAULT_PUBLIC_API_URL } from '../enums/actions';
 
 const blankAsAbsent = (value: unknown): unknown =>
@@ -105,7 +105,17 @@ const envSchema = z
     .refine((data) => data.ADMIN_PORT !== data.PORT, {
         path: ['ADMIN_PORT'],
         message: 'ADMIN_PORT must differ from PORT',
-    });
+    })
+    // Without the key every price and FX read is PRICE_UNAVAILABLE, so production refuses to boot.
+    .refine(
+        (data) =>
+            data.NODE_ENV !== NodeEnv.PRODUCTION ||
+            data.COINGECKO_API_KEY !== undefined,
+        {
+            path: ['COINGECKO_API_KEY'],
+            message: 'COINGECKO_API_KEY is required in production',
+        },
+    );
 
 export const validateEnv = (
     config: Record<string, unknown>,
