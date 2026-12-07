@@ -655,10 +655,34 @@
                         }
                     },
                     "422": {
-                        "description": "Some details are missing or invalid"
+                        "description": "VALIDATION: Some details are missing or invalid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "RATE_LIMITED: Too many requests. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
                     },
                     "503": {
-                        "description": "A price for this token is not available right now"
+                        "description": "PRICE_UNAVAILABLE: A price for this token is not available right now",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
                     }
                 },
                 "summary": "Create an invoice; a repeated Idempotency-Key returns the original",
@@ -708,7 +732,14 @@
                         }
                     },
                     "404": {
-                        "description": "Invoice not found"
+                        "description": "NOT_FOUND: Invoice not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
                     }
                 },
                 "summary": "Public invoice projection for checkout",
@@ -747,8 +778,25 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "RATE_LIMITED: Too many requests. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
                     "503": {
-                        "description": "A price for this token is not available right now"
+                        "description": "PRICE_UNAVAILABLE: Live exchange rates are not available right now. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
                     }
                 },
                 "summary": "Live fiat per USDC (CoinGecko) and invoice limits per currency",
@@ -831,14 +879,55 @@
                             }
                         }
                     },
+                    "404": {
+                        "description": "NOT_FOUND: Invoice not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
                     "409": {
-                        "description": "This invoice can no longer be paid"
+                        "description": "INVOICE_NOT_PAYABLE: This invoice can no longer be paid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
                     },
                     "422": {
-                        "description": "Your wallet does not hold enough of this token to cover the invoice"
+                        "description": "VALIDATION: Some details are missing or invalid; INSUFFICIENT_BALANCE: Your wallet does not hold enough of this token to cover the invoice; AMOUNT_TOO_SMALL: This amount is too small to send in SOL to a new wallet. Pay with USDC instead.; SIMULATION_FAILED: The network rejected this payment. Nothing was charged. Try again or pick another token.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "RATE_LIMITED: Too many requests. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
                     },
                     "503": {
-                        "description": "A price for this token is not available right now"
+                        "description": "PRICE_UNAVAILABLE: A price for this token is not available right now; ROUTE_UNAVAILABLE: No swap route is available for this token right now; RPC_UNAVAILABLE: The Solana network is not responding. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
                     }
                 },
                 "summary": "Quote the remaining amount and build the unsigned transaction",
@@ -897,11 +986,55 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "INVOICE_NOT_PAYABLE: This invoice can no longer be paid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
                     "410": {
-                        "description": "Your quote expired. Get a new quote to continue"
+                        "description": "QUOTE_EXPIRED: Your quote expired. Get a new quote to continue",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
                     },
                     "422": {
-                        "description": "Some details are missing or invalid"
+                        "description": "VALIDATION: Some details are missing or invalid; INSUFFICIENT_BALANCE: Your wallet does not hold enough of this token to cover the invoice; SIMULATION_FAILED: The network rejected this payment. Nothing was charged. Try again or pick another token.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "RATE_LIMITED: Too many requests. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "RPC_UNAVAILABLE: The Solana network is not responding. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
                     }
                 },
                 "summary": "Broadcast a signed quote transaction; resubmitting a quote returns its payment",
@@ -951,7 +1084,14 @@
                         }
                     },
                     "404": {
-                        "description": "Invoice not found"
+                        "description": "NOT_FOUND: Invoice not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
                     }
                 },
                 "summary": "Invoice status, remaining amount and payments",
@@ -1002,7 +1142,14 @@
                         }
                     },
                     "404": {
-                        "description": "Invoice not found"
+                        "description": "NOT_FOUND: Invoice not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
                     }
                 },
                 "summary": "Receipt for an intent; before PAID it carries the status only",
@@ -1062,16 +1209,54 @@
                         }
                     },
                     "404": {
-                        "description": "Invoice not found"
+                        "description": "NOT_FOUND: Invoice not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
                     },
                     "409": {
-                        "description": "This invoice can no longer be paid"
+                        "description": "INVOICE_NOT_PAYABLE: This invoice can no longer be paid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "VALIDATION: Some details are missing or invalid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
                     },
                     "429": {
-                        "description": "Too many requests. Try again shortly"
+                        "description": "RATE_LIMITED: Too many requests. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
                     },
                     "503": {
-                        "description": "A price for this token is not available right now"
+                        "description": "PRICE_UNAVAILABLE: A price for this token is not available right now; RPC_UNAVAILABLE: The Solana network is not responding. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
                     }
                 },
                 "summary": "Rank the buyer's tokens that can pay the invoice, with safety and routed cost",
@@ -1121,13 +1306,34 @@
                         }
                     },
                     "422": {
-                        "description": "Some details are missing or invalid"
+                        "description": "VALIDATION: Some details are missing or invalid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
                     },
                     "429": {
-                        "description": "Too many requests. Try again shortly"
+                        "description": "RATE_LIMITED: Too many requests. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
                     },
                     "503": {
-                        "description": "A price for this token is not available right now"
+                        "description": "PRICE_UNAVAILABLE: A price for this token is not available right now",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
                     }
                 },
                 "summary": "Read-only scan of any mainnet wallet, priced and badged by CoinGecko",
@@ -1177,7 +1383,24 @@
                         }
                     },
                     "422": {
-                        "description": "Some details are missing or invalid"
+                        "description": "VALIDATION: Some details are missing or invalid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "RATE_LIMITED: Too many requests. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
                     }
                 },
                 "summary": "Safety level and the plain-English reasons for one token",
@@ -1245,10 +1468,54 @@
                         }
                     },
                     "404": {
-                        "description": "Invoice not found"
+                        "description": "NOT_FOUND: Invoice not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "INVOICE_NOT_PAYABLE: This invoice can no longer be paid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "VALIDATION: Some details are missing or invalid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "RATE_LIMITED: Too many requests. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
                     },
                     "503": {
-                        "description": "No swap route is available for this token right now\n\nA price for this token is not available right now"
+                        "description": "PRICE_UNAVAILABLE: A price for this token is not available right now; ROUTE_UNAVAILABLE: No swap route is available for this token right now; RPC_UNAVAILABLE: The Solana network is not responding. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
                     }
                 },
                 "summary": "Routed cost of paying the rest of an invoice with this token",
@@ -1304,6 +1571,26 @@
                 "responses": {
                     "200": {
                         "description": "Solana Actions ActionGetResponse"
+                    },
+                    "404": {
+                        "description": "NOT_FOUND: Invoice not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "VALIDATION: Some details are missing or invalid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
                     }
                 },
                 "summary": "Blink metadata for an invoice (Solana Action GET)",
@@ -1346,6 +1633,56 @@
                 "responses": {
                     "200": {
                         "description": "Solana Actions ActionPostResponse"
+                    },
+                    "404": {
+                        "description": "NOT_FOUND: Invoice not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "INVOICE_NOT_PAYABLE: This invoice can no longer be paid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "VALIDATION: Some details are missing or invalid; INSUFFICIENT_BALANCE: Your wallet does not hold enough of this token to cover the invoice; AMOUNT_TOO_SMALL: This amount is too small to send in SOL to a new wallet. Pay with USDC instead.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "RATE_LIMITED: Too many requests. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "PRICE_UNAVAILABLE: A price for this token is not available right now; ROUTE_UNAVAILABLE: No swap route is available for this token right now; RPC_UNAVAILABLE: The Solana network is not responding. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
                     }
                 },
                 "summary": "Unsigned payment transaction for a Blink (Solana Action POST)",
@@ -1371,6 +1708,26 @@
                 "responses": {
                     "200": {
                         "description": "{ label, icon }"
+                    },
+                    "404": {
+                        "description": "NOT_FOUND: Invoice not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "VALIDATION: Some details are missing or invalid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
                     }
                 },
                 "summary": "Solana Pay transaction request: label and icon",
@@ -1413,6 +1770,56 @@
                 "responses": {
                     "200": {
                         "description": "{ transaction, message }"
+                    },
+                    "404": {
+                        "description": "NOT_FOUND: Invoice not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "INVOICE_NOT_PAYABLE: This invoice can no longer be paid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "VALIDATION: Some details are missing or invalid; INSUFFICIENT_BALANCE: Your wallet does not hold enough of this token to cover the invoice; AMOUNT_TOO_SMALL: This amount is too small to send in SOL to a new wallet. Pay with USDC instead.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "RATE_LIMITED: Too many requests. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "PRICE_UNAVAILABLE: A price for this token is not available right now; ROUTE_UNAVAILABLE: No swap route is available for this token right now; RPC_UNAVAILABLE: The Solana network is not responding. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
                     }
                 },
                 "summary": "Solana Pay transaction request: the unsigned transaction",
@@ -1462,7 +1869,24 @@
                         }
                     },
                     "404": {
-                        "description": "Invoice not found"
+                        "description": "NOT_FOUND: Invoice not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "VALIDATION: Some details are missing or invalid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
                     }
                 },
                 "summary": "Blink and Solana Pay QR links for sharing an invoice",
@@ -1839,6 +2263,57 @@
                     "start",
                     "end",
                     "points"
+                ]
+            },
+            "PayErrorCode": {
+                "type": "string",
+                "enum": [
+                    "VALIDATION",
+                    "NOT_FOUND",
+                    "INVOICE_NOT_PAYABLE",
+                    "QUOTE_EXPIRED",
+                    "PRICE_UNAVAILABLE",
+                    "ROUTE_UNAVAILABLE",
+                    "RPC_UNAVAILABLE",
+                    "RATE_LIMITED",
+                    "INSUFFICIENT_BALANCE",
+                    "SIMULATION_FAILED",
+                    "AMOUNT_TOO_SMALL"
+                ]
+            },
+            "ApiErrorDto": {
+                "type": "object",
+                "properties": {
+                    "statusCode": {
+                        "type": "integer"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "error": {
+                        "type": "string"
+                    },
+                    "timestamp": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "code": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PayErrorCode"
+                            }
+                        ]
+                    },
+                    "retryAfter": {
+                        "type": "integer",
+                        "description": "Seconds to wait before retrying"
+                    }
+                },
+                "required": [
+                    "statusCode",
+                    "message",
+                    "error",
+                    "timestamp"
                 ]
             },
             "InvoiceResponseDto": {
@@ -2466,7 +2941,8 @@
                         "enum": [
                             "NO_PRICE",
                             "NO_ROUTE",
-                            "NOT_ON_NETWORK"
+                            "NOT_ON_NETWORK",
+                            "NEEDS_SOL_FOR_FEES"
                         ]
                     },
                     "reasonText": {
@@ -2722,57 +3198,6 @@
                     "actionUrl",
                     "blinkUrl",
                     "solanaPayUrl"
-                ]
-            },
-            "PayErrorCode": {
-                "type": "string",
-                "enum": [
-                    "VALIDATION",
-                    "NOT_FOUND",
-                    "INVOICE_NOT_PAYABLE",
-                    "QUOTE_EXPIRED",
-                    "PRICE_UNAVAILABLE",
-                    "ROUTE_UNAVAILABLE",
-                    "RPC_UNAVAILABLE",
-                    "RATE_LIMITED",
-                    "INSUFFICIENT_BALANCE",
-                    "SIMULATION_FAILED",
-                    "AMOUNT_TOO_SMALL"
-                ]
-            },
-            "ApiErrorDto": {
-                "type": "object",
-                "properties": {
-                    "statusCode": {
-                        "type": "integer"
-                    },
-                    "message": {
-                        "type": "string"
-                    },
-                    "error": {
-                        "type": "string"
-                    },
-                    "timestamp": {
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "code": {
-                        "allOf": [
-                            {
-                                "$ref": "#/components/schemas/PayErrorCode"
-                            }
-                        ]
-                    },
-                    "retryAfter": {
-                        "type": "integer",
-                        "description": "Seconds to wait before retrying"
-                    }
-                },
-                "required": [
-                    "statusCode",
-                    "message",
-                    "error",
-                    "timestamp"
                 ]
             }
         }
