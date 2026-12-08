@@ -29,7 +29,7 @@ Structure and reachability only: which pages exist, how they relate, which route
 
 | ID | Path | Consumer | Gen |
 |---|---|---|---|
-| E-01 | `/actions.json` | Blink clients (X, dial.to) | G1 |
+| E-01 | `/actions.json` | Blink clients (X with a Blink extension, our checkout page) | G1 |
 | E-02 | `/api/actions/pay/[id]` (GET, POST, OPTIONS) | Blink clients | G1 |
 | E-03 | `/api/actions/l/[slug]` | Blink clients (pay links) | G3 |
 | E-04 | Solana Pay transaction-request URL for the QR | Wallets | G1 |

@@ -162,7 +162,7 @@ AnyPay's scope is defined as five generations. Each is defined by **what the sys
 - Jupiter routes mainnet only; devnet has no swaps.
 - CoinGecko wallet balances endpoint is Analyst-tier and mainnet-only; 500 RPM; 429s still consume credits.
 - Transaction size limit 1 232 bytes: one swap per transaction, so multi-token payment is sequential (G2).
-- Blinks unfurl natively on X only when registered with Dialect; dial.to works without registration.
+- Blinks unfurl natively on X only when registered with Dialect; dial.to used to work without registration but is paused by its owner (Dec 2026), so the checkout page renders the Blink itself.
 - Hosting: Vercel (frontend and backend), Neon Postgres, Upstash Redis.
 - Hackathon key is personal to the team lead; only the deployed backend holds it.
 

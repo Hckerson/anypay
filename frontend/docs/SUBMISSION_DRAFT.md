@@ -37,7 +37,7 @@ The buyer connects Phantom or Solflare and pays in one signature.
 - **Solana Pay reference:** every payment carries its own reference key, so the server finds the transaction on-chain without trusting the browser. The reference rides on a 0-lamport self-transfer, because the SPL Memo program rejects non-signer accounts (we confirmed this by simulation).
 - **Jupiter Swap V2:** `/order` with exact output gives the token amount that buys the invoice in USDC; `/build` makes the swap into the vendor's USDC account. Before the buyer signs, a guard checks the swap's guaranteed minimum still covers the invoice. If it doesn't, we raise the input once, then refuse rather than underpay.
 - **Server-side verification:** the server finds the transaction by its reference and compares the vendor's USDC balance after and before. Only then is the invoice marked paid and the receipt written.
-- **Blinks:** each invoice is also a Solana Action, payable from a link in a post or chat (demoed on dial.to).
+- **Blinks:** each invoice is also a Solana Action, payable from a link in a post or chat; the checkout page shows the same Blink buttons.
 - **Judge mode:** on devnet the payment is a real SOL or USDC transfer at live CoinGecko prices, so anyone can test it end to end at no cost.
 
 ---
@@ -65,7 +65,7 @@ Each item below is described in the answers as what the product does. Confirm it
 | Wallet connect (Phantom / Solflare) | §3 opening line | Not built (cage4d) |
 | Mainnet swap (Jupiter quote + build + minimum-output guard) | §3 Jupiter bullet | Built and wired into quotes; USDC pays by direct transfer. Mainnet is off on production (`LIVE_ENABLED=false`), so judges can't pay on mainnet |
 | Mainnet verification by USDC balance change | §3 verification bullet | Built; runs only when mainnet is on |
-| Blinks / Solana Actions on dial.to | §3 Blinks bullet | Backend live (`/actions.json` and the icon return 200); the dial.to test hasn't been run yet |
+| Blinks / Solana Actions | §3 Blinks bullet | Verified live on 7 Dec: a Blink payment broadcast by the wallet reached PAID in ~1.5 s. dial.to is paused by its owner, so the demo shows the Blink on our checkout page |
 | Devnet judge mode end to end | §3 judge mode bullet | Backend built; live devnet test running on 7 Dec; needs the frontend |
 | Receipt page | §3 verification bullet | Backend `GET /api/receipts/{id}` built; page not built |
 | CoinGecko attribution next to every price | Required by the rules, not in the answers | Not built (frontend) |

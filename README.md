@@ -30,7 +30,7 @@ On-chain data is attributed on every screen where it appears ("On-chain data pro
 - **Settlement (mainnet):** the chosen token is swapped to USDC into the merchant's account in one transaction, built from Jupiter Swap API V2 instructions, with the `reference` attached.
 - **Settlement (devnet, judge mode):** a direct SOL or USDC transfer, priced with live mainnet CoinGecko data.
 - **Verification:** the backend finds the transaction by its `reference` and checks the merchant's USDC balance change on-chain before issuing a receipt. It never trusts the browser.
-- **Blinks:** each invoice is also a Solana Action (`/api/actions/pay/[id]`, rules at `/actions.json`), payable from a link on [dial.to](https://dial.to). `GET /api/pay/[id]/links` returns the Blink and QR links. Blink and QR payments go through the same quote engine and the same server-side verifier as the web checkout.
+- **Blinks:** each invoice is also a Solana Action (`/api/actions/pay/[id]`, rules at `/actions.json`), payable from any Blink client and shown as Blink buttons on the checkout page (dial.to, the usual public Blink viewer, has been paused by its owner since early December). `GET /api/pay/[id]/links` returns the Blink and QR links. Blink and QR payments go through the same quote engine and the same server-side verifier as the web checkout.
 
 ## Try It (Judges)
 

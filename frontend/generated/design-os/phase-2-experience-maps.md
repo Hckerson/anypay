@@ -76,7 +76,7 @@ Experiences come before pages. Each map traces to personas (`PER-*`), jobs (`JTB
 ## F-04 — Pay from a Blink (G1)
 
 - **User intent:** pay without leaving the chat or post.
-- **Trigger:** a Blink unfurls in X (if registered) or the buyer opens it on dial.to.
+- **Trigger:** a Blink unfurls in X (if registered) or the buyer uses the Blink buttons on the checkout page (dial.to is paused).
 - **Entry points:** Blink URL from F-01 or a pay link (F-10).
 - **Journey:** see the bill and a small set of payment options (USDC, SOL, and the buyer's best-ranked token once their wallet is known) → choose → sign → see confirmation with a link to the receipt.
 - **Decision points:** which option.

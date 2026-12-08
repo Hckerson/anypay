@@ -54,7 +54,7 @@ Functional QA across the whole system. Visual quality is judged per page at buil
 - [ ] QA-C10 F-03 PARTIAL shows shortfall
 - [ ] QA-C11 F-03 UNMATCHED explains the mismatch
 - [ ] QA-C12 F-03 duplicate payment flagged, not double-counted
-- [ ] QA-C13 F-04 Blink pays on dial.to end to end
+- [ ] QA-C13 F-04 Blink pays end to end (from the checkout page's Blink panel; dial.to is paused)
 - [ ] QA-C14 F-04 Blink errors link to the full checkout
 - [ ] QA-C15 F-05 preview works on a real mainnet address and the sample
 - [ ] QA-C16 F-05 preview never builds a transaction

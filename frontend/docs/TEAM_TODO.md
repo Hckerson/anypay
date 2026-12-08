@@ -28,7 +28,7 @@ These dates are set by CoinGecko and Superteam, and missing them costs us someth
 - **Mon 7:** read the Builder Kit "Wallet interface" recipe so we don't copy it. Sync the API contract (`pnpm contract`), set up the wallet provider and build the invoice page `/`.
 - **Tue 8:** checkout `/pay/[id]`: bill, wallet connect, token picker with safety badges, and the "Preview with a real wallet" panel (mainnet).
 - **Wed 9:** 60-second quote countdown, sign and pay, payment status, devnet faucet link, QR, and the receipt page `/receipt/[id]` with the Solscan link.
-- **Thu 10:** error and outage states, 404/500, a full fresh-browser test on the live URLs, the dial.to Blink test, 2–4 README screenshots, and **recording the demo (3 min max)**.
+- **Thu 10:** error and outage states, 404/500, a full fresh-browser test on the live URLs, the Blink panel test (dial.to is paused; render the Blink from `GET /api/actions/pay/{id}` on our checkout page), 2–4 README screenshots, and **recording the demo (3 min max)**.
 - **Fri 11:** final video (public YouTube, Loom or X link) and team credits.
 - **Show "Powered by CoinGecko API" / "On-chain data provided by GeckoTerminal"** with the Brand Kit logo, linked to coingecko.com/en/api, everywhere CoinGecko data appears: wallet preview, token picker, quote, receipt.
 - Send Emmanuel **your X handle by Tue 8** for the submission form.

@@ -39,7 +39,7 @@ Ownership (from 7 Dec: Emmanuel owns all of `backend/`; cage4d owns all of `fron
 | Sat 6 | Scan (balances + safety + ranking), token safety endpoint, quote engine (devnet), preview scan | P-02: S-02.1–S-02.3, S-02.7, attribution S-X.1, network S-X.2 |
 | Sun 7 | Devnet transaction + verifier worker + receipts | S-02.4 countdown/quote, S-02.5 status, S-02.8 funding, QR |
 | Mon 8 | Jupiter order/build + reference self-transfer + delta verifier; G2 cost endpoint | P-03 receipt, error states (S-X.3, brief §8), G2 premium copy |
-| Tue 9 | Blink actions + `actions.json` + Solana Pay transaction request, deploy backend | Deploy frontend, dial.to test, P-13/P-14 |
+| Tue 9 | Blink actions + `actions.json` + Solana Pay transaction request, deploy backend | Deploy frontend, Blink panel test, P-13/P-14 |
 | Wed 10 | Fresh-browser E2E on live URLs, fixes | README (setup, endpoints, screenshots), record demo |
 | Thu 11 | **Submit** | Final video, credits |
 
@@ -51,7 +51,7 @@ Ownership (from 7 Dec: Emmanuel owns all of `backend/`; cage4d owns all of `fron
 | M2 | Long tail visible | Preview of a real mainnet wallet shows ranked, badged tokens with attribution | 6 Dec |
 | M3 | Devnet paid | A devnet payment reaches PAID by server verification; receipt with Solscan link | 7 Dec |
 | M4 | Mainnet path proven | One small real mainnet payment (team wallet) verified by delta | 8 Dec |
-| M5 | Every surface | Blink on dial.to and QR both pay an invoice | 9 Dec |
+| M5 | Every surface | Blink and QR both pay an invoice | 9 Dec |
 | M6 | Judge-ready | Definition of Done passes from README on a fresh browser | 10 Dec |
 | M7 | Submitted | Superteam form submitted once | 11 Dec |
 
@@ -72,7 +72,7 @@ Ownership (from 7 Dec: Emmanuel owns all of `backend/`; cage4d owns all of `fron
 | Float creeping into money | Medium | High | Single boundary in `lib/money`; property tests; lint review |
 | Being judged a re-skinned Wallet recipe | Medium | Critical | Lead with invoice → settle → verify (brief §0); never copy recipe code |
 | Judge's wallet on wrong network | High | Medium | Network disclosure; wallet network hints; faucet guidance |
-| Blink not unfurling on X | High | Low | Demo on dial.to |
+| Blink not unfurling on X (dial.to paused, Phantom dropped Blinks) | High | Low | Render the Blink on our checkout page |
 | Scope creep from G3–G5 | Medium | High | Statuses below; D1 is G1 + G2 cost only |
 
 ## 7. Technical Debt Prevention

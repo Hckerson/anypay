@@ -113,7 +113,7 @@ Each person owns the judging questions on their side:
 |---|---|---|
 | **Owns** | All of `backend/`: `invoices/`, `checkout/` (quotes, payments, status), `settlement/`, `routing/` (Jupiter), `verification/`, `receipts/`, RPC proxy, `lib/money.ts`, `market/` (CoinGecko client, cache, FX), `lib/safety.ts`, `lib/ranking.ts`, scan + mainnet preview endpoints, `actions/` (Blink + `actions.json`), Solana Pay request | All of `frontend/`: invoice page `/`, checkout `/pay/[id]`, receipt `/receipt/[id]`, 404/500, wallet provider, `lib/money`, `lib/pay`, `components/*`, CoinGecko brand assets and attribution |
 | **Only owner of shared files** | `schema.prisma`, `common/enums/`, `env.validation.ts`, `app.module.ts`, `openapi.json` | `lib/constants.ts`, `components/ui/`, `components/common/`, `lib/contract` sync |
-| **Later in the week** | Backend deploy, form answers (§3), submitting | Frontend deploy, fresh-browser QA run, dial.to test, README screenshots, **demo video** |
+| **Later in the week** | Backend deploy, form answers (§3), submitting | Frontend deploy, fresh-browser QA run, Blink panel test, README screenshots, **demo video** |
 
 **Where we meet (the only touch points):**
 
@@ -191,7 +191,7 @@ Base `https://pro-api.coingecko.com/api/v3`, header `x-cg-pro-api-key`. **All ca
 ### Blinks
 - Action endpoint `GET/POST /api/actions/pay/[id]` with the `@solana/actions` CORS headers.
 - **`actions.json` at the domain root** of whichever domain serves the action.
-- Blinks only **unfurl on X if registered in Dialect's Actions Registry**. Unregistered ones still work on **dial.to**. **Demo on dial.to.** Apply for registration early, but don't depend on it.
+- Blinks only **unfurl on X if registered in Dialect's Actions Registry**. Unregistered ones used to work on **dial.to**, but dial.to's deployment has been paused by its owner since early December 2026, and Phantom no longer renders Blinks. **Demo the Blink on our own checkout page**, rendered from `GET /api/actions/pay/{id}`. Apply for registration early, but don't depend on it.
 
 ### Library versions (deliberate)
 - `@solana/web3.js@1` + `@solana/pay@0.2.x` are **pinned on purpose**: wallet-adapter and `@solana/actions` are built on web3.js v1. Latest is web3.js 3.x and `@solana/pay` 1.2 (built on `@solana/kit` 8). **Do not upgrade during the hackathon.**
@@ -246,7 +246,7 @@ Base `https://pro-api.coingecko.com/api/v3`, header `x-cg-pro-api-key`. **All ca
 | **Mon 7** | `market/` CoinGecko client + Redis cache, `GET /fx`; error-code list for the frontend | Read the Wallet recipe (to avoid copying it), contract sync, wallet provider, invoice screen `/` |
 | **Tue 8** | Wallet balances + token info, `lib/safety.ts`, `lib/ranking.ts`, scan + mainnet preview endpoints | `/pay/[id]`: bill, wallet connect, token picker + badges, mainnet preview panel, attribution |
 | **Wed 9** | Blink action + `actions.json`, Solana Pay transaction request | Quote countdown, sign & pay, payment status, faucet link, QR; `/receipt/[id]` + Solscan |
-| **Thu 10** | Fix issues from QA, form answers (§3) | Error and outage states (§8), 404/500, fresh-browser QA on the live URLs, dial.to test, README screenshots, record the demo |
+| **Thu 10** | Fix issues from QA, form answers (§3) | Error and outage states (§8), 404/500, fresh-browser QA on the live URLs, Blink panel test, README screenshots, record the demo |
 | **Fri 11** | **Submit** (internal deadline) | Video final, credits |
 
 ---|---|---|---|
@@ -254,7 +254,7 @@ Base `https://pro-api.coingecko.com/api/v3`, header `x-cg-pro-api-key`. **All ca
 | **Sat 6** | Quote engine (devnet, `BigInt`, 60 s lock); publish `QuoteService` | `/pay/[id]`: bill, wallet connect, token picker + badges, mainnet preview panel, attribution | Wallet balances + token info, scan + preview endpoints, ranking |
 | **Sun 7** | Devnet transfer + `post − pre` delta verifier, receipts | Countdown, sign & pay, payment status, faucet link, QR | Routed-cost ranking (G2), Solana Pay transaction request |
 | **Mon 8** | Jupiter V2 build + reference instruction + `postTokenBalances` verifier, RPC proxy | `/receipt/[id]` + Solscan, error and outage states (§8) | Blink action + `actions.json` |
-| **Tue 9** | Deploy backend | Deploy frontend, 404/500 | dial.to test, draft the demo script |
+| **Tue 9** | Deploy backend | Deploy frontend, 404/500 | Blink panel test, draft the demo script |
 | **Wed 10** | Fix issues from QA | Fix issues from QA | Fresh-browser end-to-end on the live URLs, README screenshots, record the demo |
 | **Thu 11** | Form answers, **submit** (internal deadline) | Polish | Video final, credits |
 
@@ -269,7 +269,7 @@ Base `https://pro-api.coingecko.com/api/v3`, header `x-cg-pro-api-key`. **All ca
 2. **0:20–0:50** Create a ₦25,000 invoice → link, QR and Blink.
 3. **0:50–1:40** Buyer view: tokens that can cover the bill, with safety badges (call out the CoinGecko data and attribution) → mainnet preview of a real wallet.
 4. **1:40–2:30** Pick a token → 60 s quote → one signature → server-verified receipt → Solscan.
-5. **2:30–2:50** The same invoice paid from a Blink on dial.to.
+5. **2:30–2:50** The same invoice paid from its Blink (shown on our checkout page; dial.to is paused).
 6. **2:50–3:00** Team + "built on CoinGecko API and Solana".
 
 ---

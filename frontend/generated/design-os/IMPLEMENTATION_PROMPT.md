@@ -537,9 +537,9 @@ Exit: one small real mainnet payment from a team wallet verified by delta.
 | Side | Build | IDs |
 |---|---|---|
 | Backend | Blink actions + `actions.json` + Solana Pay transaction request; deploy backend | F-04, E-01, E-02, E-04 |
-| Frontend | Deploy frontend; dial.to test; P-13, P-14 | P-13, P-14 |
+| Frontend | Deploy frontend; Blink panel test; P-13, P-14 | P-13, P-14 |
 
-Exit: Blink on dial.to and QR both pay an invoice. Depends on the 6 Dec domain decision for E-01/E-02 hosting.
+Exit: Blink and QR both pay an invoice. Depends on the 6 Dec domain decision for E-01/E-02 hosting.
 
 ### Wed 10 Dec — M6 "Judge-ready"
 
@@ -574,7 +574,7 @@ Exit: the Definition of Done passes from the README on a fresh browser.
 | Float creeping into money | Single boundary, property tests, review |
 | Read as a re-skinned Wallet recipe | Lead with invoice → settle → verify; never copy recipe code |
 | Judge's wallet on wrong network | Network disclosure, wallet hints, faucet guidance |
-| Blink not unfurling on X | Demo on dial.to |
+| Blink not unfurling on X | Render the Blink on our checkout page (dial.to is paused) |
 | Scope creep from G3–G5 | Phase 8 statuses; build only G1 + G2 cost |
 
 ---
@@ -757,7 +757,7 @@ Backend integration uses Testcontainers (Postgres + Redis). HTTP E2E uses `test/
 | E2E-2 | Let a quote expire → signing blocked → refresh → pay | F-07 |
 | E2E-3 | CoinGecko unavailable → plain error, no stale prices, retry after `retryAfter` | F-19 |
 | E2E-4 | Open a paid invoice's checkout → redirect to receipt | Phase 3 §12 |
-| E2E-5 | Pay via Blink on dial.to (manual, recorded) | F-04 |
+| E2E-5 | Pay via the Blink panel on the checkout page (manual, recorded) | F-04 |
 
 Heavy jobs (E2E runs, full test suites, builds) run one at a time on the shared machine; check running jobs first.
 
