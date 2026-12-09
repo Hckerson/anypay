@@ -25,6 +25,15 @@ export interface FundingContext {
     padBps: number;
     /** Mainnet: estimated fee + tip for a swap. */
     feeEstimate: bigint;
+    /** Set when the relayer would sponsor this wallet now; null when sponsoring is off or refused. */
+    sponsor: ScanSponsor | null;
+}
+
+/** What judging a sponsored option needs: the reimbursement's SOL rate and the buyer's USDC account. */
+export interface ScanSponsor {
+    /** CoinGecko's SOL price, USD × 10^PRICE_USD_SCALE. */
+    solPriceUsdScaled: bigint;
+    ownerHasUsdcAccount: boolean;
 }
 
 const NATIVE = NATIVE_MINT.toBase58();
@@ -96,6 +105,7 @@ const tokensSuffice = (check: FundingCheck): boolean => {
                 !check.nativeInput && check.tokens >= mainnetTokensNeeded(check)
             );
         case 'devnetToken':
+        case 'sponsored':
             return check.tokens >= check.amount;
         case 'devnetSol':
             // Paying in SOL, a lamport shortfall is a shortfall of the token itself.

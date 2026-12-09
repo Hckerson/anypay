@@ -26,6 +26,8 @@ export const pendingSelect = {
             reference: true,
             inBaseUnits: true,
             outUsdcMinor: true,
+            owner: true,
+            messageHash: true,
         },
     },
     intent: { select: { network: true, destination: true } },

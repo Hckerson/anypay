@@ -79,6 +79,8 @@ export class RoutingService {
         taker,
         destinationTokenAccount,
         slippageBps,
+        payer,
+        maxAccounts,
     }: ExactInBuildInput): Promise<ExactInBuild> {
         const build = await this.jupiter.build({
             inputMint,
@@ -87,6 +89,8 @@ export class RoutingService {
             taker,
             destinationTokenAccount,
             slippageBps: slippageBps.toString(),
+            ...(payer && { payer }),
+            ...(maxAccounts && { maxAccounts: maxAccounts.toString() }),
         });
         return {
             inAmount: BigInt(build.inAmount),

@@ -1,9 +1,9 @@
 import { NATIVE_MINT } from '@solana/spl-token';
 import { PayError } from '../../../common/errors/pay.error';
 import {
-    mergeByMint,
     toFxRates,
     toHolding,
+    toHoldings,
     toTokenMarkets,
 } from './market.mappers';
 import {
@@ -83,20 +83,29 @@ describe('market mappers', () => {
         expect(toHolding(row({ price_usd: null })).market).toBeNull();
     });
 
-    it('merges native SOL with a wrapped-SOL account', () => {
-        const a = toHolding(
+    it('drops a wrapped-SOL account: one SOL holding, the native balance', () => {
+        const holdings = toHoldings([
             row({ token_type: 'native', decimals: 9, balance_raw: '5' }),
-        );
-        const b = toHolding(
             row({
                 address: NATIVE_MINT.toBase58(),
                 decimals: 9,
                 balance_raw: '7',
             }),
-        );
-        const merged = mergeByMint([a, b, toHolding(row({}))]);
-        expect(merged).toHaveLength(2);
-        expect(merged[0].balanceBaseUnits).toBe(12n);
+            row({}),
+        ]);
+        const sol = holdings.filter((h) => h.mint === NATIVE_MINT.toBase58());
+        expect(holdings).toHaveLength(2);
+        expect(sol).toHaveLength(1);
+        expect(sol[0].balanceBaseUnits).toBe(5n);
+    });
+
+    it('still merges any other duplicate mint', () => {
+        const merged = toHoldings([
+            row({ balance_raw: '3' }),
+            row({ balance_raw: '4' }),
+        ]);
+        expect(merged).toHaveLength(1);
+        expect(merged[0].balanceBaseUnits).toBe(7n);
     });
 
     it('leaves a mint with a malformed price unpriced, and prices the rest', () => {

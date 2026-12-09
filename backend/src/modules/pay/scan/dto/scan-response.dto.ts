@@ -49,6 +49,12 @@ export class TokenOptionDto {
     covers: boolean;
 
     @ApiProperty({
+        description:
+            'Payable only with the network fee covered by AnyPay: quote it with sponsored: true (no SOL needed; the fee is repaid in USDC within the payment)',
+    })
+    feeCovered: boolean;
+
+    @ApiProperty({
         enum: SafetyLevel,
         nullable: true,
         description:
@@ -113,29 +119,6 @@ export class ScanResponseDto {
         description: 'Index of the option to pre-focus',
     })
     suggestedIndex: number | null;
-
-    @ApiProperty({ format: 'date-time' })
-    scannedAt: Date;
-
-    @ApiProperty({ example: 'CoinGecko API' })
-    source: string;
-}
-
-export class PreviewResponseDto {
-    @ApiProperty()
-    address: string;
-
-    @ApiProperty({
-        type: [TokenOptionDto],
-        description: 'Largest value first; covers is always false',
-    })
-    tokens: TokenOptionDto[];
-
-    @ApiProperty({ type: [ExcludedTokenDto] })
-    excluded: ExcludedTokenDto[];
-
-    @ApiProperty({ type: String, format: 'int64' })
-    totalValueUsdMicro: string;
 
     @ApiProperty({ format: 'date-time' })
     scannedAt: Date;

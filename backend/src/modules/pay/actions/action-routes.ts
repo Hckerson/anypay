@@ -18,6 +18,7 @@ export const QUOTE_ERRORS = [
     PayErrorCode.INVOICE_NOT_PAYABLE,
     PayErrorCode.PRICE_UNAVAILABLE,
     PayErrorCode.ROUTE_UNAVAILABLE,
+    PayErrorCode.ROUTING_UNAVAILABLE,
     PayErrorCode.RPC_UNAVAILABLE,
     PayErrorCode.RATE_LIMITED,
     PayErrorCode.INSUFFICIENT_BALANCE,

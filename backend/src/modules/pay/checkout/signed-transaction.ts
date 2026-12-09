@@ -1,4 +1,3 @@
-import { createPublicKey, verify } from 'node:crypto';
 import {
     PublicKey,
     Transaction,
@@ -7,9 +6,9 @@ import {
 } from '@solana/web3.js';
 import { PayError } from '../../../common/errors/pay.error';
 import { PayErrorCode } from '../../../common/enums/pay';
-import { ED25519_SPKI_PREFIX } from '../../../common/enums/solana';
 import { Network } from '../../../../generated/prisma/enums';
 import { encodeBase58 } from '../../../lib/base58';
+import { signedBy } from '../../../lib/ed25519';
 
 export interface QuoteBinding {
     reference: string;
@@ -30,19 +29,6 @@ const invalid = (): never => {
 
 const signatureOf = (bytes: Uint8Array | null | undefined): string =>
     bytes && bytes.some((byte) => byte !== 0) ? encodeBase58(bytes) : invalid();
-
-/** Ed25519 check of one signature over the serialized message, with node:crypto. */
-const signedBy = (key: PublicKey, message: Uint8Array, sig: Uint8Array) =>
-    verify(
-        null,
-        message,
-        createPublicKey({
-            key: Buffer.concat([ED25519_SPKI_PREFIX, key.toBytes()]),
-            format: 'der',
-            type: 'spki',
-        }),
-        sig,
-    );
 
 /** Devnet quotes are legacy transactions; every signature is checked locally. */
 const parseLegacy = (raw: Buffer, quote: QuoteBinding): SignedPayment => {

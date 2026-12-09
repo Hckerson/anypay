@@ -25,6 +25,7 @@ const ctx = (over: Partial<FundingContext> = {}): FundingContext => ({
     vendorHasUsdcAccount: true,
     padBps: 50,
     feeEstimate: FEE,
+    sponsor: null,
     ...over,
 });
 

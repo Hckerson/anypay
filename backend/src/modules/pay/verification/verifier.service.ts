@@ -15,6 +15,7 @@ import { PaymentRepo } from '../../../common/repos/payment.repo';
 import { withTimeout } from '../../../lib/with-timeout';
 import { DevnetConnection } from '../settlement/devnet-connection';
 import { MainnetConnection } from '../settlement/mainnet-connection';
+import { RelayerCap } from '../settlement/relayer-cap';
 import { IntentSettlerService } from './intent-settler.service';
 import {
     type Outcome,
@@ -37,6 +38,7 @@ export class VerifierService {
         private readonly cache: CacheService,
         private readonly devnet: DevnetConnection,
         private readonly mainnet: MainnetConnection,
+        private readonly relayerCap: RelayerCap,
     ) {}
 
     verifyIntent(intentId: string): Promise<void> {
@@ -103,6 +105,18 @@ export class VerifierService {
             throw error;
         }
         if (!outcome || !(await this.writeOnce(payment.id, outcome))) return;
+        // A sponsored payment that landed and failed cost the relayer its fee: counted once
+        // per payment (writeOnce), never thrown. An unlanded expiry (no signature) cost nothing.
+        if (
+            outcome.status === PaymentStatus.FAILED &&
+            outcome.signature &&
+            payment.quote.messageHash !== null
+        ) {
+            await this.relayerCap.recordFailure(
+                payment.intent.network,
+                payment.quote.owner,
+            );
+        }
         if (outcome.signature && COUNTED.includes(outcome.status)) {
             await this.settler.settle(payment.intentId, {
                 id: payment.id,

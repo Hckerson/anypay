@@ -30,28 +30,33 @@ export class ScanDetailService {
         candidates: Candidate[],
         t: ScanTarget,
     ): Promise<Set<Candidate>> {
+        const payable = (c: Candidate) =>
+            c.covers || (c.needsSol && t.funding.sponsor !== null);
         const detailed = [
-            ...byValueDesc(candidates.filter((c) => c.covers)),
-            ...byValueDesc(candidates.filter((c) => !c.covers)),
+            ...byValueDesc(candidates.filter(payable)),
+            ...byValueDesc(candidates.filter((c) => !payable(c))),
         ].slice(0, SCAN_DETAIL_LIMIT);
         const unroutable = new Set<Candidate>();
-        await Promise.all(detailed.map((c) => this.detail(c, t, unroutable)));
+        await Promise.all(
+            detailed.map((c) => this.detail(c, t, unroutable, payable(c))),
+        );
         return unroutable;
     }
 
     /**
-     * Safety for every detailed token; a routed cost for those that cover, which then
-     * re-judges "covers" with the real (padded) input instead of the spot estimate.
+     * Safety for every detailed token; a routed cost for those that cover (or would, fee
+     * covered), which then re-judges "covers" with the real (padded) input, not the spot estimate.
      */
     private async detail(
         c: Candidate,
         t: ScanTarget,
         unroutable: Set<Candidate>,
+        routed: boolean,
     ): Promise<void> {
         const { holding } = c;
         const [safety, cost] = await Promise.allSettled([
             this.safety.assess(holding.mint, holding.market),
-            c.covers
+            routed
                 ? this.costs.cost({
                       network: t.network,
                       mint: holding.mint,
@@ -69,7 +74,10 @@ export class ScanDetailService {
         }
         if (cost.status === 'fulfilled') {
             c.premiumBps = cost.value?.premiumBps ?? null;
-            if (cost.value) judge(t.funding, c, cost.value.inBaseUnits);
+            if (cost.value) {
+                c.routedInBaseUnits = cost.value.inBaseUnits;
+                judge(t.funding, c, cost.value.inBaseUnits);
+            }
         } else if (this.costs.isUnroutable(cost.reason)) {
             unroutable.add(c);
         }

@@ -26,6 +26,10 @@ export interface ExactInBuildInput {
     taker: string;
     destinationTokenAccount: string;
     slippageBps: number;
+    /** Pays the fee and rent of Jupiter's setup (the relayer, on a sponsored payment); default the taker. */
+    payer?: string;
+    /** Caps the route's accounts so the transaction fits one packet; default Jupiter's own. */
+    maxAccounts?: number;
 }
 
 /** Raw Jupiter instructions, in execution order by group; the quote engine assembles the transaction. */

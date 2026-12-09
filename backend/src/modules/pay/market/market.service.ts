@@ -34,9 +34,8 @@ import {
 } from './market-cache';
 import {
     byHoldingValueDesc,
-    mergeByMint,
     toFxRates,
-    toHolding,
+    toHoldings,
     toTokenMarkets,
 } from './market.mappers';
 import type {
@@ -124,7 +123,7 @@ export class CoinGeckoMarketService implements MarketDataService {
                     WALLET_BALANCES_QUERY,
                     walletBalancesSchema,
                 );
-                return mergeByMint(body.data.attributes.balances.map(toHolding))
+                return toHoldings(body.data.attributes.balances)
                     .filter((h) => h.balanceBaseUnits > 0n)
                     .map(toCachedHolding);
             },

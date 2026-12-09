@@ -22,8 +22,11 @@ import {
 } from '../../../common/enums/prisma';
 import { DevnetConnection } from '../settlement/devnet-connection';
 import { MainnetConnection } from '../settlement/mainnet-connection';
+import type { RelayerService } from '../settlement/relayer.service';
+import { messageHash } from '../settlement/message-hash';
 import { encodeBase58 } from '../../../lib/base58';
 import { PaymentsService } from './payments.service';
+import { SignedPayments } from './signed-payment';
 
 const INTENT_ID = 'a0e5d0c8-0000-4000-8000-000000000001';
 const QUOTE_ID = 'b1f6e1d9-0000-4000-8000-000000000002';
@@ -31,6 +34,9 @@ const SIGNATURE = '5ig'.padEnd(88, 'x');
 const BLOCKHASH = Keypair.generate().publicKey.toBase58();
 const buyer = Keypair.generate();
 const reference = Keypair.generate().publicKey;
+const relayer = Keypair.generate().publicKey;
+const RELAYER_SIG = 'R3lay'.padEnd(88, 'x');
+const COSIGNED = Buffer.from('cosigned-bytes');
 
 const PAYMENT = {
     id: 'c2a7f2ea-0000-4000-8000-000000000003',
@@ -100,6 +106,8 @@ const quoteRow = (data: Record<string, unknown> = {}) => ({
     reference: reference.toBase58(),
     blockhash: BLOCKHASH,
     owner: buyer.publicKey.toBase58(),
+    messageHash: null,
+    relayerAllowanceLamports: null,
     inBaseUnits: 1_000n,
     expiresAt: new Date(Date.now() + 60_000),
     intent: { network: Network.DEVNET, status: IntentStatus.OPEN },
@@ -131,6 +139,26 @@ const corruptV0 = () => {
     return raw.toString('base64');
 };
 
+/** A sponsored v0 transaction: the relayer pays the fee, the buyer has signed as owner. */
+const sponsoredV0 = () => {
+    const tx = new VersionedTransaction(
+        new TransactionMessage({
+            payerKey: relayer,
+            recentBlockhash: BLOCKHASH,
+            instructions: [
+                SystemProgram.transfer({
+                    fromPubkey: buyer.publicKey,
+                    toPubkey: buyer.publicKey,
+                    lamports: 0n,
+                }),
+            ],
+        }).compileToV0Message(),
+    );
+    const hash = messageHash(tx);
+    tx.sign([buyer]);
+    return { hash, b64: Buffer.from(tx.serialize()).toString('base64') };
+};
+
 const prismaError = (code: string) =>
     new RepoError(
         'repo',
@@ -151,12 +179,17 @@ const setup = ({
     create = echoCreate(),
     send = jest.fn().mockResolvedValue(SIGNATURE),
     update = jest.fn().mockResolvedValue(PAYMENT),
+    status = null,
 }: {
     quote?: Record<string, unknown> | null;
     create?: jest.Mock;
     send?: jest.Mock;
     update?: jest.Mock;
+    status?: { err: unknown } | null;
 } = {}) => {
+    const getSignatureStatuses = jest
+        .fn()
+        .mockResolvedValue({ value: [status] });
     const sendRawTransaction = send;
     // Same behaviour as `send`, but its own record of calls.
     const sendMainnet = jest.fn(send.getMockImplementation());
@@ -165,6 +198,12 @@ const setup = ({
         update,
         findUnique: jest.fn().mockResolvedValue(PAYMENT),
     };
+    const relayerService = {
+        publicKey: jest.fn().mockReturnValue(relayer),
+        cosign: jest
+            .fn()
+            .mockResolvedValue({ signature: RELAYER_SIG, raw: COSIGNED }),
+    };
     const service = new PaymentsService(
         {
             findUnique: jest.fn().mockResolvedValue(quote),
@@ -172,14 +211,25 @@ const setup = ({
         paymentRepo as unknown as PaymentRepo,
         {
             run: (op: (c: unknown) => Promise<unknown>) =>
-                op({ sendRawTransaction }),
+                op({ sendRawTransaction, getSignatureStatuses }),
         } as unknown as DevnetConnection,
         {
             run: (op: (c: unknown) => Promise<unknown>) =>
-                op({ sendRawTransaction: sendMainnet }),
+                op({
+                    sendRawTransaction: sendMainnet,
+                    getSignatureStatuses,
+                }),
         } as unknown as MainnetConnection,
+        new SignedPayments(relayerService as unknown as RelayerService),
     );
-    return { service, sendRawTransaction, sendMainnet, paymentRepo };
+    return {
+        service,
+        sendRawTransaction,
+        sendMainnet,
+        paymentRepo,
+        relayerService,
+        getSignatureStatuses,
+    };
 };
 
 const submit = (service: PaymentsService, signedTransaction = signed()) =>
@@ -448,6 +498,95 @@ describe('PaymentsService.submit', () => {
                     }) as unknown,
                 }),
             );
+        });
+
+        it('sponsored: records the relayer-signed id first, then broadcasts the co-signed bytes', async () => {
+            const { hash, b64 } = sponsoredV0();
+            const { service, sendMainnet, paymentRepo, relayerService } = setup(
+                {
+                    quote: mainnetQuote({
+                        messageHash: hash,
+                        relayerAllowanceLamports: 15_000n,
+                    }),
+                },
+            );
+
+            const row = await submit(service, b64);
+
+            expect(relayerService.cosign).toHaveBeenCalledWith(
+                Network.MAINNET,
+                expect.any(VersionedTransaction),
+                {
+                    id: QUOTE_ID,
+                    messageHash: hash,
+                    owner: buyer.publicKey.toBase58(),
+                    allowanceLamports: 15_000n,
+                },
+            );
+            expect(row.signature).toBe(RELAYER_SIG);
+            expect(paymentRepo.create).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    data: expect.objectContaining({
+                        payer: buyer.publicKey.toBase58(),
+                        signature: RELAYER_SIG,
+                    }) as unknown,
+                }),
+            );
+            expect(sendMainnet).toHaveBeenCalledWith(COSIGNED);
+            expect(paymentRepo.create.mock.invocationCallOrder[0]).toBeLessThan(
+                sendMainnet.mock.invocationCallOrder[0],
+            );
+        });
+
+        it('sponsored retry after it landed: returns the payment without co-signing or sending', async () => {
+            const { hash, b64 } = sponsoredV0();
+            const pending = { ...PAYMENT, signature: RELAYER_SIG };
+            const {
+                service,
+                sendMainnet,
+                relayerService,
+                getSignatureStatuses,
+            } = setup({
+                quote: mainnetQuote({ messageHash: hash, payment: pending }),
+                status: { err: null },
+            });
+
+            await expect(submit(service, b64)).resolves.toEqual(pending);
+            expect(getSignatureStatuses).toHaveBeenCalledWith([RELAYER_SIG]);
+            expect(relayerService.cosign).not.toHaveBeenCalled();
+            expect(sendMainnet).not.toHaveBeenCalled();
+        });
+
+        it('sponsored retry not yet seen by the cluster: co-signs and sends again on the same row', async () => {
+            const { hash, b64 } = sponsoredV0();
+            const pending = { ...PAYMENT, signature: RELAYER_SIG };
+            const { service, sendMainnet, paymentRepo, relayerService } = setup(
+                {
+                    quote: mainnetQuote({
+                        messageHash: hash,
+                        payment: pending,
+                    }),
+                },
+            );
+
+            await expect(submit(service, b64)).resolves.toEqual(pending);
+            expect(relayerService.cosign).toHaveBeenCalledTimes(1);
+            expect(paymentRepo.create).not.toHaveBeenCalled();
+            expect(sendMainnet).toHaveBeenCalledWith(COSIGNED);
+        });
+
+        it('sponsored: refuses a message other than the quoted one before the relayer signs', async () => {
+            const { b64 } = sponsoredV0();
+            const { service, sendMainnet, paymentRepo, relayerService } = setup(
+                { quote: mainnetQuote({ messageHash: '0'.repeat(64) }) },
+            );
+
+            await expect(submit(service, b64)).rejects.toMatchObject({
+                code: PayErrorCode.VALIDATION,
+            });
+            expect(relayerService.cosign).not.toHaveBeenCalled();
+            expect(paymentRepo.create).not.toHaveBeenCalled();
+            expect(sendMainnet).not.toHaveBeenCalled();
         });
 
         it.each([

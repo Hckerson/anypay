@@ -24,3 +24,13 @@ export const sendSigned = (
 /** The cluster refused the transaction before forwarding it, so it can never land. */
 export const refusedBeforeForwarding = (error: unknown): boolean =>
     error instanceof PayError && BROADCAST_REJECTED_CODES.includes(error.code);
+
+/** The cluster already processed this signature, whether it succeeded or failed. */
+export const landed = (
+    rpc: DevnetConnection | MainnetConnection,
+    signature: string,
+): Promise<boolean> =>
+    rpc.run(async (c) => {
+        const { value } = await c.getSignatureStatuses([signature]);
+        return value[0] != null;
+    });

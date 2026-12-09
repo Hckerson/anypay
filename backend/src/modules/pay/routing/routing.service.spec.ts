@@ -131,9 +131,58 @@ describe('RoutingService', () => {
             );
             expect(error.code).toBe(PayErrorCode.ROUTE_UNAVAILABLE);
         });
+
+        it.each([
+            [
+                'no route (400)',
+                () => json({ error: 'Failed to get quotes' }, 400),
+                PayErrorCode.ROUTE_UNAVAILABLE,
+            ],
+            [
+                'a DNS blip',
+                () => {
+                    throw new TypeError('fetch failed');
+                },
+                PayErrorCode.ROUTING_UNAVAILABLE,
+            ],
+        ])(
+            'tells %s apart, so a plan only re-picks a token on a real no-route',
+            async (_label, respond, code) => {
+                fetchMock.mockImplementationOnce(() =>
+                    Promise.resolve().then(respond),
+                );
+
+                const error = await rejection(
+                    setup().quoteExactOut({
+                        inputMint: SOL,
+                        outUsdcMinor: 2_000_000n,
+                        taker: TAKER,
+                    }),
+                );
+                expect(error.code).toBe(code);
+            },
+        );
     });
 
     describe('buildExactIn', () => {
+        it('passes a sponsored payer and an accounts cap only when given', async () => {
+            fetchMock.mockResolvedValueOnce(json(BUILD));
+
+            await setup().buildExactIn({
+                inputMint: SOL,
+                inAmount: 18_050_044n,
+                taker: TAKER,
+                destinationTokenAccount: VENDOR_ATA,
+                slippageBps: 100,
+                payer: VENDOR_ATA,
+                maxAccounts: 40,
+            });
+
+            const { url } = requested(fetchMock);
+            expect(url.searchParams.get('payer')).toBe(VENDOR_ATA);
+            expect(url.searchParams.get('maxAccounts')).toBe('40');
+        });
+
         it('returns raw instructions and lookup tables from /build', async () => {
             fetchMock.mockResolvedValueOnce(json(BUILD));
 
@@ -196,28 +245,63 @@ describe('RoutingService', () => {
         });
 
         it.each([
-            ['an upstream error', () => json({ error: 'boom' }, 500)],
-            ['a malformed body', () => json({ inAmount: 12 })],
             [
-                'a network failure',
+                'a 400 "Failed to get quotes"',
+                () => json({ error: 'Failed to get quotes' }, 400),
+            ],
+            ['a malformed body', () => json({ inAmount: 12 })],
+        ])(
+            "maps %s (Jupiter's own answer) to ROUTE_UNAVAILABLE",
+            async (_label, respond) => {
+                fetchMock.mockImplementationOnce(() =>
+                    Promise.resolve().then(respond),
+                );
+
+                const error = await rejection(setup().buildExactIn(buildInput));
+                expect(error.code).toBe(PayErrorCode.ROUTE_UNAVAILABLE);
+            },
+        );
+
+        it.each([
+            ['a 500', () => json({ error: 'boom' }, 500)],
+            ['a 503', () => json({}, 503)],
+            [
+                'a DNS failure',
                 () => {
-                    throw new TypeError('fetch failed');
+                    throw new TypeError('fetch failed', {
+                        cause: Object.assign(
+                            new Error('getaddrinfo ENOTFOUND'),
+                            { code: 'ENOTFOUND' },
+                        ),
+                    });
                 },
             ],
-        ])('maps %s to ROUTE_UNAVAILABLE', async (_label, respond) => {
-            fetchMock.mockImplementationOnce(() =>
-                Promise.resolve().then(respond),
-            );
+            [
+                'a timeout',
+                () => {
+                    throw new DOMException(
+                        'The operation was aborted due to timeout',
+                        'TimeoutError',
+                    );
+                },
+            ],
+        ])(
+            'maps %s (an outage, not "no route") to ROUTING_UNAVAILABLE',
+            async (_label, respond) => {
+                fetchMock.mockImplementationOnce(() =>
+                    Promise.resolve().then(respond),
+                );
 
-            const error = await rejection(setup().buildExactIn(buildInput));
-            expect(error.code).toBe(PayErrorCode.ROUTE_UNAVAILABLE);
-        });
+                const error = await rejection(setup().buildExactIn(buildInput));
+                expect(error.code).toBe(PayErrorCode.ROUTING_UNAVAILABLE);
+            },
+        );
 
-        it('refuses to call Jupiter without an API key', async () => {
+        it('refuses to call Jupiter without an API key, as an outage', async () => {
             const error = await rejection(
                 setup({ JUPITER_API_KEY: '' }).buildExactIn(buildInput),
             );
-            expect(error.code).toBe(PayErrorCode.ROUTE_UNAVAILABLE);
+            expect(error.code).toBe(PayErrorCode.ROUTING_UNAVAILABLE);
             expect(fetchMock).not.toHaveBeenCalled();
         });
     });

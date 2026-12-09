@@ -27,6 +27,16 @@ const FUNDED: FundingContext = {
     vendorHasUsdcAccount: true,
     padBps: 50,
     feeEstimate: 100_000n,
+    sponsor: null,
+};
+
+/** A 0-SOL wallet the relayer would sponsor (SOL at $150). */
+const SPONSORED: Partial<FundingContext> = {
+    lamports: 0n,
+    sponsor: {
+        solPriceUsdScaled: 150n * PRICE_1_USD,
+        ownerHasUsdcAccount: false,
+    },
 };
 
 const holding = (
@@ -208,6 +218,76 @@ describe('ScanService.scan', () => {
         expect(result.excluded.map((e) => [e.mint, e.reason]).sort()).toEqual([
             ['cheap', ExcludedReason.NEEDS_SOL_FOR_FEES],
             ['pricey', ExcludedReason.NEEDS_SOL_FOR_FEES],
+        ]);
+    });
+
+    it("makes a 0-SOL wallet's tokens payable, fee covered, when the relayer would sponsor", async () => {
+        // Reimbursement at $150/SOL for a swap ceiling + the buyer's USDC account ≈ $0.37.
+        const { service } = setup({
+            held: [
+                holding('cheap', 30n),
+                holding('pricey', 100n),
+                // Covers the padded bill ($20.10), not bill + reimbursement padded (≈ $20.47).
+                { ...holding('tight', 20n), balanceBaseUnits: 20_200_000n },
+            ],
+            funding: SPONSORED,
+            cost: () =>
+                Promise.resolve({ inBaseUnits: 20_000_000n, premiumBps: 0 }),
+        });
+        const result = await service.scan(INTENT, { owner: OWNER });
+        expect(
+            result.options.map((o) => [o.mint, o.covers, o.feeCovered]).sort(),
+        ).toEqual([
+            ['cheap', true, true],
+            ['pricey', true, true],
+        ]);
+        expect(result.suggestedIndex).not.toBeNull();
+        // Enough for the bill, not for the reimbursement too: still needs SOL.
+        expect(result.excluded.map((e) => [e.mint, e.reason])).toEqual([
+            ['tight', ExcludedReason.NEEDS_SOL_FOR_FEES],
+        ]);
+    });
+
+    it('excludes a token only on a true NO_ROUTE: a routing outage keeps it, at spot', async () => {
+        const { service } = setup({
+            held: [holding('cheap', 30n)],
+            cost: () =>
+                Promise.reject(new PayError(PayErrorCode.ROUTING_UNAVAILABLE)),
+        });
+        const result = await service.scan(INTENT, { owner: OWNER });
+        expect(result.excluded).toEqual([]);
+        expect(result.options[0]).toMatchObject({
+            mint: 'cheap',
+            covers: true,
+            premiumBps: null,
+        });
+    });
+
+    it('route-checks fee-covered tokens: no route is NO_ROUTE, not "fee covered"', async () => {
+        const { service } = setup({
+            held: [holding('noroute', 30n)],
+            funding: SPONSORED,
+        });
+        const result = await service.scan(INTENT, { owner: OWNER });
+        expect(result.options).toEqual([]);
+        expect(result.excluded.map((e) => [e.mint, e.reason])).toEqual([
+            ['noroute', ExcludedReason.NO_ROUTE],
+        ]);
+    });
+
+    it('judges "fee covered" on the routed input, not spot', async () => {
+        // $21.30 covers the routed bill (20.9 × 1.005 ≈ 21.00) and, at spot, bill + reimbursement
+        // (≈ $20.47); routed, bill + reimbursement needs ≈ 21.38, so it still needs SOL.
+        const { service } = setup({
+            held: [{ ...holding('thin', 21n), balanceBaseUnits: 21_300_000n }],
+            funding: SPONSORED,
+            cost: () =>
+                Promise.resolve({ inBaseUnits: 20_900_000n, premiumBps: 450 }),
+        });
+        const result = await service.scan(INTENT, { owner: OWNER });
+        expect(result.options).toEqual([]);
+        expect(result.excluded.map((e) => [e.mint, e.reason])).toEqual([
+            ['thin', ExcludedReason.NEEDS_SOL_FOR_FEES],
         ]);
     });
 

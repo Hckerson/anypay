@@ -1,3 +1,4 @@
+import { NATIVE_MINT } from '@solana/spl-token';
 import type { CacheService } from '../../../common/cache/cache.service';
 import type { CoinGeckoClient } from './coingecko.client';
 import { CoinGeckoMarketService } from './market.service';
@@ -147,6 +148,41 @@ describe('CoinGeckoMarketService', () => {
         const again = await service.walletBalances('wallet');
         expect(again[0].balanceBaseUnits).toBe(5_000_000n);
         expect(get).toHaveBeenCalledTimes(1);
+    });
+
+    it('returns one SOL holding, the native balance, when a wrapped-SOL account exists too', async () => {
+        const sol = NATIVE_MINT.toBase58();
+        const row = (tokenType: string, raw: string) => ({
+            address: sol,
+            token_type: tokenType,
+            name: 'Solana',
+            symbol: 'SOL',
+            decimals: 9,
+            balance_raw: raw,
+            price_usd: '150',
+            h24_price_change_percentage: null,
+            total_reserve_in_usd: null,
+        });
+        const get = jest.fn().mockResolvedValue({
+            data: {
+                attributes: {
+                    balances: [
+                        row('native', '5000000000'),
+                        row('spl', '7000000000'),
+                    ],
+                },
+            },
+        });
+        const service = new CoinGeckoMarketService(
+            { get } as unknown as CoinGeckoClient,
+            memoryCache().cache,
+        );
+        const holdings = await service.walletBalances('wallet');
+        expect(holdings).toHaveLength(1);
+        expect(holdings[0]).toMatchObject({
+            mint: sol,
+            balanceBaseUnits: 5_000_000_000n,
+        });
     });
 
     it('caches an unknown token (404) as null', async () => {

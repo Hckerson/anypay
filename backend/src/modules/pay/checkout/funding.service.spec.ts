@@ -49,8 +49,19 @@ const setup = ({
     return { funding, settlement };
 };
 
-const check = (balances: Balances, mint: PublicKey, amount: bigint) =>
-    setup(balances).funding.assertFundable(owner, vendor, mint, amount);
+const check = (
+    balances: Balances,
+    mint: PublicKey,
+    amount: bigint,
+    sponsored = false,
+) =>
+    setup(balances).funding.assertFundable(
+        owner,
+        vendor,
+        mint,
+        amount,
+        sponsored,
+    );
 
 describe('FundingService.assertFundable, USDC', () => {
     it('passes when tokens cover the amount and SOL covers the fee, staying rent-exempt', async () => {
@@ -148,5 +159,41 @@ describe('FundingService.assertFundable, native SOL', () => {
         await expect(
             check(balances, NATIVE_MINT, amount),
         ).resolves.toBeUndefined();
+    });
+});
+
+describe('FundingService.assertFundable, sponsored', () => {
+    const ZERO_SOL: Balances = {
+        ownerLamports: 0n,
+        vendorLamports: 0n,
+        vendorHasAta: false,
+    };
+
+    it('passes a 0-SOL buyer whose tokens cover bill + reimbursement exactly', async () => {
+        await expect(
+            check(
+                { ...ZERO_SOL, ownerTokens: 10_050_000n },
+                USDC,
+                10_050_000n,
+                true,
+            ),
+        ).resolves.toBeUndefined();
+    });
+
+    it('refuses one unit short with INSUFFICIENT_BALANCE', async () => {
+        await expect(
+            check(
+                { ...ZERO_SOL, ownerTokens: 10_049_999n },
+                USDC,
+                10_050_000n,
+                true,
+            ),
+        ).rejects.toMatchObject({ code: PayErrorCode.INSUFFICIENT_BALANCE });
+    });
+
+    it('refuses native SOL with VALIDATION: a SOL payer pays its own fee', async () => {
+        await expect(
+            check({}, NATIVE_MINT, 1_000n, true),
+        ).rejects.toMatchObject({ code: PayErrorCode.VALIDATION });
     });
 });

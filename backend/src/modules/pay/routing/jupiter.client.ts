@@ -21,7 +21,11 @@ import {
 
 type Params = Record<string, string>;
 
-/** The only code that talks to Jupiter Swap V2. */
+/**
+ * The only code that talks to Jupiter Swap V2. A transport failure (unset key, DNS, timeout,
+ * 5xx) is ROUTING_UNAVAILABLE, an outage worth retrying; only Jupiter's own refusal (4xx such
+ * as 400 "Failed to get quotes") is ROUTE_UNAVAILABLE, so a blip never reads as "no route".
+ */
 @Injectable()
 export class JupiterClient {
     private readonly logger = new Logger(JupiterClient.name);
@@ -44,7 +48,7 @@ export class JupiterClient {
         const apiKey = this.config.get<string>('JUPITER_API_KEY');
         if (!apiKey) {
             this.logger.warn(`jupiter ${path} skipped: JUPITER_API_KEY unset`);
-            throw new PayError(PayErrorCode.ROUTE_UNAVAILABLE);
+            throw new PayError(PayErrorCode.ROUTING_UNAVAILABLE);
         }
         const base = this.config
             .getOrThrow<string>('JUPITER_API_BASE_URL')
@@ -66,7 +70,7 @@ export class JupiterClient {
             );
         } catch (error) {
             this.logger.warn(`jupiter ${path} failed after ${elapsed()}ms`);
-            throw new PayError(PayErrorCode.ROUTE_UNAVAILABLE, {
+            throw new PayError(PayErrorCode.ROUTING_UNAVAILABLE, {
                 cause: error,
             });
         }
@@ -82,7 +86,11 @@ export class JupiterClient {
             });
         }
         if (!response.ok) {
-            throw new PayError(PayErrorCode.ROUTE_UNAVAILABLE);
+            throw new PayError(
+                response.status >= 500
+                    ? PayErrorCode.ROUTING_UNAVAILABLE
+                    : PayErrorCode.ROUTE_UNAVAILABLE,
+            );
         }
 
         const parsed = schema.safeParse(

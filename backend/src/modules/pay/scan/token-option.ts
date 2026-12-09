@@ -18,6 +18,10 @@ export interface Candidate {
     covers: boolean;
     /** The token amount is there; the wallet lacks SOL for fees and rent. */
     needsSol: boolean;
+    /** Payable only because AnyPay's relayer pays the fee (quote it with `sponsored: true`). */
+    feeCovered: boolean;
+    /** The routed input for the amount owed, once a route was found; null = spot only. */
+    routedInBaseUnits: bigint | null;
     safety: SafetyLevel | null;
     reasons: SafetyReason[];
     premiumBps: number | null;
@@ -41,6 +45,8 @@ export const toCandidate = (
         valueUsdMicro: value,
         covers: remainingUsdcMinor !== null && value >= remainingUsdcMinor,
         needsSol: false,
+        feeCovered: false,
+        routedInBaseUnits: null,
         safety: null,
         reasons: [],
         premiumBps: null,
@@ -66,6 +72,7 @@ export const toOptionDto = (c: Candidate): TokenOptionDto => ({
     valueUsdMicro: c.valueUsdMicro.toString(),
     change24hBps: c.holding.market.change24hBps,
     covers: c.covers,
+    feeCovered: c.feeCovered,
     safety: c.safety,
     reasons: toReasonDtos(c.reasons),
     premiumBps: c.premiumBps,

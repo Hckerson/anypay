@@ -14,6 +14,7 @@ import { judge, spotInBaseUnits } from './funding-context';
 import { HoldingsService } from './holdings.service';
 import { ScanFundingService } from './scan-funding.service';
 import { ScanDetailService, type ScanTarget } from './scan-detail.service';
+import { coversSponsored } from './sponsored-option';
 import {
     isPriced,
     toCandidate,
@@ -85,12 +86,30 @@ export class ScanService {
         });
 
         const unroutable = await this.details.detailTop(candidates, target);
-        // Tokens with no route, or enough of the token but no SOL for fees, are shown with a reason.
+        // Tokens with no route, or enough of the token but no SOL for fees, are shown with a reason,
+        // unless the relayer would sponsor them: then they stay payable, flagged "fee covered".
         const dropped = new Map<(typeof candidates)[number], ExcludedReason>(
             [...unroutable].map((c) => [c, ExcludedReason.NO_ROUTE]),
         );
-        for (const c of candidates) {
-            if (c.needsSol && !dropped.has(c)) {
+        const { sponsor } = funding;
+        for (const c of candidates.filter((x) => x.needsSol)) {
+            if (dropped.has(c)) continue;
+            if (
+                sponsor &&
+                coversSponsored(
+                    funding,
+                    sponsor,
+                    c.holding,
+                    remaining,
+                    c.routedInBaseUnits,
+                )
+            ) {
+                Object.assign(c, {
+                    covers: true,
+                    needsSol: false,
+                    feeCovered: true,
+                });
+            } else {
                 dropped.set(c, ExcludedReason.NEEDS_SOL_FOR_FEES);
             }
         }

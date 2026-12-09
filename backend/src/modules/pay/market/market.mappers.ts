@@ -115,3 +115,19 @@ export const mergeByMint = (holdings: WalletHolding[]): WalletHolding[] => {
     }
     return [...merged.values()];
 };
+
+/**
+ * A wallet's holdings as our payments can spend them: the native SOL row is SOL, and a
+ * wrapped-SOL token account is dropped (the builders wrap from native lamports and Jupiter
+ * unwraps it back, so the quote's funding check never counts it). Other duplicate mints merge.
+ */
+export const toHoldings = (rows: WalletBalanceRow[]): WalletHolding[] =>
+    mergeByMint(
+        rows
+            .filter(
+                (r) =>
+                    r.token_type === COINGECKO_NATIVE_TOKEN_TYPE ||
+                    r.address !== NATIVE_MINT.toBase58(),
+            )
+            .map(toHolding),
+    );

@@ -78,6 +78,8 @@ const payment = (
             over.reference ?? 'CgJphe1m7kQfSL1LMsPne9tqevw86bTFuHAQTthXpnGy',
         inBaseUnits: over.inBaseUnits ?? 1000n,
         outUsdcMinor: over.outUsdcMinor ?? 1000n,
+        owner: 'owner',
+        messageHash: null,
     },
     intent: {
         network: over.network ?? Network.DEVNET,

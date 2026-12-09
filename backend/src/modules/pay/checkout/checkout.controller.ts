@@ -13,12 +13,15 @@ import { uuidPipe } from '../../../common/pipes/uuid.pipe';
 import { ApiErrors } from '../../../common/decorators/api-errors.decorator';
 import { PayErrorCode } from '../../../common/enums/pay';
 import {
+    CreateQuoteBatchDto,
     CreateQuoteDto,
     PaymentResponseDto,
+    QuoteBatchResponseDto,
     QuoteResponseDto,
     StatusResponseDto,
     SubmitPaymentDto,
 } from './dto';
+import { BatchQuotesService } from './batch-quotes.service';
 import { PaymentsService } from './payments.service';
 import { QuotesService } from './quotes.service';
 import { StatusService } from './status.service';
@@ -29,6 +32,7 @@ import { StatusService } from './status.service';
 export class CheckoutController {
     constructor(
         private readonly quotesService: QuotesService,
+        private readonly batchQuotes: BatchQuotesService,
         private readonly paymentsService: PaymentsService,
         private readonly statusService: StatusService,
     ) {}
@@ -49,11 +53,41 @@ export class CheckoutController {
         PayErrorCode.SIMULATION_FAILED,
         PayErrorCode.PRICE_UNAVAILABLE,
         PayErrorCode.ROUTE_UNAVAILABLE,
+        PayErrorCode.ROUTING_UNAVAILABLE,
+        PayErrorCode.SPONSOR_UNAVAILABLE,
         PayErrorCode.RPC_UNAVAILABLE,
         PayErrorCode.RATE_LIMITED,
     )
     quote(@Param('id', uuidPipe) id: string, @Body() dto: CreateQuoteDto) {
         return this.quotesService.create(id, dto);
+    }
+
+    @Post('quotes/batch')
+    @HttpCode(HttpStatus.OK)
+    @ApiOperation({
+        summary:
+            'Quote a dust plan: one unsigned transaction per leg, signed together and submitted one by one',
+    })
+    @ApiEnvelope(QuoteBatchResponseDto)
+    @ApiErrors(
+        PayErrorCode.NOT_FOUND,
+        PayErrorCode.VALIDATION,
+        PayErrorCode.INVOICE_NOT_PAYABLE,
+        PayErrorCode.INSUFFICIENT_BALANCE,
+        PayErrorCode.AMOUNT_TOO_SMALL,
+        PayErrorCode.SIMULATION_FAILED,
+        PayErrorCode.PRICE_UNAVAILABLE,
+        PayErrorCode.ROUTE_UNAVAILABLE,
+        PayErrorCode.ROUTING_UNAVAILABLE,
+        PayErrorCode.SPONSOR_UNAVAILABLE,
+        PayErrorCode.RPC_UNAVAILABLE,
+        PayErrorCode.RATE_LIMITED,
+    )
+    quoteBatch(
+        @Param('id', uuidPipe) id: string,
+        @Body() dto: CreateQuoteBatchDto,
+    ) {
+        return this.batchQuotes.create(id, dto);
     }
 
     @Post('payments')

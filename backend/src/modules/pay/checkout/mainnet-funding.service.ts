@@ -104,10 +104,7 @@ export class MainnetFundingService {
     }
 
     /** The input mint may be classic SPL or Token-2022; its ATA lives under the mint's owner program. */
-    private async tokenBalance(
-        owner: PublicKey,
-        mint: PublicKey,
-    ): Promise<bigint> {
+    async tokenBalance(owner: PublicKey, mint: PublicKey): Promise<bigint> {
         const info = await this.settlement
             .on(MAINNET)
             .run((c) => c.getAccountInfo(mint));
@@ -119,9 +116,7 @@ export class MainnetFundingService {
     }
 
     /** Rent for each listed ATA that does not exist yet; Token-2022 accounts are sized by their mint's extensions. */
-    private async missingAtaRent(
-        atas: MainnetNeeds['createdAtas'],
-    ): Promise<bigint> {
+    async missingAtaRent(atas: MainnetNeeds['createdAtas']): Promise<bigint> {
         if (atas.length === 0) return 0n;
         const { settlement } = this;
         const existing = await settlement

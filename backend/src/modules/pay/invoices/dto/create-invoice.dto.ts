@@ -8,8 +8,7 @@ import {
 } from 'class-validator';
 import { FiatCurrency, Network } from '../../../../../generated/prisma/enums';
 import { INVOICE_NOTE_MAX_LENGTH } from '../../../../common/enums/pay';
-
-const POSITIVE_INTEGER = /^[1-9]\d*$/;
+import { POSITIVE_INTEGER } from '../../../../common/enums/money';
 
 export class CreateInvoiceDto {
     @ApiProperty({ enum: FiatCurrency, example: FiatCurrency.NGN })

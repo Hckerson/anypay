@@ -1,6 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { unpackMint } from '@solana/spl-token';
 import { Keypair, PublicKey } from '@solana/web3.js';
 import { QuoteRepo } from '../../../common/repos/quote.repo';
 import { PayError } from '../../../common/errors/pay.error';
@@ -11,21 +10,26 @@ import {
     SETTLEMENT_ASSET_SAFETY,
     USDC_PRICE_USD_SCALED,
 } from '../../../common/enums/checkout';
-import { Network, SafetyLevel } from '../../../../generated/prisma/enums';
+import { Network } from '../../../../generated/prisma/enums';
 import { premiumBps } from '../../../lib/money';
 import { MARKET_SERVICE, type MarketService } from '../market/market.port';
 import { TokenSafetyService } from '../market/token-safety.service';
 import { MainnetConnection } from '../settlement/mainnet-connection';
-import { MainnetSwapBuilder } from '../settlement/mainnet-swap.builder';
+import { ExactLegBuilder } from '../settlement/exact-leg.builder';
+import {
+    type MainnetPayment,
+    MainnetSwapBuilder,
+} from '../settlement/mainnet-swap.builder';
+import { messageHash } from '../settlement/message-hash';
+import { SponsoredSwapBuilder } from '../settlement/sponsored-swap.builder';
+import type { Sponsor } from '../settlement/sponsorship';
 import { MainnetFundingService } from './mainnet-funding.service';
 import { QuoteResponseDto } from './dto';
-import { usdPrice } from './quote-inputs';
-
-interface MainnetPricing {
-    decimals: number;
-    priceUsdScaled: bigint;
-    safety: SafetyLevel;
-}
+import {
+    type PreparedQuote,
+    mainnetPricing,
+    quoteResponse,
+} from './quote-inputs';
 
 /** Mainnet quotes: a Jupiter swap (or a direct USDC transfer) into the vendor's USDC account. */
 @Injectable()
@@ -38,15 +42,29 @@ export class MainnetQuotesService {
         private readonly mainnet: MainnetConnection,
         private readonly config: ConfigService,
         private readonly safety: TokenSafetyService,
+        private readonly sponsoredSwap: SponsoredSwapBuilder,
+        private readonly exactLeg: ExactLegBuilder,
     ) {}
 
     async create(
         intentId: string,
+        ...leg: Parameters<MainnetQuotesService['prepare']>
+    ): Promise<QuoteResponseDto> {
+        return (await this.prepare(...leg)).book(intentId);
+    }
+
+    /**
+     * Builds and checks a quote without booking it, so a batch can check its legs together
+     * first. `exactShare` (a batch leg): swap via the buyer's account, pay the vendor exactly.
+     */
+    async prepare(
         destination: string,
         owner: PublicKey,
         mint: PublicKey,
         remaining: bigint,
-    ): Promise<QuoteResponseDto> {
+        sponsor?: Sponsor,
+        exactShare = false,
+    ): Promise<PreparedQuote<MainnetPayment>> {
         if (!this.config.getOrThrow<boolean>('LIVE_ENABLED')) {
             throw new PayError(PayErrorCode.INVOICE_NOT_PAYABLE);
         }
@@ -58,67 +76,73 @@ export class MainnetQuotesService {
                   priceUsdScaled: USDC_PRICE_USD_SCALED,
                   safety: SETTLEMENT_ASSET_SAFETY,
               }
-            : await this.price(mint);
+            : await mainnetPricing(
+                  this.market,
+                  this.mainnet,
+                  this.safety,
+                  mint,
+              );
         const reference = Keypair.generate().publicKey;
-        const payment = await this.builder.buildMainnetPayment({
+        const input = {
             owner: owner.toBase58(),
             destinationWallet: destination,
             inputMint: mint.toBase58(),
             outUsdcMinor: remaining,
             reference: reference.toBase58(),
             slippageBps: this.config.getOrThrow<number>('SLIPPAGE_BPS'),
-        });
+        };
+        // Sponsored: the relayer pays fee and rent, so the buyer's SOL costs below are 0.
+        const payment = sponsor
+            ? await this.sponsoredSwap.buildMainnetSwap({
+                  ...input,
+                  ...sponsor,
+              })
+            : exactShare && !isUsdc
+              ? await this.exactLeg.build(input)
+              : await this.builder.buildMainnetPayment(input);
         await this.mainnetFunding.assertMainnetFundable(owner, mint, payment);
 
         const costUsdMinor =
             (payment.inBaseUnits * pricing.priceUsdScaled) /
             10n ** BigInt(pricing.decimals + PRICE_USD_SCALE - USDC_DECIMALS);
-        const quote = await this.quoteRepo.create({
-            data: {
-                intentId,
-                owner: owner.toBase58(),
+        const book = async (intentId: string) => {
+            const quote = await this.quoteRepo.create({
+                data: {
+                    intentId,
+                    owner: owner.toBase58(),
+                    mint: mint.toBase58(),
+                    ...pricing,
+                    inBaseUnits: payment.inBaseUnits,
+                    outUsdcMinor: remaining,
+                    premiumBps: isUsdc
+                        ? 0
+                        : premiumBps(costUsdMinor, remaining),
+                    route: payment.route ?? undefined,
+                    reference: reference.toBase58(),
+                    messageHash: sponsor
+                        ? messageHash(payment.transaction)
+                        : null,
+                    relayerAllowanceLamports: payment.relayerAllowanceLamports,
+                    blockhash: payment.blockhash,
+                    lastValidBlockHeight: BigInt(payment.lastValidBlockHeight),
+                    expiresAt: new Date(
+                        Date.now() +
+                            this.config.getOrThrow<number>('QUOTE_TTL_MS'),
+                    ),
+                },
+                select: { id: true, expiresAt: true },
+            });
+
+            return quoteResponse({
+                quote,
                 mint: mint.toBase58(),
-                ...pricing,
                 inBaseUnits: payment.inBaseUnits,
                 outUsdcMinor: remaining,
-                premiumBps: isUsdc ? 0 : premiumBps(costUsdMinor, remaining),
-                route: payment.route ?? undefined,
-                reference: reference.toBase58(),
-                blockhash: payment.blockhash,
-                lastValidBlockHeight: BigInt(payment.lastValidBlockHeight),
-                expiresAt: new Date(
-                    Date.now() + this.config.getOrThrow<number>('QUOTE_TTL_MS'),
-                ),
-            },
-            select: { id: true, expiresAt: true },
-        });
-
-        return {
-            quoteId: quote.id,
-            mint: mint.toBase58(),
-            inBaseUnits: payment.inBaseUnits.toString(),
-            outUsdcMinor: remaining.toString(),
-            expiresAt: quote.expiresAt,
-            transaction: Buffer.from(payment.transaction.serialize()).toString(
-                'base64',
-            ),
+                transaction: payment.transaction.serialize(),
+                reimbursementUsdcMinor: payment.reimbursementUsdcMinor,
+                createsAccounts: payment.createsAccounts,
+            });
         };
-    }
-
-    /** Live CoinGecko price plus the mint's on-chain decimals (Token or Token-2022). */
-    private async price(mint: PublicKey): Promise<MainnetPricing> {
-        const [priceUsdScaled, decimals, safety] = await Promise.all([
-            usdPrice(this.market, mint.toBase58()),
-            this.mainnet.run(async (c) => {
-                const account = await c.getAccountInfo(mint);
-                try {
-                    return unpackMint(mint, account, account?.owner).decimals;
-                } catch (cause) {
-                    throw new PayError(PayErrorCode.VALIDATION, { cause });
-                }
-            }),
-            this.safety.assess(mint.toBase58()),
-        ]);
-        return { decimals, priceUsdScaled, safety: safety.level };
+        return { mint, needs: payment, book };
     }
 }

@@ -1,5 +1,20 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsString } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import {
+    ArrayMaxSize,
+    ArrayMinSize,
+    IsArray,
+    IsBoolean,
+    IsOptional,
+    IsString,
+    Matches,
+    ValidateNested,
+} from 'class-validator';
+import { MIX_MAX_LEGS } from '../../../../common/enums/checkout';
+import { POSITIVE_INTEGER } from '../../../../common/enums/money';
+
+const SPONSORED_DESCRIPTION =
+    "AnyPay's relayer pays the network fee and any new account's rent; the buyer repays it in USDC inside the same transaction (no SOL needed)";
 
 export class CreateQuoteDto {
     @ApiProperty({ description: 'Base58 wallet that will sign and pay' })
@@ -12,6 +27,51 @@ export class CreateQuoteDto {
     })
     @IsString()
     mint: string;
+
+    @ApiPropertyOptional({
+        default: false,
+        description: SPONSORED_DESCRIPTION,
+    })
+    @IsOptional()
+    @IsBoolean()
+    sponsored?: boolean;
+}
+
+export class QuoteLegDto {
+    @ApiProperty({ description: 'Token mint this leg pays with' })
+    @IsString()
+    mint: string;
+
+    @ApiProperty({
+        type: String,
+        format: 'int64',
+        description:
+            'USDC minor units of the bill this leg settles (any reimbursement is added on top)',
+    })
+    @Matches(POSITIVE_INTEGER)
+    outUsdcMinor: string;
+}
+
+export class CreateQuoteBatchDto {
+    @ApiProperty({ description: 'Base58 wallet that will sign every leg' })
+    @IsString()
+    owner: string;
+
+    @ApiProperty({
+        type: [QuoteLegDto],
+        description: `1 to ${MIX_MAX_LEGS} legs, distinct mints, together at most the remaining amount`,
+    })
+    @IsArray()
+    @ArrayMinSize(1)
+    @ArrayMaxSize(MIX_MAX_LEGS)
+    @ValidateNested({ each: true })
+    @Type(() => QuoteLegDto)
+    legs: QuoteLegDto[];
+
+    @ApiPropertyOptional({ default: false, description: SPONSORED_DESCRIPTION })
+    @IsOptional()
+    @IsBoolean()
+    sponsored?: boolean;
 }
 
 export class QuoteResponseDto {
@@ -43,4 +103,31 @@ export class QuoteResponseDto {
         description: 'Base64 unsigned transaction for the wallet to sign',
     })
     transaction: string;
+
+    @ApiProperty({ description: 'Network fee covered by AnyPay' })
+    sponsored: boolean;
+
+    @ApiProperty({
+        type: String,
+        format: 'int64',
+        nullable: true,
+        description:
+            "USDC minor units repaying AnyPay's fee and rent, included in what the buyer sends; null when the buyer pays the fee",
+    })
+    reimbursementUsdcMinor: string | null;
+
+    @ApiProperty({
+        description:
+            'This transaction creates a USDC account the other legs of a sponsored batch rely on: submit it first and wait for confirmation before the rest',
+    })
+    createsAccounts: boolean;
+}
+
+export class QuoteBatchResponseDto {
+    @ApiProperty({
+        type: [QuoteResponseDto],
+        description:
+            "One quote per leg, in the request's order: separate transactions the wallet signs together (signAllTransactions), each submitted to /payments",
+    })
+    quotes: QuoteResponseDto[];
 }

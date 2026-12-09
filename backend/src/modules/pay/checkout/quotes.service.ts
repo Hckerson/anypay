@@ -1,50 +1,55 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { NATIVE_MINT } from '@solana/spl-token';
-import { Keypair, PublicKey } from '@solana/web3.js';
+import type { PublicKey } from '@solana/web3.js';
 import { InvoiceRepo } from '../../../common/repos/invoice.repo';
-import { QuoteRepo } from '../../../common/repos/quote.repo';
 import { PayError } from '../../../common/errors/pay.error';
 import { PayErrorCode } from '../../../common/enums/pay';
-import { USDC_DECIMALS } from '../../../common/enums/money';
-import { USDC_MINT } from '../../../common/enums/solana';
-import {
-    PAYABLE_INTENT_STATUSES,
-    SETTLEMENT_ASSET_SAFETY,
-    SOL_DECIMALS,
-    USDC_PRICE_USD_SCALED,
-} from '../../../common/enums/checkout';
+import { PAYABLE_INTENT_STATUSES } from '../../../common/enums/checkout';
 import { Network } from '../../../../generated/prisma/enums';
-import { usdcToTokenBaseUnits } from '../../../lib/money';
 import { MARKET_SERVICE, type MarketService } from '../market/market.port';
-import { SettlementService } from '../settlement/settlement.service';
-import { FundingService } from './funding.service';
+import { RelayerService } from '../settlement/relayer.service';
+import type { Sponsor } from '../settlement/sponsorship';
+import { DevnetQuotesService } from './devnet-quotes.service';
 import { MainnetQuotesService } from './mainnet-quotes.service';
 import { toPublicKey, usdPrice } from './quote-inputs';
 import { CreateQuoteDto, QuoteResponseDto } from './dto';
 
-interface PricedAmount {
-    decimals: number;
-    inBaseUnits: bigint;
-    priceUsdScaled: bigint;
-}
-
+/** Quotes an invoice's remaining USDC for one token, on the invoice's network. */
 @Injectable()
 export class QuotesService {
     constructor(
         private readonly invoiceRepo: InvoiceRepo,
-        private readonly quoteRepo: QuoteRepo,
-        private readonly settlement: SettlementService,
-        private readonly funding: FundingService,
         @Inject(MARKET_SERVICE) private readonly market: MarketService,
-        private readonly config: ConfigService,
+        private readonly relayer: RelayerService,
         private readonly mainnet: MainnetQuotesService,
+        private readonly devnet: DevnetQuotesService,
     ) {}
 
     async create(
         intentId: string,
         dto: CreateQuoteDto,
     ): Promise<QuoteResponseDto> {
+        const intent = await this.payable(intentId);
+        const owner = toPublicKey(dto.owner);
+        const sponsor = dto.sponsored
+            ? await this.sponsorFor(intent.network, owner)
+            : undefined;
+        return this.quotesOn(intent.network).create(
+            intentId,
+            intent.destination,
+            owner,
+            toPublicKey(dto.mint),
+            intent.remaining,
+            sponsor,
+        );
+    }
+
+    private quotesOn(network: Network) {
+        return network === Network.MAINNET ? this.mainnet : this.devnet;
+    }
+
+    /** The invoice, if it can still be paid, with the USDC it is still owed. */
+    async payable(intentId: string) {
         const intent = await this.invoiceRepo.findUnique({
             where: { id: intentId },
             select: {
@@ -63,85 +68,25 @@ export class QuotesService {
         ) {
             throw new PayError(PayErrorCode.INVOICE_NOT_PAYABLE);
         }
-        const owner = toPublicKey(dto.owner);
-        const mint = toPublicKey(dto.mint);
-        if (intent.network === Network.MAINNET) {
-            return this.mainnet.create(
-                intentId,
-                intent.destination,
-                owner,
-                mint,
-                remaining,
-            );
-        }
-        const priced = await this.price(mint, remaining);
-        const destination = new PublicKey(intent.destination);
-        await this.funding.assertFundable(
-            owner,
-            destination,
-            mint,
-            priced.inBaseUnits,
-        );
-
-        const reference = Keypair.generate().publicKey;
-        const { transaction, blockhash, lastValidBlockHeight } =
-            await this.settlement.buildDevnetTransfer({
-                owner,
-                destination,
-                mint,
-                amount: priced.inBaseUnits,
-                reference,
-            });
-        const quote = await this.quoteRepo.create({
-            data: {
-                intentId,
-                owner: owner.toBase58(),
-                mint: mint.toBase58(),
-                ...priced,
-                outUsdcMinor: remaining,
-                safety: SETTLEMENT_ASSET_SAFETY,
-                reference: reference.toBase58(),
-                blockhash,
-                lastValidBlockHeight: BigInt(lastValidBlockHeight),
-                expiresAt: new Date(
-                    Date.now() + this.config.getOrThrow<number>('QUOTE_TTL_MS'),
-                ),
-            },
-            select: { id: true, expiresAt: true },
-        });
-
-        return {
-            quoteId: quote.id,
-            mint: mint.toBase58(),
-            inBaseUnits: priced.inBaseUnits.toString(),
-            outUsdcMinor: remaining.toString(),
-            expiresAt: quote.expiresAt,
-            transaction: transaction
-                .serialize({ requireAllSignatures: false })
-                .toString('base64'),
-        };
+        return { ...intent, remaining };
     }
 
-    // Devnet settles only native SOL (priced at the real mainnet rate, BR-8) or devnet USDC.
-    private async price(
-        mint: PublicKey,
-        remaining: bigint,
-    ): Promise<PricedAmount> {
-        if (mint.toBase58() === USDC_MINT[Network.DEVNET]) {
-            return {
-                decimals: USDC_DECIMALS,
-                inBaseUnits: remaining,
-                priceUsdScaled: USDC_PRICE_USD_SCALED,
-            };
-        }
-        if (!mint.equals(NATIVE_MINT))
-            throw new PayError(PayErrorCode.VALIDATION);
-
-        const price = await usdPrice(this.market, NATIVE_MINT.toBase58());
+    /**
+     * The relayer's gate first (sponsoring on, its balance floor, this wallet's cap), then
+     * its key and the SOL rate the reimbursement is priced at (CoinGecko, as everywhere).
+     */
+    async sponsorFor(
+        network: Network,
+        owner: PublicKey,
+        legs = 1,
+    ): Promise<Sponsor> {
+        await this.relayer.assertCanSponsor(network, owner.toBase58(), legs);
         return {
-            decimals: SOL_DECIMALS,
-            inBaseUnits: usdcToTokenBaseUnits(remaining, price, SOL_DECIMALS),
-            priceUsdScaled: price,
+            relayer: this.relayer.publicKey(network),
+            solPriceUsdScaled: await usdPrice(
+                this.market,
+                NATIVE_MINT.toBase58(),
+            ),
         };
     }
 }

@@ -22,7 +22,11 @@ import type {
     MainnetPayment,
     MainnetSwapBuilder,
 } from '../settlement/mainnet-swap.builder';
-import type { MainnetFundingService } from './mainnet-funding.service';
+import { messageHash } from '../settlement/message-hash';
+import type { SponsoredSwapBuilder } from '../settlement/sponsored-swap.builder';
+import type { ExactLegBuilder } from '../settlement/exact-leg.builder';
+import type { ChainReader } from '../settlement/chain-reader.service';
+import { MainnetFundingService } from './mainnet-funding.service';
 import { MainnetQuotesService } from './mainnet-quotes.service';
 
 const INTENT_ID = 'a0e5d0c8-0000-4000-8000-000000000001';
@@ -75,6 +79,9 @@ const payment = (data: Partial<MainnetPayment> = {}): MainnetPayment => ({
     createdAtas: [],
     feeLamports: 5_000n,
     tipLamports: 0n,
+    reimbursementUsdcMinor: null,
+    relayerAllowanceLamports: null,
+    createsAccounts: false,
     ...data,
 });
 
@@ -97,6 +104,15 @@ const setup = ({
         Promise.resolve({ id: 'quote-1', expiresAt: p.data.expiresAt }),
     );
     const buildMainnetPayment = jest.fn().mockResolvedValue(built);
+    const buildExact = jest.fn().mockResolvedValue(payment());
+    const buildMainnetSwap = jest.fn().mockResolvedValue(
+        payment({
+            feeLamports: 0n,
+            reimbursementUsdcMinor: 410_000n,
+            relayerAllowanceLamports: 2_064_280n,
+            createsAccounts: true,
+        }),
+    );
     const tokenPrices = jest.fn().mockResolvedValue(prices);
     const getAccountInfo = jest.fn().mockResolvedValue(account);
     const env: Record<string, unknown> = {
@@ -117,11 +133,15 @@ const setup = ({
         {
             assess: jest.fn().mockResolvedValue({ level: SafetyLevel.CAUTION }),
         } as unknown as TokenSafetyService,
+        { buildMainnetSwap } as unknown as SponsoredSwapBuilder,
+        { build: buildExact } as unknown as ExactLegBuilder,
     );
     return {
         service,
         create,
         buildMainnetPayment,
+        buildMainnetSwap,
+        buildExact,
         tokenPrices,
         getAccountInfo,
         fundable,
@@ -175,7 +195,10 @@ describe('MainnetQuotesService.create', () => {
             quoteId: 'quote-1',
             inBaseUnits: BONK_IN.toString(),
             outUsdcMinor: REMAINING.toString(),
+            sponsored: false,
+            reimbursementUsdcMinor: null,
         });
+        expect(data.messageHash).toBeNull();
         const tx = VersionedTransaction.deserialize(
             Buffer.from(response.transaction, 'base64'),
         );
@@ -223,6 +246,127 @@ describe('MainnetQuotesService.create', () => {
         await expect(quote(service)).rejects.toMatchObject({ code });
         expect(buildMainnetPayment).not.toHaveBeenCalled();
         expect(create).not.toHaveBeenCalled();
+    });
+
+    it('sponsored: builds through the relayer, books the message hash and returns the repayment', async () => {
+        const { service, create, buildMainnetPayment, buildMainnetSwap } =
+            setup();
+        const relayer = Keypair.generate().publicKey;
+        const sponsor = { relayer, solPriceUsdScaled: 200n * 10n ** 12n };
+
+        const response = await service.create(
+            INTENT_ID,
+            VENDOR,
+            owner,
+            BONK,
+            REMAINING,
+            sponsor,
+        );
+
+        expect(buildMainnetPayment).not.toHaveBeenCalled();
+        expect(buildMainnetSwap).toHaveBeenCalledWith(
+            expect.objectContaining({ ...sponsor, owner: owner.toBase58() }),
+        );
+        const built = (await buildMainnetSwap.mock.results[0]
+            .value) as MainnetPayment;
+        expect(persisted(create)).toMatchObject({
+            messageHash: messageHash(built.transaction),
+            relayerAllowanceLamports: 2_064_280n,
+        });
+        expect(response).toMatchObject({
+            sponsored: true,
+            reimbursementUsdcMinor: '410000',
+            createsAccounts: true,
+        });
+    });
+
+    describe('a buyer with 0 SOL (real funding rules)', () => {
+        const zeroSol = () => {
+            const funding = new MainnetFundingService({
+                balanceOf: (_: PublicKey, mint: PublicKey) =>
+                    Promise.resolve(mint.equals(BONK) ? BONK_IN : 0n),
+                rentExemptMinimum: () => Promise.resolve(890_880n),
+                on: () => ({
+                    run: (op: (c: unknown) => unknown) =>
+                        op({
+                            getAccountInfo: () =>
+                                Promise.resolve({ owner: TOKEN_PROGRAM_ID }),
+                            simulateTransaction: () =>
+                                Promise.resolve({
+                                    value: { err: null, logs: [] },
+                                }),
+                        }),
+                }),
+            } as unknown as ChainReader);
+            return jest.fn(
+                (
+                    ...args: Parameters<
+                        MainnetFundingService['assertMainnetFundable']
+                    >
+                ) => funding.assertMainnetFundable(...args),
+            );
+        };
+
+        it('gets a sponsored quote: the relayer pays the fee and every rent', async () => {
+            const { service, create } = setup({ fundable: zeroSol() });
+
+            await expect(
+                service.create(INTENT_ID, VENDOR, owner, BONK, REMAINING, {
+                    relayer: Keypair.generate().publicKey,
+                    solPriceUsdScaled: 200n * 10n ** 12n,
+                }),
+            ).resolves.toMatchObject({ sponsored: true });
+            expect(create).toHaveBeenCalledTimes(1);
+        });
+
+        it('is refused a pay-your-own-fee quote', async () => {
+            const { service, create } = setup({ fundable: zeroSol() });
+
+            await expect(quote(service)).rejects.toMatchObject({
+                code: PayErrorCode.INSUFFICIENT_BALANCE,
+            });
+            expect(create).not.toHaveBeenCalled();
+        });
+    });
+
+    it('prepare: an exact-share batch leg swaps via the buyer and books nothing until book()', async () => {
+        const { service, create, buildMainnetPayment, buildExact } = setup();
+
+        const prepared = await service.prepare(
+            VENDOR,
+            owner,
+            BONK,
+            REMAINING,
+            undefined,
+            true,
+        );
+
+        expect(buildExact).toHaveBeenCalledWith(
+            expect.objectContaining({
+                inputMint: BONK.toBase58(),
+                outUsdcMinor: REMAINING,
+            }),
+        );
+        expect(buildMainnetPayment).not.toHaveBeenCalled();
+        expect(prepared.mint).toBe(BONK);
+        expect(prepared.needs).toBe(await buildExact.mock.results[0].value);
+        expect(create).not.toHaveBeenCalled();
+
+        await expect(prepared.book(INTENT_ID)).resolves.toMatchObject({
+            quoteId: 'quote-1',
+        });
+        expect(persisted(create)).toMatchObject({ intentId: INTENT_ID });
+    });
+
+    it('prepare: a USDC batch leg is already an exact transfer', async () => {
+        const { service, buildMainnetPayment, buildExact } = setup({
+            built: payment({ inBaseUnits: REMAINING, route: null }),
+        });
+
+        await service.prepare(VENDOR, owner, USDC, REMAINING, undefined, true);
+
+        expect(buildMainnetPayment).toHaveBeenCalled();
+        expect(buildExact).not.toHaveBeenCalled();
     });
 
     it('books nothing when the buyer cannot fund the payment', async () => {

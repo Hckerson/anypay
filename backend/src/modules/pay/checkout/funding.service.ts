@@ -2,12 +2,14 @@ import { Injectable } from '@nestjs/common';
 import { ACCOUNT_SIZE, NATIVE_MINT } from '@solana/spl-token';
 import { PublicKey } from '@solana/web3.js';
 import { PayError } from '../../../common/errors/pay.error';
+import { PayErrorCode } from '../../../common/enums/pay';
 import { SYSTEM_ACCOUNT_SPACE } from '../../../common/enums/checkout';
 import { Network } from '../../../../generated/prisma/enums';
 import {
     type Shortfall,
     devnetSolShortfall,
     devnetTokenShortfall,
+    sponsoredShortfall,
 } from '../../../lib/funding';
 import { ChainReader } from '../settlement/chain-reader.service';
 
@@ -21,14 +23,27 @@ const refuse = (shortfall: Shortfall): void => {
 export class FundingService {
     constructor(private readonly settlement: ChainReader) {}
 
-    /** Devnet: refuses up front what would otherwise fail on-chain after the buyer signs. */
+    /**
+     * Devnet: refuses up front what would otherwise fail on-chain after the buyer signs.
+     * Sponsored, `amount` is the bill + reimbursement and only the token balance counts.
+     */
     async assertFundable(
         owner: PublicKey,
         destination: PublicKey,
         mint: PublicKey,
         amount: bigint,
+        sponsored: boolean,
     ): Promise<void> {
         const { settlement } = this;
+        if (sponsored) {
+            // A buyer paying in SOL can pay its own fee; sponsoring is for wallets without SOL.
+            if (mint.equals(NATIVE_MINT)) {
+                throw new PayError(PayErrorCode.VALIDATION);
+            }
+            const tokens = await settlement.balanceOf(owner, mint, DEVNET);
+            refuse(sponsoredShortfall({ tokens, amount }));
+            return;
+        }
         if (mint.equals(NATIVE_MINT)) {
             const [lamports, vendorLamports, rent] = await Promise.all([
                 settlement.balanceOf(owner, NATIVE_MINT, DEVNET),

@@ -13,7 +13,10 @@ import {
 } from '../../../common/enums/verification';
 import { PaymentRepo } from '../../../common/repos/payment.repo';
 import { DevnetConnection } from '../settlement/devnet-connection';
+import { ConfigService } from '@nestjs/config';
+import type { CounterStore } from '../../../common/cache/counter-store';
 import { MainnetConnection } from '../settlement/mainnet-connection';
+import { RelayerCap } from '../settlement/relayer-cap';
 import { IntentSettlerService } from './intent-settler.service';
 import {
     type Outcome,
@@ -23,7 +26,11 @@ import { VerifierService } from './verifier.service';
 
 const TOKEN = 'lock-token';
 
-const pending = (id: string, network: Network = Network.DEVNET) => ({
+const pending = (
+    id: string,
+    network: Network = Network.DEVNET,
+    messageHash: string | null = null,
+) => ({
     id,
     intentId: 'int_1',
     signature: `sig_${id}`,
@@ -33,9 +40,16 @@ const pending = (id: string, network: Network = Network.DEVNET) => ({
         reference: 'r',
         inBaseUnits: 1000n,
         outUsdcMinor: 1000n,
+        owner: 'owner',
+        messageHash,
     },
     intent: { network, destination: 'd' },
 });
+
+const FAILED_ON_CHAIN: Outcome = {
+    status: PaymentStatus.FAILED,
+    signature: 'sig_a',
+};
 
 const CONFIRMED: Outcome = {
     status: PaymentStatus.CONFIRMED,
@@ -58,11 +72,13 @@ const setup = async ({
     inspect = jest.fn().mockResolvedValue(CONFIRMED),
     update = jest.fn().mockResolvedValue({}),
     lock = TOKEN,
+    relayerCap = { recordFailure: jest.fn().mockResolvedValue(undefined) },
 }: {
     payments?: ReturnType<typeof pending>[];
     inspect?: jest.Mock;
     update?: jest.Mock;
     lock?: string | null;
+    relayerCap?: Pick<RelayerCap, 'recordFailure'>;
 } = {}) => {
     const settle = jest.fn().mockResolvedValue(undefined);
     const releaseLock = jest.fn().mockResolvedValue(undefined);
@@ -99,6 +115,7 @@ const setup = async ({
             },
             { provide: DevnetConnection, useValue: { run } },
             { provide: MainnetConnection, useValue: { run: mainnetRun } },
+            { provide: RelayerCap, useValue: relayerCap },
         ],
     }).compile();
     return {
@@ -109,6 +126,7 @@ const setup = async ({
         releaseLock,
         run,
         mainnetRun,
+        relayerCap,
     };
 };
 
@@ -271,5 +289,82 @@ describe('VerifierService', () => {
         expect(update).not.toHaveBeenCalled();
         expect(settle).not.toHaveBeenCalled();
         expect(releaseLock).toHaveBeenCalledTimes(1);
+    });
+
+    describe('sponsored failures', () => {
+        it('counts a sponsored payment that failed on chain, once', async () => {
+            const { verifier, relayerCap } = await setup({
+                payments: [pending('a', Network.MAINNET, 'hash')],
+                inspect: jest.fn().mockResolvedValue(FAILED_ON_CHAIN),
+            });
+
+            await verifier.verifyPending();
+
+            expect(relayerCap.recordFailure).toHaveBeenCalledTimes(1);
+            expect(relayerCap.recordFailure).toHaveBeenCalledWith(
+                Network.MAINNET,
+                'owner',
+            );
+        });
+
+        it.each([
+            ['unsponsored', pending('a', Network.MAINNET), FAILED_ON_CHAIN],
+            [
+                'never landed (expired, no signature)',
+                pending('a', Network.MAINNET, 'hash'),
+                { status: PaymentStatus.FAILED },
+            ],
+            [
+                'already verified',
+                pending('a', Network.MAINNET, 'hash'),
+                FAILED_ON_CHAIN,
+            ],
+        ])(
+            'does not count a failure that is %s',
+            async (label, payment, outcome) => {
+                const { verifier, relayerCap } = await setup({
+                    payments: [payment],
+                    inspect: jest.fn().mockResolvedValue(outcome),
+                    update:
+                        label === 'already verified'
+                            ? jest.fn().mockRejectedValue(notFound())
+                            : jest.fn().mockResolvedValue({}),
+                });
+
+                await verifier.verifyPending();
+
+                expect(relayerCap.recordFailure).not.toHaveBeenCalled();
+            },
+        );
+
+        it('a failure-count store error never blocks verifying or settling', async () => {
+            jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+            const errors = jest
+                .spyOn(Logger.prototype, 'error')
+                .mockImplementation();
+            const down = {
+                read: jest.fn().mockRejectedValue(new Error('ECONNREFUSED')),
+                increment: jest
+                    .fn()
+                    .mockRejectedValue(new Error('ECONNREFUSED')),
+            } as unknown as CounterStore;
+            const { verifier, update, settle } = await setup({
+                payments: [
+                    pending('a', Network.MAINNET, 'hash'),
+                    pending('b', Network.MAINNET),
+                ],
+                inspect: jest
+                    .fn()
+                    .mockResolvedValueOnce(FAILED_ON_CHAIN)
+                    .mockResolvedValueOnce(CONFIRMED),
+                relayerCap: new RelayerCap(down, new ConfigService({})),
+            });
+
+            await verifier.verifyPending();
+
+            expect(update).toHaveBeenCalledTimes(2);
+            expect(settle).toHaveBeenCalledTimes(1);
+            expect(errors).not.toHaveBeenCalled();
+        });
     });
 });

@@ -12,9 +12,9 @@ import {
 import { PAYABLE_INTENT_STATUSES } from '../../../common/enums/checkout';
 import { DevnetConnection } from '../settlement/devnet-connection';
 import { MainnetConnection } from '../settlement/mainnet-connection';
-import { refusedBeforeForwarding, sendSigned } from './broadcast';
+import { landed, refusedBeforeForwarding, sendSigned } from './broadcast';
 import { PaymentRow, SubmitPaymentDto, paymentSelect } from './dto';
-import { parseSigned } from './signed-transaction';
+import { SignedPayments } from './signed-payment';
 
 const isPrismaError = (error: unknown, code: string) =>
     error instanceof RepoError && error.hasPrismaCode(code);
@@ -26,6 +26,7 @@ export class PaymentsService {
         private readonly paymentRepo: PaymentRepo,
         private readonly devnet: DevnetConnection,
         private readonly mainnet: MainnetConnection,
+        private readonly signedPayments: SignedPayments,
     ) {}
 
     async submit(intentId: string, dto: SubmitPaymentDto): Promise<PaymentRow> {
@@ -36,6 +37,8 @@ export class PaymentsService {
                 reference: true,
                 blockhash: true,
                 owner: true,
+                messageHash: true,
+                relayerAllowanceLamports: true,
                 inBaseUnits: true,
                 expiresAt: true,
                 intent: { select: { network: true, status: true } },
@@ -57,12 +60,19 @@ export class PaymentsService {
         }
         if (expired) throw new PayError(PayErrorCode.QUOTE_EXPIRED);
         if (!payable) throw new PayError(PayErrorCode.INVOICE_NOT_PAYABLE);
+        const rpc =
+            quote.intent.network === Network.MAINNET
+                ? this.mainnet
+                : this.devnet;
+        // A sponsored retry after it landed: co-signing would simulate an AlreadyProcessed
+        // transaction and fail a payment that succeeded. The verifier settles the row.
+        if (existing?.signature && quote.messageHash !== null) {
+            if (await landed(rpc, existing.signature)) return existing;
+        }
 
-        const raw = Buffer.from(dto.signedTransaction, 'base64');
-        const { payer, signature } = parseSigned(
-            raw,
-            quote,
-            quote.intent.network,
+        const { payer, signature, raw } = await this.signedPayments.ready(
+            Buffer.from(dto.signedTransaction, 'base64'),
+            { ...quote, id: dto.quoteId },
         );
         // The row comes first, so a transaction that lands always has a payment to verify.
         let created = false;
@@ -90,10 +100,6 @@ export class PaymentsService {
         if (row.signature !== signature) {
             throw new PayError(PayErrorCode.QUOTE_EXPIRED);
         }
-        const rpc =
-            quote.intent.network === Network.MAINNET
-                ? this.mainnet
-                : this.devnet;
         await sendSigned(rpc, raw).catch((error: unknown) =>
             this.failIfRejected(row.id, error, created),
         );
