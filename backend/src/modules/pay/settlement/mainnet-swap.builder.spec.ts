@@ -20,12 +20,17 @@ import { CacheService } from '../../../common/cache/cache.service';
 import type { ReadinessService } from '../../../common/observability/readiness.service';
 import { PayError } from '../../../common/errors/pay.error';
 import { PayErrorCode } from '../../../common/enums/pay';
-import { USDC_MINT } from '../../../common/enums/solana';
+import {
+    SWAP_MAX_ACCOUNTS_LADDER,
+    USDC_MINT,
+} from '../../../common/enums/solana';
 import { JupiterClient } from '../routing/jupiter.client';
 import type { JupiterBuild } from '../routing/jupiter.schema';
 import { RoutingService } from '../routing/routing.service';
 import type { MainnetConnection } from './mainnet-connection';
+import { MainnetCompiler } from './mainnet-compiler';
 import { MainnetSwapBuilder } from './mainnet-swap.builder';
+import { SwapLadder } from './swap-ladder';
 
 /** Bodies recorded from one live read-only call each (see test/fixtures/jupiter). */
 const fixture = <T>(name: string): T =>
@@ -119,7 +124,10 @@ const setup = ({ fillTables = true, deactivated = false } = {}) => {
     const mainnet = {
         run: <T>(op: (c: typeof connection) => Promise<T>) => op(connection),
     } as unknown as MainnetConnection;
-    return new MainnetSwapBuilder(routing, mainnet);
+    return new MainnetSwapBuilder(
+        new SwapLadder(routing),
+        new MainnetCompiler(mainnet),
+    );
 };
 
 /** Queue the /order reply, then one /build reply per override given. */
@@ -345,14 +353,24 @@ describe('MainnetSwapBuilder', () => {
         expect(error.code).toBe(PayErrorCode.ROUTE_UNAVAILABLE);
     });
 
-    it('refuses a transaction over the packet size', async () => {
-        jupiterReplies(fetchMock, { minOut: TARGET });
+    it('rebuilds down the maxAccounts ladder while the transaction is over the packet size, then refuses', async () => {
+        const rungs = SWAP_MAX_ACCOUNTS_LADDER.map(() => ({ minOut: TARGET }));
+        jupiterReplies(fetchMock, ...rungs);
 
         const error = await rejection(
             setup({ fillTables: false }).buildMainnetPayment(INPUT),
         );
 
         expect(error.code).toBe(PayErrorCode.ROUTE_UNAVAILABLE);
+        // Call 0 is /order; each rung is one /build with a smaller account cap.
+        const caps = rungs.map(
+            (_, i) => buildParams(fetchMock, i + 1).maxAccounts,
+        );
+        expect(caps).toEqual(
+            SWAP_MAX_ACCOUNTS_LADDER.map((n) =>
+                n === undefined ? undefined : String(n),
+            ),
+        );
     });
 
     it('lists every ATA it may create and bounds the fee for the funding check', async () => {
@@ -378,6 +396,7 @@ describe('MainnetSwapBuilder', () => {
             ata: new PublicKey(VENDOR_USDC_ATA),
             mint: new PublicKey(USDC_MINT.MAINNET),
             tokenProgram: TOKEN_PROGRAM_ID,
+            payer: new PublicKey(OWNER),
         });
     });
 
