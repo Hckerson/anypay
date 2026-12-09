@@ -5,6 +5,13 @@ import {
     DEFAULT_SERVICE_NAME,
 } from '../enums/observability';
 import { DEFAULT_THROTTLE_LIMIT } from '../enums/cache';
+import { Keypair } from '@solana/web3.js';
+import { encodeBase58 } from '../../lib/base58';
+import {
+    DEFAULT_RELAYER_MIN_LAMPORTS,
+    DEFAULT_SPONSOR_BUDGET_LAMPORTS_PER_HOUR,
+    DEFAULT_SPONSOR_CAP_PER_HOUR,
+} from '../enums/sponsor';
 
 const complete = {
     DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/app',
@@ -80,6 +87,55 @@ describe('environment validation', () => {
             }),
         ).toThrow(/COINGECKO_API_KEY/);
         expect(validateEnv(complete).COINGECKO_API_KEY).toBeUndefined();
+    });
+
+    it('refuses to sponsor in production without Redis, and allows it with Redis or off', () => {
+        const prod = {
+            ...complete,
+            NODE_ENV: 'production',
+            COINGECKO_API_KEY: 'key',
+        };
+        expect(() => validateEnv({ ...prod, SPONSOR_ENABLED: 'true' })).toThrow(
+            /REDIS_URL/,
+        );
+        expect(
+            validateEnv({
+                ...prod,
+                SPONSOR_ENABLED: 'true',
+                REDIS_URL: 'redis://localhost:6379',
+            }).SPONSOR_ENABLED,
+        ).toBe(true);
+        expect(validateEnv(prod).SPONSOR_ENABLED).toBe(false);
+        expect(
+            validateEnv({ ...complete, SPONSOR_ENABLED: 'true' })
+                .SPONSOR_ENABLED,
+        ).toBe(true);
+    });
+
+    it('keeps sponsoring off by default, with no relayer key needed', () => {
+        const parsed = validateEnv(complete);
+        expect(parsed.SPONSOR_ENABLED).toBe(false);
+        expect(parsed.RELAYER_SECRET_KEY_DEVNET).toBeUndefined();
+        expect(parsed.SPONSOR_CAP_PER_HOUR).toBe(DEFAULT_SPONSOR_CAP_PER_HOUR);
+        expect(parsed.RELAYER_MIN_LAMPORTS).toBe(DEFAULT_RELAYER_MIN_LAMPORTS);
+        expect(parsed.SPONSOR_BUDGET_LAMPORTS_PER_HOUR).toBe(
+            DEFAULT_SPONSOR_BUDGET_LAMPORTS_PER_HOUR,
+        );
+    });
+
+    it('accepts a relayer key and refuses a malformed one without echoing it', () => {
+        const key = encodeBase58(Keypair.generate().secretKey);
+        expect(
+            validateEnv({ ...complete, RELAYER_SECRET_KEY_MAINNET: key })
+                .RELAYER_SECRET_KEY_MAINNET,
+        ).toBe(key);
+        const leak = 'not-a-real-secret-0OIl';
+        expect(() =>
+            validateEnv({ ...complete, RELAYER_SECRET_KEY_DEVNET: leak }),
+        ).toThrow(/RELAYER_SECRET_KEY_DEVNET/);
+        expect(() =>
+            validateEnv({ ...complete, RELAYER_SECRET_KEY_DEVNET: leak }),
+        ).not.toThrow(new RegExp(leak));
     });
 
     it('rejects a frontend URL that is not a URL', () => {

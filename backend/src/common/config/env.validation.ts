@@ -16,9 +16,8 @@ import { BPS_DENOMINATOR } from '../enums/money';
 import { DEFAULT_JUPITER_API_BASE_URL } from '../enums/external';
 import { DEFAULT_COINGECKO_API_BASE_URL } from '../enums/coingecko';
 import { DEFAULT_PUBLIC_API_URL } from '../enums/actions';
-
-const blankAsAbsent = (value: unknown): unknown =>
-    typeof value === 'string' && value.trim() === '' ? undefined : value;
+import { sponsorEnv } from './sponsor-env';
+import { blankAsAbsent } from './env-preprocess';
 
 const requiredSecret = z.preprocess(blankAsAbsent, z.string().min(1));
 
@@ -87,6 +86,7 @@ const envSchema = z
             blankAsAbsent,
             z.url().default(DEFAULT_PUBLIC_API_URL),
         ),
+        ...sponsorEnv,
         SOLANA_DEVNET_RPC_URL: z.preprocess(blankAsAbsent, z.url().optional()),
         SOLANA_MAINNET_RPC_URL: z.preprocess(blankAsAbsent, z.url().optional()),
         CRON_SECRET: z.preprocess(
@@ -114,6 +114,17 @@ const envSchema = z
         {
             path: ['COINGECKO_API_KEY'],
             message: 'COINGECKO_API_KEY is required in production',
+        },
+    )
+    // The relayer's cap and budget live in Redis; per-instance memory would let them fail open.
+    .refine(
+        (data) =>
+            data.NODE_ENV !== NodeEnv.PRODUCTION ||
+            !data.SPONSOR_ENABLED ||
+            data.REDIS_URL !== undefined,
+        {
+            path: ['REDIS_URL'],
+            message: 'REDIS_URL is required in production when SPONSOR_ENABLED',
         },
     );
 
