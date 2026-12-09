@@ -4,7 +4,7 @@ Reusable **NestJS + Prisma + Redis backend starter**: strict, layered, observabl
 
 ## Rules
 
-1. **One job per file.** `*.controller.ts` HTTP only · `*.service.ts` business logic only · `*.repo.ts` data access only · `*.module.ts` DI wiring only · `*.dto.ts` validation only. Split files over ~150 lines.
+1. **One job per file.** `*.controller.ts` HTTP only · `*.service.ts` business logic only · `*.repo.ts` data access only · `*.module.ts` DI wiring only · `*.dto.ts` validation only. Split files over ~200 lines.
 2. **Prisma is touched only in `common/repos/[domain].repo.ts`** (plus the readiness ping in `common/observability/readiness.service.ts` and `prisma/seed.ts`).
 3. **Layers flow one way:** Controller → Service → Repository → Prisma. Controllers never call repos, services never touch Express `req`/`res` or Prisma directly, repos hold no business logic. `eslint.config.mjs` enforces these boundaries mechanically.
 4. **Services never return raw Prisma models.** Return domain/response objects (internal exception: `UsersService.findByEmail` for password verification).
