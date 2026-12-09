@@ -9,7 +9,9 @@ import type {
     PaymentResponseDto,
     PeriodSeriesResponseDto,
     PeriodTotalResponseDto,
+    PlanResponseDto,
     PreviewResponseDto,
+    QuoteBatchResponseDto,
     QuoteResponseDto,
     ReceiptResponseDto,
     ScanResponseDto,
@@ -35,6 +37,8 @@ export const routes = {
     authRegister: () => "/api/auth/register" as Endpoint<AuthResponseDto>,
     checkoutQuote: (id: string) =>
         `/api/pay/${id}/quotes` as Endpoint<QuoteResponseDto>,
+    checkoutQuoteBatch: (id: string) =>
+        `/api/pay/${id}/quotes/batch` as Endpoint<QuoteBatchResponseDto>,
     checkoutStatus: (id: string) =>
         `/api/pay/${id}/status` as Endpoint<StatusResponseDto>,
     checkoutSubmit: (id: string) =>
@@ -44,6 +48,9 @@ export const routes = {
     invoicesCreate: () => "/api/invoices" as Endpoint<InvoiceResponseDto>,
     invoicesFindPublic: (id: string) =>
         `/api/pay/${id}` as Endpoint<InvoiceResponseDto>,
+    planPlan: (id: string) =>
+        `/api/pay/${id}/plan` as Endpoint<PlanResponseDto>,
+    planPreview: () => "/api/preview/plan" as Endpoint<PlanResponseDto>,
     receiptsFindOne: (id: string) =>
         `/api/receipts/${id}` as Endpoint<ReceiptResponseDto>,
     rpcForward: (network: string) => `/api/rpc/${network}` as Endpoint<unknown>,

@@ -21,11 +21,13 @@ export const payErrorCodeSchema = z.enum([
     "QUOTE_EXPIRED",
     "PRICE_UNAVAILABLE",
     "ROUTE_UNAVAILABLE",
+    "ROUTING_UNAVAILABLE",
     "RPC_UNAVAILABLE",
     "RATE_LIMITED",
     "INSUFFICIENT_BALANCE",
     "SIMULATION_FAILED",
     "AMOUNT_TOO_SMALL",
+    "SPONSOR_UNAVAILABLE",
 ]);
 export type PayErrorCode = z.infer<typeof payErrorCodeSchema>;
 
@@ -62,9 +64,23 @@ export const createInvoiceDtoSchema = z.object({
 });
 export type CreateInvoiceDto = z.infer<typeof createInvoiceDtoSchema>;
 
+export const quoteLegDtoSchema = z.object({
+    mint: z.string(),
+    outUsdcMinor: z.string(),
+});
+export type QuoteLegDto = z.infer<typeof quoteLegDtoSchema>;
+
+export const createQuoteBatchDtoSchema = z.object({
+    legs: z.array(quoteLegDtoSchema),
+    owner: z.string(),
+    sponsored: z.boolean().optional(),
+});
+export type CreateQuoteBatchDto = z.infer<typeof createQuoteBatchDtoSchema>;
+
 export const createQuoteDtoSchema = z.object({
     mint: z.string(),
     owner: z.string(),
+    sponsored: z.boolean().optional(),
 });
 export type CreateQuoteDto = z.infer<typeof createQuoteDtoSchema>;
 
@@ -187,6 +203,45 @@ export type PeriodTotalResponseDto = z.infer<
     typeof periodTotalResponseDtoSchema
 >;
 
+export const planLegDtoSchema = z.object({
+    failure: z.unknown().nullable(),
+    failureText: z.string().nullable(),
+    inBaseUnits: z.string().nullable(),
+    mint: z.string(),
+    ok: z.boolean(),
+    outUsdcMinor: z.string(),
+    reimbursementUsdcMinor: z.string().nullable(),
+    symbol: z.string().nullable(),
+});
+export type PlanLegDto = z.infer<typeof planLegDtoSchema>;
+
+export const planRequestDtoSchema = z.object({
+    owner: z.string(),
+    sponsored: z.boolean().optional(),
+});
+export type PlanRequestDto = z.infer<typeof planRequestDtoSchema>;
+
+export const planResponseDtoSchema = z.object({
+    dropped: z.array(z.string()),
+    legs: z.array(planLegDtoSchema),
+    owner: z.string(),
+    payable: z.boolean(),
+    plannedAt: z.string(),
+    shortUsdcMinor: z.string(),
+    source: z.string(),
+    sponsored: z.boolean(),
+    targetUsdcMinor: z.string(),
+});
+export type PlanResponseDto = z.infer<typeof planResponseDtoSchema>;
+
+export const previewPlanRequestDtoSchema = z.object({
+    address: z.string(),
+    fiatCurrency: z.enum(["NGN", "USD", "EUR", "GBP"]),
+    fiatMinor: z.string(),
+    sponsored: z.boolean().optional(),
+});
+export type PreviewPlanRequestDto = z.infer<typeof previewPlanRequestDtoSchema>;
+
 export const previewRequestDtoSchema = z.object({ address: z.string() });
 export type PreviewRequestDto = z.infer<typeof previewRequestDtoSchema>;
 
@@ -211,6 +266,7 @@ export const tokenOptionDtoSchema = z.object({
     change24hBps: z.number().nullable(),
     covers: z.boolean(),
     decimals: z.number(),
+    feeCovered: z.boolean(),
     logoUrl: z.string().nullable(),
     mint: z.string(),
     name: z.string().nullable(),
@@ -234,14 +290,22 @@ export const previewResponseDtoSchema = z.object({
 export type PreviewResponseDto = z.infer<typeof previewResponseDtoSchema>;
 
 export const quoteResponseDtoSchema = z.object({
+    createsAccounts: z.boolean(),
     expiresAt: z.string(),
     inBaseUnits: z.string(),
     mint: z.string(),
     outUsdcMinor: z.string(),
     quoteId: z.string(),
+    reimbursementUsdcMinor: z.string().nullable(),
+    sponsored: z.boolean(),
     transaction: z.string(),
 });
 export type QuoteResponseDto = z.infer<typeof quoteResponseDtoSchema>;
+
+export const quoteBatchResponseDtoSchema = z.object({
+    quotes: z.array(quoteResponseDtoSchema),
+});
+export type QuoteBatchResponseDto = z.infer<typeof quoteBatchResponseDtoSchema>;
 
 export const receiptPaymentDtoSchema = z.object({
     inBaseUnits: z.string(),
