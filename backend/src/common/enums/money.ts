@@ -37,3 +37,6 @@ export const FX_RATE_SCALE = 6;
 export const PRICE_USD_SCALE = 12;
 
 export const MAX_DECIMAL_EXPONENT = 100;
+
+/** A positive whole number as a string: how int64 amounts (minor or base units) arrive in requests. */
+export const POSITIVE_INTEGER = /^[1-9]\d*$/;

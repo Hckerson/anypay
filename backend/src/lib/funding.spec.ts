@@ -10,6 +10,7 @@ import {
     mainnetLamportsNeeded,
     mainnetShortfall,
     mainnetTokensNeeded,
+    sponsoredShortfall,
 } from './funding';
 
 const { INSUFFICIENT_BALANCE: SHORT, AMOUNT_TOO_SMALL: TOO_SMALL } =
@@ -126,6 +127,23 @@ describe('mainnet needs', () => {
         );
     });
 
+    it('needs no lamports, not even rent, when none are spent (sponsored)', () => {
+        const sponsored = {
+            ...needs,
+            nativeInput: false,
+            feeLamports: 0n,
+            tipLamports: 0n,
+            missingAtaRent: 0n,
+        };
+        expect(mainnetLamportsNeeded(sponsored)).toBe(0n);
+        expect(
+            mainnetShortfall({ ...sponsored, lamports: 0n, tokens: 1n << 40n }),
+        ).toBeNull();
+        expect(mainnetLamportsNeeded({ ...sponsored, feeLamports: 1n })).toBe(
+            1n + RENT,
+        );
+    });
+
     it('needs input tokens only for an SPL input', () => {
         expect(
             mainnetTokensNeeded({ nativeInput: true, inBaseUnits: 5n }),
@@ -165,6 +183,18 @@ describe('mainnet needs', () => {
         ],
     ])('%s', (_, over, expected) => {
         expect(mainnetShortfall(funding(over))).toBe(expected);
+    });
+});
+
+describe('sponsoredShortfall', () => {
+    // A 0-SOL buyer: no headroom, no rent, no vendor-account rent, no too-small rule.
+    it.each<[string, bigint, bigint, ReturnType<typeof sponsoredShortfall>]>([
+        ['exactly bill + reimbursement', 10_050_000n, 10_050_000n, null],
+        ['one unit short', 10_049_999n, 10_050_000n, SHORT],
+        ['dust below rent exemption', 1n, 1n, null],
+        ['no tokens', 0n, 1n, SHORT],
+    ])('%s', (_, tokens, amount, expected) => {
+        expect(sponsoredShortfall({ tokens, amount })).toBe(expected);
     });
 });
 
@@ -240,6 +270,8 @@ describe('covers and fundingShortfall', () => {
             },
             false,
         ],
+        [{ kind: 'sponsored', tokens: 5n, amount: 5n }, true],
+        [{ kind: 'sponsored', tokens: 4n, amount: 5n }, false],
     ];
 
     it.each(checks)(

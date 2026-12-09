@@ -41,10 +41,17 @@ export interface MainnetFunding extends MainnetNeeds {
     tokens: bigint;
 }
 
+/** Sponsored: the relayer pays fee and rent, so `amount` is the bill + reimbursement in the input token. */
+export interface SponsoredFunding {
+    tokens: bigint;
+    amount: bigint;
+}
+
 export type FundingCheck =
     | ({ kind: 'devnetSol' } & DevnetSolFunding)
     | ({ kind: 'devnetToken' } & DevnetTokenFunding)
-    | ({ kind: 'mainnet' } & MainnetFunding);
+    | ({ kind: 'mainnet' } & MainnetFunding)
+    | ({ kind: 'sponsored' } & SponsoredFunding);
 
 /**
  * Devnet native SOL: amount + fee headroom, and the payer stays rent-exempt (the headroom
@@ -82,13 +89,16 @@ export const devnetTokenShortfall = ({
 /**
  * Mainnet lamports: native input + fee + tip + new-account rent + the payer's own rent.
  * Ending at exactly 0 is not planned for: the fee is an upper bound and Jupiter refunds wSOL rent.
+ * A payer whose lamports never move (sponsored: the relayer pays) needs none, not even rent.
  */
-export const mainnetLamportsNeeded = (n: MainnetNeeds): bigint =>
-    (n.nativeInput ? n.inBaseUnits : 0n) +
-    n.feeLamports +
-    n.tipLamports +
-    n.missingAtaRent +
-    n.rentExempt;
+export const mainnetLamportsNeeded = (n: MainnetNeeds): bigint => {
+    const spent =
+        (n.nativeInput ? n.inBaseUnits : 0n) +
+        n.feeLamports +
+        n.tipLamports +
+        n.missingAtaRent;
+    return spent === 0n ? 0n : spent + n.rentExempt;
+};
 
 /** Mainnet input tokens: the (padded) swap input for an SPL token; native SOL is counted in lamports. */
 export const mainnetTokensNeeded = ({
@@ -102,6 +112,16 @@ export const mainnetShortfall = (f: MainnetFunding): Shortfall =>
         ? PayErrorCode.INSUFFICIENT_BALANCE
         : null;
 
+/**
+ * Sponsored (SPL input only): just the tokens. No fee headroom, no payer rent, no vendor-account
+ * rent and no AMOUNT_TOO_SMALL: the relayer pays them all and creates the vendor's account.
+ */
+export const sponsoredShortfall = ({
+    tokens,
+    amount,
+}: SponsoredFunding): Shortfall =>
+    tokens < amount ? PayErrorCode.INSUFFICIENT_BALANCE : null;
+
 export const fundingShortfall = (check: FundingCheck): Shortfall => {
     switch (check.kind) {
         case 'devnetSol':
@@ -110,6 +130,8 @@ export const fundingShortfall = (check: FundingCheck): Shortfall => {
             return devnetTokenShortfall(check);
         case 'mainnet':
             return mainnetShortfall(check);
+        case 'sponsored':
+            return sponsoredShortfall(check);
     }
 };
 

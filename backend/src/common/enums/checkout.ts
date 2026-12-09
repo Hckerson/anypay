@@ -37,3 +37,9 @@ export const STATUS_VERIFY_BUDGET_MS = 2_500;
  * The quote then checks the built transaction's exact fee.
  */
 export const MAINNET_SCAN_FEE_ESTIMATE_LAMPORTS = 100_000n;
+
+/** A dust plan pays with at most this many tokens (D3: 3 legs build in parallel in ≈3 s; 4 stalled Jupiter). */
+export const MIX_MAX_LEGS = 3;
+
+/** The largest holdings a dust plan considers: C(12, 3) = 220 sets at most. */
+export const MIX_CANDIDATE_LIMIT = 12;

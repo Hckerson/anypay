@@ -7,11 +7,13 @@ export enum PayErrorCode {
     QUOTE_EXPIRED = 'QUOTE_EXPIRED',
     PRICE_UNAVAILABLE = 'PRICE_UNAVAILABLE',
     ROUTE_UNAVAILABLE = 'ROUTE_UNAVAILABLE',
+    ROUTING_UNAVAILABLE = 'ROUTING_UNAVAILABLE',
     RPC_UNAVAILABLE = 'RPC_UNAVAILABLE',
     RATE_LIMITED = 'RATE_LIMITED',
     INSUFFICIENT_BALANCE = 'INSUFFICIENT_BALANCE',
     SIMULATION_FAILED = 'SIMULATION_FAILED',
     AMOUNT_TOO_SMALL = 'AMOUNT_TOO_SMALL',
+    SPONSOR_UNAVAILABLE = 'SPONSOR_UNAVAILABLE',
 }
 
 export const PAY_ERROR_MESSAGES: Record<PayErrorCode, string> = {
@@ -24,6 +26,8 @@ export const PAY_ERROR_MESSAGES: Record<PayErrorCode, string> = {
         'A price for this token is not available right now',
     [PayErrorCode.ROUTE_UNAVAILABLE]:
         'No swap route is available for this token right now',
+    [PayErrorCode.ROUTING_UNAVAILABLE]:
+        'The swap service is not responding. Try again shortly',
     [PayErrorCode.RPC_UNAVAILABLE]:
         'The Solana network is not responding. Try again shortly',
     [PayErrorCode.RATE_LIMITED]: 'Too many requests. Try again shortly',
@@ -33,6 +37,8 @@ export const PAY_ERROR_MESSAGES: Record<PayErrorCode, string> = {
         'The network rejected this payment. Nothing was charged. Try again or pick another token.',
     [PayErrorCode.AMOUNT_TOO_SMALL]:
         'This amount is too small to send in SOL to a new wallet. Pay with USDC instead.',
+    [PayErrorCode.SPONSOR_UNAVAILABLE]:
+        "Network fee cover isn't available right now. Add a little SOL or try again later.",
 };
 
 export const PAY_ERROR_STATUS: Record<PayErrorCode, HttpStatus> = {
@@ -42,11 +48,13 @@ export const PAY_ERROR_STATUS: Record<PayErrorCode, HttpStatus> = {
     [PayErrorCode.QUOTE_EXPIRED]: HttpStatus.GONE,
     [PayErrorCode.PRICE_UNAVAILABLE]: HttpStatus.SERVICE_UNAVAILABLE,
     [PayErrorCode.ROUTE_UNAVAILABLE]: HttpStatus.SERVICE_UNAVAILABLE,
+    [PayErrorCode.ROUTING_UNAVAILABLE]: HttpStatus.SERVICE_UNAVAILABLE,
     [PayErrorCode.RPC_UNAVAILABLE]: HttpStatus.SERVICE_UNAVAILABLE,
     [PayErrorCode.RATE_LIMITED]: HttpStatus.TOO_MANY_REQUESTS,
     [PayErrorCode.INSUFFICIENT_BALANCE]: HttpStatus.UNPROCESSABLE_ENTITY,
     [PayErrorCode.SIMULATION_FAILED]: HttpStatus.UNPROCESSABLE_ENTITY,
     [PayErrorCode.AMOUNT_TOO_SMALL]: HttpStatus.UNPROCESSABLE_ENTITY,
+    [PayErrorCode.SPONSOR_UNAVAILABLE]: HttpStatus.SERVICE_UNAVAILABLE,
 };
 
 /**

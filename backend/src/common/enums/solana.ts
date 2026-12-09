@@ -69,3 +69,35 @@ export const ED25519_SPKI_PREFIX = Buffer.from(
     '302a300506032b6570032100',
     'hex',
 );
+
+/**
+ * Jupiter `maxAccounts` tried in turn until the swap transaction fits one packet (Phase 0:
+ * JUP and WIF default routes ran 1,313+ bytes; 40 brought them to ~1,218). undefined = Jupiter's own.
+ */
+export const SWAP_MAX_ACCOUNTS_LADDER: readonly (number | undefined)[] = [
+    undefined,
+    40,
+    32,
+    24,
+];
+
+/** Compute-unit limit set on a sponsored swap: the simulated units plus 20%. */
+export const SPONSORED_CU_HEADROOM_BPS = 12_000;
+
+/** Signatures on a sponsored transaction: the buyer (token owner) and the relayer (fee payer). */
+export const SPONSORED_SIGNATURES = 2n;
+
+/** Reimbursement margin over the relayer's SOL cost, covering SOL's move within the quote TTL. */
+export const SPONSOR_MARGIN_BPS = 1_000;
+
+/** Hash of a sponsored transaction's message, stored on its quote and checked before co-signing. */
+export const MESSAGE_HASH_ALGORITHM = 'sha256';
+
+/**
+ * Highest compute-unit price a sponsored transaction sets (µlamports). Jupiter suggested ~1,003
+ * in Phase 0; capping it bounds the reimbursement quoted before the swap is built.
+ */
+export const SPONSORED_MAX_UNIT_PRICE = 100_000n;
+
+/** Legs one atomic dust payment swaps in a single transaction (D1: 2 fit at default accounts). */
+export const ATOMIC_MAX_LEGS = 2;
