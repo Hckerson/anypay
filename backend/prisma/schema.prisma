@@ -98,22 +98,24 @@ model PaymentIntent {
 }
 
 model QuoteSnapshot {
-  id                   String      @id @default(uuid())
-  intentId             String
-  owner                String // the buyer wallet the quote was built for; the only accepted payer
-  mint                 String
-  decimals             Int
-  inBaseUnits          BigInt
-  outUsdcMinor         BigInt
-  priceUsdScaled       BigInt // USD per whole token, scaled 1e12, at quote time
-  premiumBps           Int?
-  safety               SafetyLevel
-  route                Json? // Jupiter order summary (mainnet)
-  reference            String      @unique // per-payment reference
-  blockhash            String
-  lastValidBlockHeight BigInt
-  expiresAt            DateTime
-  createdAt            DateTime    @default(now())
+  id                       String      @id @default(uuid())
+  intentId                 String
+  owner                    String // the buyer wallet the quote was built for; the only accepted payer
+  mint                     String
+  decimals                 Int
+  inBaseUnits              BigInt
+  outUsdcMinor             BigInt
+  priceUsdScaled           BigInt // USD per whole token, scaled 1e12, at quote time
+  premiumBps               Int?
+  safety                   SafetyLevel
+  route                    Json? // Jupiter order summary (mainnet)
+  reference                String      @unique // per-payment reference
+  messageHash              String? // sponsored only: hash of the message the relayer will co-sign
+  relayerAllowanceLamports BigInt? // sponsored only: most lamports the relayer may spend co-signing it
+  blockhash                String
+  lastValidBlockHeight     BigInt
+  expiresAt                DateTime
+  createdAt                DateTime    @default(now())
 
   intent  PaymentIntent @relation(fields: [intentId], references: [id])
   payment Payment?
