@@ -14,9 +14,9 @@ Every price, value and safety signal in AnyPay comes from the CoinGecko API (`ht
 
 | Endpoint | What it powers in AnyPay |
 |---|---|
-| `GET /onchain/wallets/{address}/balances?networks=solana` | The buyer's wallet scan (`POST /api/pay/[id]/scan`) and the read-only **mainnet wallet preview** (`POST /api/preview/scan`): every SPL token with balance, USD value, 24h change and pool liquidity in one call |
+| `GET /onchain/wallets/{address}/balances?networks=solana` | The buyer's wallet scan (`POST /api/pay/[id]/scan`), the read-only **mainnet wallet preview** (`POST /api/preview/scan`) and **dust plans** (`POST /api/pay/[id]/plan`, `POST /api/preview/plan`): every SPL token with balance, USD value, 24h change and pool liquidity in one call |
 | `GET /onchain/networks/solana/tokens/{address}/info` | The **safety badge** (`GET /api/tokens/[mint]/safety`): GT Score, mint and freeze authority, honeypot status, top-10 holders' share |
-| `GET /onchain/simple/networks/solana/token_price/{addresses}` | Re-pricing the chosen token when the 60-second quote is locked, and pricing devnet SOL at the real mainnet rate (with 24h change and liquidity for the badge) |
+| `GET /onchain/simple/networks/solana/token_price/{addresses}` | Re-pricing the chosen token when the 60-second quote is locked, pricing devnet SOL at the real mainnet rate (with 24h change and liquidity for the badge), and pricing the USDC that repays AnyPay when it covers the network fee |
 | `GET /simple/price?ids=usd-coin&vs_currencies=ngn,usd,eur,gbp` | Converting the merchant's fiat price into USDC (`GET /api/fx`, invoice creation) |
 
 Safety rules, stated in the UI next to each badge: **Risky** if the mint or freeze authority is still on, it may be a honeypot, the top 10 holders own over 50%, or the GT Score is under 40; **May cost more** if pool liquidity is under $10k or the price moved over 10% in 24 hours. Tokens are ranked by whether they cover the bill, then safety, then their **routed cost** (a Jupiter exact-output quote priced at the CoinGecko spot rate), so a token that is cheap to hold but costly to sell ranks lower. Code: `backend/src/modules/pay/market/` (the only code that calls CoinGecko), `backend/src/lib/safety.ts`, `backend/src/lib/ranking.ts`.
@@ -29,6 +29,8 @@ On-chain data is attributed on every screen where it appears ("On-chain data pro
 - **Solana Pay:** each invoice's QR is a Solana Pay **transaction request** (`/api/solana-pay/[id]`): the wallet fetches the same quoted transaction as the web checkout, and every payment carries its own `reference` key.
 - **Settlement (mainnet):** the chosen token is swapped to USDC into the merchant's account in one transaction, built from Jupiter Swap API V2 instructions, with the `reference` attached.
 - **Settlement (devnet, judge mode):** a direct SOL or USDC transfer, priced with live mainnet CoinGecko data.
+- **No SOL needed (sponsored fee):** a buyer with no SOL can still pay. AnyPay's relayer is the fee payer and pays any new account's rent; the buyer repays it in USDC inside the same transaction, and the relayer co-signs only the exact transaction it quoted, after a passing simulation (`sponsored: true` on `POST /api/pay/[id]/quotes`).
+- **Dust pays:** up to three of the buyer's tokens pay one bill. A plan picks the fewest, safest holdings that cover it, skipping risky or unchecked tokens and tokens with no swap route; each leg is its own transaction, checked together against the wallet's balance, built to be signed in one wallet approval and verified like any other payment (`POST /api/pay/[id]/plan`, then `POST /api/pay/[id]/quotes/batch`).
 - **Verification:** the backend finds the transaction by its `reference` and checks the merchant's USDC balance change on-chain before issuing a receipt. It never trusts the browser.
 - **Blinks:** each invoice is also a Solana Action (`/api/actions/pay/[id]`, rules at `/actions.json`), payable from any Blink client and shown as Blink buttons on the checkout page (dial.to, the usual public Blink viewer, has been paused by its owner since early December). `GET /api/pay/[id]/links` returns the Blink and QR links. Blink and QR payments go through the same quote engine and the same server-side verifier as the web checkout.
 
@@ -82,7 +84,7 @@ pnpm dev:frontend
 
 ## Built During the Hackathon
 
-All AnyPay code was written from **4 December 2026**, inside the hackathon window (1–15 December). The NestJS and Next.js scaffolding (auth, logging, OpenAPI contract tooling) is generic boilerplate. Everything AnyPay-specific is new: invoices, CoinGecko integration, quotes, safety badges, settlement, verification, receipts and Blinks.
+All AnyPay code was written from **4 December 2026**, inside the hackathon window (1–15 December). The NestJS and Next.js scaffolding (auth, logging, OpenAPI contract tooling) is generic boilerplate. Everything AnyPay-specific is new: invoices, CoinGecko integration, quotes, safety badges, settlement, verification, receipts, Blinks, sponsored fees and dust plans.
 
 ## Team
 

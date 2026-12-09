@@ -21,8 +21,8 @@ Pick one pitch (each ≤ 20 words):
 CoinGecko is how AnyPay knows what a buyer's tokens are worth and whether they are safe to pay with. Every quote, safety badge and wallet preview runs on it.
 
 - **Simple price** (`/simple/price`, USDC and SOL in NGN, USD, EUR, GBP): turns the vendor's ₦25,000 into the exact USDC the invoice is worth.
-- **Wallet balances** (`/onchain/wallets/{address}/balances`): one call lists every token the buyer holds with its USD value, so checkout shows only the tokens that can cover the bill.
-- **On-chain token price** (`/onchain/simple/networks/solana/token_price`): re-prices the chosen token when the 60-second quote is locked.
+- **Wallet balances** (`/onchain/wallets/{address}/balances`): one call lists every token the buyer holds with its USD value, so checkout shows only the tokens that can cover the bill, or up to three small ones that cover it together.
+- **On-chain token price** (`/onchain/simple/networks/solana/token_price`): re-prices the chosen token when the 60-second quote is locked, and SOL when AnyPay covers the fee.
 - **Token info** (`/onchain/networks/solana/tokens/{address}/info`): mint and freeze authority, honeypot flag, top-10 holder share and GeckoTerminal score drive a plain-English badge: "Safe to pay with", "Low liquidity, may cost more" or "Risky token".
 - The read-only mainnet preview runs the same balance and token-info calls on any real address.
 
@@ -32,13 +32,15 @@ This is why the long tail matters. Buyers rarely hold just SOL or USDC; they hol
 
 ## 3. How does your project use Solana?
 
-The buyer connects Phantom or Solflare and pays in one signature.
+The buyer connects Phantom or Solflare to pay.
 
-- **Solana Pay reference:** every payment carries its own reference key, so the server finds the transaction on-chain without trusting the browser. The reference rides on a 0-lamport self-transfer, because the SPL Memo program rejects non-signer accounts (we confirmed this by simulation).
-- **Jupiter Swap V2:** `/order` with exact output gives the token amount that buys the invoice in USDC; `/build` makes the swap into the vendor's USDC account. Before the buyer signs, a guard checks the swap's guaranteed minimum still covers the invoice. If it doesn't, we raise the input once, then refuse rather than underpay.
-- **Server-side verification:** the server finds the transaction by its reference and compares the vendor's USDC balance after and before. Only then is the invoice marked paid and the receipt written.
-- **Blinks:** each invoice is also a Solana Action, payable from a link in a post or chat; the checkout page shows the same Blink buttons.
-- **Judge mode:** on devnet the payment is a real SOL or USDC transfer at live CoinGecko prices, so anyone can test it end to end at no cost.
+- **Solana Pay reference:** every payment carries its own reference key, so the server finds the transaction on-chain without trusting the browser. It rides on a 0-lamport self-transfer, because the SPL Memo program rejects non-signer accounts.
+- **Jupiter Swap V2:** `/order` (exact output) gives the token amount the invoice needs; `/build` makes the swap into the vendor's USDC account. A guard checks the swap's guaranteed minimum still covers the invoice, or we refuse rather than underpay.
+- **No SOL needed:** AnyPay's relayer can pay the network fee; the buyer repays it in USDC inside the same transaction.
+- **Dust pays:** up to three small holdings pay one bill, one transaction each, built for one wallet approval.
+- **Server-side verification:** the server finds the transaction by its reference and compares the vendor's USDC balance after and before. Only then is the invoice paid and a receipt written.
+- **Blinks:** each invoice is also a Solana Action, payable from a link; the checkout shows the same Blink buttons.
+- **Judge mode:** on devnet the payment is a real SOL or USDC transfer at live CoinGecko prices, free to test end to end.
 
 ---
 
@@ -69,4 +71,6 @@ Each item below is described in the answers as what the product does. Confirm it
 | Devnet judge mode end to end | §3 judge mode bullet | Backend built; live devnet test running on 7 Dec; needs the frontend |
 | Receipt page | §3 verification bullet | Backend `GET /api/receipts/{id}` built; page not built |
 | CoinGecko attribution next to every price | Required by the rules, not in the answers | Not built (frontend) |
+| Zero SOL: AnyPay's relayer pays the fee, buyer repays in USDC | §3 No SOL bullet; §2 token price bullet | Built and gate-tested; live proof pending: a devnet payment from a wallet holding 0 SOL reaches PAID with its SOL still 0 (`~/.anypay-e2e/zero-sol-e2e.cjs`). Checkout panel not built (cage4d) |
+| Dust pays: up to 3 tokens pay one bill | §3 Dust bullet; §2 wallet balances bullet | Built and gate-tested; live proof pending: a dust plan on a real mainnet wallet with every leg ✅ (`~/.anypay-e2e/dust-proof.cjs`). Preview panel not built (cage4d) |
 | Word counts | §2 and §3 must stay ≤ 200 words after edits | Re-count after editing |
