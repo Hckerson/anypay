@@ -12,7 +12,12 @@ const enumExpression = (values: (string | number)[]): string =>
         ? `z.enum([${values.map((value) => JSON.stringify(value)).join(", ")}])`
         : `z.union([${values.map((value) => `z.literal(${JSON.stringify(value)})`).join(", ")}])`;
 
+const allOfSoleMember = (schema: JsonSchema): JsonSchema | undefined =>
+    schema.allOf?.length === 1 ? schema.allOf[0] : undefined;
+
 export const zodExpression = (schema: JsonSchema): string => {
+    const sole = allOfSoleMember(schema);
+    if (sole) return zodExpression(sole);
     if (schema.$ref) return schemaConstName(refName(schema.$ref));
     if (schema.enum) return enumExpression(schema.enum);
 
@@ -55,6 +60,8 @@ const PRIMITIVE_TYPES: Record<string, string> = {
 };
 
 export const typeExpression = (schema: JsonSchema): string => {
+    const sole = allOfSoleMember(schema);
+    if (sole) return typeExpression(sole);
     if (schema.$ref) return refName(schema.$ref);
 
     if (schema.enum) {

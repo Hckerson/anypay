@@ -32,7 +32,7 @@ export const payErrorCodeSchema = z.enum([
 export type PayErrorCode = z.infer<typeof payErrorCodeSchema>;
 
 export const apiErrorDtoSchema = z.object({
-    code: z.unknown().optional(),
+    code: payErrorCodeSchema.optional(),
     error: z.string(),
     message: z.string(),
     retryAfter: z.number().optional(),
@@ -204,7 +204,7 @@ export type PeriodTotalResponseDto = z.infer<
 >;
 
 export const planDroppedDtoSchema = z.object({
-    failure: z.unknown(),
+    failure: payErrorCodeSchema,
     failureText: z.string(),
     mint: z.string(),
     symbol: z.string().nullable(),
@@ -212,7 +212,7 @@ export const planDroppedDtoSchema = z.object({
 export type PlanDroppedDto = z.infer<typeof planDroppedDtoSchema>;
 
 export const planLegDtoSchema = z.object({
-    failure: z.unknown().nullable(),
+    failure: payErrorCodeSchema.nullable(),
     failureText: z.string().nullable(),
     inBaseUnits: z.string().nullable(),
     mint: z.string(),
@@ -254,7 +254,7 @@ export const safetyReasonDtoSchema = z.object({
 export type SafetyReasonDto = z.infer<typeof safetyReasonDtoSchema>;
 
 export const planSkippedDtoSchema = z.object({
-    level: z.unknown(),
+    level: safetyLevelSchema,
     mint: z.string(),
     reasons: z.array(safetyReasonDtoSchema),
     symbol: z.string().nullable(),
