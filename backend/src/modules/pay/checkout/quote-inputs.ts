@@ -14,6 +14,14 @@ import type { MarketService } from '../market/market.port';
 import type { TokenSafetyService } from '../market/token-safety.service';
 import type { MainnetConnection } from '../settlement/mainnet-connection';
 import type { QuoteResponseDto } from './dto';
+import { DEVNET_TOKEN_LABEL } from '../../../common/enums/market';
+
+/** SOL and USDC on either network: CoinGecko token info is never fetched for them. */
+export const settlementSymbol = (mint: PublicKey): string | null => {
+    if (mint.equals(NATIVE_MINT)) return DEVNET_TOKEN_LABEL.SOL.symbol;
+    const usdc = Object.values(USDC_MINT).includes(mint.toBase58());
+    return usdc ? DEVNET_TOKEN_LABEL.USDC.symbol : null;
+};
 
 /** A wallet or mint from the request; anything that isn't a public key is VALIDATION. */
 export const toPublicKey = (value: string): PublicKey => {
@@ -64,6 +72,7 @@ export const quoteResponse = (b: BookedQuote): QuoteResponseDto => ({
 });
 
 export interface PricedAmount {
+    symbol: string | null;
     decimals: number;
     inBaseUnits: bigint;
     priceUsdScaled: bigint;
@@ -77,6 +86,7 @@ export const devnetPricing = async (
 ): Promise<PricedAmount> => {
     if (mint.toBase58() === USDC_MINT[Network.DEVNET]) {
         return {
+            symbol: settlementSymbol(mint),
             decimals: USDC_DECIMALS,
             inBaseUnits: remaining,
             priceUsdScaled: USDC_PRICE_USD_SCALED,
@@ -85,6 +95,7 @@ export const devnetPricing = async (
     if (!mint.equals(NATIVE_MINT)) throw new PayError(PayErrorCode.VALIDATION);
     const price = await usdPrice(market, NATIVE_MINT.toBase58());
     return {
+        symbol: settlementSymbol(mint),
         decimals: SOL_DECIMALS,
         inBaseUnits: usdcToTokenBaseUnits(remaining, price, SOL_DECIMALS),
         priceUsdScaled: price,
@@ -100,6 +111,7 @@ export interface PreparedQuote<Needs> {
 }
 
 export interface MainnetPricing {
+    symbol: string | null;
     decimals: number;
     priceUsdScaled: bigint;
     safety: SafetyLevel;
@@ -124,5 +136,10 @@ export const mainnetPricing = async (
         }),
         safety.assess(mint.toBase58()),
     ]);
-    return { decimals, priceUsdScaled, safety: assessed.level };
+    return {
+        symbol: settlementSymbol(mint) ?? assessed.info?.symbol ?? null,
+        decimals,
+        priceUsdScaled,
+        safety: assessed.level,
+    };
 };

@@ -2,6 +2,7 @@ import { SAFETY_REASON_TEXT, SafetyLevel } from '../../../common/enums/market';
 import { PAY_ERROR_MESSAGES } from '../../../common/enums/pay';
 import { PLAN_SKIPPED_LIMIT } from '../../../common/enums/plan';
 import type { MixHolding } from '../../../lib/mix';
+import type { WalletHolding } from '../market/market.port';
 import { byValueDesc } from '../../../lib/ranking';
 import type { PlanDroppedDto, PlanLegDto, PlanSkippedDto } from './dto';
 import type { Assessed } from './plan-inputs';
@@ -20,10 +21,11 @@ export const toDroppedDto = (
 
 export const toLegDto = (
     r: LegResult,
-    symbols: ReadonlyMap<string, string | null>,
+    held: ReadonlyMap<string, Pick<WalletHolding, 'symbol' | 'decimals'>>,
 ): PlanLegDto => ({
     mint: r.mint,
-    symbol: symbols.get(r.mint) ?? null,
+    symbol: held.get(r.mint)?.symbol ?? null,
+    decimals: held.get(r.mint)?.decimals ?? null,
     outUsdcMinor: r.outUsdcMinor.toString(),
     inBaseUnits: r.inBaseUnits?.toString() ?? null,
     reimbursementUsdcMinor: r.reimbursementUsdcMinor?.toString() ?? null,

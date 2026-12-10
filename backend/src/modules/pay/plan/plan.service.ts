@@ -87,12 +87,13 @@ export class PlanService {
             PLAN_REPICK_LIMIT,
         );
 
+        const tokens = new Map(held.map((h) => [h.mint, h]));
         const symbols = new Map(held.map((h) => [h.mint, h.symbol]));
         return {
             owner,
             targetUsdcMinor: req.targetUsdcMinor.toString(),
             shortUsdcMinor: mix.shortUsdcMinor.toString(),
-            legs: results.map((r) => toLegDto(r, symbols)),
+            legs: results.map((r) => toLegDto(r, tokens)),
             payable:
                 mix.shortUsdcMinor === 0n &&
                 results.length > 0 &&

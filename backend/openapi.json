@@ -691,6 +691,43 @@
                 ]
             }
         },
+        "/api/invoices/limits": {
+            "get": {
+                "operationId": "InvoicesController_limits",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/InvoiceLimitsResponseDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Smallest and largest invoice per currency",
+                "tags": [
+                    "invoices"
+                ]
+            }
+        },
         "/api/pay/{id}": {
             "get": {
                 "operationId": "InvoicesController_findPublic",
@@ -2471,10 +2508,24 @@
                         "enum": [
                             "ok"
                         ]
+                    },
+                    "network": {
+                        "type": "string",
+                        "enum": [
+                            "DEVNET",
+                            "MAINNET"
+                        ],
+                        "description": "MAINNET when live payments are on, otherwise DEVNET"
+                    },
+                    "liveEnabled": {
+                        "type": "boolean",
+                        "description": "Whether mainnet invoices can be created"
                     }
                 },
                 "required": [
-                    "status"
+                    "status",
+                    "network",
+                    "liveEnabled"
                 ]
             },
             "PeriodTotalResponseDto": {
@@ -2574,6 +2625,37 @@
                     "SPONSOR_UNAVAILABLE"
                 ]
             },
+            "FieldErrorReason": {
+                "type": "string",
+                "enum": [
+                    "BELOW_MIN",
+                    "ABOVE_MAX",
+                    "INVALID_ADDRESS",
+                    "NETWORK_DISABLED",
+                    "INVALID"
+                ]
+            },
+            "FieldErrorDto": {
+                "type": "object",
+                "properties": {
+                    "field": {
+                        "type": "string",
+                        "description": "Request property that failed; nested paths use dots",
+                        "example": "fiatMinor"
+                    },
+                    "reason": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/FieldErrorReason"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "field",
+                    "reason"
+                ]
+            },
             "ApiErrorDto": {
                 "type": "object",
                 "properties": {
@@ -2600,6 +2682,13 @@
                     "retryAfter": {
                         "type": "integer",
                         "description": "Seconds to wait before retrying"
+                    },
+                    "fields": {
+                        "description": "VALIDATION only: each request field that failed",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FieldErrorDto"
+                        }
                     }
                 },
                 "required": [
@@ -2748,6 +2837,49 @@
                     "fiatMinor",
                     "destination",
                     "network"
+                ]
+            },
+            "InvoiceLimitDto": {
+                "type": "object",
+                "properties": {
+                    "fiatCurrency": {
+                        "type": "string",
+                        "enum": [
+                            "NGN",
+                            "USD",
+                            "EUR",
+                            "GBP"
+                        ]
+                    },
+                    "minMinor": {
+                        "type": "string",
+                        "format": "int64",
+                        "description": "Smallest invoice, in fiat minor units"
+                    },
+                    "maxMinor": {
+                        "type": "string",
+                        "format": "int64",
+                        "description": "Largest invoice, in fiat minor units"
+                    }
+                },
+                "required": [
+                    "fiatCurrency",
+                    "minMinor",
+                    "maxMinor"
+                ]
+            },
+            "InvoiceLimitsResponseDto": {
+                "type": "object",
+                "properties": {
+                    "limits": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/InvoiceLimitDto"
+                        }
+                    }
+                },
+                "required": [
+                    "limits"
                 ]
             },
             "FxRateDto": {
@@ -3055,6 +3187,15 @@
                     "mint": {
                         "type": "string"
                     },
+                    "symbol": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Token symbol at quote time; null on older payments"
+                    },
+                    "decimals": {
+                        "type": "integer",
+                        "description": "Decimals of inBaseUnits"
+                    },
                     "inBaseUnits": {
                         "type": "string",
                         "format": "int64",
@@ -3083,6 +3224,8 @@
                 },
                 "required": [
                     "mint",
+                    "symbol",
+                    "decimals",
                     "inBaseUnits",
                     "usdcDeltaMinor",
                     "signature",
@@ -3132,6 +3275,10 @@
                         "type": "string",
                         "format": "int64"
                     },
+                    "fxRateScale": {
+                        "type": "integer",
+                        "description": "fxRateScaled is fiat units per USDC times 10^fxRateScale"
+                    },
                     "usdcTargetMinor": {
                         "type": "string",
                         "format": "int64"
@@ -3166,6 +3313,7 @@
                     "fiatCurrency",
                     "fiatMinor",
                     "fxRateScaled",
+                    "fxRateScale",
                     "usdcTargetMinor",
                     "usdcReceivedMinor",
                     "overpayMinor",
@@ -3546,6 +3694,11 @@
                         "type": "string",
                         "nullable": true
                     },
+                    "decimals": {
+                        "type": "integer",
+                        "nullable": true,
+                        "description": "Decimals of inBaseUnits, from the wallet scan; null only if the mint was not among the holdings"
+                    },
                     "outUsdcMinor": {
                         "type": "string",
                         "format": "int64",
@@ -3584,6 +3737,7 @@
                 "required": [
                     "mint",
                     "symbol",
+                    "decimals",
                     "outUsdcMinor",
                     "inBaseUnits",
                     "reimbursementUsdcMinor",

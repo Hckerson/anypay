@@ -29,6 +29,7 @@ import {
     type PreparedQuote,
     mainnetPricing,
     quoteResponse,
+    settlementSymbol,
 } from './quote-inputs';
 
 /** Mainnet quotes: a Jupiter swap (or a direct USDC transfer) into the vendor's USDC account. */
@@ -72,6 +73,7 @@ export class MainnetQuotesService {
         // Priced before routing, so an unpriceable token never costs Jupiter calls.
         const pricing = isUsdc
             ? {
+                  symbol: settlementSymbol(mint),
                   decimals: USDC_DECIMALS,
                   priceUsdScaled: USDC_PRICE_USD_SCALED,
                   safety: SETTLEMENT_ASSET_SAFETY,

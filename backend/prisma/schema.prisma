@@ -102,6 +102,7 @@ model QuoteSnapshot {
   intentId                 String
   owner                    String // the buyer wallet the quote was built for; the only accepted payer
   mint                     String
+  symbol                   String? // display symbol at quote time; null when unknown or quoted before it was kept
   decimals                 Int
   inBaseUnits              BigInt
   outUsdcMinor             BigInt

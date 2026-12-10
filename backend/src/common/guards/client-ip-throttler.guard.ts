@@ -1,9 +1,12 @@
-import { Injectable } from '@nestjs/common';
+import { type ExecutionContext, Injectable } from '@nestjs/common';
 import {
     DEFAULT_IPV6_SUBNET_PREFIX,
     ThrottlerGuard,
+    type ThrottlerLimitDetail,
     normalizeIp,
 } from '@nestjs/throttler';
+import { PayError } from '../errors/pay.error';
+import { PayErrorCode } from '../enums/pay';
 import type { Request } from 'express';
 import { VERCEL_CLIENT_IP_HEADERS } from '../enums/cache';
 
@@ -31,5 +34,17 @@ export class ClientIpThrottlerGuard extends ThrottlerGuard {
     protected override getTracker(req: Request): Promise<string> {
         const ip = clientIp(req, Boolean(process.env.VERCEL));
         return Promise.resolve(normalizeIp(ip, DEFAULT_IPV6_SUBNET_PREFIX));
+    }
+
+    /** The same 429 body as our own rate limits: code RATE_LIMITED plus retryAfter seconds. */
+    protected override throwThrottlingException(
+        _context: ExecutionContext,
+        { timeToBlockExpire }: ThrottlerLimitDetail,
+    ): Promise<void> {
+        return Promise.reject(
+            new PayError(PayErrorCode.RATE_LIMITED, {
+                retryAfter: Math.max(1, timeToBlockExpire),
+            }),
+        );
     }
 }

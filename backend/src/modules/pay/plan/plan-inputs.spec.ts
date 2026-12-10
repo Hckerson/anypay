@@ -116,11 +116,12 @@ describe('plan inputs', () => {
                     reimbursementUsdcMinor: null,
                     failure: PayErrorCode.ROUTE_UNAVAILABLE,
                 },
-                new Map([['A', 'AAA']]),
+                new Map([['A', { symbol: 'AAA', decimals: 9 }]]),
             ),
         ).toEqual({
             mint: 'A',
             symbol: 'AAA',
+            decimals: 9,
             outUsdcMinor: '5',
             inBaseUnits: null,
             reimbursementUsdcMinor: null,

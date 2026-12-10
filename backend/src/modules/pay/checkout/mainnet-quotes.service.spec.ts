@@ -131,7 +131,10 @@ const setup = ({
         } as unknown as MainnetConnection,
         { getOrThrow: (key: string) => env[key] } as unknown as ConfigService,
         {
-            assess: jest.fn().mockResolvedValue({ level: SafetyLevel.CAUTION }),
+            assess: jest.fn().mockResolvedValue({
+                level: SafetyLevel.CAUTION,
+                info: { symbol: 'BONK' },
+            }),
         } as unknown as TokenSafetyService,
         { buildMainnetSwap } as unknown as SponsoredSwapBuilder,
         { build: buildExact } as unknown as ExactLegBuilder,
@@ -181,6 +184,7 @@ describe('MainnetQuotesService.create', () => {
             intentId: INTENT_ID,
             owner: owner.toBase58(),
             mint: BONK.toBase58(),
+            symbol: 'BONK',
             decimals: BONK_DECIMALS,
             priceUsdScaled: BONK_PRICE,
             inBaseUnits: BONK_IN,
@@ -215,6 +219,7 @@ describe('MainnetQuotesService.create', () => {
         expect(tokenPrices).not.toHaveBeenCalled();
         expect(getAccountInfo).not.toHaveBeenCalled();
         expect(persisted(create)).toMatchObject({
+            symbol: 'USDC',
             decimals: 6,
             priceUsdScaled: USDC_PRICE_USD_SCALED,
             inBaseUnits: REMAINING,

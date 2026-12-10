@@ -3,7 +3,9 @@ import type {
     ThrottlerModuleOptions,
     ThrottlerStorage,
 } from '@nestjs/throttler';
+import type { ExecutionContext } from '@nestjs/common';
 import type { Request } from 'express';
+import { PayErrorCode } from '../enums/pay';
 import { ClientIpThrottlerGuard, clientIp } from './client-ip-throttler.guard';
 
 const req = (headers: Record<string, string | string[]>, ip = '10.0.0.1') =>
@@ -57,5 +59,28 @@ describe('ClientIpThrottlerGuard', () => {
             guard as unknown as { getTracker: (r: Request) => Promise<string> }
         ).getTracker(req({ 'x-vercel-forwarded-for': '203.0.113.7' }));
         await expect(tracker).resolves.toBe('203.0.113.7');
+    });
+
+    it('refuses with RATE_LIMITED and the seconds left, like our own 429s', async () => {
+        const guard = new ClientIpThrottlerGuard(
+            {} as ThrottlerModuleOptions,
+            {} as ThrottlerStorage,
+            {} as Reflector,
+        );
+        const refusing = guard as unknown as {
+            throwThrottlingException: (
+                c: ExecutionContext,
+                d: { timeToBlockExpire: number },
+            ) => Promise<void>;
+        };
+
+        await expect(
+            refusing.throwThrottlingException({} as ExecutionContext, {
+                timeToBlockExpire: 42,
+            }),
+        ).rejects.toMatchObject({
+            code: PayErrorCode.RATE_LIMITED,
+            retryAfter: 42,
+        });
     });
 });

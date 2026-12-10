@@ -1,10 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { PAYABLE_INTENT_STATUSES } from '../../../common/enums/checkout';
+import { FIAT_DECIMALS } from '../../../common/enums/money';
 import {
-    FIAT_DECIMALS,
-    INVOICE_MAX_MINOR,
-    INVOICE_MIN_MINOR,
-} from '../../../common/enums/money';
+    amountFieldError,
+    assertFields,
+} from '../../../common/errors/field-errors';
 import { PayErrorCode } from '../../../common/enums/pay';
 import { PayError } from '../../../common/errors/pay.error';
 import { InvoiceRepo } from '../../../common/repos/invoice.repo';
@@ -34,12 +34,9 @@ export class PlanEntryService {
     /** Any mainnet wallet and a bill in fiat, at the live rate (IC-15's preview, for plans). */
     async preview(dto: PreviewPlanRequestDto): Promise<PlanResponseDto> {
         const fiatMinor = BigInt(dto.fiatMinor);
-        if (
-            fiatMinor < INVOICE_MIN_MINOR[dto.fiatCurrency] ||
-            fiatMinor > INVOICE_MAX_MINOR[dto.fiatCurrency]
-        ) {
-            throw new PayError(PayErrorCode.VALIDATION);
-        }
+        assertFields([
+            amountFieldError('fiatMinor', dto.fiatCurrency, fiatMinor),
+        ]);
         const owner = toPublicKey(dto.address);
         // The rate and the wallet's balances load together; the plan then reads the
         // balances from the market cache (15 s) instead of a second CoinGecko call.

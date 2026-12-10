@@ -9,6 +9,7 @@ import {
 } from '../../../../generated/prisma/enums';
 import { PayError } from '../../../common/errors/pay.error';
 import { PayErrorCode } from '../../../common/enums/pay';
+import { FX_RATE_SCALE } from '../../../common/enums/money';
 import { InvoiceRepo } from '../../../common/repos/invoice.repo';
 import { ReceiptsController } from './receipts.controller';
 import { ReceiptsService } from './receipts.service';
@@ -32,7 +33,12 @@ const row = (paid: boolean) => ({
             signature: paid ? 'sig_1' : null,
             usdcDeltaMinor: paid ? 16_200_000n : null,
             inBaseUnits: paid ? 16_200_000n : null,
-            quote: { mint: 'USDC_MINT', inBaseUnits: 16_200_000n },
+            quote: {
+                mint: 'USDC_MINT',
+                symbol: 'USDC',
+                decimals: 6,
+                inBaseUnits: 16_200_000n,
+            },
         },
     ],
 });
@@ -72,6 +78,8 @@ describe('ReceiptsService.findOne', () => {
         });
         expect(receipt.payments[0]).toEqual({
             mint: 'USDC_MINT',
+            symbol: 'USDC',
+            decimals: 6,
             inBaseUnits: '16200000',
             usdcDeltaMinor: null,
             signature: null,
@@ -86,6 +94,7 @@ describe('ReceiptsService.findOne', () => {
             status: IntentStatus.PAID,
             fiatMinor: '2500000',
             fxRateScaled: '1550000000',
+            fxRateScale: FX_RATE_SCALE,
             usdcTargetMinor: '16129033',
             usdcReceivedMinor: '16200000',
             overpayMinor: '70967',

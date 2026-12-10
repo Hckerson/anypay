@@ -14,6 +14,21 @@ export const apiEnvelopeDtoSchema = z.object({
 });
 export type ApiEnvelopeDto = z.infer<typeof apiEnvelopeDtoSchema>;
 
+export const fieldErrorReasonSchema = z.enum([
+    "BELOW_MIN",
+    "ABOVE_MAX",
+    "INVALID_ADDRESS",
+    "NETWORK_DISABLED",
+    "INVALID",
+]);
+export type FieldErrorReason = z.infer<typeof fieldErrorReasonSchema>;
+
+export const fieldErrorDtoSchema = z.object({
+    field: z.string(),
+    reason: fieldErrorReasonSchema,
+});
+export type FieldErrorDto = z.infer<typeof fieldErrorDtoSchema>;
+
 export const payErrorCodeSchema = z.enum([
     "VALIDATION",
     "NOT_FOUND",
@@ -34,6 +49,7 @@ export type PayErrorCode = z.infer<typeof payErrorCodeSchema>;
 export const apiErrorDtoSchema = z.object({
     code: payErrorCodeSchema.optional(),
     error: z.string(),
+    fields: z.array(fieldErrorDtoSchema).optional(),
     message: z.string(),
     retryAfter: z.number().optional(),
     statusCode: z.number(),
@@ -127,8 +143,26 @@ export const fxResponseDtoSchema = z.object({
 });
 export type FxResponseDto = z.infer<typeof fxResponseDtoSchema>;
 
-export const healthResponseDtoSchema = z.object({ status: z.enum(["ok"]) });
+export const healthResponseDtoSchema = z.object({
+    liveEnabled: z.boolean(),
+    network: z.enum(["DEVNET", "MAINNET"]),
+    status: z.enum(["ok"]),
+});
 export type HealthResponseDto = z.infer<typeof healthResponseDtoSchema>;
+
+export const invoiceLimitDtoSchema = z.object({
+    fiatCurrency: z.enum(["NGN", "USD", "EUR", "GBP"]),
+    maxMinor: z.string(),
+    minMinor: z.string(),
+});
+export type InvoiceLimitDto = z.infer<typeof invoiceLimitDtoSchema>;
+
+export const invoiceLimitsResponseDtoSchema = z.object({
+    limits: z.array(invoiceLimitDtoSchema),
+});
+export type InvoiceLimitsResponseDto = z.infer<
+    typeof invoiceLimitsResponseDtoSchema
+>;
 
 export const invoiceResponseDtoSchema = z.object({
     checkoutPath: z.string(),
@@ -212,6 +246,7 @@ export const planDroppedDtoSchema = z.object({
 export type PlanDroppedDto = z.infer<typeof planDroppedDtoSchema>;
 
 export const planLegDtoSchema = z.object({
+    decimals: z.number().nullable(),
     failure: payErrorCodeSchema.nullable(),
     failureText: z.string().nullable(),
     inBaseUnits: z.string().nullable(),
@@ -333,6 +368,7 @@ export const quoteBatchResponseDtoSchema = z.object({
 export type QuoteBatchResponseDto = z.infer<typeof quoteBatchResponseDtoSchema>;
 
 export const receiptPaymentDtoSchema = z.object({
+    decimals: z.number(),
     inBaseUnits: z.string(),
     mint: z.string(),
     signature: z.string().nullable(),
@@ -344,6 +380,7 @@ export const receiptPaymentDtoSchema = z.object({
         "DUPLICATE",
         "FAILED",
     ]),
+    symbol: z.string().nullable(),
     usdcDeltaMinor: z.string().nullable(),
 });
 export type ReceiptPaymentDto = z.infer<typeof receiptPaymentDtoSchema>;
@@ -351,6 +388,7 @@ export type ReceiptPaymentDto = z.infer<typeof receiptPaymentDtoSchema>;
 export const receiptResponseDtoSchema = z.object({
     fiatCurrency: z.enum(["NGN", "USD", "EUR", "GBP"]),
     fiatMinor: z.string(),
+    fxRateScale: z.number(),
     fxRateScaled: z.string(),
     id: z.string(),
     network: z.enum(["DEVNET", "MAINNET"]),

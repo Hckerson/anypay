@@ -13,6 +13,16 @@ export class ReceiptPaymentDto {
 
     @ApiProperty({
         type: String,
+        nullable: true,
+        description: 'Token symbol at quote time; null on older payments',
+    })
+    symbol: string | null;
+
+    @ApiProperty({ type: 'integer', description: 'Decimals of inBaseUnits' })
+    decimals: number;
+
+    @ApiProperty({
+        type: String,
         format: 'int64',
         description:
             'Token base units received once verified, quoted amount before',
@@ -47,6 +57,12 @@ export class ReceiptResponseDto {
 
     @ApiProperty({ type: String, format: 'int64' })
     fxRateScaled: string;
+
+    @ApiProperty({
+        type: 'integer',
+        description: 'fxRateScaled is fiat units per USDC times 10^fxRateScale',
+    })
+    fxRateScale: number;
 
     @ApiProperty({ type: String, format: 'int64' })
     usdcTargetMinor: string;
@@ -91,7 +107,14 @@ export const receiptSelect = {
             signature: true,
             usdcDeltaMinor: true,
             inBaseUnits: true,
-            quote: { select: { mint: true, inBaseUnits: true } },
+            quote: {
+                select: {
+                    mint: true,
+                    symbol: true,
+                    decimals: true,
+                    inBaseUnits: true,
+                },
+            },
         },
         orderBy: { submittedAt: 'asc' },
     },

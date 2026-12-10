@@ -1,5 +1,6 @@
 import { Keypair } from '@solana/web3.js';
 import { PayErrorCode } from '../../../common/enums/pay';
+import { FieldErrorReason } from '../../../common/enums/validation';
 import { PayError } from '../../../common/errors/pay.error';
 import type { InvoiceRepo } from '../../../common/repos/invoice.repo';
 import {
@@ -70,16 +71,19 @@ describe('PlanEntryService', () => {
         );
     });
 
-    it('refuses a preview bill outside the invoice limits', async () => {
-        expect(
-            await codeOf(
-                setup().service.preview({
-                    address: wallet,
-                    fiatCurrency: FiatCurrency.USD,
-                    fiatMinor: '1',
-                }),
-            ),
-        ).toBe(PayErrorCode.VALIDATION);
+    it('refuses a preview bill outside the invoice limits, naming the field', async () => {
+        const error = (await setup()
+            .service.preview({
+                address: wallet,
+                fiatCurrency: FiatCurrency.USD,
+                fiatMinor: '1',
+            })
+            .catch((e: unknown) => e)) as PayError;
+
+        expect(error.code).toBe(PayErrorCode.VALIDATION);
+        expect(error.fields).toEqual([
+            { field: 'fiatMinor', reason: FieldErrorReason.BELOW_MIN },
+        ]);
     });
 
     it("plans an invoice's remaining USDC to its vendor", async () => {

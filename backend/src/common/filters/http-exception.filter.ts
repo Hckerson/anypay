@@ -59,6 +59,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
         if (exception instanceof PayError) {
             body.code = exception.code;
+            if (exception.fields?.length) body.fields = exception.fields;
             if (exception.retryAfter !== undefined) {
                 body.retryAfter = exception.retryAfter;
                 response.setHeader(RETRY_AFTER_HEADER, exception.retryAfter);

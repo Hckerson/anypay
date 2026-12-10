@@ -11,6 +11,11 @@ import {
     INVOICE_MIN_MINOR,
 } from '../../../common/enums/money';
 import {
+    amountFieldError,
+    assertFields,
+} from '../../../common/errors/field-errors';
+import { FieldErrorReason } from '../../../common/enums/validation';
+import {
     CHECKOUT_PATH_PREFIX,
     PayErrorCode,
     RECEIPT_PATH_PREFIX,
@@ -20,6 +25,7 @@ import { fiatToUsdcMinor } from '../../../lib/money';
 import { MARKET_SERVICE, type MarketService } from '../market/market.port';
 import {
     CreateInvoiceDto,
+    InvoiceLimitsResponseDto,
     InvoiceResponse,
     InvoiceRow,
     invoiceSelect,
@@ -34,6 +40,14 @@ const toInvoice = (row: InvoiceRow): InvoiceResponse => ({
     checkoutPath: `${CHECKOUT_PATH_PREFIX}${row.id}`,
     receiptPath: `${RECEIPT_PATH_PREFIX}${row.id}`,
 });
+
+const INVOICE_LIMITS: InvoiceLimitsResponseDto = {
+    limits: Object.values(FiatCurrency).map((fiatCurrency) => ({
+        fiatCurrency,
+        minMinor: INVOICE_MIN_MINOR[fiatCurrency].toString(),
+        maxMinor: INVOICE_MAX_MINOR[fiatCurrency].toString(),
+    })),
+};
 
 const isWalletAddress = (value: string): boolean => {
     try {
@@ -82,6 +96,11 @@ export class InvoicesService {
         return toInvoice(created);
     }
 
+    /** The amounts an invoice may ask for, per currency; the creation form validates against them. */
+    limits(): InvoiceLimitsResponseDto {
+        return INVOICE_LIMITS;
+    }
+
     async findPublic(id: string): Promise<InvoiceResponse> {
         const row = await this.findRow({ id });
         if (!row) throw new PayError(PayErrorCode.NOT_FOUND);
@@ -107,18 +126,24 @@ export class InvoicesService {
         throw error;
     }
 
+    /** Every failing field at once, so the form can mark them all (ApiErrorDto.fields). */
     private assertCreatable(dto: CreateInvoiceDto, fiatMinor: bigint): void {
         const liveEnabled = this.config.getOrThrow<boolean>('LIVE_ENABLED');
-        const outOfRange =
-            fiatMinor < INVOICE_MIN_MINOR[dto.fiatCurrency] ||
-            fiatMinor > INVOICE_MAX_MINOR[dto.fiatCurrency];
-        if (
-            (dto.network === Network.MAINNET && !liveEnabled) ||
-            outOfRange ||
-            !isWalletAddress(dto.destination)
-        ) {
-            throw new PayError(PayErrorCode.VALIDATION);
-        }
+        assertFields([
+            amountFieldError('fiatMinor', dto.fiatCurrency, fiatMinor),
+            isWalletAddress(dto.destination)
+                ? null
+                : {
+                      field: 'destination',
+                      reason: FieldErrorReason.INVALID_ADDRESS,
+                  },
+            dto.network === Network.MAINNET && !liveEnabled
+                ? {
+                      field: 'network',
+                      reason: FieldErrorReason.NETWORK_DISABLED,
+                  }
+                : null,
+        ]);
     }
 
     // BR-8: no stale or invented rate; any market failure refuses the invoice.

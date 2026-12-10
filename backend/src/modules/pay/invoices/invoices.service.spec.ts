@@ -9,6 +9,7 @@ import { RepoError } from '../../../common/errors/repo.error';
 import { PayError } from '../../../common/errors/pay.error';
 import { PayErrorCode } from '../../../common/enums/pay';
 import { UNIQUE_VIOLATION } from '../../../common/enums/prisma';
+import { FieldErrorReason } from '../../../common/enums/validation';
 import {
     FIAT_DECIMALS,
     INVOICE_MAX_MINOR,
@@ -181,6 +182,25 @@ describe('InvoicesService.create', () => {
         );
     });
 
+    it('names every failing field at once, so the form can mark each', async () => {
+        const service = await serviceWith({ liveEnabled: false });
+        const error = (await service
+            .create(KEY, {
+                ...DTO,
+                fiatMinor: (INVOICE_MAX_MINOR.NGN + 1n).toString(),
+                destination: 'not-a-wallet',
+                network: Network.MAINNET,
+            })
+            .catch((e: unknown) => e)) as PayError;
+
+        expect(error.code).toBe(PayErrorCode.VALIDATION);
+        expect(error.fields).toEqual([
+            { field: 'fiatMinor', reason: FieldErrorReason.ABOVE_MAX },
+            { field: 'destination', reason: FieldErrorReason.INVALID_ADDRESS },
+            { field: 'network', reason: FieldErrorReason.NETWORK_DISABLED },
+        ]);
+    });
+
     it('refuses with PRICE_UNAVAILABLE when the market fails, never inventing a rate', async () => {
         const create = jest.fn();
         const service = await serviceWith({
@@ -241,5 +261,18 @@ describe('InvoicesService.findPublic', () => {
             service.findPublic('missing'),
             PayErrorCode.NOT_FOUND,
         );
+    });
+});
+
+describe('InvoicesService.limits', () => {
+    it('publishes the min and max of every currency as strings', async () => {
+        const { limits } = (await serviceWith({})).limits();
+
+        expect(limits).toHaveLength(Object.values(FiatCurrency).length);
+        expect(limits).toContainEqual({
+            fiatCurrency: FiatCurrency.NGN,
+            minMinor: INVOICE_MIN_MINOR.NGN.toString(),
+            maxMinor: INVOICE_MAX_MINOR.NGN.toString(),
+        });
     });
 });

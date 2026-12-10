@@ -1,4 +1,5 @@
-import { HttpStatus, INestApplication, ValidationPipe } from '@nestjs/common';
+import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { validationException } from './common/errors/field-errors';
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import type {
@@ -51,7 +52,7 @@ export const configureApp = (app: INestApplication): void => {
             whitelist: true,
             transform: true,
             forbidNonWhitelisted: true,
-            errorHttpStatusCode: HttpStatus.UNPROCESSABLE_ENTITY,
+            exceptionFactory: validationException,
         }),
     );
 

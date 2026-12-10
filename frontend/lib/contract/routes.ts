@@ -5,6 +5,7 @@ import type {
     AuthResponseDto,
     FxResponseDto,
     HealthResponseDto,
+    InvoiceLimitsResponseDto,
     InvoiceResponseDto,
     PaymentResponseDto,
     PeriodSeriesResponseDto,
@@ -48,6 +49,8 @@ export const routes = {
     invoicesCreate: () => "/api/invoices" as Endpoint<InvoiceResponseDto>,
     invoicesFindPublic: (id: string) =>
         `/api/pay/${id}` as Endpoint<InvoiceResponseDto>,
+    invoicesLimits: () =>
+        "/api/invoices/limits" as Endpoint<InvoiceLimitsResponseDto>,
     planPlan: (id: string) =>
         `/api/pay/${id}/plan` as Endpoint<PlanResponseDto>,
     planPreview: () => "/api/preview/plan" as Endpoint<PlanResponseDto>,

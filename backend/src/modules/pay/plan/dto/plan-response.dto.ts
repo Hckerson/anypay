@@ -45,6 +45,14 @@ export class PlanLegDto {
     symbol: string | null;
 
     @ApiProperty({
+        type: 'integer',
+        nullable: true,
+        description:
+            'Decimals of inBaseUnits, from the wallet scan; null only if the mint was not among the holdings',
+    })
+    decimals: number | null;
+
+    @ApiProperty({
         ...INT64,
         description:
             "This leg's share of the bill, USDC minor units, without the fee repayment; pass { mint, outUsdcMinor } to the batch quote as is",

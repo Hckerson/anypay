@@ -16,7 +16,11 @@ import {
     IDEMPOTENCY_KEY_HEADER,
     PayErrorCode,
 } from '../../../common/enums/pay';
-import { CreateInvoiceDto, InvoiceResponseDto } from './dto';
+import {
+    CreateInvoiceDto,
+    InvoiceLimitsResponseDto,
+    InvoiceResponseDto,
+} from './dto';
 import { InvoicesService } from './invoices.service';
 
 @ApiTags('invoices')
@@ -46,6 +50,13 @@ export class InvoicesController {
         @Body() dto: CreateInvoiceDto,
     ) {
         return this.invoicesService.create(idempotencyKey, dto);
+    }
+
+    @Get('invoices/limits')
+    @ApiOperation({ summary: 'Smallest and largest invoice per currency' })
+    @ApiEnvelope(InvoiceLimitsResponseDto)
+    limits() {
+        return this.invoicesService.limits();
     }
 
     @Get('pay/:id')

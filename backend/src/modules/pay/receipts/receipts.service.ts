@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PayError } from '../../../common/errors/pay.error';
 import { PayErrorCode } from '../../../common/enums/pay';
+import { FX_RATE_SCALE } from '../../../common/enums/money';
 import { InvoiceRepo } from '../../../common/repos/invoice.repo';
 import { ReceiptResponse, ReceiptRow, receiptSelect } from './dto';
 
@@ -11,12 +12,15 @@ const toReceipt = (row: ReceiptRow): ReceiptResponse => ({
     fiatCurrency: row.fiatCurrency,
     fiatMinor: row.fiatMinor.toString(),
     fxRateScaled: row.fxRateScaled.toString(),
+    fxRateScale: FX_RATE_SCALE,
     usdcTargetMinor: row.usdcTargetMinor.toString(),
     usdcReceivedMinor: row.usdcReceivedMinor.toString(),
     overpayMinor: row.receipt?.overpayMinor.toString() ?? null,
     verifiedAt: row.paidAt,
     payments: row.payments.map((p) => ({
         mint: p.quote.mint,
+        symbol: p.quote.symbol,
+        decimals: p.quote.decimals,
         inBaseUnits: (p.inBaseUnits ?? p.quote.inBaseUnits).toString(),
         usdcDeltaMinor: p.usdcDeltaMinor?.toString() ?? null,
         signature: p.signature,

@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-host';
 import { ApiErrorDto } from '../dto';
+import { FieldErrorReason } from '../enums/validation';
 import { USER_EXISTS } from '../enums/auth';
 import { RepoError } from '../errors/repo.error';
 import { PayError } from '../errors/pay.error';
@@ -115,5 +116,20 @@ describe('HttpExceptionFilter', () => {
             retryAfter: 9,
         });
         expect(setHeader).toHaveBeenCalledWith('Retry-After', 9);
+    });
+
+    it('sends the failed fields of a VALIDATION, and none otherwise', () => {
+        const fields = [
+            { field: 'fiatMinor', reason: FieldErrorReason.BELOW_MIN },
+        ];
+        const { status, body } = respond(
+            new PayError(PayErrorCode.VALIDATION, { fields }),
+        );
+
+        expect(status).toHaveBeenCalledWith(HttpStatus.UNPROCESSABLE_ENTITY);
+        expect(body).toMatchObject({ code: PayErrorCode.VALIDATION, fields });
+        expect(
+            respond(new PayError(PayErrorCode.VALIDATION)).body,
+        ).not.toHaveProperty('fields');
     });
 });

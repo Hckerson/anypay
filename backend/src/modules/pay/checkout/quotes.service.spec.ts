@@ -137,6 +137,7 @@ describe('QuotesService.create', () => {
         ).toBeGreaterThan(0);
         expect(create.mock.calls[0][0].data).toMatchObject({
             owner: owner.toBase58(),
+            symbol: 'USDC',
             decimals: 6,
             inBaseUnits: 10_000_000n,
             priceUsdScaled: USDC_PRICE_USD_SCALED,

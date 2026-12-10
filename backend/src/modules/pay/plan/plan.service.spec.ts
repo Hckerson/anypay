@@ -121,9 +121,11 @@ describe('PlanService', () => {
         const res = await service.plan(request);
 
         expect(res.payable).toBe(true);
-        expect(res.legs.map((l) => [l.symbol, l.ok, l.outUsdcMinor])).toEqual([
-            ['MINTA', true, '1200000'],
-            ['MINTB', true, '800000'],
+        expect(
+            res.legs.map((l) => [l.symbol, l.decimals, l.ok, l.outUsdcMinor]),
+        ).toEqual([
+            ['MINTA', 6, true, '1200000'],
+            ['MINTB', 6, true, '800000'],
         ]);
         expect(run).toHaveBeenCalledTimes(2);
         expect(pick).toHaveBeenCalledWith(

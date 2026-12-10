@@ -67,7 +67,11 @@ describe('API HTTP pipeline (e2e)', () => {
 
         expect(body.statusCode).toBe(HttpStatus.OK);
         expect(body.message).toBe('Success');
-        expect(body.data).toEqual({ status: 'ok' });
+        expect(body.data).toEqual({
+            status: 'ok',
+            network: 'DEVNET',
+            liveEnabled: false,
+        });
         expect(typeof body.timestamp).toBe('string');
     });
 
