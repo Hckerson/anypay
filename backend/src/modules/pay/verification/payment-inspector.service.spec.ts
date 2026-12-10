@@ -66,6 +66,7 @@ const payment = (
         outUsdcMinor: bigint;
         reference: string;
         network: Network;
+        messageHash: string;
     }> = {},
 ): PendingPayment => ({
     id: 'pay_1',
@@ -79,7 +80,7 @@ const payment = (
         inBaseUnits: over.inBaseUnits ?? 1000n,
         outUsdcMinor: over.outUsdcMinor ?? 1000n,
         owner: 'owner',
-        messageHash: null,
+        messageHash: over.messageHash ?? null,
     },
     intent: {
         network: over.network ?? Network.DEVNET,
@@ -137,6 +138,43 @@ describe('PaymentInspectorService', () => {
         expect(outcome).toMatchObject({
             status: PaymentStatus.SHORT,
             usdcDeltaMinor: 666n,
+        });
+    });
+
+    describe('sponsored devnet USDC (the buyer also repays the relayer)', () => {
+        // The vendor received exactly 1000; the buyer sent 1000 + 51 reimbursement (inBaseUnits).
+        it('confirms the vendor getting exactly the bill, crediting the bill', async () => {
+            const outcome = await inspector().inspect(
+                chain({ [USDC.signature]: USDC.tx }),
+                payment({
+                    inBaseUnits: 1051n,
+                    outUsdcMinor: 1000n,
+                    messageHash: 'hash',
+                }),
+            );
+
+            expect(outcome).toMatchObject({
+                status: PaymentStatus.CONFIRMED,
+                inBaseUnits: 1000n,
+                usdcDeltaMinor: 1000n,
+            });
+        });
+
+        it('marks the vendor 1 unit short SHORT, pro-rata on what the vendor is owed', async () => {
+            const outcome = await inspector().inspect(
+                chain({ [USDC.signature]: USDC.tx }),
+                payment({
+                    inBaseUnits: 1052n,
+                    outUsdcMinor: 1001n,
+                    messageHash: 'hash',
+                }),
+            );
+
+            // floor(1000 × 1001 / 1001) = 1000; against inBaseUnits it would be 951.
+            expect(outcome).toMatchObject({
+                status: PaymentStatus.SHORT,
+                usdcDeltaMinor: 1000n,
+            });
         });
     });
 

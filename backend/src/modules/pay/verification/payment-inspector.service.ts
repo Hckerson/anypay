@@ -79,7 +79,11 @@ const judge = (
             confirmedAt: new Date(),
         };
     }
-    const full = delta >= quote.inBaseUnits;
+    // What the VENDOR is owed. A sponsored devnet quote is USDC only and its inBaseUnits also
+    // carries the relayer's reimbursement (to another account), so the vendor is owed the bill.
+    const owed =
+        quote.messageHash !== null ? quote.outUsdcMinor : quote.inBaseUnits;
+    const full = delta >= owed;
     return {
         status: full ? PaymentStatus.CONFIRMED : PaymentStatus.SHORT,
         signature,
@@ -87,7 +91,7 @@ const judge = (
         // A short devnet transfer counts pro-rata, rounded down (vendor's favour).
         usdcDeltaMinor: full
             ? quote.outUsdcMinor
-            : (delta * quote.outUsdcMinor) / quote.inBaseUnits,
+            : (delta * quote.outUsdcMinor) / owed,
         confirmedAt: new Date(),
     };
 };
