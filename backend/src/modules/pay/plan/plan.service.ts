@@ -23,7 +23,7 @@ import {
     toMixHoldings,
 } from './plan-inputs';
 import { PlanLegRunner } from './plan-leg.runner';
-import { toDroppedDto, toLegDto } from './plan-dto';
+import { toDroppedDto, toLegDto, toSkippedDtos } from './plan-dto';
 import { settle } from './plan-settle';
 
 export interface PlanRequest {
@@ -64,15 +64,17 @@ export class PlanService {
             sponsor,
             overheads,
         });
+        const assessed = await safetyOf(this.safety, held);
+        // Sponsored: SOL is not offered (a wallet paying in SOL pays its own fee, and the
+        // sponsored builders refuse it); unsponsored: SOL net of the plan's own costs.
+        const holdings = toMixHoldings(
+            sponsor ? held.filter((h) => h.mint !== SOL) : held,
+            assessed,
+            solReserve(),
+        );
         const { mix, results, dropped } = await settle(
             {
-                // Sponsored: SOL is not offered (a wallet paying in SOL pays its own fee, and the
-                // sponsored builders refuse it); unsponsored: SOL net of the plan's own costs.
-                holdings: toMixHoldings(
-                    sponsor ? held.filter((h) => h.mint !== SOL) : held,
-                    await safetyOf(this.safety, held),
-                    solReserve(),
-                ),
+                holdings,
                 targetUsdcMinor: req.targetUsdcMinor,
                 maxLegs: MIX_MAX_LEGS,
                 legOverheadUsdcMinor: overheads.other,
@@ -97,6 +99,7 @@ export class PlanService {
                 results.every((r) => r.failure === null),
             sponsored: sponsor !== null,
             dropped: dropped.map((d) => toDroppedDto(d, symbols)),
+            skipped: toSkippedDtos(holdings, assessed, symbols),
             plannedAt: new Date(),
             source: MARKET_DATA_SOURCE,
         };

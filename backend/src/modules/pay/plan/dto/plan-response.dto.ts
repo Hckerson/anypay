@@ -1,5 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { SafetyLevel } from '../../../../common/enums/market';
 import { PayErrorCode } from '../../../../common/enums/pay';
+import { SafetyReasonDto } from '../../scan/dto/safety.dto';
 
 const INT64 = { type: String, format: 'int64' } as const;
 
@@ -19,6 +21,20 @@ export class PlanDroppedDto {
 
     @ApiProperty({ description: 'The reason as shown to the buyer' })
     failureText: string;
+}
+
+export class PlanSkippedDto {
+    @ApiProperty({ description: 'Base58 token mint the picker never tried' })
+    mint: string;
+
+    @ApiProperty({ type: String, nullable: true })
+    symbol: string | null;
+
+    @ApiProperty({ enum: SafetyLevel, enumName: 'SafetyLevel' })
+    level: SafetyLevel;
+
+    @ApiProperty({ type: [SafetyReasonDto] })
+    reasons: SafetyReasonDto[];
 }
 
 export class PlanLegDto {
@@ -101,6 +117,13 @@ export class PlanResponseDto {
             'Tokens tried and dropped, each with its reason (no route, a failed simulation, …)',
     })
     dropped: PlanDroppedDto[];
+
+    @ApiProperty({
+        type: [PlanSkippedDto],
+        description:
+            'Risky holdings never tried, most valuable first (at most PLAN_SKIPPED_LIMIT)',
+    })
+    skipped: PlanSkippedDto[];
 
     @ApiProperty({ format: 'date-time' })
     plannedAt: Date;

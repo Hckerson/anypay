@@ -4,6 +4,11 @@ import { Keypair } from '@solana/web3.js';
 import { MIX_MAX_LEGS } from '../../../common/enums/checkout';
 import { PAY_ERROR_MESSAGES, PayErrorCode } from '../../../common/enums/pay';
 import { PLAN_REPICK_LIMIT } from '../../../common/enums/plan';
+import {
+    SAFETY_REASON_TEXT,
+    SafetyLevel,
+    SafetyReasonCode,
+} from '../../../common/enums/market';
 import { swapPadBps } from '../settlement/swap-ladder';
 import { PayError } from '../../../common/errors/pay.error';
 import { type MixPlan, pickMix } from '../../../lib/mix';
@@ -46,7 +51,10 @@ const holding = (mint: string) => ({
     },
 });
 
-const setup = (fail: Record<string, PayErrorCode> = {}) => {
+const setup = (
+    fail: Record<string, PayErrorCode> = {},
+    risky: Record<string, { code: SafetyReasonCode; measured: string }[]> = {},
+) => {
     const run = jest.fn((leg: LegRequest): Promise<LegResult> =>
         Promise.resolve({
             mint: leg.mint,
@@ -70,7 +78,13 @@ const setup = (fail: Record<string, PayErrorCode> = {}) => {
         new ConfigService({ SLIPPAGE_BPS: 100 }),
         market as unknown as MarketDataService,
         {
-            assess: jest.fn().mockResolvedValue({ level: 'SAFE' }),
+            assess: jest.fn((mint: string) =>
+                Promise.resolve(
+                    risky[mint]
+                        ? { level: SafetyLevel.RISKY, reasons: risky[mint] }
+                        : { level: SafetyLevel.SAFE, reasons: [] },
+                ),
+            ),
         } as unknown as TokenSafetyService,
         relayerSvc as unknown as RelayerService,
         // The real memo over a mocked run: reuse across picks is part of what's tested.
@@ -234,6 +248,43 @@ describe('PlanService', () => {
             [B, 600_000n, true],
             [C, 400_000n, true],
         ]);
+    });
+
+    it('lists a RISKY holding as skipped (never tried), and an unused SAFE one nowhere', async () => {
+        // 84et: BSH is RISKY, the picker plans A alone, B (SAFE) is left unused.
+        pick.mockImplementation(({ holdings }) => {
+            expect(holdings.find((h) => h.mint === C)?.safety).toBe(
+                SafetyLevel.RISKY,
+            );
+            return plan([A, 2_000_000n]);
+        });
+        const { service } = setup(
+            {},
+            {
+                [C]: [
+                    { code: SafetyReasonCode.TOP_HOLDERS, measured: '100.0%' },
+                ],
+            },
+        );
+
+        const res = await service.plan(request);
+
+        expect(res.skipped).toEqual([
+            {
+                mint: C,
+                symbol: 'MINTC',
+                level: SafetyLevel.RISKY,
+                reasons: [
+                    {
+                        code: SafetyReasonCode.TOP_HOLDERS,
+                        text: SAFETY_REASON_TEXT[SafetyReasonCode.TOP_HOLDERS],
+                        measured: '100.0%',
+                    },
+                ],
+            },
+        ]);
+        expect(res.dropped).toEqual([]);
+        expect(res.skipped.map((s) => s.mint)).not.toContain(B);
     });
 
     it('refuses sponsorship when the relayer cannot sponsor', async () => {

@@ -26,3 +26,6 @@ export const PLAN_SPONSORED_ATAS = 2n;
 
 /** A wallet's rent-exempt minimum (0-byte system account): a payer left between 0 and this fails. */
 export const PLAN_WALLET_RENT_EXEMPT_LAMPORTS = 890_880n;
+
+/** RISKY holdings a plan reports as skipped (most valuable first), so the preview can say why. */
+export const PLAN_SKIPPED_LIMIT = 5;

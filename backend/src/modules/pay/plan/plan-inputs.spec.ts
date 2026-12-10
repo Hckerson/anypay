@@ -42,7 +42,7 @@ describe('plan inputs', () => {
                 held(SOL + 'x', 5n, false),
                 held('Dust', 2_000_000n),
             ],
-            new Map([['Dust', SafetyLevel.SAFE]]),
+            new Map([['Dust', { level: SafetyLevel.SAFE }]]),
         );
         expect(mix.map((h) => [h.mint, h.balanceBaseUnits, h.safety])).toEqual([
             [SOL, 1_000n, null],
@@ -58,7 +58,7 @@ describe('plan inputs', () => {
         const { legs, shortUsdcMinor } = pickMix({
             holdings: toMixHoldings(
                 [held('Dust', balance)],
-                new Map([['Dust', SafetyLevel.SAFE]]),
+                new Map([['Dust', { level: SafetyLevel.SAFE }]]),
             ),
             targetUsdcMinor: balance,
             maxLegs: 1,

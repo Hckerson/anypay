@@ -1,5 +1,10 @@
+import { SAFETY_REASON_TEXT, SafetyLevel } from '../../../common/enums/market';
 import { PAY_ERROR_MESSAGES } from '../../../common/enums/pay';
-import type { PlanDroppedDto, PlanLegDto } from './dto';
+import { PLAN_SKIPPED_LIMIT } from '../../../common/enums/plan';
+import type { MixHolding } from '../../../lib/mix';
+import { byValueDesc } from '../../../lib/ranking';
+import type { PlanDroppedDto, PlanLegDto, PlanSkippedDto } from './dto';
+import type { Assessed } from './plan-inputs';
 import type { LegResult } from './plan-leg.runner';
 import type { Dropped } from './plan-settle';
 
@@ -26,3 +31,22 @@ export const toLegDto = (
     failure: r.failure,
     failureText: r.failure && PAY_ERROR_MESSAGES[r.failure],
 });
+
+/** RISKY holdings the picker never tries, most valuable first, with the rules they failed. */
+export const toSkippedDtos = (
+    holdings: readonly MixHolding[],
+    assessed: ReadonlyMap<string, Assessed>,
+    symbols: ReadonlyMap<string, string | null>,
+): PlanSkippedDto[] =>
+    byValueDesc(holdings.filter((h) => h.safety === SafetyLevel.RISKY))
+        .slice(0, PLAN_SKIPPED_LIMIT)
+        .map((h) => ({
+            mint: h.mint,
+            symbol: symbols.get(h.mint) ?? null,
+            level: SafetyLevel.RISKY,
+            reasons: (assessed.get(h.mint)?.reasons ?? []).map((r) => ({
+                code: r.code,
+                text: SAFETY_REASON_TEXT[r.code],
+                measured: r.measured,
+            })),
+        }));

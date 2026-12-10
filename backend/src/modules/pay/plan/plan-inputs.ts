@@ -14,8 +14,8 @@ import {
     MICRO_LAMPORTS_PER_LAMPORT,
     SPONSORED_MAX_UNIT_PRICE,
 } from '../../../common/enums/solana';
-import type { SafetyLevel } from '../../../common/enums/market';
 import { ceilDiv } from '../../../lib/money';
+import type { SafetyAssessment } from '../../../lib/safety';
 import type { MixHolding } from '../../../lib/mix';
 import { byValueDesc } from '../../../lib/ranking';
 import { valueUsdMicro } from '../../../lib/valuation';
@@ -45,6 +45,9 @@ export const solReserve = (legs: number = MIX_MAX_LEGS): bigint =>
     PLAN_SPONSORED_ATAS * PLAN_TOKEN_ACCOUNT_RENT_LAMPORTS +
     PLAN_WALLET_RENT_EXEMPT_LAMPORTS;
 
+/** A holding's safety as a plan uses it: the level, and the rules behind it. */
+export type Assessed = Pick<SafetyAssessment, 'level' | 'reasons'>;
+
 /** Native SOL is offered net of `reserve`. */
 const spendable = (h: WalletHolding, reserve: bigint): bigint =>
     h.mint === SOL
@@ -56,7 +59,7 @@ const spendable = (h: WalletHolding, reserve: bigint): bigint =>
 /** Priced holdings as the picker sees them; safety where it was checked, else null. */
 export const toMixHoldings = (
     held: readonly WalletHolding[],
-    safety: ReadonlyMap<string, SafetyLevel>,
+    safety: ReadonlyMap<string, Pick<SafetyAssessment, 'level'>>,
     reserve: bigint = solReserve(),
 ): MixHolding[] =>
     held.flatMap((h) => {
@@ -73,7 +76,7 @@ export const toMixHoldings = (
                     h.market.priceUsdScaled,
                     h.decimals,
                 ),
-                safety: safety.get(h.mint) ?? null,
+                safety: safety.get(h.mint)?.level ?? null,
             },
         ];
     });
@@ -82,7 +85,7 @@ export const toMixHoldings = (
 export const safetyOf = async (
     safety: TokenSafetyService,
     held: readonly WalletHolding[],
-): Promise<Map<string, SafetyLevel>> => {
+): Promise<Map<string, Assessed>> => {
     const markets = new Map(held.map((h) => [h.mint, h.market]));
     const top = byValueDesc(toMixHoldings(held, new Map())).slice(
         0,
@@ -91,7 +94,7 @@ export const safetyOf = async (
     const levels = await Promise.all(
         top.map(async (h) => {
             const s = await safety.assess(h.mint, markets.get(h.mint));
-            return [h.mint, s.level] as const;
+            return [h.mint, { level: s.level, reasons: s.reasons }] as const;
         }),
     );
     return new Map(levels);
