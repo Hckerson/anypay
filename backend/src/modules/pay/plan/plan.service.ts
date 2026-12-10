@@ -20,10 +20,10 @@ import {
     legOverheadsFor,
     safetyOf,
     solReserve,
-    toLegDto,
     toMixHoldings,
 } from './plan-inputs';
 import { PlanLegRunner } from './plan-leg.runner';
+import { toDroppedDto, toLegDto } from './plan-dto';
 import { settle } from './plan-settle';
 
 export interface PlanRequest {
@@ -64,7 +64,7 @@ export class PlanService {
             sponsor,
             overheads,
         });
-        const { mix, results, exclude } = await settle(
+        const { mix, results, dropped } = await settle(
             {
                 // Sponsored: SOL is not offered (a wallet paying in SOL pays its own fee, and the
                 // sponsored builders refuse it); unsponsored: SOL net of the plan's own costs.
@@ -82,7 +82,6 @@ export class PlanService {
                 ),
             },
             runLeg,
-            new Set(),
             PLAN_REPICK_LIMIT,
         );
 
@@ -97,7 +96,7 @@ export class PlanService {
                 results.length > 0 &&
                 results.every((r) => r.failure === null),
             sponsored: sponsor !== null,
-            dropped: [...exclude],
+            dropped: dropped.map((d) => toDroppedDto(d, symbols)),
             plannedAt: new Date(),
             source: MARKET_DATA_SOURCE,
         };

@@ -1,5 +1,4 @@
 import { NATIVE_MINT } from '@solana/spl-token';
-import { PAY_ERROR_MESSAGES } from '../../../common/enums/pay';
 import {
     MIX_CANDIDATE_LIMIT,
     MIX_MAX_LEGS,
@@ -27,8 +26,6 @@ import {
     type Sponsor,
     reimbursementFor,
 } from '../settlement/sponsorship';
-import type { PlanLegDto } from './dto';
-import type { LegResult } from './plan-leg.runner';
 
 const SOL = NATIVE_MINT.toBase58();
 
@@ -131,17 +128,3 @@ export const legOverheadsFor = (sponsor: Sponsor | null): LegOverheads =>
               ),
           }
         : { first: 0n, other: 0n };
-
-export const toLegDto = (
-    r: LegResult,
-    symbols: ReadonlyMap<string, string | null>,
-): PlanLegDto => ({
-    mint: r.mint,
-    symbol: symbols.get(r.mint) ?? null,
-    outUsdcMinor: r.outUsdcMinor.toString(),
-    inBaseUnits: r.inBaseUnits?.toString() ?? null,
-    reimbursementUsdcMinor: r.reimbursementUsdcMinor?.toString() ?? null,
-    ok: r.failure === null,
-    failure: r.failure,
-    failureText: r.failure && PAY_ERROR_MESSAGES[r.failure],
-});

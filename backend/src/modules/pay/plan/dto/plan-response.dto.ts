@@ -3,6 +3,24 @@ import { PayErrorCode } from '../../../../common/enums/pay';
 
 const INT64 = { type: String, format: 'int64' } as const;
 
+export class PlanDroppedDto {
+    @ApiProperty({ description: 'Base58 token mint a re-pick dropped' })
+    mint: string;
+
+    @ApiProperty({ type: String, nullable: true })
+    symbol: string | null;
+
+    @ApiProperty({
+        enum: PayErrorCode,
+        enumName: 'PayErrorCode',
+        description: 'Why it was dropped (no route, a failed simulation, …)',
+    })
+    failure: PayErrorCode;
+
+    @ApiProperty({ description: 'The reason as shown to the buyer' })
+    failureText: string;
+}
+
 export class PlanLegDto {
     @ApiProperty({ description: 'Base58 token mint this leg spends' })
     mint: string;
@@ -78,11 +96,11 @@ export class PlanResponseDto {
     sponsored: boolean;
 
     @ApiProperty({
-        type: [String],
+        type: [PlanDroppedDto],
         description:
-            'Mints tried and dropped (no route or a failed simulation)',
+            'Tokens tried and dropped, each with its reason (no route, a failed simulation, …)',
     })
-    dropped: string[];
+    dropped: PlanDroppedDto[];
 
     @ApiProperty({ format: 'date-time' })
     plannedAt: Date;

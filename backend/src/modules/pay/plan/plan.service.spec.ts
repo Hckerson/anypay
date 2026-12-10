@@ -2,7 +2,7 @@ import { ConfigService } from '@nestjs/config';
 import { NATIVE_MINT } from '@solana/spl-token';
 import { Keypair } from '@solana/web3.js';
 import { MIX_MAX_LEGS } from '../../../common/enums/checkout';
-import { PayErrorCode } from '../../../common/enums/pay';
+import { PAY_ERROR_MESSAGES, PayErrorCode } from '../../../common/enums/pay';
 import { PLAN_REPICK_LIMIT } from '../../../common/enums/plan';
 import { swapPadBps } from '../settlement/swap-ladder';
 import { PayError } from '../../../common/errors/pay.error';
@@ -132,7 +132,14 @@ describe('PlanService', () => {
         const res = await service.plan(request);
 
         expect(res.payable).toBe(true);
-        expect(res.dropped).toEqual([B]);
+        expect(res.dropped).toEqual([
+            {
+                mint: B,
+                symbol: 'MINTB',
+                failure: PayErrorCode.ROUTE_UNAVAILABLE,
+                failureText: PAY_ERROR_MESSAGES[PayErrorCode.ROUTE_UNAVAILABLE],
+            },
+        ]);
         expect(res.legs.map((l) => l.mint)).toEqual([A, C]);
         expect(run).toHaveBeenCalledTimes(3); // A once, B, C
         expect(pick).toHaveBeenCalledWith(

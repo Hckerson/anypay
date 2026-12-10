@@ -10,9 +10,9 @@ import {
     legOverheadsFor,
     planLegCost,
     solReserve,
-    toLegDto,
     toMixHoldings,
 } from './plan-inputs';
+import { toLegDto } from './plan-dto';
 import { relayerLamportsFor } from '../settlement/sponsorship';
 import {
     PLAN_SPONSORED_ATAS,
