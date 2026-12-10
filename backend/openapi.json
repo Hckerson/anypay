@@ -3623,6 +3623,47 @@
                     "failureText"
                 ]
             },
+            "SafetyLevel": {
+                "type": "string",
+                "enum": [
+                    "SAFE",
+                    "CAUTION",
+                    "RISKY",
+                    "UNKNOWN"
+                ]
+            },
+            "PlanSkippedDto": {
+                "type": "object",
+                "properties": {
+                    "mint": {
+                        "type": "string",
+                        "description": "Base58 token mint the picker never tried"
+                    },
+                    "symbol": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "level": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/SafetyLevel"
+                            }
+                        ]
+                    },
+                    "reasons": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SafetyReasonDto"
+                        }
+                    }
+                },
+                "required": [
+                    "mint",
+                    "symbol",
+                    "level",
+                    "reasons"
+                ]
+            },
             "PlanResponseDto": {
                 "type": "object",
                 "properties": {
@@ -3662,6 +3703,13 @@
                             "$ref": "#/components/schemas/PlanDroppedDto"
                         }
                     },
+                    "skipped": {
+                        "description": "Risky holdings never tried, most valuable first (at most PLAN_SKIPPED_LIMIT)",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PlanSkippedDto"
+                        }
+                    },
                     "plannedAt": {
                         "format": "date-time",
                         "type": "string"
@@ -3679,6 +3727,7 @@
                     "payable",
                     "sponsored",
                     "dropped",
+                    "skipped",
                     "plannedAt",
                     "source"
                 ]

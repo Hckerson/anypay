@@ -229,29 +229,13 @@ export const planRequestDtoSchema = z.object({
 });
 export type PlanRequestDto = z.infer<typeof planRequestDtoSchema>;
 
-export const planResponseDtoSchema = z.object({
-    dropped: z.array(planDroppedDtoSchema),
-    legs: z.array(planLegDtoSchema),
-    owner: z.string(),
-    payable: z.boolean(),
-    plannedAt: z.string(),
-    shortUsdcMinor: z.string(),
-    source: z.string(),
-    sponsored: z.boolean(),
-    targetUsdcMinor: z.string(),
-});
-export type PlanResponseDto = z.infer<typeof planResponseDtoSchema>;
-
-export const previewPlanRequestDtoSchema = z.object({
-    address: z.string(),
-    fiatCurrency: z.enum(["NGN", "USD", "EUR", "GBP"]),
-    fiatMinor: z.string(),
-    sponsored: z.boolean().optional(),
-});
-export type PreviewPlanRequestDto = z.infer<typeof previewPlanRequestDtoSchema>;
-
-export const previewRequestDtoSchema = z.object({ address: z.string() });
-export type PreviewRequestDto = z.infer<typeof previewRequestDtoSchema>;
+export const safetyLevelSchema = z.enum([
+    "SAFE",
+    "CAUTION",
+    "RISKY",
+    "UNKNOWN",
+]);
+export type SafetyLevel = z.infer<typeof safetyLevelSchema>;
 
 export const safetyReasonDtoSchema = z.object({
     code: z.enum([
@@ -268,6 +252,39 @@ export const safetyReasonDtoSchema = z.object({
     text: z.string(),
 });
 export type SafetyReasonDto = z.infer<typeof safetyReasonDtoSchema>;
+
+export const planSkippedDtoSchema = z.object({
+    level: z.unknown(),
+    mint: z.string(),
+    reasons: z.array(safetyReasonDtoSchema),
+    symbol: z.string().nullable(),
+});
+export type PlanSkippedDto = z.infer<typeof planSkippedDtoSchema>;
+
+export const planResponseDtoSchema = z.object({
+    dropped: z.array(planDroppedDtoSchema),
+    legs: z.array(planLegDtoSchema),
+    owner: z.string(),
+    payable: z.boolean(),
+    plannedAt: z.string(),
+    shortUsdcMinor: z.string(),
+    skipped: z.array(planSkippedDtoSchema),
+    source: z.string(),
+    sponsored: z.boolean(),
+    targetUsdcMinor: z.string(),
+});
+export type PlanResponseDto = z.infer<typeof planResponseDtoSchema>;
+
+export const previewPlanRequestDtoSchema = z.object({
+    address: z.string(),
+    fiatCurrency: z.enum(["NGN", "USD", "EUR", "GBP"]),
+    fiatMinor: z.string(),
+    sponsored: z.boolean().optional(),
+});
+export type PreviewPlanRequestDto = z.infer<typeof previewPlanRequestDtoSchema>;
+
+export const previewRequestDtoSchema = z.object({ address: z.string() });
+export type PreviewRequestDto = z.infer<typeof previewRequestDtoSchema>;
 
 export const tokenOptionDtoSchema = z.object({
     balanceBaseUnits: z.string(),
