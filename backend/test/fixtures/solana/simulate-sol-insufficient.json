@@ -1,0 +1,16 @@
+{
+  "err": {
+    "InstructionError": [
+      0,
+      {
+        "Custom": 1
+      }
+    ]
+  },
+  "logs": [
+    "Program 11111111111111111111111111111111 invoke [1]",
+    "Transfer: insufficient lamports 622679912, need 1000000000000000000",
+    "Program 11111111111111111111111111111111 failed: custom program error: 0x1"
+  ],
+  "unitsConsumed": 150
+}

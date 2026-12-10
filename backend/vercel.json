@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "verify-sweep": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/internal/verify-sweep"
+    }
+  }
+}

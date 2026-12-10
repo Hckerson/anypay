@@ -1,6 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Prisma } from 'generated/prisma/client';
-import { UserAccountStatus, UserRole } from 'generated/prisma/enums';
+import { Prisma } from '../../../../../generated/prisma/client';
+import {
+    UserAccountStatus,
+    UserRole,
+} from '../../../../../generated/prisma/enums';
 
 export class UserResponseDto {
     @ApiProperty()

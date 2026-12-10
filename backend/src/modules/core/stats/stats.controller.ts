@@ -1,9 +1,9 @@
 import { StatsService } from './stats.service';
-import { UserRole } from 'generated/prisma/enums';
+import { UserRole } from '../../../../generated/prisma/enums';
 import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { JwtAuthGuard, Roles, RolesGuard } from '@common/security';
-import { ApiEnvelope } from '@common/decorators/api-envelope.decorator';
+import { JwtAuthGuard, Roles, RolesGuard } from '../../../common/security';
+import { ApiEnvelope } from '../../../common/decorators/api-envelope.decorator';
 import {
     SeriesQueryDto,
     TotalQueryDto,

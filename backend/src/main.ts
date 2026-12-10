@@ -12,14 +12,14 @@ import {
     documentOptions,
     swaggerConfig,
 } from './openapi';
-import { METRICS_PATH, READY_PATH } from '@common/enums/observability';
+import { METRICS_PATH, READY_PATH } from './common/enums/observability';
 import {
     closeServer,
     createAdminServer,
     listenServer,
-} from '@common/observability/admin-server';
-import { MetricsService } from '@common/observability/metrics.service';
-import { ReadinessService } from '@common/observability/readiness.service';
+} from './common/observability/admin-server';
+import { MetricsService } from './common/observability/metrics.service';
+import { ReadinessService } from './common/observability/readiness.service';
 
 const bootstrapLogger = new NestLogger('Bootstrap');
 
@@ -41,11 +41,13 @@ async function bootstrap() {
     const port = config.getOrThrow<number>('PORT');
     const adminPort = config.getOrThrow<number>('ADMIN_PORT');
 
-    const adminServer = createAdminServer(
-        app.get(MetricsService),
-        app.get(ReadinessService),
-    );
-    await listenServer(adminServer, adminPort);
+    // Vercel runs the app as a single Function on one port, so the separate
+    // metrics/readiness server only starts outside Vercel (local, Docker).
+    const runsOnVercel = Boolean(process.env.VERCEL);
+    const adminServer = runsOnVercel
+        ? undefined
+        : createAdminServer(app.get(MetricsService), app.get(ReadinessService));
+    if (adminServer) await listenServer(adminServer, adminPort);
     await app.listen(port);
 
     let shuttingDown = false;
@@ -55,7 +57,7 @@ async function bootstrap() {
         logger.log(`Received ${signal}, shutting down gracefully`, 'Bootstrap');
         void Promise.allSettled([
             app.close(),
-            closeServer(adminServer),
+            adminServer ? closeServer(adminServer) : Promise.resolve(),
             stopTracing(),
         ]).finally(() => process.exit(0));
     };
@@ -66,6 +68,10 @@ async function bootstrap() {
     const url = await app.getUrl();
     logger.log(`API running on ${url}/${API_PREFIX}`, 'Bootstrap');
     logger.log(`Swagger docs at ${url}/${DOCS_PATH}`, 'Bootstrap');
+    if (!adminServer) {
+        logger.log('Admin server skipped (running on Vercel)', 'Bootstrap');
+        return;
+    }
     logger.log(
         `Metrics at http://localhost:${adminPort}${METRICS_PATH}`,
         'Bootstrap',

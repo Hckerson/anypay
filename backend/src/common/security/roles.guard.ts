@@ -1,7 +1,7 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { UserRole } from 'generated/prisma/enums';
-import type { RequestWithUser } from '@common/interfaces/req';
+import { UserRole } from '../../../generated/prisma/enums';
+import type { RequestWithUser } from '../interfaces/req';
 import { ROLES_KEY } from './roles.decorator';
 
 @Injectable()

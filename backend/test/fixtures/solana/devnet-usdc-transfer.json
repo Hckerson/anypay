@@ -1,0 +1,73 @@
+{
+  "signature": "2kojo5FYBiXsRCgaCKcFLqHUvsp6QTy9hh4FJ2g93HLPCamPhx1wrwbtrbJ17TUJx2rTuHfXUuGBbxFQKHXciah3",
+  "meta": {
+    "err": null,
+    "preBalances": [
+      4336607382,
+      0,
+      754475,
+      1488440,
+      1,
+      20518277857,
+      507096905289
+    ],
+    "postBalances": [
+      4336597182,
+      0,
+      754475,
+      1488440,
+      1,
+      20518277857,
+      507096905289
+    ],
+    "preTokenBalances": [
+      {
+        "mint": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+        "owner": "HwTYgZf2ADCbW5TwnKe8oNrMmXmtVBe9yidUjWLEWc7T",
+        "uiTokenAmount": {
+          "amount": "19198000"
+        }
+      },
+      {
+        "mint": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+        "owner": "5yASLjtNssGXDv6bR9e71WXKxRymDiUzbgkGPqkQNgRn",
+        "uiTokenAmount": {
+          "amount": "819000"
+        }
+      }
+    ],
+    "postTokenBalances": [
+      {
+        "mint": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+        "owner": "HwTYgZf2ADCbW5TwnKe8oNrMmXmtVBe9yidUjWLEWc7T",
+        "uiTokenAmount": {
+          "amount": "19197000"
+        }
+      },
+      {
+        "mint": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+        "owner": "5yASLjtNssGXDv6bR9e71WXKxRymDiUzbgkGPqkQNgRn",
+        "uiTokenAmount": {
+          "amount": "820000"
+        }
+      }
+    ],
+    "loadedAddresses": {
+      "readonly": [],
+      "writable": []
+    }
+  },
+  "transaction": {
+    "message": {
+      "accountKeys": [
+        "CKPKJWNdJEqa81x7CkZ14BVPiY6y16Sxs7owznqtWYp5",
+        "HwTYgZf2ADCbW5TwnKe8oNrMmXmtVBe9yidUjWLEWc7T",
+        "78CLUeYjdgNLFQe2bXBWVZGbWrWEspdjdp9TGpXmMvkp",
+        "CgJphe1m7kQfSL1LMsPne9tqevw86bTFuHAQTthXpnGy",
+        "ComputeBudget111111111111111111111111111111",
+        "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU"
+      ]
+    }
+  }
+}

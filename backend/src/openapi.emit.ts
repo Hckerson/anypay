@@ -1,7 +1,12 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { NestFactory } from '@nestjs/core';
 import { SwaggerModule } from '@nestjs/swagger';
-import { API_PREFIX, documentOptions, swaggerConfig } from './openapi';
+import {
+    API_PREFIX,
+    GLOBAL_PREFIX_OPTIONS,
+    documentOptions,
+    swaggerConfig,
+} from './openapi';
 
 const OUTPUT_PATH = 'openapi.json';
 const CHECK_MODE = process.argv.includes('--check');
@@ -25,12 +30,14 @@ async function emit() {
 
     const { AppModule } = await import('./app.module.js');
 
+    // abortOnError: false lets a boot failure reach the catch below instead of a silent exit.
     const app = await NestFactory.create(AppModule, {
         preview: true,
         logger: false,
+        abortOnError: false,
     });
 
-    app.setGlobalPrefix(API_PREFIX);
+    app.setGlobalPrefix(API_PREFIX, GLOBAL_PREFIX_OPTIONS);
 
     const document = SwaggerModule.createDocument(
         app,
@@ -61,4 +68,9 @@ async function emit() {
     );
 }
 
-void emit();
+emit().catch((error: unknown) => {
+    process.stderr.write(
+        `openapi emit failed: ${error instanceof Error ? `${error.name}: ${error.message}` : String(error)}\n`,
+    );
+    process.exit(1);
+});

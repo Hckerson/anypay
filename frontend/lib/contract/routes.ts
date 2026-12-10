@@ -3,16 +3,65 @@ import type { Endpoint } from "@/lib/types/api";
 import { queryString } from "@/lib/utils/query-string";
 import type {
     AuthResponseDto,
+    FxResponseDto,
     HealthResponseDto,
+    InvoiceLimitsResponseDto,
+    InvoiceResponseDto,
+    PaymentResponseDto,
     PeriodSeriesResponseDto,
     PeriodTotalResponseDto,
+    PlanResponseDto,
+    PreviewResponseDto,
+    QuoteBatchResponseDto,
+    QuoteResponseDto,
+    ReceiptResponseDto,
+    ScanResponseDto,
+    ShareLinksResponseDto,
+    StatusResponseDto,
+    TokenCostResponseDto,
+    TokenSafetyResponseDto,
     UserResponseDto,
 } from "./schemas";
 
 export const routes = {
+    actionsActionsJson: () => "/actions.json" as Endpoint<unknown>,
+    actionsIcon: () => "/api/actions/icon.svg" as Endpoint<unknown>,
+    actionsMetadata: (id: string) =>
+        `/api/actions/pay/${id}` as Endpoint<unknown>,
+    actionsPay: (id: string, query?: { mint?: string }) =>
+        `/api/actions/pay/${id}${queryString(query)}` as Endpoint<unknown>,
+    actionsSolanaPay: (id: string, query?: { mint?: string }) =>
+        `/api/solana-pay/${id}${queryString(query)}` as Endpoint<unknown>,
+    actionsSolanaPayLabel: (id: string) =>
+        `/api/solana-pay/${id}` as Endpoint<unknown>,
     authLogin: () => "/api/auth/login" as Endpoint<AuthResponseDto>,
     authRegister: () => "/api/auth/register" as Endpoint<AuthResponseDto>,
+    checkoutQuote: (id: string) =>
+        `/api/pay/${id}/quotes` as Endpoint<QuoteResponseDto>,
+    checkoutQuoteBatch: (id: string) =>
+        `/api/pay/${id}/quotes/batch` as Endpoint<QuoteBatchResponseDto>,
+    checkoutStatus: (id: string) =>
+        `/api/pay/${id}/status` as Endpoint<StatusResponseDto>,
+    checkoutSubmit: (id: string) =>
+        `/api/pay/${id}/payments` as Endpoint<PaymentResponseDto>,
+    fxTable: () => "/api/fx" as Endpoint<FxResponseDto>,
     healthCheck: () => "/api/health" as Endpoint<HealthResponseDto>,
+    invoicesCreate: () => "/api/invoices" as Endpoint<InvoiceResponseDto>,
+    invoicesFindPublic: (id: string) =>
+        `/api/pay/${id}` as Endpoint<InvoiceResponseDto>,
+    invoicesLimits: () =>
+        "/api/invoices/limits" as Endpoint<InvoiceLimitsResponseDto>,
+    planPlan: (id: string) =>
+        `/api/pay/${id}/plan` as Endpoint<PlanResponseDto>,
+    planPreview: () => "/api/preview/plan" as Endpoint<PlanResponseDto>,
+    receiptsFindOne: (id: string) =>
+        `/api/receipts/${id}` as Endpoint<ReceiptResponseDto>,
+    rpcForward: (network: string) => `/api/rpc/${network}` as Endpoint<unknown>,
+    scanPreview: () => "/api/preview/scan" as Endpoint<PreviewResponseDto>,
+    scanScan: (id: string) =>
+        `/api/pay/${id}/scan` as Endpoint<ScanResponseDto>,
+    shareLinks: (id: string) =>
+        `/api/pay/${id}/links` as Endpoint<ShareLinksResponseDto>,
     statsUsersSeries: (query: { period: "day" | "month" | "year" }) =>
         `/api/stats/users/series${queryString(query)}` as Endpoint<PeriodSeriesResponseDto>,
     statsUsersTotal: (query: {
@@ -20,6 +69,10 @@ export const routes = {
         date?: string;
     }) =>
         `/api/stats/users/total${queryString(query)}` as Endpoint<PeriodTotalResponseDto>,
+    tokensCost: (mint: string, query: { intentId: string; owner: string }) =>
+        `/api/tokens/${mint}/cost${queryString(query)}` as Endpoint<TokenCostResponseDto>,
+    tokensSafety: (mint: string) =>
+        `/api/tokens/${mint}/safety` as Endpoint<TokenSafetyResponseDto>,
     usersCreate: () => "/api/users" as Endpoint<UserResponseDto>,
     usersFindAll: (query?: { limit?: number; offset?: number }) =>
         `/api/users${queryString(query)}` as Endpoint<UserResponseDto[]>,

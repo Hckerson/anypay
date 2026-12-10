@@ -603,6 +603,1625 @@
                     "stats"
                 ]
             }
+        },
+        "/api/invoices": {
+            "post": {
+                "operationId": "InvoicesController_create",
+                "parameters": [
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateInvoiceDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/InvoiceResponseDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "VALIDATION: Some details are missing or invalid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "RATE_LIMITED: Too many requests. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "PRICE_UNAVAILABLE: A price for this token is not available right now",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Create an invoice; a repeated Idempotency-Key returns the original",
+                "tags": [
+                    "invoices"
+                ]
+            }
+        },
+        "/api/invoices/limits": {
+            "get": {
+                "operationId": "InvoicesController_limits",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/InvoiceLimitsResponseDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Smallest and largest invoice per currency",
+                "tags": [
+                    "invoices"
+                ]
+            }
+        },
+        "/api/pay/{id}": {
+            "get": {
+                "operationId": "InvoicesController_findPublic",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/InvoiceResponseDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "NOT_FOUND: Invoice not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Public invoice projection for checkout",
+                "tags": [
+                    "invoices"
+                ]
+            }
+        },
+        "/api/fx": {
+            "get": {
+                "operationId": "FxController_table",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/FxResponseDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "RATE_LIMITED: Too many requests. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "PRICE_UNAVAILABLE: Live exchange rates are not available right now. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Live fiat per USDC (CoinGecko) and invoice limits per currency",
+                "tags": [
+                    "market"
+                ]
+            }
+        },
+        "/api/rpc/{network}": {
+            "post": {
+                "operationId": "RpcController_forward",
+                "parameters": [
+                    {
+                        "name": "network",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Raw JSON-RPC response, not wrapped in the API envelope"
+                    }
+                },
+                "summary": "Allow-listed Solana JSON-RPC proxy for the wallet adapter",
+                "tags": [
+                    "rpc"
+                ]
+            }
+        },
+        "/api/pay/{id}/quotes": {
+            "post": {
+                "operationId": "CheckoutController_quote",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateQuoteDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/QuoteResponseDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "NOT_FOUND: Invoice not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "INVOICE_NOT_PAYABLE: This invoice can no longer be paid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "VALIDATION: Some details are missing or invalid; INSUFFICIENT_BALANCE: Your wallet does not hold enough of this token to cover the invoice; AMOUNT_TOO_SMALL: This amount is too small to send in SOL to a new wallet. Pay with USDC instead.; SIMULATION_FAILED: The network rejected this payment. Nothing was charged. Try again or pick another token.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "RATE_LIMITED: Too many requests. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "PRICE_UNAVAILABLE: A price for this token is not available right now; ROUTE_UNAVAILABLE: No swap route is available for this token right now; ROUTING_UNAVAILABLE: The swap service is not responding. Try again shortly; SPONSOR_UNAVAILABLE: Network fee cover isn't available right now. Add a little SOL or try again later.; RPC_UNAVAILABLE: The Solana network is not responding. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Quote the remaining amount and build the unsigned transaction",
+                "tags": [
+                    "checkout"
+                ]
+            }
+        },
+        "/api/pay/{id}/quotes/batch": {
+            "post": {
+                "operationId": "CheckoutController_quoteBatch",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateQuoteBatchDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/QuoteBatchResponseDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "NOT_FOUND: Invoice not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "INVOICE_NOT_PAYABLE: This invoice can no longer be paid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "VALIDATION: Some details are missing or invalid; INSUFFICIENT_BALANCE: Your wallet does not hold enough of this token to cover the invoice; AMOUNT_TOO_SMALL: This amount is too small to send in SOL to a new wallet. Pay with USDC instead.; SIMULATION_FAILED: The network rejected this payment. Nothing was charged. Try again or pick another token.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "RATE_LIMITED: Too many requests. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "PRICE_UNAVAILABLE: A price for this token is not available right now; ROUTE_UNAVAILABLE: No swap route is available for this token right now; ROUTING_UNAVAILABLE: The swap service is not responding. Try again shortly; SPONSOR_UNAVAILABLE: Network fee cover isn't available right now. Add a little SOL or try again later.; RPC_UNAVAILABLE: The Solana network is not responding. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Quote a dust plan: one unsigned transaction per leg, signed together and submitted one by one",
+                "tags": [
+                    "checkout"
+                ]
+            }
+        },
+        "/api/pay/{id}/payments": {
+            "post": {
+                "operationId": "CheckoutController_submit",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SubmitPaymentDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/PaymentResponseDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "INVOICE_NOT_PAYABLE: This invoice can no longer be paid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "410": {
+                        "description": "QUOTE_EXPIRED: Your quote expired. Get a new quote to continue",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "VALIDATION: Some details are missing or invalid; INSUFFICIENT_BALANCE: Your wallet does not hold enough of this token to cover the invoice; SIMULATION_FAILED: The network rejected this payment. Nothing was charged. Try again or pick another token.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "RATE_LIMITED: Too many requests. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "RPC_UNAVAILABLE: The Solana network is not responding. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Broadcast a signed quote transaction; resubmitting a quote returns its payment",
+                "tags": [
+                    "checkout"
+                ]
+            }
+        },
+        "/api/pay/{id}/status": {
+            "get": {
+                "operationId": "CheckoutController_status",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/StatusResponseDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "NOT_FOUND: Invoice not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Invoice status, remaining amount and payments",
+                "tags": [
+                    "checkout"
+                ]
+            }
+        },
+        "/api/receipts/{id}": {
+            "get": {
+                "operationId": "ReceiptsController_findOne",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "description": "The intent id",
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ReceiptResponseDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "NOT_FOUND: Invoice not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Receipt for an intent; before PAID it carries the status only",
+                "tags": [
+                    "receipts"
+                ]
+            }
+        },
+        "/api/pay/{id}/scan": {
+            "post": {
+                "operationId": "ScanController_scan",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ScanRequestDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ScanResponseDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "NOT_FOUND: Invoice not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "INVOICE_NOT_PAYABLE: This invoice can no longer be paid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "VALIDATION: Some details are missing or invalid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "RATE_LIMITED: Too many requests. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "PRICE_UNAVAILABLE: A price for this token is not available right now; RPC_UNAVAILABLE: The Solana network is not responding. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Rank the buyer's tokens that can pay the invoice, with safety and routed cost",
+                "tags": [
+                    "scan"
+                ]
+            }
+        },
+        "/api/preview/scan": {
+            "post": {
+                "operationId": "ScanController_preview",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PreviewRequestDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/PreviewResponseDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "VALIDATION: Some details are missing or invalid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "RATE_LIMITED: Too many requests. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "PRICE_UNAVAILABLE: A price for this token is not available right now",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Read-only scan of any mainnet wallet, priced and badged by CoinGecko",
+                "tags": [
+                    "scan"
+                ]
+            }
+        },
+        "/api/tokens/{mint}/safety": {
+            "get": {
+                "operationId": "TokensController_safety",
+                "parameters": [
+                    {
+                        "name": "mint",
+                        "required": true,
+                        "in": "path",
+                        "description": "Base58 token mint",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/TokenSafetyResponseDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "VALIDATION: Some details are missing or invalid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "RATE_LIMITED: Too many requests. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Safety level and the plain-English reasons for one token",
+                "tags": [
+                    "tokens"
+                ]
+            }
+        },
+        "/api/tokens/{mint}/cost": {
+            "get": {
+                "operationId": "TokensController_cost",
+                "parameters": [
+                    {
+                        "name": "mint",
+                        "required": true,
+                        "in": "path",
+                        "description": "Base58 token mint",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "intentId",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "owner",
+                        "required": true,
+                        "in": "query",
+                        "description": "Base58 wallet that would pay",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/TokenCostResponseDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "NOT_FOUND: Invoice not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "INVOICE_NOT_PAYABLE: This invoice can no longer be paid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "VALIDATION: Some details are missing or invalid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "RATE_LIMITED: Too many requests. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "PRICE_UNAVAILABLE: A price for this token is not available right now; ROUTE_UNAVAILABLE: No swap route is available for this token right now; ROUTING_UNAVAILABLE: The swap service is not responding. Try again shortly; RPC_UNAVAILABLE: The Solana network is not responding. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Routed cost of paying the rest of an invoice with this token",
+                "tags": [
+                    "tokens"
+                ]
+            }
+        },
+        "/api/pay/{id}/plan": {
+            "post": {
+                "operationId": "PlanController_plan",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PlanRequestDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/PlanResponseDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "NOT_FOUND: Invoice not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "INVOICE_NOT_PAYABLE: This invoice can no longer be paid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "VALIDATION: Some details are missing or invalid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "RATE_LIMITED: Too many requests. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "PRICE_UNAVAILABLE: A price for this token is not available right now; RPC_UNAVAILABLE: The Solana network is not responding. Try again shortly; SPONSOR_UNAVAILABLE: Network fee cover isn't available right now. Add a little SOL or try again later.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Cover the invoice with up to 3 of the buyer's tokens; each leg built and simulated on mainnet",
+                "tags": [
+                    "plan"
+                ]
+            }
+        },
+        "/api/preview/plan": {
+            "post": {
+                "operationId": "PlanController_preview",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PreviewPlanRequestDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/PlanResponseDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "VALIDATION: Some details are missing or invalid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "RATE_LIMITED: Too many requests. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "PRICE_UNAVAILABLE: A price for this token is not available right now; RPC_UNAVAILABLE: The Solana network is not responding. Try again shortly; SPONSOR_UNAVAILABLE: Network fee cover isn't available right now. Add a little SOL or try again later.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Read-only dust plan for any mainnet wallet and a bill in fiat; nothing is signed",
+                "tags": [
+                    "plan"
+                ]
+            }
+        },
+        "/actions.json": {
+            "get": {
+                "operationId": "ActionsController_actionsJson",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Solana Actions actions.json"
+                    }
+                },
+                "summary": "Blink path rules, served at the domain root",
+                "tags": [
+                    "actions"
+                ]
+            }
+        },
+        "/api/actions/icon.svg": {
+            "get": {
+                "operationId": "ActionsController_icon",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "SVG image"
+                    }
+                },
+                "summary": "AnyPay icon shown by Blink clients and wallets",
+                "tags": [
+                    "actions"
+                ]
+            }
+        },
+        "/api/actions/pay/{id}": {
+            "get": {
+                "operationId": "ActionsController_metadata",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Solana Actions ActionGetResponse"
+                    },
+                    "404": {
+                        "description": "NOT_FOUND: Invoice not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "VALIDATION: Some details are missing or invalid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Blink metadata for an invoice (Solana Action GET)",
+                "tags": [
+                    "actions"
+                ]
+            },
+            "post": {
+                "operationId": "ActionsController_pay",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "mint",
+                        "required": false,
+                        "in": "query",
+                        "description": "Token mint to pay with",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ActionPostDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Solana Actions ActionPostResponse"
+                    },
+                    "404": {
+                        "description": "NOT_FOUND: Invoice not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "INVOICE_NOT_PAYABLE: This invoice can no longer be paid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "VALIDATION: Some details are missing or invalid; INSUFFICIENT_BALANCE: Your wallet does not hold enough of this token to cover the invoice; AMOUNT_TOO_SMALL: This amount is too small to send in SOL to a new wallet. Pay with USDC instead.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "RATE_LIMITED: Too many requests. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "PRICE_UNAVAILABLE: A price for this token is not available right now; ROUTE_UNAVAILABLE: No swap route is available for this token right now; ROUTING_UNAVAILABLE: The swap service is not responding. Try again shortly; RPC_UNAVAILABLE: The Solana network is not responding. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Unsigned payment transaction for a Blink (Solana Action POST)",
+                "tags": [
+                    "actions"
+                ]
+            }
+        },
+        "/api/solana-pay/{id}": {
+            "get": {
+                "operationId": "ActionsController_solanaPayLabel",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "{ label, icon }"
+                    },
+                    "404": {
+                        "description": "NOT_FOUND: Invoice not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "VALIDATION: Some details are missing or invalid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Solana Pay transaction request: label and icon",
+                "tags": [
+                    "actions"
+                ]
+            },
+            "post": {
+                "operationId": "ActionsController_solanaPay",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "mint",
+                        "required": false,
+                        "in": "query",
+                        "description": "Token mint to pay with",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ActionPostDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "{ transaction, message }"
+                    },
+                    "404": {
+                        "description": "NOT_FOUND: Invoice not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "INVOICE_NOT_PAYABLE: This invoice can no longer be paid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "VALIDATION: Some details are missing or invalid; INSUFFICIENT_BALANCE: Your wallet does not hold enough of this token to cover the invoice; AMOUNT_TOO_SMALL: This amount is too small to send in SOL to a new wallet. Pay with USDC instead.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "RATE_LIMITED: Too many requests. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "PRICE_UNAVAILABLE: A price for this token is not available right now; ROUTE_UNAVAILABLE: No swap route is available for this token right now; ROUTING_UNAVAILABLE: The swap service is not responding. Try again shortly; RPC_UNAVAILABLE: The Solana network is not responding. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Solana Pay transaction request: the unsigned transaction",
+                "tags": [
+                    "actions"
+                ]
+            }
+        },
+        "/api/pay/{id}/links": {
+            "get": {
+                "operationId": "ShareController_links",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ShareLinksResponseDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "NOT_FOUND: Invoice not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "VALIDATION: Some details are missing or invalid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Blink and Solana Pay QR links for sharing an invoice",
+                "tags": [
+                    "actions"
+                ]
+            }
         }
     },
     "info": {
@@ -889,10 +2508,24 @@
                         "enum": [
                             "ok"
                         ]
+                    },
+                    "network": {
+                        "type": "string",
+                        "enum": [
+                            "DEVNET",
+                            "MAINNET"
+                        ],
+                        "description": "MAINNET when live payments are on, otherwise DEVNET"
+                    },
+                    "liveEnabled": {
+                        "type": "boolean",
+                        "description": "Whether mainnet invoices can be created"
                     }
                 },
                 "required": [
-                    "status"
+                    "status",
+                    "network",
+                    "liveEnabled"
                 ]
             },
             "PeriodTotalResponseDto": {
@@ -974,6 +2607,55 @@
                     "points"
                 ]
             },
+            "PayErrorCode": {
+                "type": "string",
+                "enum": [
+                    "VALIDATION",
+                    "NOT_FOUND",
+                    "INVOICE_NOT_PAYABLE",
+                    "QUOTE_EXPIRED",
+                    "PRICE_UNAVAILABLE",
+                    "ROUTE_UNAVAILABLE",
+                    "ROUTING_UNAVAILABLE",
+                    "RPC_UNAVAILABLE",
+                    "RATE_LIMITED",
+                    "INSUFFICIENT_BALANCE",
+                    "SIMULATION_FAILED",
+                    "AMOUNT_TOO_SMALL",
+                    "SPONSOR_UNAVAILABLE"
+                ]
+            },
+            "FieldErrorReason": {
+                "type": "string",
+                "enum": [
+                    "BELOW_MIN",
+                    "ABOVE_MAX",
+                    "INVALID_ADDRESS",
+                    "NETWORK_DISABLED",
+                    "INVALID"
+                ]
+            },
+            "FieldErrorDto": {
+                "type": "object",
+                "properties": {
+                    "field": {
+                        "type": "string",
+                        "description": "Request property that failed; nested paths use dots",
+                        "example": "fiatMinor"
+                    },
+                    "reason": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/FieldErrorReason"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "field",
+                    "reason"
+                ]
+            },
             "ApiErrorDto": {
                 "type": "object",
                 "properties": {
@@ -989,6 +2671,24 @@
                     "timestamp": {
                         "type": "string",
                         "format": "date-time"
+                    },
+                    "code": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PayErrorCode"
+                            }
+                        ]
+                    },
+                    "retryAfter": {
+                        "type": "integer",
+                        "description": "Seconds to wait before retrying"
+                    },
+                    "fields": {
+                        "description": "VALIDATION only: each request field that failed",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FieldErrorDto"
+                        }
                     }
                 },
                 "required": [
@@ -996,6 +2696,1287 @@
                     "message",
                     "error",
                     "timestamp"
+                ]
+            },
+            "InvoiceResponseDto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "OPEN",
+                            "PARTIAL",
+                            "PAID",
+                            "UNMATCHED",
+                            "EXPIRED",
+                            "CANCELLED"
+                        ]
+                    },
+                    "network": {
+                        "type": "string",
+                        "enum": [
+                            "DEVNET",
+                            "MAINNET"
+                        ]
+                    },
+                    "fiatCurrency": {
+                        "type": "string",
+                        "enum": [
+                            "NGN",
+                            "USD",
+                            "EUR",
+                            "GBP"
+                        ]
+                    },
+                    "fiatMinor": {
+                        "type": "string",
+                        "format": "int64"
+                    },
+                    "fxRateScaled": {
+                        "type": "string",
+                        "format": "int64",
+                        "description": "Fiat units per 1 USDC, scaled 1e6, at creation"
+                    },
+                    "usdcTargetMinor": {
+                        "type": "string",
+                        "format": "int64"
+                    },
+                    "usdcReceivedMinor": {
+                        "type": "string",
+                        "format": "int64"
+                    },
+                    "destination": {
+                        "type": "string"
+                    },
+                    "note": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "reference": {
+                        "type": "string",
+                        "description": "Base58 Solana Pay reference"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "paidAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "checkoutPath": {
+                        "type": "string",
+                        "example": "/pay/3f2b…"
+                    },
+                    "receiptPath": {
+                        "type": "string",
+                        "example": "/receipt/3f2b…"
+                    }
+                },
+                "required": [
+                    "id",
+                    "status",
+                    "network",
+                    "fiatCurrency",
+                    "fiatMinor",
+                    "fxRateScaled",
+                    "usdcTargetMinor",
+                    "usdcReceivedMinor",
+                    "destination",
+                    "note",
+                    "reference",
+                    "createdAt",
+                    "paidAt",
+                    "checkoutPath",
+                    "receiptPath"
+                ]
+            },
+            "CreateInvoiceDto": {
+                "type": "object",
+                "properties": {
+                    "fiatCurrency": {
+                        "type": "string",
+                        "enum": [
+                            "NGN",
+                            "USD",
+                            "EUR",
+                            "GBP"
+                        ],
+                        "example": "NGN"
+                    },
+                    "fiatMinor": {
+                        "type": "string",
+                        "format": "int64",
+                        "example": "2500000",
+                        "description": "Amount in fiat minor units (kobo, cents)"
+                    },
+                    "destination": {
+                        "type": "string",
+                        "description": "Base58 Solana wallet that receives USDC"
+                    },
+                    "note": {
+                        "type": "string",
+                        "maxLength": 140
+                    },
+                    "network": {
+                        "type": "string",
+                        "enum": [
+                            "DEVNET",
+                            "MAINNET"
+                        ],
+                        "example": "DEVNET"
+                    }
+                },
+                "required": [
+                    "fiatCurrency",
+                    "fiatMinor",
+                    "destination",
+                    "network"
+                ]
+            },
+            "InvoiceLimitDto": {
+                "type": "object",
+                "properties": {
+                    "fiatCurrency": {
+                        "type": "string",
+                        "enum": [
+                            "NGN",
+                            "USD",
+                            "EUR",
+                            "GBP"
+                        ]
+                    },
+                    "minMinor": {
+                        "type": "string",
+                        "format": "int64",
+                        "description": "Smallest invoice, in fiat minor units"
+                    },
+                    "maxMinor": {
+                        "type": "string",
+                        "format": "int64",
+                        "description": "Largest invoice, in fiat minor units"
+                    }
+                },
+                "required": [
+                    "fiatCurrency",
+                    "minMinor",
+                    "maxMinor"
+                ]
+            },
+            "InvoiceLimitsResponseDto": {
+                "type": "object",
+                "properties": {
+                    "limits": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/InvoiceLimitDto"
+                        }
+                    }
+                },
+                "required": [
+                    "limits"
+                ]
+            },
+            "FxRateDto": {
+                "type": "object",
+                "properties": {
+                    "currency": {
+                        "type": "string",
+                        "enum": [
+                            "NGN",
+                            "USD",
+                            "EUR",
+                            "GBP"
+                        ]
+                    },
+                    "fxRateScaled": {
+                        "type": "string",
+                        "format": "int64",
+                        "description": "Fiat units per 1 USDC, scaled by 10^scale"
+                    },
+                    "decimals": {
+                        "type": "number",
+                        "description": "Minor-unit digits of the currency"
+                    },
+                    "minMinor": {
+                        "type": "string",
+                        "format": "int64",
+                        "description": "Smallest invoice, minor units"
+                    },
+                    "maxMinor": {
+                        "type": "string",
+                        "format": "int64",
+                        "description": "Largest invoice, minor units"
+                    }
+                },
+                "required": [
+                    "currency",
+                    "fxRateScaled",
+                    "decimals",
+                    "minMinor",
+                    "maxMinor"
+                ]
+            },
+            "FxResponseDto": {
+                "type": "object",
+                "properties": {
+                    "rates": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FxRateDto"
+                        }
+                    },
+                    "scale": {
+                        "type": "number",
+                        "description": "Decimal places of fxRateScaled",
+                        "example": 6
+                    },
+                    "quotedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "source": {
+                        "type": "string",
+                        "example": "CoinGecko API"
+                    }
+                },
+                "required": [
+                    "rates",
+                    "scale",
+                    "quotedAt",
+                    "source"
+                ]
+            },
+            "QuoteResponseDto": {
+                "type": "object",
+                "properties": {
+                    "quoteId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "mint": {
+                        "type": "string"
+                    },
+                    "inBaseUnits": {
+                        "type": "string",
+                        "format": "int64",
+                        "description": "Amount the buyer sends, in the token base units"
+                    },
+                    "outUsdcMinor": {
+                        "type": "string",
+                        "format": "int64",
+                        "description": "USDC minor units this quote settles"
+                    },
+                    "expiresAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "transaction": {
+                        "type": "string",
+                        "format": "byte",
+                        "description": "Base64 unsigned transaction for the wallet to sign"
+                    },
+                    "sponsored": {
+                        "type": "boolean",
+                        "description": "Network fee covered by AnyPay"
+                    },
+                    "reimbursementUsdcMinor": {
+                        "type": "string",
+                        "format": "int64",
+                        "nullable": true,
+                        "description": "USDC minor units repaying AnyPay's fee and rent, included in what the buyer sends; null when the buyer pays the fee"
+                    },
+                    "createsAccounts": {
+                        "type": "boolean",
+                        "description": "This transaction creates a USDC account the other legs of a sponsored batch rely on: submit it first and wait for confirmation before the rest"
+                    }
+                },
+                "required": [
+                    "quoteId",
+                    "mint",
+                    "inBaseUnits",
+                    "outUsdcMinor",
+                    "expiresAt",
+                    "transaction",
+                    "sponsored",
+                    "reimbursementUsdcMinor",
+                    "createsAccounts"
+                ]
+            },
+            "CreateQuoteDto": {
+                "type": "object",
+                "properties": {
+                    "owner": {
+                        "type": "string",
+                        "description": "Base58 wallet that will sign and pay"
+                    },
+                    "mint": {
+                        "type": "string",
+                        "description": "Token mint to pay with; on devnet only native SOL (wrapped SOL mint) or devnet USDC"
+                    },
+                    "sponsored": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "AnyPay's relayer pays the network fee and any new account's rent; the buyer repays it in USDC inside the same transaction (no SOL needed)"
+                    }
+                },
+                "required": [
+                    "owner",
+                    "mint"
+                ]
+            },
+            "QuoteBatchResponseDto": {
+                "type": "object",
+                "properties": {
+                    "quotes": {
+                        "description": "One quote per leg, in the request's order: separate transactions the wallet signs together (signAllTransactions), each submitted to /payments",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/QuoteResponseDto"
+                        }
+                    }
+                },
+                "required": [
+                    "quotes"
+                ]
+            },
+            "QuoteLegDto": {
+                "type": "object",
+                "properties": {
+                    "mint": {
+                        "type": "string",
+                        "description": "Token mint this leg pays with"
+                    },
+                    "outUsdcMinor": {
+                        "type": "string",
+                        "format": "int64",
+                        "description": "USDC minor units of the bill this leg settles (any reimbursement is added on top)"
+                    }
+                },
+                "required": [
+                    "mint",
+                    "outUsdcMinor"
+                ]
+            },
+            "CreateQuoteBatchDto": {
+                "type": "object",
+                "properties": {
+                    "owner": {
+                        "type": "string",
+                        "description": "Base58 wallet that will sign every leg"
+                    },
+                    "legs": {
+                        "description": "1 to 3 legs, distinct mints, together at most the remaining amount",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/QuoteLegDto"
+                        }
+                    },
+                    "sponsored": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "AnyPay's relayer pays the network fee and any new account's rent; the buyer repays it in USDC inside the same transaction (no SOL needed)"
+                    }
+                },
+                "required": [
+                    "owner",
+                    "legs"
+                ]
+            },
+            "PaymentResponseDto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "PENDING",
+                            "CONFIRMED",
+                            "SHORT",
+                            "UNMATCHED",
+                            "DUPLICATE",
+                            "FAILED"
+                        ]
+                    },
+                    "signature": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "submittedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "status",
+                    "signature",
+                    "submittedAt"
+                ]
+            },
+            "SubmitPaymentDto": {
+                "type": "object",
+                "properties": {
+                    "quoteId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "signedTransaction": {
+                        "type": "string",
+                        "format": "byte",
+                        "description": "Base64 transaction signed by the wallet"
+                    }
+                },
+                "required": [
+                    "quoteId",
+                    "signedTransaction"
+                ]
+            },
+            "StatusResponseDto": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "OPEN",
+                            "PARTIAL",
+                            "PAID",
+                            "UNMATCHED",
+                            "EXPIRED",
+                            "CANCELLED"
+                        ]
+                    },
+                    "usdcTargetMinor": {
+                        "type": "string",
+                        "format": "int64"
+                    },
+                    "usdcReceivedMinor": {
+                        "type": "string",
+                        "format": "int64"
+                    },
+                    "remainingMinor": {
+                        "type": "string",
+                        "format": "int64"
+                    },
+                    "payments": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PaymentResponseDto"
+                        }
+                    }
+                },
+                "required": [
+                    "status",
+                    "usdcTargetMinor",
+                    "usdcReceivedMinor",
+                    "remainingMinor",
+                    "payments"
+                ]
+            },
+            "ReceiptPaymentDto": {
+                "type": "object",
+                "properties": {
+                    "mint": {
+                        "type": "string"
+                    },
+                    "symbol": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Token symbol at quote time; null on older payments"
+                    },
+                    "decimals": {
+                        "type": "integer",
+                        "description": "Decimals of inBaseUnits"
+                    },
+                    "inBaseUnits": {
+                        "type": "string",
+                        "format": "int64",
+                        "description": "Token base units received once verified, quoted amount before"
+                    },
+                    "usdcDeltaMinor": {
+                        "type": "string",
+                        "format": "int64",
+                        "nullable": true
+                    },
+                    "signature": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "PENDING",
+                            "CONFIRMED",
+                            "SHORT",
+                            "UNMATCHED",
+                            "DUPLICATE",
+                            "FAILED"
+                        ]
+                    }
+                },
+                "required": [
+                    "mint",
+                    "symbol",
+                    "decimals",
+                    "inBaseUnits",
+                    "usdcDeltaMinor",
+                    "signature",
+                    "status"
+                ]
+            },
+            "ReceiptResponseDto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "The intent id"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "OPEN",
+                            "PARTIAL",
+                            "PAID",
+                            "UNMATCHED",
+                            "EXPIRED",
+                            "CANCELLED"
+                        ]
+                    },
+                    "network": {
+                        "type": "string",
+                        "enum": [
+                            "DEVNET",
+                            "MAINNET"
+                        ]
+                    },
+                    "fiatCurrency": {
+                        "type": "string",
+                        "enum": [
+                            "NGN",
+                            "USD",
+                            "EUR",
+                            "GBP"
+                        ]
+                    },
+                    "fiatMinor": {
+                        "type": "string",
+                        "format": "int64"
+                    },
+                    "fxRateScaled": {
+                        "type": "string",
+                        "format": "int64"
+                    },
+                    "fxRateScale": {
+                        "type": "integer",
+                        "description": "fxRateScaled is fiat units per USDC times 10^fxRateScale"
+                    },
+                    "usdcTargetMinor": {
+                        "type": "string",
+                        "format": "int64"
+                    },
+                    "usdcReceivedMinor": {
+                        "type": "string",
+                        "format": "int64"
+                    },
+                    "overpayMinor": {
+                        "type": "string",
+                        "format": "int64",
+                        "nullable": true,
+                        "description": "Set once PAID"
+                    },
+                    "verifiedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true,
+                        "description": "Set once PAID"
+                    },
+                    "payments": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ReceiptPaymentDto"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "status",
+                    "network",
+                    "fiatCurrency",
+                    "fiatMinor",
+                    "fxRateScaled",
+                    "fxRateScale",
+                    "usdcTargetMinor",
+                    "usdcReceivedMinor",
+                    "overpayMinor",
+                    "verifiedAt",
+                    "payments"
+                ]
+            },
+            "SafetyReasonDto": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "enum": [
+                            "HONEYPOT",
+                            "MINT_AUTHORITY",
+                            "FREEZE_AUTHORITY",
+                            "TOP_HOLDERS",
+                            "LOW_SCORE",
+                            "LOW_LIQUIDITY",
+                            "VOLATILE",
+                            "NO_DATA"
+                        ]
+                    },
+                    "text": {
+                        "type": "string",
+                        "description": "The rule in plain words"
+                    },
+                    "measured": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "What was measured, ready to show (\"72.4%\", \"$4,210\")"
+                    }
+                },
+                "required": [
+                    "code",
+                    "text",
+                    "measured"
+                ]
+            },
+            "TokenOptionDto": {
+                "type": "object",
+                "properties": {
+                    "mint": {
+                        "type": "string"
+                    },
+                    "symbol": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "logoUrl": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "decimals": {
+                        "type": "number"
+                    },
+                    "balanceBaseUnits": {
+                        "type": "string",
+                        "format": "int64"
+                    },
+                    "priceUsdScaled": {
+                        "type": "string",
+                        "format": "int64",
+                        "description": "USD per whole token, scaled 1e12"
+                    },
+                    "valueUsdMicro": {
+                        "type": "string",
+                        "format": "int64",
+                        "description": "Balance value in USD, 6 decimals"
+                    },
+                    "change24hBps": {
+                        "type": "number",
+                        "nullable": true,
+                        "description": "24 h price change, basis points"
+                    },
+                    "covers": {
+                        "type": "boolean",
+                        "description": "Balance is worth at least the amount still owed"
+                    },
+                    "feeCovered": {
+                        "type": "boolean",
+                        "description": "Payable only with the network fee covered by AnyPay: quote it with sponsored: true (no SOL needed; the fee is repaid in USDC within the payment)"
+                    },
+                    "safety": {
+                        "type": "string",
+                        "enum": [
+                            "SAFE",
+                            "CAUTION",
+                            "RISKY",
+                            "UNKNOWN"
+                        ],
+                        "nullable": true,
+                        "description": "null = not checked yet; fetch GET /tokens/{mint}/safety on expand"
+                    },
+                    "reasons": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SafetyReasonDto"
+                        }
+                    },
+                    "premiumBps": {
+                        "type": "number",
+                        "nullable": true,
+                        "description": "Routed cost over the bill, basis points; null = not checked yet"
+                    }
+                },
+                "required": [
+                    "mint",
+                    "symbol",
+                    "name",
+                    "logoUrl",
+                    "decimals",
+                    "balanceBaseUnits",
+                    "priceUsdScaled",
+                    "valueUsdMicro",
+                    "change24hBps",
+                    "covers",
+                    "feeCovered",
+                    "safety",
+                    "reasons",
+                    "premiumBps"
+                ]
+            },
+            "ExcludedTokenDto": {
+                "type": "object",
+                "properties": {
+                    "mint": {
+                        "type": "string"
+                    },
+                    "symbol": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "balanceBaseUnits": {
+                        "type": "string",
+                        "format": "int64"
+                    },
+                    "decimals": {
+                        "type": "number"
+                    },
+                    "reason": {
+                        "type": "string",
+                        "enum": [
+                            "NO_PRICE",
+                            "NO_ROUTE",
+                            "NOT_ON_NETWORK",
+                            "NEEDS_SOL_FOR_FEES"
+                        ]
+                    },
+                    "reasonText": {
+                        "type": "string",
+                        "example": "No price"
+                    }
+                },
+                "required": [
+                    "mint",
+                    "symbol",
+                    "name",
+                    "balanceBaseUnits",
+                    "decimals",
+                    "reason",
+                    "reasonText"
+                ]
+            },
+            "ScanResponseDto": {
+                "type": "object",
+                "properties": {
+                    "network": {
+                        "type": "string",
+                        "enum": [
+                            "DEVNET",
+                            "MAINNET"
+                        ]
+                    },
+                    "remainingUsdcMinor": {
+                        "type": "string",
+                        "format": "int64"
+                    },
+                    "options": {
+                        "description": "Server-ranked; never re-rank on the client",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TokenOptionDto"
+                        }
+                    },
+                    "excluded": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ExcludedTokenDto"
+                        }
+                    },
+                    "suggestedIndex": {
+                        "type": "number",
+                        "nullable": true,
+                        "description": "Index of the option to pre-focus"
+                    },
+                    "scannedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "source": {
+                        "type": "string",
+                        "example": "CoinGecko API"
+                    }
+                },
+                "required": [
+                    "network",
+                    "remainingUsdcMinor",
+                    "options",
+                    "excluded",
+                    "suggestedIndex",
+                    "scannedAt",
+                    "source"
+                ]
+            },
+            "ScanRequestDto": {
+                "type": "object",
+                "properties": {
+                    "owner": {
+                        "type": "string",
+                        "description": "Base58 wallet the buyer connected"
+                    }
+                },
+                "required": [
+                    "owner"
+                ]
+            },
+            "PreviewResponseDto": {
+                "type": "object",
+                "properties": {
+                    "address": {
+                        "type": "string"
+                    },
+                    "tokens": {
+                        "description": "Largest value first; covers is always false",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TokenOptionDto"
+                        }
+                    },
+                    "excluded": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ExcludedTokenDto"
+                        }
+                    },
+                    "totalValueUsdMicro": {
+                        "type": "string",
+                        "format": "int64"
+                    },
+                    "scannedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "source": {
+                        "type": "string",
+                        "example": "CoinGecko API"
+                    }
+                },
+                "required": [
+                    "address",
+                    "tokens",
+                    "excluded",
+                    "totalValueUsdMicro",
+                    "scannedAt",
+                    "source"
+                ]
+            },
+            "PreviewRequestDto": {
+                "type": "object",
+                "properties": {
+                    "address": {
+                        "type": "string",
+                        "description": "Any base58 mainnet wallet; read-only, nothing is signed"
+                    }
+                },
+                "required": [
+                    "address"
+                ]
+            },
+            "TokenSafetyResponseDto": {
+                "type": "object",
+                "properties": {
+                    "mint": {
+                        "type": "string"
+                    },
+                    "symbol": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "logoUrl": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "level": {
+                        "type": "string",
+                        "enum": [
+                            "SAFE",
+                            "CAUTION",
+                            "RISKY",
+                            "UNKNOWN"
+                        ]
+                    },
+                    "reasons": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SafetyReasonDto"
+                        }
+                    },
+                    "rulesVersion": {
+                        "type": "number",
+                        "description": "Version of the safety thresholds applied"
+                    },
+                    "source": {
+                        "type": "string",
+                        "example": "CoinGecko API"
+                    }
+                },
+                "required": [
+                    "mint",
+                    "symbol",
+                    "name",
+                    "logoUrl",
+                    "level",
+                    "reasons",
+                    "rulesVersion",
+                    "source"
+                ]
+            },
+            "TokenCostResponseDto": {
+                "type": "object",
+                "properties": {
+                    "mint": {
+                        "type": "string"
+                    },
+                    "inBaseUnits": {
+                        "type": "string",
+                        "format": "int64",
+                        "description": "Token base units the route needs to deliver the remaining USDC"
+                    },
+                    "remainingUsdcMinor": {
+                        "type": "string",
+                        "format": "int64",
+                        "description": "USDC minor units still owed on the invoice"
+                    },
+                    "premiumBps": {
+                        "type": "number",
+                        "description": "How much more than the bill paying with this token costs, in basis points"
+                    }
+                },
+                "required": [
+                    "mint",
+                    "inBaseUnits",
+                    "remainingUsdcMinor",
+                    "premiumBps"
+                ]
+            },
+            "PlanLegDto": {
+                "type": "object",
+                "properties": {
+                    "mint": {
+                        "type": "string",
+                        "description": "Base58 token mint this leg spends"
+                    },
+                    "symbol": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "decimals": {
+                        "type": "integer",
+                        "nullable": true,
+                        "description": "Decimals of inBaseUnits, from the wallet scan; null only if the mint was not among the holdings"
+                    },
+                    "outUsdcMinor": {
+                        "type": "string",
+                        "format": "int64",
+                        "description": "This leg's share of the bill, USDC minor units, without the fee repayment; pass { mint, outUsdcMinor } to the batch quote as is"
+                    },
+                    "inBaseUnits": {
+                        "type": "string",
+                        "format": "int64",
+                        "nullable": true,
+                        "description": "Token base units the routed swap spends; null when no route was built"
+                    },
+                    "reimbursementUsdcMinor": {
+                        "type": "string",
+                        "format": "int64",
+                        "nullable": true,
+                        "description": "USDC repaid to AnyPay's relayer in this leg; null when the buyer pays the fee"
+                    },
+                    "ok": {
+                        "type": "boolean",
+                        "description": "Built and simulated on mainnet"
+                    },
+                    "failure": {
+                        "nullable": true,
+                        "description": "Why this leg cannot pay. ROUTING_UNAVAILABLE is a swap-service outage (try again), not a missing route.",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PayErrorCode"
+                            }
+                        ]
+                    },
+                    "failureText": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "mint",
+                    "symbol",
+                    "decimals",
+                    "outUsdcMinor",
+                    "inBaseUnits",
+                    "reimbursementUsdcMinor",
+                    "ok",
+                    "failure",
+                    "failureText"
+                ]
+            },
+            "PlanDroppedDto": {
+                "type": "object",
+                "properties": {
+                    "mint": {
+                        "type": "string",
+                        "description": "Base58 token mint a re-pick dropped"
+                    },
+                    "symbol": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "failure": {
+                        "description": "Why it was dropped (no route, a failed simulation, …)",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PayErrorCode"
+                            }
+                        ]
+                    },
+                    "failureText": {
+                        "type": "string",
+                        "description": "The reason as shown to the buyer"
+                    }
+                },
+                "required": [
+                    "mint",
+                    "symbol",
+                    "failure",
+                    "failureText"
+                ]
+            },
+            "SafetyLevel": {
+                "type": "string",
+                "enum": [
+                    "SAFE",
+                    "CAUTION",
+                    "RISKY",
+                    "UNKNOWN"
+                ]
+            },
+            "PlanSkippedDto": {
+                "type": "object",
+                "properties": {
+                    "mint": {
+                        "type": "string",
+                        "description": "Base58 token mint the picker never tried"
+                    },
+                    "symbol": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "level": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/SafetyLevel"
+                            }
+                        ]
+                    },
+                    "reasons": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SafetyReasonDto"
+                        }
+                    }
+                },
+                "required": [
+                    "mint",
+                    "symbol",
+                    "level",
+                    "reasons"
+                ]
+            },
+            "PlanResponseDto": {
+                "type": "object",
+                "properties": {
+                    "owner": {
+                        "type": "string",
+                        "description": "Base58 wallet the plan spends from"
+                    },
+                    "targetUsdcMinor": {
+                        "type": "string",
+                        "format": "int64",
+                        "description": "Bill in USDC minor units"
+                    },
+                    "shortUsdcMinor": {
+                        "type": "string",
+                        "format": "int64",
+                        "description": "0 when the legs cover the bill; otherwise what is still missing"
+                    },
+                    "legs": {
+                        "description": "In spending order, at most 3",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PlanLegDto"
+                        }
+                    },
+                    "payable": {
+                        "type": "boolean",
+                        "description": "Every leg simulated and the bill is covered"
+                    },
+                    "sponsored": {
+                        "type": "boolean",
+                        "description": "AnyPay's relayer pays each leg's network fee"
+                    },
+                    "dropped": {
+                        "description": "Tokens tried and dropped, each with its reason (no route, a failed simulation, …)",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PlanDroppedDto"
+                        }
+                    },
+                    "skipped": {
+                        "description": "Risky holdings never tried, most valuable first (at most PLAN_SKIPPED_LIMIT)",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PlanSkippedDto"
+                        }
+                    },
+                    "plannedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "source": {
+                        "type": "string",
+                        "example": "CoinGecko API"
+                    }
+                },
+                "required": [
+                    "owner",
+                    "targetUsdcMinor",
+                    "shortUsdcMinor",
+                    "legs",
+                    "payable",
+                    "sponsored",
+                    "dropped",
+                    "skipped",
+                    "plannedAt",
+                    "source"
+                ]
+            },
+            "PlanRequestDto": {
+                "type": "object",
+                "properties": {
+                    "owner": {
+                        "type": "string",
+                        "description": "Base58 wallet the buyer connected"
+                    },
+                    "sponsored": {
+                        "type": "boolean",
+                        "description": "Plan legs the relayer pays the fee for; each leg then repays it in USDC (no SOL needed)"
+                    }
+                },
+                "required": [
+                    "owner"
+                ]
+            },
+            "PreviewPlanRequestDto": {
+                "type": "object",
+                "properties": {
+                    "address": {
+                        "type": "string",
+                        "description": "Any base58 mainnet wallet; read-only, nothing is signed"
+                    },
+                    "fiatCurrency": {
+                        "type": "string",
+                        "enum": [
+                            "NGN",
+                            "USD",
+                            "EUR",
+                            "GBP"
+                        ],
+                        "example": "NGN"
+                    },
+                    "fiatMinor": {
+                        "type": "string",
+                        "format": "int64",
+                        "example": "2500000",
+                        "description": "Bill in fiat minor units (kobo, cents)"
+                    },
+                    "sponsored": {
+                        "type": "boolean",
+                        "description": "Plan legs the relayer pays the fee for; each leg then repays it in USDC (no SOL needed)"
+                    }
+                },
+                "required": [
+                    "address",
+                    "fiatCurrency",
+                    "fiatMinor"
+                ]
+            },
+            "ActionPostDto": {
+                "type": "object",
+                "properties": {
+                    "account": {
+                        "type": "string",
+                        "description": "Base58 wallet that will sign and pay"
+                    },
+                    "data": {
+                        "type": "object",
+                        "description": "Action parameter values some clients echo back"
+                    }
+                },
+                "required": [
+                    "account"
+                ]
+            },
+            "ShareLinksResponseDto": {
+                "type": "object",
+                "properties": {
+                    "checkoutPath": {
+                        "type": "string",
+                        "example": "/pay/3f2b…"
+                    },
+                    "actionUrl": {
+                        "type": "string",
+                        "description": "Solana Action URL (GET metadata, POST transaction)"
+                    },
+                    "blinkUrl": {
+                        "type": "string",
+                        "description": "Blink rendered by dial.to; works without registry approval"
+                    },
+                    "solanaPayUrl": {
+                        "type": "string",
+                        "description": "Solana Pay transaction-request URL to encode in the QR"
+                    }
+                },
+                "required": [
+                    "checkoutPath",
+                    "actionUrl",
+                    "blinkUrl",
+                    "solanaPayUrl"
                 ]
             }
         }

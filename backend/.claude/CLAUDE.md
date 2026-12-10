@@ -4,7 +4,7 @@ Reusable **NestJS + Prisma + Redis backend starter**: strict, layered, observabl
 
 ## Rules
 
-1. **One job per file.** `*.controller.ts` HTTP only · `*.service.ts` business logic only · `*.repo.ts` data access only · `*.module.ts` DI wiring only · `*.dto.ts` validation only. Split files over ~150 lines.
+1. **One job per file.** `*.controller.ts` HTTP only · `*.service.ts` business logic only · `*.repo.ts` data access only · `*.module.ts` DI wiring only · `*.dto.ts` validation only. Split files over ~200 lines.
 2. **Prisma is touched only in `common/repos/[domain].repo.ts`** (plus the readiness ping in `common/observability/readiness.service.ts` and `prisma/seed.ts`).
 3. **Layers flow one way:** Controller → Service → Repository → Prisma. Controllers never call repos, services never touch Express `req`/`res` or Prisma directly, repos hold no business logic. `eslint.config.mjs` enforces these boundaries mechanically.
 4. **Services never return raw Prisma models.** Return domain/response objects (internal exception: `UsersService.findByEmail` for password verification).
@@ -13,7 +13,7 @@ Reusable **NestJS + Prisma + Redis backend starter**: strict, layered, observabl
 7. **No hardcoding.** Config, secrets, URLs, ports, magic numbers, role names and repeated literals live in validated env (`ConfigService` via `common/config/env.validation.ts`) or `common/enums/`. Never read `process.env` directly inside Nest providers.
 8. **No dead code, stubs or placeholders.** Repositories expose only the Prisma methods the application actually calls.
 9. **No `console.*` in `src/`.** Use the Nest/Pino logger. `no-console: error` enforces this.
-10. **Absolute imports** via `@common/*`, `@core/*`, and `@lib/*`.
+10. **Relative imports in `src/`.** `tsc` does not rewrite path aliases, so compiled code must not depend on them. The `@common/*`, `@core/*` and `@lib/*` aliases remain only for `test/`. Lint boundary rules match both forms.
 
 Don't invent locations; if unsure where something goes, the design is broken, so re-read this.
 

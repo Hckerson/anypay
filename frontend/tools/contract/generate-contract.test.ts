@@ -46,6 +46,21 @@ describe("schema-to-zod", () => {
         ).toBe('z.object({"bio": z.string().optional(),"id": z.string(),})');
     });
 
+    it("reads through a one-member allOf to its $ref", () => {
+        const wrapped = {
+            nullable: true,
+            allOf: [{ $ref: "#/components/schemas/PayErrorCode" }],
+        };
+        expect(
+            zodExpression({
+                type: "object",
+                properties: { failure: wrapped },
+                required: ["failure"],
+            }),
+        ).toBe('z.object({"failure": payErrorCodeSchema.nullable(),})');
+        expect(typeExpression(wrapped)).toBe("PayErrorCode");
+    });
+
     it("emits enums, arrays, numbers and nullables", () => {
         expect(zodExpression({ type: "string", enum: ["ADMIN", "USER"] })).toBe(
             'z.enum(["ADMIN", "USER"])',

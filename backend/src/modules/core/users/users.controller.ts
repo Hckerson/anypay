@@ -1,5 +1,5 @@
 import { UsersService } from './users.service';
-import { UserRole } from 'generated/prisma/enums';
+import { UserRole } from '../../../../generated/prisma/enums';
 import { CreateUserDto, UpdateUserDto, UserResponseDto } from './dto';
 import {
     CurrentUser,
@@ -7,16 +7,16 @@ import {
     Roles,
     RolesGuard,
     type AuthUser,
-} from '@common/security';
-import { ApiEnvelope } from '@common/decorators/api-envelope.decorator';
-import { PageQueryDto } from '@common/dto';
-import { uuidPipe } from '@common/pipes/uuid.pipe';
+} from '../../../common/security';
+import { ApiEnvelope } from '../../../common/decorators/api-envelope.decorator';
+import { PageQueryDto } from '../../../common/dto';
+import { uuidPipe } from '../../../common/pipes/uuid.pipe';
 import {
     ADMIN_ONLY_FIELDS,
     OWN_PROFILE_ONLY,
     USER_EXISTS,
     USER_NOT_FOUND,
-} from '@common/enums/auth';
+} from '../../../common/enums/auth';
 import {
     ApiTags,
     ApiOperation,

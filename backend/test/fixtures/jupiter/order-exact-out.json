@@ -1,0 +1,54 @@
+{
+  "inputMint": "So11111111111111111111111111111111111111112",
+  "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "inAmount": "17871330",
+  "outAmount": "1000000",
+  "otherAmountThreshold": "17871330",
+  "swapMode": "ExactOut",
+  "slippageBps": 0,
+  "priceImpactPct": "-0.00021210193092442253",
+  "routePlan": [
+    {
+      "percent": 100,
+      "bps": 10000,
+      "usdValue": 0.9994518487828836,
+      "swapInfo": {
+        "ammKey": "Grr9WnZdcetQywtFXog81UhqmnJyvFhb4AT3ipw44mZP",
+        "label": "JupiterZ",
+        "inputMint": "So11111111111111111111111111111111111111112",
+        "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "inAmount": "17871330",
+        "outAmount": "1000000"
+      }
+    }
+  ],
+  "feeBps": 0,
+  "transaction": "",
+  "gasless": true,
+  "jitOptimized": false,
+  "signatureFeeLamports": 0,
+  "signatureFeePayer": null,
+  "prioritizationFeeLamports": 0,
+  "prioritizationFeePayer": null,
+  "rentFeeLamports": 0,
+  "rentFeePayer": "2CUGpcFsdZh6tkRYWzHfaUCC2SWXwsykaHwg5kTpqznq",
+  "requestId": "01a2461b-ede5-77c9-8af2-dab7b134e128",
+  "swapType": "rfq",
+  "router": "jupiterz",
+  "guaranteedPrice": true,
+  "quoteId": "05a9b7fd-94f9-5804-999a-1dedd47d4be8",
+  "maker": "Grr9WnZdcetQywtFXog81UhqmnJyvFhb4AT3ipw44mZP",
+  "taker": "2CUGpcFsdZh6tkRYWzHfaUCC2SWXwsykaHwg5kTpqznq",
+  "platformFee": {
+    "feeBps": 0
+  },
+  "errorCode": 1,
+  "errorMessage": "Insufficient balance to fund the swap",
+  "error": "Insufficient balance to fund the swap",
+  "inUsdValue": 0.9996638794219844,
+  "outUsdValue": 0.9994518487828836,
+  "swapUsdValue": 0.9994518487828836,
+  "priceImpact": -0.021210193092442254,
+  "mode": "manual",
+  "totalTime": 99
+}

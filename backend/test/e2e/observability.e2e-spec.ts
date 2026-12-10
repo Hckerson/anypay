@@ -45,7 +45,10 @@ describe('Observability & rate limiting (e2e)', () => {
         expect(throttled.body).toMatchObject({
             statusCode: HttpStatus.TOO_MANY_REQUESTS,
             error: 'Too Many Requests',
+            code: 'RATE_LIMITED',
+            retryAfter: expect.any(Number) as number,
         });
+        expect(throttled.headers['retry-after']).toBeDefined();
 
         const admin = createAdminServer(ctx.metrics, ctx.readiness);
         await listenServer(admin, 0);

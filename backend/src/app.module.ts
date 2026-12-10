@@ -1,18 +1,29 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
-import { AuthModule } from '@core/auth/auth.module';
-import { UsersModule } from '@core/users/users.module';
-import { StatsModule } from '@core/stats/stats.module';
-import { HealthModule } from '@core/health/health.module';
-import { RepoModule } from '@common/repos/repo.module';
-import { PrismaModule } from '@common/database/prisma.module';
-import { ObservabilityModule } from '@common/observability/observability.module';
-import { CacheModule } from '@common/cache/cache.module';
-import { RedisThrottlerStorage } from '@common/cache/throttler.storage';
-import { THROTTLE_TTL_MS } from '@common/enums/cache';
-import { validateEnv } from '@common/config/env.validation';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { ClientIpThrottlerGuard } from './common/guards/client-ip-throttler.guard';
+import { AuthModule } from './modules/core/auth/auth.module';
+import { UsersModule } from './modules/core/users/users.module';
+import { StatsModule } from './modules/core/stats/stats.module';
+import { HealthModule } from './modules/core/health/health.module';
+import { InvoicesModule } from './modules/pay/invoices/invoices.module';
+import { RoutingModule } from './modules/pay/routing/routing.module';
+import { RpcModule } from './modules/pay/rpc/rpc.module';
+import { SweepModule } from './modules/pay/sweep/sweep.module';
+import { CheckoutModule } from './modules/pay/checkout/checkout.module';
+import { ReceiptsModule } from './modules/pay/receipts/receipts.module';
+import { MarketModule } from './modules/pay/market/market.module';
+import { ScanModule } from './modules/pay/scan/scan.module';
+import { PlanModule } from './modules/pay/plan/plan.module';
+import { ActionsModule } from './modules/pay/actions/actions.module';
+import { RepoModule } from './common/repos/repo.module';
+import { PrismaModule } from './common/database/prisma.module';
+import { ObservabilityModule } from './common/observability/observability.module';
+import { CacheModule } from './common/cache/cache.module';
+import { RedisThrottlerStorage } from './common/cache/throttler.storage';
+import { THROTTLE_TTL_MS } from './common/enums/cache';
+import { validateEnv } from './common/config/env.validation';
 
 @Module({
     imports: [
@@ -45,7 +56,17 @@ import { validateEnv } from '@common/config/env.validation';
         UsersModule,
         HealthModule,
         StatsModule,
+        InvoicesModule,
+        RoutingModule,
+        RpcModule,
+        SweepModule,
+        CheckoutModule,
+        ReceiptsModule,
+        MarketModule,
+        ScanModule,
+        PlanModule,
+        ActionsModule,
     ],
-    providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+    providers: [{ provide: APP_GUARD, useClass: ClientIpThrottlerGuard }],
 })
 export class AppModule {}

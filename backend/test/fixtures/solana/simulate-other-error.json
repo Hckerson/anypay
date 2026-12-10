@@ -1,0 +1,14 @@
+{
+  "err": {
+    "InstructionError": [
+      0,
+      "MissingRequiredSignature"
+    ]
+  },
+  "logs": [
+    "Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr invoke [1]",
+    "Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr consumed 566 of 200000 compute units",
+    "Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr failed: missing required signature for instruction"
+  ],
+  "unitsConsumed": 566
+}

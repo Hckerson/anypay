@@ -8,7 +8,9 @@ import {
     Logger,
 } from '@nestjs/common';
 import type { Response } from 'express';
-import { ApiErrorDto } from '@common/dto';
+import { ApiErrorDto } from '../dto';
+import { PayError } from '../errors/pay.error';
+import { RETRY_AFTER_HEADER } from '../enums/observability';
 
 const FALLBACK_MESSAGE = 'An error occurred';
 const INTERNAL_ERROR =
@@ -41,7 +43,8 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
         if (status >= Number(HttpStatus.INTERNAL_SERVER_ERROR)) {
             this.logInternalError(exception, status);
-            message = reason;
+            message =
+                exception instanceof PayError ? exception.message : reason;
         } else {
             message = isHttp ? messageOf(exception.getResponse()) : reason;
         }
@@ -52,8 +55,18 @@ export class HttpExceptionFilter implements ExceptionFilter {
             error: reason,
             timestamp: new Date().toISOString(),
         };
+        const response = host.switchToHttp().getResponse<Response>();
 
-        host.switchToHttp().getResponse<Response>().status(status).json(body);
+        if (exception instanceof PayError) {
+            body.code = exception.code;
+            if (exception.fields?.length) body.fields = exception.fields;
+            if (exception.retryAfter !== undefined) {
+                body.retryAfter = exception.retryAfter;
+                response.setHeader(RETRY_AFTER_HEADER, exception.retryAfter);
+            }
+        }
+
+        response.status(status).json(body);
     }
 
     private logInternalError(exception: unknown, status: number): void {

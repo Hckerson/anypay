@@ -38,3 +38,4 @@ overrides:
   baseline-browser-mapping@<2.11.0: ^2.11.0
   source-map-js@<1.2.2: ^1.2.2
   cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
+  rpc-websockets@9.3.9: 9.3.10

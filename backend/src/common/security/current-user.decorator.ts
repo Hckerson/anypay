@@ -1,5 +1,5 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
-import type { RequestWithUser } from '@common/interfaces/req';
+import type { RequestWithUser } from '../interfaces/req';
 import type { AuthUser } from './auth-user.type';
 
 export const CurrentUser = createParamDecorator(

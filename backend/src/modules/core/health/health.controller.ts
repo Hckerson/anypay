@@ -2,7 +2,7 @@ import { Controller, Get } from '@nestjs/common';
 import { HealthResponseDto } from './dto';
 import { HealthService } from './health.service';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ApiEnvelope } from '@common/decorators/api-envelope.decorator';
+import { ApiEnvelope } from '../../../common/decorators/api-envelope.decorator';
 
 @ApiTags('health')
 @Controller('health')

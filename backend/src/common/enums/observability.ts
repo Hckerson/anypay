@@ -6,7 +6,7 @@ export const MAX_REQUEST_ID_LENGTH = 128;
 
 export const DEFAULT_ADMIN_PORT = 6060;
 
-export const DEFAULT_SERVICE_NAME = 'nest-setup-api';
+export const DEFAULT_SERVICE_NAME = 'anypay-api';
 
 export const METRICS_PATH = '/metrics';
 
@@ -15,3 +15,5 @@ export const READY_PATH = '/ready';
 export const AUTHORIZATION_HEADER = 'Authorization';
 
 export const CONTENT_TYPE_HEADER = 'Content-Type';
+
+export const RETRY_AFTER_HEADER = 'Retry-After';

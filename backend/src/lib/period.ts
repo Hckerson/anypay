@@ -1,4 +1,4 @@
-import { Period } from '@common/enums/period';
+import { Period } from '../common/enums/period';
 
 export interface PeriodRange {
     start: Date;
