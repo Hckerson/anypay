@@ -203,6 +203,14 @@ export type PeriodTotalResponseDto = z.infer<
     typeof periodTotalResponseDtoSchema
 >;
 
+export const planDroppedDtoSchema = z.object({
+    failure: z.unknown(),
+    failureText: z.string(),
+    mint: z.string(),
+    symbol: z.string().nullable(),
+});
+export type PlanDroppedDto = z.infer<typeof planDroppedDtoSchema>;
+
 export const planLegDtoSchema = z.object({
     failure: z.unknown().nullable(),
     failureText: z.string().nullable(),
@@ -222,7 +230,7 @@ export const planRequestDtoSchema = z.object({
 export type PlanRequestDto = z.infer<typeof planRequestDtoSchema>;
 
 export const planResponseDtoSchema = z.object({
-    dropped: z.array(z.string()),
+    dropped: z.array(planDroppedDtoSchema),
     legs: z.array(planLegDtoSchema),
     owner: z.string(),
     payable: z.boolean(),

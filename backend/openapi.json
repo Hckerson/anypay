@@ -3592,6 +3592,37 @@
                     "failureText"
                 ]
             },
+            "PlanDroppedDto": {
+                "type": "object",
+                "properties": {
+                    "mint": {
+                        "type": "string",
+                        "description": "Base58 token mint a re-pick dropped"
+                    },
+                    "symbol": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "failure": {
+                        "description": "Why it was dropped (no route, a failed simulation, …)",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PayErrorCode"
+                            }
+                        ]
+                    },
+                    "failureText": {
+                        "type": "string",
+                        "description": "The reason as shown to the buyer"
+                    }
+                },
+                "required": [
+                    "mint",
+                    "symbol",
+                    "failure",
+                    "failureText"
+                ]
+            },
             "PlanResponseDto": {
                 "type": "object",
                 "properties": {
@@ -3625,10 +3656,10 @@
                         "description": "AnyPay's relayer pays each leg's network fee"
                     },
                     "dropped": {
-                        "description": "Mints tried and dropped (no route or a failed simulation)",
+                        "description": "Tokens tried and dropped, each with its reason (no route, a failed simulation, …)",
                         "type": "array",
                         "items": {
-                            "type": "string"
+                            "$ref": "#/components/schemas/PlanDroppedDto"
                         }
                     },
                     "plannedAt": {
