@@ -87,7 +87,22 @@ Errors come as `ApiErrorDto`: `{ statusCode, message, error, code, retryAfter? }
 - **A devnet batch is at most 2 legs:** native SOL (wrapped SOL mint) and devnet USDC, the only devnet payment tokens.
 - **Sponsored on devnet** works with devnet USDC only. A SOL payer pays its own fee, so `sponsored` with SOL returns `VALIDATION`.
 
-## 5. The two panels
+## 5. Added on 10 Dec
+
+All of these are in the regenerated contract.
+
+- **Typed enums.** `ApiErrorDto.code`, `PlanLegDto.failure` and `PlanDroppedDto.failure` are now typed as `PayErrorCode`, and `PlanSkippedDto.level` as `SafetyLevel`. Before this they came through as `z.unknown()`, so no parsing is needed now.
+- **Network.** `routes.healthCheck()` returns `{ status, network, liveEnabled }`. `network` is `MAINNET` when live payments are on, otherwise `DEVNET`. Use it for the header's network chip, and disable "Mainnet" in the invoice form while `liveEnabled` is `false`.
+- **Invoice limits.** `routes.invoicesLimits()` → `GET /api/invoices/limits` returns `{ limits: [{ fiatCurrency, minMinor, maxMinor }] }`, one entry per currency. Amounts are integer strings in kobo or cents. Validate the amount field against these.
+- **Field errors.** Every `VALIDATION` (422) now carries `fields: [{ field, reason }]`, where `reason` is `BELOW_MIN | ABOVE_MAX | INVALID_ADDRESS | NETWORK_DISABLED | INVALID`.
+  - Invoice creation reports every failing field at once, for example `fiatMinor`, `destination` and `network`.
+  - Request-shape errors use nested paths such as `legs.1.outUsdcMinor`.
+  - `message` is unchanged.
+- **Receipts.** Each payment adds `symbol` and `decimals`. `symbol` is `null` on payments made before 10 Dec; show a shortened mint for those. The receipt adds `fxRateScale`: `fxRateScaled` is fiat units per USDC × 10^`fxRateScale`.
+- **Plan legs** add `decimals`, so `inBaseUnits` can be shown as a token amount.
+- **Rate limits.** Every 429, including the per-route throttle (plans allow 4 per minute), now has `code: RATE_LIMITED` and `retryAfter` in the body, as well as the `Retry-After` header.
+
+## 6. The two panels
 
 1. **Checkout:** "Network fee covered by AnyPay". Show it when the chosen option has `feeCovered: true`, or the quote has `sponsored: true`. Include the reimbursement line from §1. It replaces the old "Needs a little SOL for network fees" dead end.
 2. **"Preview with a real wallet": the dust plan panel.**
