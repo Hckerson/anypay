@@ -1,0 +1,77 @@
+import { LEG_STATUS, type LegStatus } from "@/lib/pay/batch";
+import { PAY_ACTION, type PayAction } from "@/lib/pay/constants";
+
+export const PAY_SECTION_TITLE = "Pay";
+
+export const PAY_COPY = {
+    connect: "Connect a wallet to see your price.",
+    pick: "Pick a token to lock your price.",
+    planning: "Working out which tokens to use",
+    notPayable: "These tokens can't cover the bill together.",
+    shortBy: "Short by",
+    quoting: "Locking your price",
+    youPay: "You pay",
+    merchantGets: "Vendor receives",
+    feeCovered: "Network fee covered by AnyPay",
+    feeRepaid: "Network fee (repaid to AnyPay)",
+    priceHeldFor: "Price held for",
+    seconds: "s",
+    expired: "This price has expired.",
+    pay: "Pay",
+    paySeveral: "Pay with",
+    tokens: "tokens",
+    oneApproval: "Your wallet asks once for every token.",
+    paying: "Approve in your wallet",
+    submitting: "Sending your payment",
+    confirming: "Waiting for the network to confirm",
+    partial: "Part of the bill is paid.",
+    remaining: "Left to pay",
+    payRest: "Pay the rest",
+    paid: "Paid. Opening your receipt",
+    progressLabel: "Payment progress",
+    retryIn: "Try again in",
+    viewOnExplorer: "View on Solscan",
+} as const;
+
+export const ACTION_LABEL: Record<PayAction, string> = {
+    [PAY_ACTION.payOwnFee]: "Pay my own fee",
+    [PAY_ACTION.retry]: "Try again",
+    [PAY_ACTION.pickAnotherToken]: "Pick another token",
+    [PAY_ACTION.wait]: "Try again",
+    [PAY_ACTION.replan]: "Work out a new plan",
+    [PAY_ACTION.requote]: "Get a new price",
+    [PAY_ACTION.fixFields]: "Try again",
+    [PAY_ACTION.none]: "Try again",
+};
+
+export const LEG_COPY: Record<LegStatus, string> = {
+    [LEG_STATUS.waiting]: "Waiting",
+    [LEG_STATUS.submitting]: "Sending",
+    [LEG_STATUS.submitted]: "Sent",
+    [LEG_STATUS.landed]: "Landed",
+    [LEG_STATUS.failed]: "Failed",
+};
+
+export const COUNTDOWN_WARN_SECONDS = 15;
+
+export const QUOTE_LOCK_SECONDS = 60;
+
+export const secondsText = (seconds: number) => `${seconds} seconds`;
+
+export const COUNTDOWN_ANNOUNCE_SECONDS: ReadonlySet<number> = new Set([30, 10]);
+
+export const BILL_NOT_FOUND = {
+    title: "Bill not found",
+    body: "This payment link doesn't match a bill. Ask the vendor for a new link.",
+    action: "Go home",
+} as const;
+
+export const BILL_ERROR = {
+    title: "This bill didn't load",
+    body: "Something went wrong loading this bill. Nothing was charged.",
+} as const;
+
+export const PAY_METADATA = {
+    title: "Pay a bill",
+    description: "Pay this bill with any token in your Solana wallet.",
+} as const;
