@@ -9,9 +9,9 @@ export function TokenOptionSkeleton({ rows }: TokenOptionSkeletonProps) {
             {Array.from({ length: rows }, (_, row) => (
                 <div
                     key={row}
-                    className="flex items-start gap-(--gaps-md) rounded-lg border border-border bg-card p-(--paddings-md)"
+                    className="min-h-row border-border bg-card flex items-start gap-(--gaps-md) rounded-lg border p-(--paddings-md)"
                 >
-                    <Skeleton className="mt-0.5 size-icon-sm rounded-full" />
+                    <Skeleton className="size-icon-sm mt-0.5 rounded-full" />
                     <div className="grid flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-(--gaps-md) gap-y-(--gaps-xs) md:grid-cols-[minmax(0,1fr)_11rem_9rem_7rem] md:items-center">
                         <div className="flex items-center gap-(--gaps-sm)">
                             <Skeleton className="size-avatar rounded-full" />

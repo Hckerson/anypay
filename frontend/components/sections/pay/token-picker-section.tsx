@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId } from "react";
+import { useEffect } from "react";
 import { CoinGeckoAttribution } from "@/components/common/coin-gecko-attribution";
 import { NetworkChip } from "@/components/common/network-chip";
 import { ExcludedTokenList } from "@/components/features/pay/excluded-token-list";
@@ -12,7 +12,7 @@ import { announce } from "@/lib/announce";
 import { usePlan } from "@/lib/hooks/use-plan";
 import { useScan } from "@/lib/hooks/use-scan";
 import { payErrorOf } from "@/lib/pay/errors";
-import { PICKER_COPY } from "@/lib/pay/picker-constants";
+import { PICKER_COPY, PICKER_TITLE_ID } from "@/lib/pay/picker-constants";
 import { needsPlan } from "@/lib/pay/picker";
 import type { Network } from "@/lib/wallet/config";
 
@@ -35,7 +35,7 @@ export function TokenPickerSection({
     onSelect,
     sponsored,
 }: TokenPickerSectionProps) {
-    const titleId = useId();
+    const titleId = PICKER_TITLE_ID;
     const scan = useScan(id, owner);
     const options = scan.data?.options ?? [];
     const excluded = scan.data?.excluded ?? [];
@@ -53,16 +53,22 @@ export function TokenPickerSection({
         <section
             aria-labelledby={titleId}
             aria-busy={scan.isFetching || undefined}
-            className="flex flex-col gap-(--gaps-lg)"
+            className="max-lg:pb-pay-bar flex flex-col gap-(--gaps-lg)"
         >
             <header className="flex flex-wrap items-center justify-between gap-(--gaps-sm)">
-                <h2 id={titleId} className="font-display text-h4 text-text">
+                <h2
+                    id={titleId}
+                    tabIndex={-1}
+                    className="font-display text-h4 text-text"
+                >
                     {PICKER_COPY.title}
                 </h2>
                 <NetworkChip network={network} />
             </header>
             {!owner ? (
-                <p className="text-sm text-text-secondary">{PICKER_COPY.connect}</p>
+                <p className="text-text-secondary text-sm">
+                    {PICKER_COPY.connect}
+                </p>
             ) : scan.isPending ? (
                 <>
                     <span className="sr-only">{PICKER_COPY.loading}</span>
@@ -86,7 +92,7 @@ export function TokenPickerSection({
                 />
             ) : options.length === 0 ? (
                 <div className="flex flex-col gap-(--gaps-xs)">
-                    <p className="text-sm text-text">{PICKER_COPY.empty}</p>
+                    <p className="text-text text-sm">{PICKER_COPY.empty}</p>
                     <p className="text-caption text-text-secondary">
                         {PICKER_COPY.emptyHint}
                     </p>

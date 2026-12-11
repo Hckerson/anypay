@@ -10,7 +10,7 @@ export function PayBar({ flow, legCount }: PayBarProps) {
     if (!ACTION_STAGES.has(flow.stage)) return null;
 
     return (
-        <div className={PAY_BAR_CLASS}>
+        <div data-slot="pay-bar" className={PAY_BAR_CLASS}>
             {TIMED_STAGES.has(flow.stage) ? (
                 <QuoteCountdown secondsLeft={flow.secondsLeft} announces={false} />
             ) : null}

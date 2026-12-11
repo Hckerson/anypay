@@ -12,6 +12,7 @@ import {
     batchRequestOf,
     earliestExpiry,
     modeOf,
+    needsRiskyConfirm,
     nothingCovers,
     reimbursementOf,
     sponsoredFor,
@@ -60,6 +61,13 @@ describe("pay flow helpers", () => {
         expect(sponsoredFor(options, false)).toBe(true);
         expect(sponsoredFor(options, true)).toBe(false);
         expect(sponsoredFor([option({ feeCovered: false })], false)).toBe(false);
+    });
+
+    it("asks to confirm only a risky single token at the pay press", () => {
+        expect(needsRiskyConfirm(option({ safety: "RISKY" }))).toBe(true);
+        expect(needsRiskyConfirm(option({ safety: "CAUTION" }))).toBe(false);
+        expect(needsRiskyConfirm(option({ safety: null }))).toBe(false);
+        expect(needsRiskyConfirm(null)).toBe(false);
     });
 
     it("offers a plan only when no option covers the bill", () => {

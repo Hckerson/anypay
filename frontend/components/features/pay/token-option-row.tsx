@@ -11,7 +11,7 @@ import {
     RadioGroupCardTitle,
 } from "@/components/ui/radio-group-card";
 import type { TokenOptionDto } from "@/lib/contract/schemas";
-import { PICKER_COPY } from "@/lib/pay/picker-constants";
+import { PICKER_COPY, PICKER_ROW_ID_PREFIX } from "@/lib/pay/picker-constants";
 import {
     isRisky,
     microToCents,
@@ -34,9 +34,10 @@ export function TokenOptionRow({ option, suggested }: TokenOptionRowProps) {
     return (
         <RadioGroupCard
             value={option.mint}
+            id={`${PICKER_ROW_ID_PREFIX}${option.mint}`}
             tone={risky ? "error" : "accent"}
             aria-describedby={option.reasons.length ? reasonsId : undefined}
-            className={cn(risky && "border-s-2 border-s-error")}
+            className={cn("min-h-row", risky && "border-s-error border-s-2")}
         >
             <RadioGroupCardBody className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-(--gaps-md) gap-y-(--gaps-xs) md:grid-cols-[minmax(0,1fr)_11rem_9rem_7rem] md:items-center">
                 <span className="flex min-w-0 items-center gap-(--gaps-sm) md:order-1">
@@ -74,7 +75,7 @@ export function TokenOptionRow({ option, suggested }: TokenOptionRowProps) {
                         decimals={option.decimals}
                         symbol={option.symbol ?? undefined}
                         size="sm"
-                        className="justify-end text-text-secondary md:order-3"
+                        className="text-text-secondary justify-end md:order-3"
                     />
                 </span>
                 <span className="col-span-full flex flex-wrap items-center gap-(--gaps-xs) md:order-2 md:col-span-1">

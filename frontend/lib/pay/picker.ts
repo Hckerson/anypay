@@ -1,7 +1,4 @@
-import type {
-    SafetyLevel,
-    TokenOptionDto,
-} from "@/lib/contract/schemas";
+import type { SafetyLevel, TokenOptionDto } from "@/lib/contract/schemas";
 
 export type RankedOption = { option: TokenOptionDto; rank: number };
 
@@ -36,12 +33,16 @@ export const tokenLabel = (
 ): string => symbol ?? name ?? `${mint.slice(0, 4)}…${mint.slice(-4)}`;
 
 export const premiumPercent = (bps: number | null): string | null =>
-    bps === null || bps <= 0 ? null : `${(bps / 100).toFixed(bps < 100 ? 2 : 1)}%`;
+    bps === null || bps <= 0
+        ? null
+        : `${(bps / 100).toFixed(bps < 100 ? 2 : 1)}%`;
 
 const MICRO_PER_CENT = BigInt(10_000);
 
 export const microToCents = (micro: string): string => {
     const value = BigInt(micro);
     const cents = value / MICRO_PER_CENT;
-    return (value % MICRO_PER_CENT === BigInt(0) ? cents : cents + BigInt(1)).toString();
+    return (
+        value % MICRO_PER_CENT === BigInt(0) ? cents : cents + BigInt(1)
+    ).toString();
 };

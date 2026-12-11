@@ -30,7 +30,12 @@ export function CheckoutFlow({ id, network }: CheckoutFlowProps) {
 
     return (
         <WalletProvider network={network}>
-            <CheckoutBody id={id} selection={selection} onSelect={select} />
+            <CheckoutBody
+                id={id}
+                network={network}
+                selection={selection}
+                onSelect={select}
+            />
         </WalletProvider>
     );
 }

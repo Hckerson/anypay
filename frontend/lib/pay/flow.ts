@@ -53,7 +53,10 @@ export const sponsoredFor = (
     sponsorOff: boolean,
 ): boolean => !sponsorOff && options.some((option) => option.feeCovered);
 
-export const nothingCovers = (options: TokenOptionDto[]): boolean =>
+export const needsRiskyConfirm = (option: TokenOptionDto | null): boolean =>
+    option?.safety === "RISKY";
+
+export const nothingCovers =(options: TokenOptionDto[]): boolean =>
     options.length > 0 && !options.some((option) => option.covers);
 
 export const batchRequestOf = (plan: PlanResponseDto): CreateQuoteBatchDto => ({

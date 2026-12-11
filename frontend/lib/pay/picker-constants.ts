@@ -26,7 +26,8 @@ export const PICKER_COPY = {
     partial: "Not enough on its own",
     excluded: "Can't pay with",
     skipped: "Skipped as risky",
-    skippedBody: "Left out of the automatic plan. You can still pick them above.",
+    skippedBody:
+        "Left out of the automatic plan. You can still pick them above.",
     empty: "This wallet holds nothing that can pay this bill.",
     emptyHint: "Add SOL or USDC to this wallet, or connect another one.",
     unpriced: "We couldn't price any token in this wallet right now.",
@@ -41,7 +42,8 @@ export const PICKER_COPY = {
     plan: "Pay with several tokens",
     planChecking: "Checking which tokens can combine",
     planShort: "Even together, your tokens are short by",
-    planBody: "Combine up to three tokens to cover the bill. Each one is signed in the same step.",
+    planBody:
+        "Combine up to three tokens to cover the bill. Each one is signed in the same step.",
     premium: "over market",
 } as const;
 
@@ -68,8 +70,27 @@ export const PREVIEW_COPY = {
     paste: "Paste",
     checked: (count: number) => `Checked ${count} tokens.`,
     unpriced: "No price",
+    unpricedCount: (count: number) =>
+        `${count} more ${count === 1 ? "token has" : "tokens have"} no price and ${count === 1 ? "is" : "are"} left out.`,
+    caption:
+        "Tokens in this wallet on Solana mainnet, priced by CoinGecko. Read only.",
+    columns: {
+        token: "Token",
+        safety: "Safety",
+        balance: "Balance",
+        value: "Value",
+    },
+    retryCheck: "Retry",
     readOnly: "Read only",
 } as const;
 
 export const PREVIEW_SAMPLE_ADDRESS =
     "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM";
+
+export const PREVIEW_SAFETY_AUTO_COUNT = 10;
+
+export const PREVIEW_SAFETY_CONCURRENCY = 2;
+
+export const PICKER_ROW_ID_PREFIX = "token-option-";
+
+export const PICKER_TITLE_ID = "token-picker-title";

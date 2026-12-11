@@ -11,7 +11,7 @@ export const CHECKOUT_AREA = {
 } as const;
 
 export const PAY_BAR_CLASS =
-    "sticky bottom-0 z-(--z-indices-sticky) -mx-(--paddings-md) flex flex-col gap-(--gaps-sm) border-t border-border bg-background px-(--paddings-md) py-(--paddings-sm) lg:hidden";
+    "sticky bottom-0 z-(--z-indices-sticky) -mx-(--paddings-md) flex min-h-pay-bar flex-col justify-center gap-(--gaps-sm) border-t border-border bg-background px-(--paddings-md) py-(--paddings-sm) lg:hidden";
 
 export const DESKTOP_ONLY_CLASS = "max-lg:hidden";
 

@@ -31,9 +31,13 @@ export function PlanChoiceRow({ plan, pending }: PlanChoiceRowProps) {
                     {pending ? PICKER_COPY.planChecking : PICKER_COPY.planBody}
                 </RadioGroupCardDescription>
                 {short ? (
-                    <span className="flex flex-wrap items-baseline gap-x-1 text-caption text-text-secondary">
+                    <span className="text-caption text-text-secondary flex flex-wrap items-baseline gap-x-1">
                         {PICKER_COPY.planShort}
-                        <Amount value={plan.shortUsdcMinor} kind="usdc" size="sm" />
+                        <Amount
+                            value={plan.shortUsdcMinor}
+                            kind="usdc"
+                            size="sm"
+                        />
                     </span>
                 ) : null}
             </RadioGroupCardBody>

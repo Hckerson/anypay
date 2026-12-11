@@ -14,7 +14,7 @@ export function SafetyReasons({ id, reasons, className }: SafetyReasonsProps) {
         <span
             id={id}
             className={cn(
-                "flex flex-wrap gap-x-(--gaps-sm) gap-y-0.5 text-caption text-text-secondary",
+                "text-caption text-text-secondary flex flex-wrap gap-x-(--gaps-sm) gap-y-0.5",
                 className,
             )}
         >

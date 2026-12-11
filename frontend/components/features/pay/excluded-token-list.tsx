@@ -13,21 +13,32 @@ export function ExcludedTokenList({ tokens }: ExcludedTokenListProps) {
     if (tokens.length === 0) return null;
 
     return (
-        <section aria-labelledby={titleId} className="flex flex-col gap-(--gaps-sm)">
+        <section
+            aria-labelledby={titleId}
+            className="flex flex-col gap-(--gaps-sm)"
+        >
             <h3 id={titleId} className="text-label text-text-secondary">
                 {PICKER_COPY.excluded}
             </h3>
             <ul className="flex flex-col gap-(--gaps-xs)">
                 {tokens.map((token) => {
-                    const label = tokenLabel(token.symbol, token.name, token.mint);
+                    const label = tokenLabel(
+                        token.symbol,
+                        token.name,
+                        token.mint,
+                    );
                     return (
                         <li
                             key={token.mint}
-                            className="flex min-h-touch-min flex-wrap items-center gap-x-(--gaps-md) gap-y-(--gaps-xs) rounded-lg bg-background-muted px-(--paddings-md) py-(--paddings-sm)"
+                            className="min-h-touch-min bg-background-muted flex flex-wrap items-center gap-x-(--gaps-md) gap-y-(--gaps-xs) rounded-lg px-(--paddings-md) py-(--paddings-sm)"
                         >
                             <span className="flex min-w-0 flex-1 items-center gap-(--gaps-sm)">
-                                <TokenLogo symbol={label} size="sm" decorative />
-                                <span className="truncate text-sm text-text">
+                                <TokenLogo
+                                    symbol={label}
+                                    size="sm"
+                                    decorative
+                                />
+                                <span className="text-text truncate text-sm">
                                     {label}
                                 </span>
                                 <Badge variant="neutral" size="sm">
