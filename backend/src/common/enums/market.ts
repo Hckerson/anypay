@@ -17,10 +17,20 @@ export const TOKEN_INFO_CACHE_TTL_SECONDS = 600;
 // ─── Safety rules (BR-7) ─────────────────────────────────────────────────────
 
 /** Bumped whenever a threshold below changes, so a stored assessment names its rules (G5). */
-export const SAFETY_RULES_VERSION = 1;
+export const SAFETY_RULES_VERSION = 2;
 
 /** Top-10 holders above this share (basis points of supply) is risky. */
 export const SAFETY_MAX_TOP10_BPS = 5_000;
+
+/**
+ * Top-10 concentration is only CAUTION for an established token: pool liquidity at least
+ * this (USD micro-units) and a GeckoTerminal score at least SAFETY_ESTABLISHED_MIN_GT_SCORE.
+ * Measured 10 Dec: JUP, JTO and PUMP hold 54–65 % in treasury and vesting wallets with
+ * $617k–$14M liquidity and scores 73–95; thin memecoins sat at $4.5k–$70k and 24–49.
+ */
+export const SAFETY_ESTABLISHED_MIN_LIQUIDITY_USD_MICRO = 500_000_000_000n;
+
+export const SAFETY_ESTABLISHED_MIN_GT_SCORE = 60;
 
 /** A GeckoTerminal score below this is risky. */
 export const SAFETY_MIN_GT_SCORE = 40;

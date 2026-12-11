@@ -1,5 +1,7 @@
 import {
     RISKY_REASONS,
+    SAFETY_ESTABLISHED_MIN_GT_SCORE,
+    SAFETY_ESTABLISHED_MIN_LIQUIDITY_USD_MICRO,
     SAFETY_MAX_MOVE_24H_BPS,
     SAFETY_MAX_TOP10_BPS,
     SAFETY_MIN_GT_SCORE,
@@ -54,9 +56,20 @@ const dollars = (micro: bigint): string =>
 /**
  * BR-7, stated to the user: honeypot, live mint or freeze authority, top-10 holders over
  * 50 %, or a GeckoTerminal score under 40 make a token RISKY; pool liquidity under $10k or a
- * 24 h move over 10 % make it CAUTION ("may cost more"). Without token info the core rules
- * can't be checked, so a token with no risky signal is UNKNOWN, never SAFE.
+ * 24 h move over 10 % make it CAUTION ("may cost more"). Top-10 concentration is only CAUTION
+ * for an established token (deep pool and a good score), whose top holders are treasuries.
+ * Without token info the core rules can't be checked, so a token with no risky signal is
+ * UNKNOWN, never SAFE.
  */
+const isEstablished = (
+    info: SafetyInfo,
+    market: SafetyMarket | null,
+): boolean =>
+    info.gtScore !== null &&
+    info.gtScore >= SAFETY_ESTABLISHED_MIN_GT_SCORE &&
+    market?.reserveUsdMicro != null &&
+    market.reserveUsdMicro >= SAFETY_ESTABLISHED_MIN_LIQUIDITY_USD_MICRO;
+
 export const assessSafety = (
     info: SafetyInfo | null,
     market: SafetyMarket | null,
@@ -101,7 +114,11 @@ export const assessSafety = (
     }
 
     const codes = reasons.map((r) => r.code);
-    const level = codes.some((c) => RISKY_REASONS.includes(c))
+    const established = info !== null && isEstablished(info, market);
+    const isRisky = (c: SafetyReasonCode): boolean =>
+        RISKY_REASONS.includes(c) &&
+        !(c === SafetyReasonCode.TOP_HOLDERS && established);
+    const level = codes.some(isRisky)
         ? SafetyLevel.RISKY
         : !info
           ? SafetyLevel.UNKNOWN
