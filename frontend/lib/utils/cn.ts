@@ -18,6 +18,8 @@ const merge = extendTailwindMerge({
                 "icon-sm",
                 "icon-md",
                 "icon-lg",
+                "row",
+                "pay-bar",
                 "form-label",
             ],
         },

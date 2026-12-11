@@ -79,6 +79,8 @@
     --spacing-control-md: var(--sizes-control-md);
     --spacing-control-lg: var(--sizes-control-lg);
     --spacing-avatar: var(--sizes-avatar);
+    --spacing-row: var(--sizes-row);
+    --spacing-pay-bar: var(--sizes-pay-bar);
     --spacing-icon-sm: var(--sizes-icon-sm);
     --spacing-icon-md: var(--sizes-icon-md);
     --spacing-icon-lg: var(--sizes-icon-lg);
@@ -237,6 +239,10 @@
         scroll-padding-top: var(--sizes-header);
         scrollbar-color: var(--colors-scrollbar-thumb)
             var(--colors-scrollbar-track);
+    }
+
+    html:has([data-slot="pay-bar"]) {
+        scroll-padding-bottom: var(--sizes-pay-bar);
     }
 
     :where(input, select, textarea, button) {
