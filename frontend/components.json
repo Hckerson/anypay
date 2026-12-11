@@ -3,7 +3,7 @@
     "style": "base-vega",
     "rsc": true,
     "tsx": true,
-    "iconLibrary": "tabler",
+    "iconLibrary": "hugeicons",
     "tailwind": {
         "config": "",
         "css": "styles/globals.css",

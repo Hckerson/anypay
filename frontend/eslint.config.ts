@@ -13,6 +13,7 @@ const SOURCE = [...VIEWS, "lib/**/*.{ts,tsx}"];
 const ROUTES = ["app/**/page.tsx"];
 const COMPONENTS = ["components/**/*.tsx"];
 const PRIMITIVES = ["components/ui/**/*.tsx"];
+const PATTERNS = ["components/patterns/**/*.tsx"];
 const TESTS = ["**/*.test.ts"];
 
 type RestrictedPath = { name: string; importNames?: string[]; message: string };
@@ -150,15 +151,16 @@ const ICON_SET = {
     group: [
         "lucide-react",
         "@phosphor-icons/*",
-        "@hugeicons/*",
+        "@hugeicons-pro/*",
         "@heroicons/*",
         "@remixicon/*",
         "iconoir-react",
         "react-icons",
         "react-icons/*",
+        "@tabler/*",
     ],
     message:
-        "Icons come from @tabler/icons-react (docs/stack.md). shadcn writes them when iconLibrary is tabler.",
+        "Icons come from Hugeicons Free (@hugeicons/react + @hugeicons/core-free-icons, docs/stack.md). Tabler is banned (docs/source-ledger.md).",
 };
 
 const CLASS_JOIN = {
@@ -257,7 +259,7 @@ const starterConfig: ConfigArray = [
         rules: { "starter/one-component-per-file": "error" },
     },
     {
-        files: PRIMITIVES,
+        files: [...PRIMITIVES, ...PATTERNS],
         rules: {
             "starter/one-component-per-file": ["error", { compound: true }],
         },
