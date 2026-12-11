@@ -1,6 +1,6 @@
 export const THEMES = ["light", "dark", "system"] as const;
 
-export const DEFAULT_THEME = "system";
+export const DEFAULT_THEME = "dark";
 
 export const THEME_STORAGE_KEY = "theme";
 
