@@ -1,0 +1,41 @@
+import { describe, expect, it } from "vitest";
+import {
+    formatFiat,
+    formatToken,
+    formatUsdc,
+    isZero,
+    ratioPercent,
+} from "./money";
+
+describe("money", () => {
+    it("formats fiat minor units with the currency sign and 2 decimals", () => {
+        expect(formatFiat("1500000", "NGN")).toBe("₦15,000.00");
+        expect(formatFiat("1700", "USD")).toBe("$17.00");
+        expect(formatFiat("-250", "USD")).toBe("-$2.50");
+    });
+
+    it("rounds USDC up to the cent, never down", () => {
+        expect(formatUsdc("1000001")).toBe("$1.01");
+        expect(formatUsdc("1050210")).toBe("$1.06");
+        expect(formatUsdc("1000000")).toBe("$1.00");
+    });
+
+    it("keeps token precision, trims trailing zeros and rounds up", () => {
+        expect(formatToken("1000840", 6, "USDC")).toBe("1.00084 USDC");
+        expect(formatToken("123456789", 9, "SOL")).toBe("0.123457 SOL");
+        expect(formatToken("5000000000", 9)).toBe("5");
+    });
+
+    it("rejects anything that is not an integer string", () => {
+        expect(() => formatUsdc("1.5")).toThrow(RangeError);
+        expect(isZero("0")).toBe(true);
+    });
+
+    it("gives a whole percent, floored and clamped to 0..100", () => {
+        expect(ratioPercent("1250000", "2500000")).toBe(50);
+        expect(ratioPercent("2499999", "2500000")).toBe(99);
+        expect(ratioPercent("3000000", "2500000")).toBe(100);
+        expect(ratioPercent("5", "0")).toBe(0);
+        expect(ratioPercent("-5", "100")).toBe(0);
+    });
+});

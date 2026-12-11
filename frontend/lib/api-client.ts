@@ -3,6 +3,7 @@ import {
     AUTH_ROUTE_PREFIX,
     LOGIN_ROUTE,
     REQUEST_FAILED,
+    RETRY_AFTER_HEADER,
 } from "@/lib/constants";
 import type { ApiResponse, Endpoint } from "@/lib/types/api";
 
@@ -14,12 +15,27 @@ export class HttpError extends Error {
     constructor(
         readonly status: number,
         readonly body: unknown,
+        readonly retryAfter: number | null = null,
     ) {
         super(REQUEST_FAILED);
     }
 }
 
 const JSON_HEADERS = { "Content-Type": "application/json" };
+
+const MS_PER_SECOND = 1000;
+
+export const parseRetryAfter = (
+    header: string | null,
+    now: number = Date.now(),
+): number | null => {
+    if (!header?.trim()) return null;
+    const seconds = Number(header);
+    if (Number.isFinite(seconds)) return Math.max(0, Math.ceil(seconds));
+    const at = Date.parse(header);
+    if (Number.isNaN(at)) return null;
+    return Math.max(0, Math.ceil((at - now) / MS_PER_SECOND));
+};
 
 const leaveOnUnauthorized = (status: number) => {
     if (status !== 401 || typeof window === "undefined") return;
@@ -45,7 +61,11 @@ const send = async <T>(
 
     if (!response.ok) {
         if (guarded) leaveOnUnauthorized(response.status);
-        throw new HttpError(response.status, data);
+        throw new HttpError(
+            response.status,
+            data,
+            parseRetryAfter(response.headers.get(RETRY_AFTER_HEADER)),
+        );
     }
 
     return data as T;
