@@ -4,6 +4,8 @@ export const AUTH_ROUTE_PREFIX = "/auth";
 
 export const LOGIN_ROUTE = `${AUTH_ROUTE_PREFIX}/login`;
 
+export const REGISTER_ROUTE = `${AUTH_ROUTE_PREFIX}/register`;
+
 export const HOME_ROUTE = "/";
 
 export const DASHBOARD_ROUTE = "/dashboard";
@@ -93,3 +95,20 @@ export const NETWORK_LABELS = {
 export const COINGECKO_ATTRIBUTION = "Powered by CoinGecko API";
 
 export const COINGECKO_API_URL = "https://www.coingecko.com/en/api";
+
+export const GECKOTERMINAL_ATTRIBUTION = "On-chain data provided by GeckoTerminal";
+
+export const GECKOTERMINAL_URL = "https://www.geckoterminal.com";
+
+export const ATTRIBUTION_LOGOS = {
+    coingeckoApi: {
+        alt: "CoinGecko API",
+        light: "/brand/coingecko-api-on-light.svg",
+        dark: "/brand/coingecko-api-on-dark.svg",
+    },
+    geckoterminal: {
+        alt: "GeckoTerminal",
+        light: "/brand/geckoterminal-on-light.svg",
+        dark: "/brand/geckoterminal-on-dark.svg",
+    },
+} as const;

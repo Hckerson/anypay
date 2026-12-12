@@ -27,7 +27,7 @@ export const PICKER_COPY = {
     excluded: "Can't pay with",
     skipped: "Skipped as risky",
     skippedBody:
-        "Left out of the automatic plan. You can still pick them above.",
+        "Left out of the automatic plan. You can still pick them yourself from your tokens.",
     empty: "This wallet holds nothing that can pay this bill.",
     emptyHint: "Add SOL or USDC to this wallet, or connect another one.",
     unpriced: "We couldn't price any token in this wallet right now.",

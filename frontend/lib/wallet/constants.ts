@@ -64,3 +64,16 @@ export const WALLET_COPY = {
     announceConnected: (name: string) => `${name} connected`,
     announceDisconnected: "Wallet disconnected",
 } as const;
+
+export const DEVNET_FAUCETS = [
+    {
+        token: "SOL",
+        label: "Solana devnet faucet",
+        url: "https://faucet.solana.com",
+    },
+    {
+        token: "USDC",
+        label: "Circle USDC faucet (choose Solana Devnet)",
+        url: "https://faucet.circle.com",
+    },
+] as const;
