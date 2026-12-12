@@ -29,3 +29,7 @@ export const PLAN_WALLET_RENT_EXEMPT_LAMPORTS = 890_880n;
 
 /** RISKY holdings a plan reports as skipped (most valuable first), so the preview can say why. */
 export const PLAN_SKIPPED_LIMIT = 5;
+
+/** Why a sponsored devnet plan leaves SOL out (the sponsored builders take USDC only). */
+export const PLAN_SPONSORED_SOL_TEXT =
+    'Fee cover works with USDC only. Turn it off to spend SOL and pay your own network fee.';

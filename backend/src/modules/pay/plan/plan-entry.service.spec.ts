@@ -9,6 +9,7 @@ import {
     Network,
 } from '../../../../generated/prisma/enums';
 import type { MarketDataService } from '../market/market.port';
+import type { DevnetPlanService } from './devnet-plan.service';
 import { PlanEntryService } from './plan-entry.service';
 import type { PlanRequest, PlanService } from './plan.service';
 
@@ -17,6 +18,9 @@ const vendor = Keypair.generate().publicKey.toBase58();
 
 const setup = (intent: Record<string, unknown> | null = null) => {
     const plan = jest
+        .fn<Promise<unknown>, [PlanRequest]>()
+        .mockResolvedValue({ payable: true });
+    const devnetPlan = jest
         .fn<Promise<unknown>, [PlanRequest]>()
         .mockResolvedValue({ payable: true });
     const service = new PlanEntryService(
@@ -33,8 +37,9 @@ const setup = (intent: Record<string, unknown> | null = null) => {
             }),
         } as unknown as MarketDataService,
         { plan } as unknown as PlanService,
+        { plan: devnetPlan } as unknown as DevnetPlanService,
     );
-    return { service, plan };
+    return { service, plan, devnetPlan };
 };
 
 const invoice = {
@@ -86,8 +91,8 @@ describe('PlanEntryService', () => {
         ]);
     });
 
-    it("plans an invoice's remaining USDC to its vendor", async () => {
-        const { service, plan } = setup(invoice);
+    it("plans a mainnet invoice's remaining USDC to its vendor", async () => {
+        const { service, plan, devnetPlan } = setup(invoice);
 
         await service.forInvoice('id', { owner: wallet, sponsored: true });
 
@@ -98,6 +103,25 @@ describe('PlanEntryService', () => {
             }),
         );
         expect(plan.mock.calls[0][0].vendor?.toBase58()).toBe(vendor);
+        expect(devnetPlan).not.toHaveBeenCalled();
+    });
+
+    it('plans a devnet invoice with the devnet planner, never the mainnet one', async () => {
+        const { service, plan, devnetPlan } = setup({
+            ...invoice,
+            network: Network.DEVNET,
+        });
+
+        await service.forInvoice('id', { owner: wallet });
+
+        expect(plan).not.toHaveBeenCalled();
+        expect(devnetPlan).toHaveBeenCalledWith(
+            expect.objectContaining({
+                targetUsdcMinor: 4_000_000n,
+                sponsored: false,
+            }),
+        );
+        expect(devnetPlan.mock.calls[0][0].vendor?.toBase58()).toBe(vendor);
     });
 
     it.each([
@@ -106,11 +130,6 @@ describe('PlanEntryService', () => {
             'a paid invoice',
             { ...invoice, status: IntentStatus.PAID },
             PayErrorCode.INVOICE_NOT_PAYABLE,
-        ],
-        [
-            'a devnet invoice (dust swaps run on mainnet)',
-            { ...invoice, network: Network.DEVNET },
-            PayErrorCode.VALIDATION,
         ],
     ])('refuses %s', async (_, intent, code) => {
         expect(

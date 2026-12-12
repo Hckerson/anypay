@@ -83,7 +83,11 @@ Errors come as `ApiErrorDto`: `{ statusCode, message, error, code, retryAfter? }
 
 ## 4. Devnet limits
 
-- **Plans are mainnet only.** `POST /api/pay/{id}/plan` on a devnet invoice returns `VALIDATION` (422), and `/api/preview/plan` takes mainnet wallets.
+- **Plans work on devnet invoices.** `POST /api/pay/{id}/plan` on a devnet invoice plans over the wallet's devnet USDC and native SOL, at most 2 legs. `/api/preview/plan` still takes mainnet wallets only.
+- **Devnet plan order:** devnet USDC alone if it covers; otherwise all the USDC topped up with SOL; otherwise SOL alone. If none covers, the plan pays as much as it can and `shortUsdcMinor` says what is missing.
+- **SOL is priced live** (CoinGecko), the same rate a devnet quote uses. The SOL leg leaves the wallet its rent and each leg's fee.
+- **Each devnet leg is built and funding-checked** exactly as the batch would, so an `ok` leg quotes. `skipped` is always empty on devnet.
+- **Sponsored devnet plans** use USDC only; the leg's `reimbursementUsdcMinor` is repaid from the same USDC. If the USDC falls short and the wallet holds SOL, SOL appears in `dropped` with `failure: VALIDATION` and a `failureText` saying to turn fee cover off to spend SOL.
 - **A devnet batch is at most 2 legs:** native SOL (wrapped SOL mint) and devnet USDC, the only devnet payment tokens.
 - **Sponsored on devnet** works with devnet USDC only. A SOL payer pays its own fee, so `sponsored` with SOL returns `VALIDATION`.
 
