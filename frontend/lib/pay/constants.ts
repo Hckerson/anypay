@@ -1,6 +1,7 @@
 import {
     invoiceResponseDtoSchema,
     paymentResponseDtoSchema,
+    type FieldErrorReason,
     type InvoiceResponseDto,
     type PayErrorCode,
     type PaymentResponseDto,
@@ -103,7 +104,15 @@ export const PAY_ERROR_COPY: Record<PayErrorCode, string> = {
     SPONSOR_UNAVAILABLE: "Fee cover is off right now. Add a little SOL and pay your own fee.",
 };
 
-export const SIGNING_FAILED = "The wallet didn't sign the payment.";
+export const FIELD_ERROR_COPY: Record<FieldErrorReason, string> = {
+    BELOW_MIN: "This amount is below the smallest bill we accept.",
+    ABOVE_MAX: "This amount is above the largest bill we accept.",
+    INVALID_ADDRESS: "That doesn't look like a Solana wallet address.",
+    NETWORK_DISABLED: "Real-money payments are off right now. Use devnet test money.",
+    INVALID: "Check this value.",
+};
+
+export const SIGNING_FAILED ="The wallet didn't sign the payment.";
 
 export const FEE_PAYER_CHANGED = "The wallet changed who pays the network fee.";
 

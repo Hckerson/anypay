@@ -6,6 +6,7 @@ import {
 } from "@/lib/contract/schemas";
 import { REQUEST_FAILED } from "@/lib/constants";
 import {
+    FIELD_ERROR_COPY,
     PAY_ACTION,
     PAY_ERROR_ACTION,
     PAY_ERROR_COPY,
@@ -32,6 +33,15 @@ export const shouldRetry = (failureCount: number, error: unknown): boolean =>
     failureCount < QUERY_RETRY_LIMIT &&
     (!(error instanceof HttpError) || error.status >= SERVER_ERROR) &&
     payErrorOf(error).action !== PAY_ACTION.payOwnFee;
+
+export const fieldMessagesOf = (
+    fields: FieldErrorDto[],
+): Record<string, string> =>
+    Object.fromEntries(
+        fields
+            .toReversed()
+            .map(({ field, reason }) => [field, FIELD_ERROR_COPY[reason]]),
+    );
 
 export const actionOf =(code: PayErrorCode | null): PayAction =>
     code ? PAY_ERROR_ACTION[code] : PAY_ACTION.none;

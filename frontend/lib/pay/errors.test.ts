@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { HttpError } from "@/lib/api-client";
 import { REQUEST_FAILED } from "@/lib/constants";
-import { PAY_ACTION, PAY_ERROR_COPY } from "@/lib/pay/constants";
-import { payErrorOf, shouldRetry } from "./errors";
+import { FIELD_ERROR_COPY, PAY_ACTION, PAY_ERROR_COPY } from "@/lib/pay/constants";
+import { fieldMessagesOf, payErrorOf, shouldRetry } from "./errors";
 
 const apiError = (status: number, body: object, retryAfter: number | null = null) =>
     new HttpError(
@@ -79,5 +79,32 @@ describe("shouldRetry", () => {
         expect(shouldRetry(0, apiError(429, { code: "RATE_LIMITED" }))).toBe(false);
         expect(shouldRetry(0, apiError(422, { code: "VALIDATION" }))).toBe(false);
         expect(shouldRetry(0, apiError(503, { code: "SPONSOR_UNAVAILABLE" }))).toBe(false);
+    });
+});
+
+describe("fieldMessagesOf", () => {
+    it("gives every failing field its plain-words reason", () => {
+        expect(
+            fieldMessagesOf([
+                { field: "fiatMinor", reason: "BELOW_MIN" },
+                { field: "destination", reason: "INVALID_ADDRESS" },
+                { field: "network", reason: "NETWORK_DISABLED" },
+                { field: "legs.1.outUsdcMinor", reason: "INVALID" },
+            ]),
+        ).toEqual({
+            fiatMinor: FIELD_ERROR_COPY.BELOW_MIN,
+            destination: FIELD_ERROR_COPY.INVALID_ADDRESS,
+            network: FIELD_ERROR_COPY.NETWORK_DISABLED,
+            "legs.1.outUsdcMinor": FIELD_ERROR_COPY.INVALID,
+        });
+    });
+
+    it("keeps the first reason when a field fails twice", () => {
+        expect(
+            fieldMessagesOf([
+                { field: "fiatMinor", reason: "ABOVE_MAX" },
+                { field: "fiatMinor", reason: "INVALID" },
+            ]),
+        ).toEqual({ fiatMinor: FIELD_ERROR_COPY.ABOVE_MAX });
     });
 });
