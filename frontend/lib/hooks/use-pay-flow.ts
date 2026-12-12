@@ -16,6 +16,7 @@ import {
     modeOf,
     nothingCovers,
     reimbursementOf,
+    rentOf,
     sponsoredFor,
     stageOf,
 } from "@/lib/pay/flow";
@@ -131,6 +132,7 @@ export const usePayFlow = (
         quotes,
         sponsored: quotes?.some((quote) => quote.sponsored) ?? false,
         reimbursementUsdcMinor: quotes ? reimbursementOf(quotes) : null,
+        rentLamports: quotes ? rentOf(quotes) : null,
         secondsLeft: countdown.secondsLeft,
         batch: payment.state,
         status: statusQuery.data,

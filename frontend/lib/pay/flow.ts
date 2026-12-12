@@ -81,6 +81,14 @@ export const reimbursementOf = (quotes: QuoteResponseDto[]): string | null => {
         : null;
 };
 
+export const rentOf = (quotes: QuoteResponseDto[]): string | null => {
+    const total = quotes.reduce(
+        (sum, quote) => sum + BigInt(quote.rentLamports ?? "0"),
+        BigInt(0),
+    );
+    return total > BigInt(0) ? total.toString() : null;
+};
+
 export type StageInput = {
     owner: string | null;
     mode: PayMode;

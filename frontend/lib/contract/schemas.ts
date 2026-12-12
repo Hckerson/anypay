@@ -357,6 +357,7 @@ export const quoteResponseDtoSchema = z.object({
     outUsdcMinor: z.string(),
     quoteId: z.string(),
     reimbursementUsdcMinor: z.string().nullable(),
+    rentLamports: z.string().nullable(),
     sponsored: z.boolean(),
     transaction: z.string(),
 });

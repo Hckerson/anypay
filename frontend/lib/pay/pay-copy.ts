@@ -14,6 +14,7 @@ export const PAY_COPY = {
     merchantGets: "Vendor receives",
     feeCovered: "Network fee covered by AnyPay",
     feeRepaid: "Network fee (repaid to AnyPay)",
+    accountRent: "One-time account setup for the vendor (SOL)",
     priceHeldFor: "Price held for",
     seconds: "s",
     expired: "This price has expired.",

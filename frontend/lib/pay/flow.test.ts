@@ -15,6 +15,7 @@ import {
     needsRiskyConfirm,
     nothingCovers,
     reimbursementOf,
+    rentOf,
     sponsoredFor,
     stageOf,
     type StageInput,
@@ -143,5 +144,21 @@ describe("stageOf", () => {
         expect(stageOf({ ...base, batch: { ...initialBatchState, phase: BATCH_PHASE.failed } })).toBe(
             PAY_STAGE.failed,
         );
+    });
+});
+
+describe("rentOf", () => {
+    it("sums the rent the buyer pays across legs", () => {
+        expect(
+            rentOf([
+                quote({ rentLamports: "2039280" }),
+                quote({ rentLamports: "0" }),
+                quote({ rentLamports: null }),
+            ]),
+        ).toBe("2039280");
+    });
+
+    it("is null when no leg charges rent", () => {
+        expect(rentOf([quote({ rentLamports: "0" }), quote({})])).toBeNull();
     });
 });

@@ -21,6 +21,7 @@ const quote = (index: number, createsAccounts = false): QuoteResponseDto => ({
     mint: `mint${index}`,
     outUsdcMinor: "1",
     reimbursementUsdcMinor: null,
+    rentLamports: "0",
     sponsored: false,
 });
 
