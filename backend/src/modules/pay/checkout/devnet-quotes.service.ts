@@ -57,6 +57,7 @@ export class DevnetQuotesService {
         const vendor = new PublicKey(destination);
         const reference = Keypair.generate().publicKey;
         let built: DevnetBuild;
+        let rent: bigint | null = null;
         if (sponsor) {
             // The amount includes the reimbursement, known once the transaction is built.
             built = await this.sponsored.buildDevnet({
@@ -76,7 +77,7 @@ export class DevnetQuotesService {
                 true,
             );
         } else {
-            await this.funding.assertFundable(
+            rent = await this.funding.assertFundable(
                 owner,
                 vendor,
                 mint,
@@ -97,7 +98,7 @@ export class DevnetQuotesService {
                 createsAccounts: false,
             };
         }
-        const book = async (intentId: string) => {
+        const book = async (intentId: string, rentLamports = rent) => {
             const quote = await this.quoteRepo.create({
                 data: {
                     intentId,
@@ -132,6 +133,7 @@ export class DevnetQuotesService {
                 }),
                 reimbursementUsdcMinor: built.reimbursementUsdcMinor,
                 createsAccounts: built.createsAccounts,
+                rentLamports,
             });
         };
         return { mint, needs: built, book };

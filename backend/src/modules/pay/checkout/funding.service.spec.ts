@@ -71,7 +71,7 @@ describe('FundingService.assertFundable, USDC', () => {
                 USDC,
                 10_000_000n,
             ),
-        ).resolves.toBeUndefined();
+        ).resolves.toBe(0n);
     });
 
     it.each<[string, Balances]>([
@@ -94,7 +94,7 @@ describe('FundingService.assertFundable, USDC', () => {
         });
     });
 
-    it('passes when SOL covers the fee plus the new vendor account rent', async () => {
+    it('passes when SOL covers the fee plus the new vendor account rent, resolving to that rent', async () => {
         await expect(
             check(
                 {
@@ -105,7 +105,7 @@ describe('FundingService.assertFundable, USDC', () => {
                 USDC,
                 10_000_000n,
             ),
-        ).resolves.toBeUndefined();
+        ).resolves.toBe(ATA_RENT);
     });
 });
 
@@ -139,7 +139,7 @@ describe('FundingService.assertFundable, native SOL', () => {
                 NATIVE_MINT,
                 1_000_000n,
             ),
-        ).resolves.toBeUndefined();
+        ).resolves.toBe(0n);
     });
 
     it('refuses with AMOUNT_TOO_SMALL below rent exemption to an empty vendor wallet', async () => {
@@ -156,9 +156,7 @@ describe('FundingService.assertFundable, native SOL', () => {
         ],
         ['a dust amount to a funded wallet', { vendorLamports: 1n }, 1n],
     ])('allows %s', async (_, balances, amount) => {
-        await expect(
-            check(balances, NATIVE_MINT, amount),
-        ).resolves.toBeUndefined();
+        await expect(check(balances, NATIVE_MINT, amount)).resolves.toBe(0n);
     });
 });
 
@@ -177,7 +175,7 @@ describe('FundingService.assertFundable, sponsored', () => {
                 10_050_000n,
                 true,
             ),
-        ).resolves.toBeUndefined();
+        ).resolves.toBe(0n);
     });
 
     it('refuses one unit short with INSUFFICIENT_BALANCE', async () => {

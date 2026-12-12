@@ -26,6 +26,7 @@ export class FundingService {
     /**
      * Devnet: refuses up front what would otherwise fail on-chain after the buyer signs.
      * Sponsored, `amount` is the bill + reimbursement and only the token balance counts.
+     * Resolves to the rent the buyer pays for the vendor's new token account (0 sponsored or SOL).
      */
     async assertFundable(
         owner: PublicKey,
@@ -33,7 +34,7 @@ export class FundingService {
         mint: PublicKey,
         amount: bigint,
         sponsored: boolean,
-    ): Promise<void> {
+    ): Promise<bigint> {
         const { settlement } = this;
         if (sponsored) {
             // A buyer paying in SOL can pay its own fee; sponsoring is for wallets without SOL.
@@ -42,7 +43,7 @@ export class FundingService {
             }
             const tokens = await settlement.balanceOf(owner, mint, DEVNET);
             refuse(sponsoredShortfall({ tokens, amount }));
-            return;
+            return 0n;
         }
         if (mint.equals(NATIVE_MINT)) {
             const [lamports, vendorLamports, rent] = await Promise.all([
@@ -58,7 +59,7 @@ export class FundingService {
                     rentExempt: rent,
                 }),
             );
-            return;
+            return 0n;
         }
         const [tokens, lamports, vendorHasAccount, payerRent] =
             await Promise.all([
@@ -79,5 +80,6 @@ export class FundingService {
                 rentExempt: payerRent,
             }),
         );
+        return vendorAtaRent;
     }
 }

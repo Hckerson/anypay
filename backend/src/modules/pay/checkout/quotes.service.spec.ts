@@ -1,5 +1,5 @@
 import { ConfigService } from '@nestjs/config';
-import { NATIVE_MINT } from '@solana/spl-token';
+import { ACCOUNT_SIZE, NATIVE_MINT } from '@solana/spl-token';
 import { Keypair, PublicKey, Transaction } from '@solana/web3.js';
 import { InvoiceRepo } from '../../../common/repos/invoice.repo';
 import { QuoteRepo } from '../../../common/repos/quote.repo';
@@ -245,6 +245,29 @@ describe('QuotesService.create', () => {
             sponsored: false,
             reimbursementUsdcMinor: null,
             createsAccounts: false,
+            rentLamports: '0',
+        });
+    });
+
+    it("devnet USDC: states the rent of the vendor's missing USDC account", async () => {
+        const { service, settlement } = setup();
+        settlement.hasTokenAccount.mockResolvedValue(false);
+        settlement.rentExemptMinimum.mockImplementation((space: number) =>
+            Promise.resolve(space === ACCOUNT_SIZE ? 2_039_280n : 890_880n),
+        );
+
+        await expect(quote(service)).resolves.toMatchObject({
+            sponsored: false,
+            rentLamports: '2039280',
+        });
+    });
+
+    it('devnet SOL creates no token account: rent "0"', async () => {
+        const { service, settlement } = setup();
+        settlement.hasTokenAccount.mockResolvedValue(false);
+
+        await expect(quote(service, SOL)).resolves.toMatchObject({
+            rentLamports: '0',
         });
     });
 
@@ -297,6 +320,7 @@ describe('QuotesService.create', () => {
                 reimbursementUsdcMinor: REIMBURSEMENT.toString(),
                 inBaseUnits: (10_000_000n + REIMBURSEMENT).toString(),
                 createsAccounts: true,
+                rentLamports: null,
             });
         });
 

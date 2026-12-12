@@ -1,5 +1,11 @@
 import { ConfigService } from '@nestjs/config';
-import { MINT_SIZE, MintLayout, TOKEN_PROGRAM_ID } from '@solana/spl-token';
+import {
+    ACCOUNT_SIZE,
+    MINT_SIZE,
+    MintLayout,
+    TOKEN_PROGRAM_ID,
+    getAssociatedTokenAddressSync,
+} from '@solana/spl-token';
 import {
     Keypair,
     PublicKey,
@@ -40,6 +46,12 @@ const REMAINING = 10_000_000n; // $10
 const BONK_DECIMALS = 5;
 const BONK_PRICE = 20_000_000n; // 0.00002 × 10^12
 const BONK_IN = 55_000_000_000n;
+const ATA_RENT = 2_039_280n;
+const VENDOR_ATA = {
+    ata: getAssociatedTokenAddressSync(USDC, new PublicKey(VENDOR)),
+    mint: USDC,
+    tokenProgram: TOKEN_PROGRAM_ID,
+};
 
 const mintAccount = (decimals: number) => {
     const data = Buffer.alloc(MINT_SIZE);
@@ -98,7 +110,7 @@ const setup = ({
     built = payment(),
     prices = { [BONK.toBase58()]: BONK_PRICE },
     account = mintAccount(BONK_DECIMALS),
-    fundable = jest.fn().mockResolvedValue(undefined),
+    fundable = jest.fn().mockResolvedValue(0n),
 }: SetupOptions = {}) => {
     const create = jest.fn((p: { data: { expiresAt: Date } }) =>
         Promise.resolve({ id: 'quote-1', expiresAt: p.data.expiresAt }),
@@ -201,6 +213,7 @@ describe('MainnetQuotesService.create', () => {
             outUsdcMinor: REMAINING.toString(),
             sponsored: false,
             reimbursementUsdcMinor: null,
+            rentLamports: '0',
         });
         expect(data.messageHash).toBeNull();
         const tx = VersionedTransaction.deserialize(
@@ -282,35 +295,83 @@ describe('MainnetQuotesService.create', () => {
             sponsored: true,
             reimbursementUsdcMinor: '410000',
             createsAccounts: true,
+            rentLamports: null,
+        });
+    });
+
+    /** The real funding rules over a wallet with `lamports` and enough BONK. */
+    const realFunding = (lamports: bigint, vendorAtaExists = false) => {
+        const funding = new MainnetFundingService({
+            balanceOf: (_: PublicKey, mint: PublicKey) =>
+                Promise.resolve(mint.equals(BONK) ? BONK_IN : lamports),
+            rentExemptMinimum: (space: number) =>
+                Promise.resolve(space === ACCOUNT_SIZE ? ATA_RENT : 890_880n),
+            on: () => ({
+                run: (op: (c: unknown) => unknown) =>
+                    op({
+                        getAccountInfo: () =>
+                            Promise.resolve({ owner: TOKEN_PROGRAM_ID }),
+                        getMultipleAccountsInfo: (keys: PublicKey[]) =>
+                            Promise.resolve(
+                                keys.map(() => (vendorAtaExists ? {} : null)),
+                            ),
+                        simulateTransaction: () =>
+                            Promise.resolve({
+                                value: { err: null, logs: [] },
+                            }),
+                    }),
+            }),
+        } as unknown as ChainReader);
+        return jest.fn(
+            (
+                ...args: Parameters<
+                    MainnetFundingService['assertMainnetFundable']
+                >
+            ) => funding.assertMainnetFundable(...args),
+        );
+    };
+
+    describe('rentLamports (real funding rules)', () => {
+        const SOL = 10n ** 9n;
+        const createsVendorAta = payment({ createdAtas: [VENDOR_ATA] });
+
+        it("states the rent of the vendor's missing USDC account", async () => {
+            const { service } = setup({
+                built: createsVendorAta,
+                fundable: realFunding(SOL),
+            });
+
+            await expect(quote(service)).resolves.toMatchObject({
+                sponsored: false,
+                rentLamports: ATA_RENT.toString(),
+            });
+        });
+
+        it('is "0" when the account already exists', async () => {
+            const { service } = setup({
+                built: createsVendorAta,
+                fundable: realFunding(SOL, true),
+            });
+
+            await expect(quote(service)).resolves.toMatchObject({
+                rentLamports: '0',
+            });
+        });
+
+        it('is null when sponsored: the reimbursement carries the rent', async () => {
+            const { service } = setup({ fundable: realFunding(SOL) });
+
+            await expect(
+                service.create(INTENT_ID, VENDOR, owner, BONK, REMAINING, {
+                    relayer: Keypair.generate().publicKey,
+                    solPriceUsdScaled: 200n * 10n ** 12n,
+                }),
+            ).resolves.toMatchObject({ sponsored: true, rentLamports: null });
         });
     });
 
     describe('a buyer with 0 SOL (real funding rules)', () => {
-        const zeroSol = () => {
-            const funding = new MainnetFundingService({
-                balanceOf: (_: PublicKey, mint: PublicKey) =>
-                    Promise.resolve(mint.equals(BONK) ? BONK_IN : 0n),
-                rentExemptMinimum: () => Promise.resolve(890_880n),
-                on: () => ({
-                    run: (op: (c: unknown) => unknown) =>
-                        op({
-                            getAccountInfo: () =>
-                                Promise.resolve({ owner: TOKEN_PROGRAM_ID }),
-                            simulateTransaction: () =>
-                                Promise.resolve({
-                                    value: { err: null, logs: [] },
-                                }),
-                        }),
-                }),
-            } as unknown as ChainReader);
-            return jest.fn(
-                (
-                    ...args: Parameters<
-                        MainnetFundingService['assertMainnetFundable']
-                    >
-                ) => funding.assertMainnetFundable(...args),
-            );
-        };
+        const zeroSol = () => realFunding(0n);
 
         it('gets a sponsored quote: the relayer pays the fee and every rent', async () => {
             const { service, create } = setup({ fundable: zeroSol() });
@@ -359,8 +420,12 @@ describe('MainnetQuotesService.create', () => {
 
         await expect(prepared.book(INTENT_ID)).resolves.toMatchObject({
             quoteId: 'quote-1',
+            rentLamports: '0',
         });
         expect(persisted(create)).toMatchObject({ intentId: INTENT_ID });
+        await expect(prepared.book(INTENT_ID, 7n)).resolves.toMatchObject({
+            rentLamports: '7',
+        });
     });
 
     it('prepare: a USDC batch leg is already an exact transfer', async () => {

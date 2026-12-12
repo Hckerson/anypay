@@ -11,6 +11,16 @@ import { type PreparedQuote, toPublicKey } from './quote-inputs';
 import { QuotesService } from './quotes.service';
 import { CreateQuoteBatchDto, QuoteBatchResponseDto } from './dto';
 
+/** Books each leg with the rent the batch attributes to it rather than its own. */
+const withRents = (
+    prepared: PreparedQuote<unknown>[],
+    rents: bigint[],
+): PreparedQuote<unknown>[] =>
+    prepared.map((p, i) => ({
+        ...p,
+        book: (intentId: string) => p.book(intentId, rents[i]),
+    }));
+
 interface Leg {
     mint: PublicKey;
     outUsdcMinor: bigint;
@@ -100,10 +110,11 @@ export class BatchQuotesService {
         );
         // Each leg was checked alone; unsponsored legs also share the buyer's SOL.
         if (!sponsor && prepared.length > 1) {
-            await this.batchFunding.assertMainnetBatchFundable(
+            const rents = await this.batchFunding.assertMainnetBatchFundable(
                 owner,
                 prepared.map((p) => ({ mint: p.mint, payment: p.needs })),
             );
+            return withRents(prepared, rents);
         }
         return prepared;
     }
@@ -126,7 +137,7 @@ export class BatchQuotesService {
             ),
         );
         if (!sponsor && prepared.length > 1) {
-            await this.batchFunding.assertDevnetBatchFundable(
+            const rents = await this.batchFunding.assertDevnetBatchFundable(
                 owner,
                 new PublicKey(destination),
                 prepared.map((p) => ({
@@ -134,6 +145,7 @@ export class BatchQuotesService {
                     amount: p.needs.inBaseUnits,
                 })),
             );
+            return withRents(prepared, rents);
         }
         return prepared;
     }

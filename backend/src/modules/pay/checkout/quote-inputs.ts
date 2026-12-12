@@ -56,6 +56,8 @@ export interface BookedQuote {
     transaction: Uint8Array;
     reimbursementUsdcMinor: bigint | null;
     createsAccounts: boolean;
+    /** Rent the buyer pays for accounts this transaction creates; null when sponsored. */
+    rentLamports: bigint | null;
 }
 
 /** The API answer for a booked quote, either network, sponsored or not. */
@@ -69,6 +71,7 @@ export const quoteResponse = (b: BookedQuote): QuoteResponseDto => ({
     sponsored: b.reimbursementUsdcMinor !== null,
     reimbursementUsdcMinor: b.reimbursementUsdcMinor?.toString() ?? null,
     createsAccounts: b.createsAccounts,
+    rentLamports: b.rentLamports?.toString() ?? null,
 });
 
 export interface PricedAmount {
@@ -107,7 +110,11 @@ export interface PreparedQuote<Needs> {
     mint: PublicKey;
     /** What a batch's joint funding check needs about this leg. */
     needs: Needs;
-    book: (intentId: string) => Promise<QuoteResponseDto>;
+    /** `rentLamports` overrides the leg's own rent when a batch attributes a shared account elsewhere. */
+    book: (
+        intentId: string,
+        rentLamports?: bigint | null,
+    ) => Promise<QuoteResponseDto>;
 }
 
 export interface MainnetPricing {
