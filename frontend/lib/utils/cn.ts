@@ -4,11 +4,7 @@ const merge = extendTailwindMerge({
     extend: {
         theme: {
             spacing: [
-                "sidebar",
-                "sidebar-mobile",
-                "sidebar-rail",
                 "header",
-                "settings-nav",
                 "nav-item",
                 "touch-min",
                 "control-sm",

@@ -19,8 +19,8 @@ describe("cn", () => {
 
     it("lets a passed size replace a project size key", () => {
         expect(
-            cn("h-nav-item w-sidebar", "h-control-lg w-sidebar-mobile"),
-        ).toBe("h-control-lg w-sidebar-mobile");
+            cn("h-nav-item w-control-sm", "h-control-lg w-control-md"),
+        ).toBe("h-control-lg w-control-md");
     });
 
     it("resolves a state-driven class when the component passes its state", () => {

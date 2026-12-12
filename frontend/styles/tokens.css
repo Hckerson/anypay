@@ -46,7 +46,6 @@
     --fonts-display: ;
     --fonts-body: ;
     --fonts-mono: ;
-    --fonts-display-extent: ;
 
     --font-sizes-h1: ;
     --line-heights-h1: ;
@@ -139,11 +138,7 @@
     --margins-section-lg: ;
     --margins-section-xl: ;
 
-    --sizes-sidebar: ;
-    --sizes-sidebar-mobile: ;
-    --sizes-sidebar-rail: ;
     --sizes-header: ;
-    --sizes-settings-nav: ;
     --sizes-nav-item: ;
     --sizes-touch-min: ;
     --sizes-control-sm: ;
@@ -157,8 +152,6 @@
     --durations-normal: ;
     --durations-slow: ;
     --durations-slower: ;
-    --durations-stagger: ;
-    --durations-reveal-fallback: ;
     --durations-overlay-enter: ;
     --durations-overlay-exit: ;
 
@@ -166,8 +159,6 @@
     --durations-normal-reduced: ;
     --durations-slow-reduced: ;
     --durations-slower-reduced: ;
-    --durations-stagger-reduced: ;
-    --durations-reveal-fallback-reduced: ;
     --durations-overlay-enter-reduced: ;
     --durations-overlay-exit-reduced: ;
 
@@ -263,8 +254,6 @@
         --durations-normal: ;
         --durations-slow: ;
         --durations-slower: ;
-        --durations-stagger: ;
-        --durations-reveal-fallback: ;
         --durations-overlay-enter: ;
         --durations-overlay-exit: ;
     }
