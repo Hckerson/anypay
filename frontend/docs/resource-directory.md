@@ -44,24 +44,24 @@ A tagged snapshot of the Resources section of [stealth.pm](https://www.stealth.p
 
 | Site | Kind | Status | Used by | What it is |
 | --- | --- | --- | --- | --- |
-| [interior.dev](https://www.interior.dev) | registry | new: registry @interior | pagecraft (ui-sources), stagecraft | React micro-interactions tuned frame by frame. |
-| [React Bits](https://www.reactbits.dev) | registry | in source map | pagecraft (ui-sources), stagecraft | Animated text, backgrounds and components with prop playgrounds. |
-| [React Bits Pro](https://pro.reactbits.dev) | registry | paid tier of a source-map registry | pagecraft (ui-sources), stagecraft | Paid React Bits tier: marketing and app blocks, templates, and an agent kit that installs them. |
-| [Motion Primitives](https://motion-primitives.com) | registry | in source map | pagecraft (ui-sources), stagecraft | Copy-paste Motion components: text effects, morphing dialogs. |
-| [Fancy Components](https://www.fancycomponents.dev) | registry | new: registry @fancy | pagecraft (ui-sources), stagecraft | Playful, experimental React components with motion. |
-| [Cult UI](https://www.cult-ui.com) | registry | in source map | pagecraft (ui-sources), stagecraft | Distinctive shadcn-compatible components with texture. |
-| [Magic UI](https://magicui.design) | registry | in source map | pagecraft (ui-sources), stagecraft | Animated components for landing pages. |
-| [Aceternity UI](https://ui.aceternity.com) | registry | in source map | pagecraft (ui-sources), stagecraft | Showy Tailwind and Motion effects for heroes. |
-| [Cursify](https://cursify.vercel.app) | library | new | pagecraft (ui-sources), stagecraft | Custom cursor effects as drop-in React components. |
-| [NumberFlow](https://number-flow.barvian.me) | library | new | pagecraft (ui-sources), stagecraft | Animated number transitions with correct digit rolling. |
-| [Animata](https://animata.design) | library | new | pagecraft (ui-sources), stagecraft | Hand-crafted interaction and animation snippets. |
-| [Kokonut UI](https://kokonutui.com) | registry | new | pagecraft (ui-sources), stagecraft | Modern components with subtle motion. |
-| [Framer University Resources](https://framer.university/resources) | library | new | pagecraft (ui-sources), stagecraft | Free Framer components, effects and templates. |
-| [Rare UI](https://www.rareui.com) | library | new | pagecraft (ui-sources), stagecraft | Animated React components, one file each, installed with the shadcn CLI. |
-| [Transitions.dev](https://transitions.dev) | library | new | pagecraft (ui-sources), stagecraft | The handful of transitions web apps actually need, ready to paste in. |
-| [morphicons](https://www.morphicons.com) | library | new | pagecraft (ui-sources), stagecraft | Morph any SVG icon into another with spring physics. |
-| [Calligraph](https://calligraph.raphaelsalaja.com) | library | new | pagecraft (ui-sources), stagecraft | Fluid text transitions built on Motion. |
-| [Torph](https://torph.lochie.me) | library | new | pagecraft (ui-sources), stagecraft | Animated text component with no dependencies. |
+| [interior.dev](https://www.interior.dev) | registry | new: registry @interior | pagecraft (ui-sources) | React micro-interactions tuned frame by frame. |
+| [React Bits](https://www.reactbits.dev) | registry | in source map | pagecraft (ui-sources) | Animated text, backgrounds and components with prop playgrounds. |
+| [React Bits Pro](https://pro.reactbits.dev) | registry | paid tier of a source-map registry | pagecraft (ui-sources) | Paid React Bits tier: marketing and app blocks, templates, and an agent kit that installs them. |
+| [Motion Primitives](https://motion-primitives.com) | registry | in source map | pagecraft (ui-sources) | Copy-paste Motion components: text effects, morphing dialogs. |
+| [Fancy Components](https://www.fancycomponents.dev) | registry | new: registry @fancy | pagecraft (ui-sources) | Playful, experimental React components with motion. |
+| [Cult UI](https://www.cult-ui.com) | registry | in source map | pagecraft (ui-sources) | Distinctive shadcn-compatible components with texture. |
+| [Magic UI](https://magicui.design) | registry | in source map | pagecraft (ui-sources) | Animated components for landing pages. |
+| [Aceternity UI](https://ui.aceternity.com) | registry | in source map | pagecraft (ui-sources) | Showy Tailwind and Motion effects for heroes. |
+| [Cursify](https://cursify.vercel.app) | library | new | pagecraft (ui-sources) | Custom cursor effects as drop-in React components. |
+| [NumberFlow](https://number-flow.barvian.me) | library | new | pagecraft (ui-sources) | Animated number transitions with correct digit rolling. |
+| [Animata](https://animata.design) | library | new | pagecraft (ui-sources) | Hand-crafted interaction and animation snippets. |
+| [Kokonut UI](https://kokonutui.com) | registry | new | pagecraft (ui-sources) | Modern components with subtle motion. |
+| [Framer University Resources](https://framer.university/resources) | library | new | pagecraft (ui-sources) | Free Framer components, effects and templates. |
+| [Rare UI](https://www.rareui.com) | library | new | pagecraft (ui-sources) | Animated React components, one file each, installed with the shadcn CLI. |
+| [Transitions.dev](https://transitions.dev) | library | new | pagecraft (ui-sources) | The handful of transitions web apps actually need, ready to paste in. |
+| [morphicons](https://www.morphicons.com) | library | new | pagecraft (ui-sources) | Morph any SVG icon into another with spring physics. |
+| [Calligraph](https://calligraph.raphaelsalaja.com) | library | new | pagecraft (ui-sources) | Fluid text transitions built on Motion. |
+| [Torph](https://torph.lochie.me) | library | new | pagecraft (ui-sources) | Animated text component with no dependencies. |
 
 ### Agent interfaces
 
@@ -95,23 +95,23 @@ A tagged snapshot of the Resources section of [stealth.pm](https://www.stealth.p
 
 | Site | Kind | Status | Used by | What it is |
 | --- | --- | --- | --- | --- |
-| [Recent](https://recent.design) | reference | new | stagecraft, pagecraft (ui-sources) | Motion-heavy web design, recorded as video so you see the interaction, not a still. |
-| [Minimal Gallery](https://minimal.gallery) | reference | new | stagecraft, pagecraft (ui-sources) | Sites that do more with less: whitespace, type and one idea. |
-| [SiteInspire](https://www.siteinspire.com) | reference | new | stagecraft, pagecraft (ui-sources) | Long-running, hand-picked showcase of restrained, typographic sites. |
-| [Httpster](https://httpster.net) | reference | new | stagecraft, pagecraft (ui-sources) | Opinionated picks of sites with a point of view. |
-| [loadmo.re](https://loadmo.re) | reference | new | stagecraft, pagecraft (ui-sources) | Archive of unusual mobile websites and mobile-first experiments. |
-| [Inspora](https://inspora.design) | reference | new | stagecraft, pagecraft (ui-sources) | Design inspiration refreshed hourly across web, branding, product, motion and print. |
-| [Curated Design](https://www.curated.design) | reference | new | stagecraft, pagecraft (ui-sources) | Web design filtered by style and category. |
-| [Land-book](https://land-book.com) | reference | new | stagecraft, pagecraft (ui-sources) | Landing pages sorted by industry, style and color. |
-| [Lapa Ninja](https://www.lapa.ninja) | reference | new | stagecraft, pagecraft (ui-sources) | Large landing page archive with a free design book section. |
-| [Saaspo](https://saaspo.com) | reference | new | stagecraft, pagecraft (ui-sources) | Software landing pages, tagged by section and layout. |
-| [SaaS Landing Page](https://saaslandingpage.com) | reference | new | stagecraft, pagecraft (ui-sources) | Marketing pages split into hero, pricing and proof sections. |
-| [SEESAW](https://www.seesaw.website) | reference | new | stagecraft, pagecraft (ui-sources) | Inspiration sorted by page section rather than whole site. |
-| [Supahero](https://www.supahero.io) | reference | new | stagecraft, pagecraft (ui-sources) | Nothing but hero sections, for when the first screen is the problem. |
-| [One Page Love](https://onepagelove.com) | reference | new | stagecraft, pagecraft (ui-sources) | Single-page sites and portfolios, curated since 2008. |
-| [Dark Mode Design](https://www.darkmodedesign.com) | reference | new | stagecraft, pagecraft (ui-sources) | Sites built dark-first, for when dark has to feel intentional. |
-| [Layers](https://layers.to) | reference | new | stagecraft, pagecraft (ui-sources) | Community where designers post work in progress and finished pieces. |
-| [Awwwards](https://www.awwwards.com) | reference | new | stagecraft, pagecraft (ui-sources) | Juried awards for experimental web work. Read it for technique. |
+| [Recent](https://recent.design) | reference | new | pagecraft (ui-sources) | Motion-heavy web design, recorded as video so you see the interaction, not a still. |
+| [Minimal Gallery](https://minimal.gallery) | reference | new | pagecraft (ui-sources) | Sites that do more with less: whitespace, type and one idea. |
+| [SiteInspire](https://www.siteinspire.com) | reference | new | pagecraft (ui-sources) | Long-running, hand-picked showcase of restrained, typographic sites. |
+| [Httpster](https://httpster.net) | reference | new | pagecraft (ui-sources) | Opinionated picks of sites with a point of view. |
+| [loadmo.re](https://loadmo.re) | reference | new | pagecraft (ui-sources) | Archive of unusual mobile websites and mobile-first experiments. |
+| [Inspora](https://inspora.design) | reference | new | pagecraft (ui-sources) | Design inspiration refreshed hourly across web, branding, product, motion and print. |
+| [Curated Design](https://www.curated.design) | reference | new | pagecraft (ui-sources) | Web design filtered by style and category. |
+| [Land-book](https://land-book.com) | reference | new | pagecraft (ui-sources) | Landing pages sorted by industry, style and color. |
+| [Lapa Ninja](https://www.lapa.ninja) | reference | new | pagecraft (ui-sources) | Large landing page archive with a free design book section. |
+| [Saaspo](https://saaspo.com) | reference | new | pagecraft (ui-sources) | Software landing pages, tagged by section and layout. |
+| [SaaS Landing Page](https://saaslandingpage.com) | reference | new | pagecraft (ui-sources) | Marketing pages split into hero, pricing and proof sections. |
+| [SEESAW](https://www.seesaw.website) | reference | new | pagecraft (ui-sources) | Inspiration sorted by page section rather than whole site. |
+| [Supahero](https://www.supahero.io) | reference | new | pagecraft (ui-sources) | Nothing but hero sections, for when the first screen is the problem. |
+| [One Page Love](https://onepagelove.com) | reference | new | pagecraft (ui-sources) | Single-page sites and portfolios, curated since 2008. |
+| [Dark Mode Design](https://www.darkmodedesign.com) | reference | new | pagecraft (ui-sources) | Sites built dark-first, for when dark has to feel intentional. |
+| [Layers](https://layers.to) | reference | new | pagecraft (ui-sources) | Community where designers post work in progress and finished pieces. |
+| [Awwwards](https://www.awwwards.com) | reference | new | pagecraft (ui-sources) | Juried awards for experimental web work. Read it for technique. |
 
 ### App & flow libraries
 
@@ -126,34 +126,34 @@ A tagged snapshot of the Resources section of [stealth.pm](https://www.stealth.p
 
 | Site | Kind | Status | Used by | What it is |
 | --- | --- | --- | --- | --- |
-| [60fps](https://60fps.design) | reference | new | stagecraft, pagecraft (ui-sources) | Screen recordings of app interactions that move well. |
-| [Design Spells](https://www.designspells.com) | reference | new | stagecraft, pagecraft (ui-sources) | Small details in software that feel like magic, broken down. |
+| [60fps](https://60fps.design) | reference | new | pagecraft (ui-sources) | Screen recordings of app interactions that move well. |
+| [Design Spells](https://www.designspells.com) | reference | new | pagecraft (ui-sources) | Small details in software that feel like magic, broken down. |
 
 ### Game & HUD UI
 
 | Site | Kind | Status | Used by | What it is |
 | --- | --- | --- | --- | --- |
-| [Game UI Database](https://www.gameuidatabase.com) | reference | new | stagecraft | Thousands of game screens, filterable by screen type and genre. |
-| [HUDS+GUIS](https://www.hudsandguis.com) | reference | new | stagecraft | Fictional and film interfaces: HUDs, FUI and sci-fi screens. |
-| [Interface In Game](https://interfaceingame.com) | reference | new | stagecraft | Game interfaces collected by game and element, with video. |
+| [Game UI Database](https://www.gameuidatabase.com) | reference | new | pagecraft (ui-sources) | Thousands of game screens, filterable by screen type and genre. |
+| [HUDS+GUIS](https://www.hudsandguis.com) | reference | new | pagecraft (ui-sources) | Fictional and film interfaces: HUDs, FUI and sci-fi screens. |
+| [Interface In Game](https://interfaceingame.com) | reference | new | pagecraft (ui-sources) | Game interfaces collected by game and element, with video. |
 
 ### Brand & visual systems
 
 | Site | Kind | Status | Used by | What it is |
 | --- | --- | --- | --- | --- |
-| [Rebrand](https://www.rebrand.gallery) | reference | new | pagecraft (ui-sources) layer 4, stagecraft | Before-and-after identity refreshes from studios worldwide. |
-| [SearchSystem](https://searchsystem.co) | reference | new | pagecraft (ui-sources) layer 4, stagecraft | Long-running archive of graphic design and visual systems. |
+| [Rebrand](https://www.rebrand.gallery) | reference | new | pagecraft (ui-sources) layer 4 | Before-and-after identity refreshes from studios worldwide. |
+| [SearchSystem](https://searchsystem.co) | reference | new | pagecraft (ui-sources) layer 4 | Long-running archive of graphic design and visual systems. |
 
 ### Moodboards & visual search
 
 | Site | Kind | Status | Used by | What it is |
 | --- | --- | --- | --- | --- |
-| [Cosmos](https://www.cosmos.so) | reference | new | stagecraft, pagecraft (ui-sources) | Visual bookmarking with clean clustering. |
-| [Same Energy](https://same.energy) | reference | new | stagecraft, pagecraft (ui-sources) | Search images by vibe instead of keywords. |
-| [SOOT Spiral](https://spiral.soot.com/spiral) | reference | new | stagecraft, pagecraft (ui-sources) | Endless visual exploration from SOOT, one image leading to the next. |
-| [Savee](https://savee.it) | reference | new | stagecraft, pagecraft (ui-sources) | Moodboards with a strong editorial and brand-design community. |
-| [Pinterest](https://pinterest.com) | reference | new | stagecraft, pagecraft (ui-sources) | The widest net for visual reference, if you filter hard. |
-| [Dribbble](https://dribbble.com) | reference | new | stagecraft, pagecraft (ui-sources) | Shots from independent designers. A sketchbook, not a spec. |
+| [Cosmos](https://www.cosmos.so) | reference | new | pagecraft (ui-sources) | Visual bookmarking with clean clustering. |
+| [Same Energy](https://same.energy) | reference | new | pagecraft (ui-sources) | Search images by vibe instead of keywords. |
+| [SOOT Spiral](https://spiral.soot.com/spiral) | reference | new | pagecraft (ui-sources) | Endless visual exploration from SOOT, one image leading to the next. |
+| [Savee](https://savee.it) | reference | new | pagecraft (ui-sources) | Moodboards with a strong editorial and brand-design community. |
+| [Pinterest](https://pinterest.com) | reference | new | pagecraft (ui-sources) | The widest net for visual reference, if you filter hard. |
+| [Dribbble](https://dribbble.com) | reference | new | pagecraft (ui-sources) | Shots from independent designers. A sketchbook, not a spec. |
 
 ## [Design](https://www.stealth.pm/design) (39)
 
@@ -174,62 +174,62 @@ A tagged snapshot of the Resources section of [stealth.pm](https://www.stealth.p
 
 | Site | Kind | Status | Used by | What it is |
 | --- | --- | --- | --- | --- |
-| [Rive](https://rive.app) | authoring app | new | stagecraft | Interactive, state-machine vector animation with tiny runtimes. |
-| [Jitter](https://jitter.video) | authoring app | new | stagecraft | Motion design for UI, exported as video or Lottie. |
-| [Cavalry](https://cavalry.scenegroup.co) | authoring app | new | stagecraft | Procedural 2D animation for data, type and generative motion. |
-| [Lottie Creator](https://lottiefiles.com/lottie-creator) | authoring app | new | stagecraft | Browser-based editor for making and tweaking Lottie files. |
-| [Lottielab](https://www.lottielab.com) | authoring app | new | stagecraft | Animate in the browser and export Lottie for product UI. |
-| [Theatre.js](https://www.theatrejs.com) | authoring app | new | stagecraft | Visual timeline editor for code-driven animation. |
+| [Rive](https://rive.app) | authoring app | new | pagecraft (ui-sources) | Interactive, state-machine vector animation with tiny runtimes. |
+| [Jitter](https://jitter.video) | authoring app | new | pagecraft (ui-sources) | Motion design for UI, exported as video or Lottie. |
+| [Cavalry](https://cavalry.scenegroup.co) | authoring app | new | pagecraft (ui-sources) | Procedural 2D animation for data, type and generative motion. |
+| [Lottie Creator](https://lottiefiles.com/lottie-creator) | authoring app | new | pagecraft (ui-sources) | Browser-based editor for making and tweaking Lottie files. |
+| [Lottielab](https://www.lottielab.com) | authoring app | new | pagecraft (ui-sources) | Animate in the browser and export Lottie for product UI. |
+| [Theatre.js](https://www.theatrejs.com) | authoring app | new | pagecraft (ui-sources) | Visual timeline editor for code-driven animation. |
 
 ### 3D & spatial
 
 | Site | Kind | Status | Used by | What it is |
 | --- | --- | --- | --- | --- |
-| [Spline](https://spline.design) | authoring app | new | stagecraft | Collaborative 3D design in the browser with web export. |
-| [Blender](https://www.blender.org) | authoring app | used for headless bakes and renders | stagecraft | Open-source 3D suite for modeling, rendering and animation. |
-| [Houdini](https://www.sidefx.com) | authoring app | new | stagecraft | Procedural 3D and VFX. Steep, and unmatched for simulation. |
-| [Womp](https://womp.com) | authoring app | new | stagecraft | Friendly browser 3D modeling built on soft, blobby shapes. |
-| [Bezi](https://www.bezi.com) | authoring app | new | stagecraft | AI assistant inside the Unity Editor for code, shaders and debugging. |
+| [Spline](https://spline.design) | authoring app | new | pagecraft (ui-sources) | Collaborative 3D design in the browser with web export. |
+| [Blender](https://www.blender.org) | authoring app | new | pagecraft (ui-sources) | Open-source 3D suite for modeling, rendering and animation. |
+| [Houdini](https://www.sidefx.com) | authoring app | new | pagecraft (ui-sources) | Procedural 3D and VFX. Steep, and unmatched for simulation. |
+| [Womp](https://womp.com) | authoring app | new | pagecraft (ui-sources) | Friendly browser 3D modeling built on soft, blobby shapes. |
+| [Bezi](https://www.bezi.com) | authoring app | new | pagecraft (ui-sources) | AI assistant inside the Unity Editor for code, shaders and debugging. |
 
 ### Scanning & splats
 
 | Site | Kind | Status | Used by | What it is |
 | --- | --- | --- | --- | --- |
-| [Luma AI](https://lumalabs.ai/interactive-scenes) | authoring app | new | stagecraft | Turn phone video into interactive 3D scenes. |
-| [Polycam](https://poly.cam) | authoring app | new | stagecraft | Photogrammetry, LiDAR and splat capture on phone or web. |
-| [KIRI Engine](https://www.kiriengine.app) | authoring app | new | stagecraft | 3D scanning app with photogrammetry and Gaussian splatting. |
-| [RealityScan](https://www.unrealengine.com/en-US/realityscan) | authoring app | new | stagecraft | Epic's free app for turning photos into 3D models. |
-| [SuperSplat](https://superspl.at/editor) | authoring app | new | stagecraft | Open-source browser editor for cleaning and publishing splats. |
-| [Depthkit](https://www.depthkit.tv) | authoring app | new | stagecraft | Volumetric video capture for people and performances. |
+| [Luma AI](https://lumalabs.ai/interactive-scenes) | authoring app | new | pagecraft (ui-sources) | Turn phone video into interactive 3D scenes. |
+| [Polycam](https://poly.cam) | authoring app | new | pagecraft (ui-sources) | Photogrammetry, LiDAR and splat capture on phone or web. |
+| [KIRI Engine](https://www.kiriengine.app) | authoring app | new | pagecraft (ui-sources) | 3D scanning app with photogrammetry and Gaussian splatting. |
+| [RealityScan](https://www.unrealengine.com/en-US/realityscan) | authoring app | new | pagecraft (ui-sources) | Epic's free app for turning photos into 3D models. |
+| [SuperSplat](https://superspl.at/editor) | authoring app | new | pagecraft (ui-sources) | Open-source browser editor for cleaning and publishing splats. |
+| [Depthkit](https://www.depthkit.tv) | authoring app | new | pagecraft (ui-sources) | Volumetric video capture for people and performances. |
 
 ### Node & generative
 
 | Site | Kind | Status | Used by | What it is |
 | --- | --- | --- | --- | --- |
-| [TouchDesigner](https://derivative.ca) | authoring app | new | stagecraft | Node-based real-time visuals for installations and live shows. |
-| [cables.gl](https://cables.gl) | authoring app | new | stagecraft | Browser-based node editor for WebGL, exportable to the web. |
-| [Nodes](https://nodes.io) | authoring app | new | stagecraft | Visual programming that composes reusable code blocks into programs. |
-| [Bitspace](https://bitspace.sh) | authoring app | new | stagecraft | Node-based creative canvas for generative experiments. |
+| [TouchDesigner](https://derivative.ca) | authoring app | new | pagecraft (ui-sources) | Node-based real-time visuals for installations and live shows. |
+| [cables.gl](https://cables.gl) | authoring app | new | pagecraft (ui-sources) | Browser-based node editor for WebGL, exportable to the web. |
+| [Nodes](https://nodes.io) | authoring app | new | pagecraft (ui-sources) | Visual programming that composes reusable code blocks into programs. |
+| [Bitspace](https://bitspace.sh) | authoring app | new | pagecraft (ui-sources) | Node-based creative canvas for generative experiments. |
 
 ### Digital fashion
 
 | Site | Kind | Status | Used by | What it is |
 | --- | --- | --- | --- | --- |
-| [CLO](https://www.clo3d.com) | authoring app | new | stagecraft | Industry-standard 3D garment design and fitting. |
-| [Marvelous Designer](https://www.marvelousdesigner.com) | authoring app | new | stagecraft | Cloth simulation for characters, games and film. |
-| [Style3D](https://www.linctex.com) | authoring app | new | stagecraft | 3D fashion design and digital sampling platform. |
+| [CLO](https://www.clo3d.com) | authoring app | new | pagecraft (ui-sources) | Industry-standard 3D garment design and fitting. |
+| [Marvelous Designer](https://www.marvelousdesigner.com) | authoring app | new | pagecraft (ui-sources) | Cloth simulation for characters, games and film. |
+| [Style3D](https://www.linctex.com) | authoring app | new | pagecraft (ui-sources) | 3D fashion design and digital sampling platform. |
 
 ### Whiteboards
 
 | Site | Kind | Status | Used by | What it is |
 | --- | --- | --- | --- | --- |
-| [tldraw](https://www.tldraw.com) | authoring app | new | stagecraft concept | Infinite canvas, and an SDK for building your own. |
-| [Excalidraw](https://excalidraw.com) | authoring app | new | stagecraft concept | Hand-drawn diagrams with encrypted sharing. |
-| [FigJam](https://www.figma.com/figjam) | authoring app | new | stagecraft concept | Figma's whiteboard for workshops and flows. |
-| [Muse](https://museapp.com) | authoring app | new | stagecraft concept | Spatial canvas for thinking with notes, PDFs and images. |
-| [Whimsical](https://whimsical.com) | authoring app | new | stagecraft concept | Fast flowcharts, wireframes and mind maps. |
-| [Eraser](https://www.eraser.io) | authoring app | new | stagecraft concept | Diagrams as code for architecture docs. |
-| [Miro](https://miro.com) | authoring app | new | stagecraft concept | Large collaborative canvas with templates. |
+| [tldraw](https://www.tldraw.com) | authoring app | new | pagecraft concept | Infinite canvas, and an SDK for building your own. |
+| [Excalidraw](https://excalidraw.com) | authoring app | new | pagecraft concept | Hand-drawn diagrams with encrypted sharing. |
+| [FigJam](https://www.figma.com/figjam) | authoring app | new | pagecraft concept | Figma's whiteboard for workshops and flows. |
+| [Muse](https://museapp.com) | authoring app | new | pagecraft concept | Spatial canvas for thinking with notes, PDFs and images. |
+| [Whimsical](https://whimsical.com) | authoring app | new | pagecraft concept | Fast flowcharts, wireframes and mind maps. |
+| [Eraser](https://www.eraser.io) | authoring app | new | pagecraft concept | Diagrams as code for architecture docs. |
+| [Miro](https://miro.com) | authoring app | new | pagecraft concept | Large collaborative canvas with templates. |
 
 ## [Build](https://www.stealth.pm/build) (67)
 
@@ -299,29 +299,29 @@ A tagged snapshot of the Resources section of [stealth.pm](https://www.stealth.p
 
 | Site | Kind | Status | Used by | What it is |
 | --- | --- | --- | --- | --- |
-| [GSAP](https://gsap.com) | package | the stage's only scroll owner when a stage is built | stagecraft, stackcraft | Timelines with ScrollTrigger, SplitText and Flip. All plugins free. |
-| [Motion](https://motion.dev) | package | new | stagecraft, stackcraft | Springs, layout animation and presence for React and vanilla JS. |
-| [Lenis](https://lenis.darkroom.engineering) | package | new | stagecraft, stackcraft | Smooth scroll that keeps native behavior and syncs with GSAP. |
-| [React Spring](https://www.react-spring.dev) | package | new | stagecraft, stackcraft | Physics-based animation hooks. |
-| [Anime.js](https://animejs.com) | package | new | stagecraft, stackcraft | Lightweight animation engine with a timeline API. |
-| [AutoAnimate](https://auto-animate.formkit.com) | package | new | stagecraft, stackcraft | One line to animate list additions, removals and moves. |
-| [Lottie](https://airbnb.io/lottie) | package | new | stagecraft, stackcraft | Play After Effects and Lottie animations natively. |
+| [GSAP](https://gsap.com) | package | new | pagecraft, stackcraft | Timelines with ScrollTrigger, SplitText and Flip. All plugins free. |
+| [Motion](https://motion.dev) | package | new | pagecraft, stackcraft | Springs, layout animation and presence for React and vanilla JS. |
+| [Lenis](https://lenis.darkroom.engineering) | package | new | pagecraft, stackcraft | Smooth scroll that keeps native behavior and syncs with GSAP. |
+| [React Spring](https://www.react-spring.dev) | package | new | pagecraft, stackcraft | Physics-based animation hooks. |
+| [Anime.js](https://animejs.com) | package | new | pagecraft, stackcraft | Lightweight animation engine with a timeline API. |
+| [AutoAnimate](https://auto-animate.formkit.com) | package | new | pagecraft, stackcraft | One line to animate list additions, removals and moves. |
+| [Lottie](https://airbnb.io/lottie) | package | new | pagecraft, stackcraft | Play After Effects and Lottie animations natively. |
 
 ### WebGL & shaders
 
 | Site | Kind | Status | Used by | What it is |
 | --- | --- | --- | --- | --- |
-| [Three.js](https://threejs.org) | package | new | stagecraft, stackcraft | The standard 3D library for the web. |
-| [React Three Fiber](https://r3f.docs.pmnd.rs) | package | new | stagecraft, stackcraft | React renderer for Three.js from Poimandres. |
-| [OGL](https://github.com/oframe/ogl) | package | new | stagecraft, stackcraft | Minimal WebGL library for shader planes and light scenes. |
-| [Paper Shaders](https://shaders.paper.design) | package | new | stagecraft, stackcraft | Zero-dependency shaders: mesh gradients, grain, dithering. |
-| [ShaderGradient](https://www.shadergradient.co) | package | new | stagecraft, stackcraft | Animated 3D gradients as a React component. |
-| [Unicorn Studio](https://www.unicorn.studio) | package | new | stagecraft, stackcraft | No-code WebGL effects exported as embeds. |
-| [Shadertoy](https://www.shadertoy.com) | package | new | stagecraft, stackcraft | Community fragment shaders to read and fork. |
-| [The Book of Shaders](https://thebookofshaders.com) | package | new | stagecraft, stackcraft | Step-by-step guide to fragment shaders. |
-| [gltfjsx](https://github.com/pmndrs/gltfjsx) | package | new | stagecraft, stackcraft | Turns glTF models into reusable React Three Fiber components. |
-| [gltfpack](https://github.com/zeux/meshoptimizer/blob/master/gltf/README.md) | package | new | stagecraft, stackcraft | Compresses and optimizes glTF files for fast web delivery. |
-| [Needle Viewer](https://viewer.needle.tools) | package | new | stagecraft, stackcraft | Drop in a glTF to inspect it and check what it will cost. |
+| [Three.js](https://threejs.org) | package | new | pagecraft, stackcraft | The standard 3D library for the web. |
+| [React Three Fiber](https://r3f.docs.pmnd.rs) | package | new | pagecraft, stackcraft | React renderer for Three.js from Poimandres. |
+| [OGL](https://github.com/oframe/ogl) | package | new | pagecraft, stackcraft | Minimal WebGL library for shader planes and light scenes. |
+| [Paper Shaders](https://shaders.paper.design) | package | new | pagecraft, stackcraft | Zero-dependency shaders: mesh gradients, grain, dithering. |
+| [ShaderGradient](https://www.shadergradient.co) | package | new | pagecraft, stackcraft | Animated 3D gradients as a React component. |
+| [Unicorn Studio](https://www.unicorn.studio) | package | new | pagecraft, stackcraft | No-code WebGL effects exported as embeds. |
+| [Shadertoy](https://www.shadertoy.com) | package | new | pagecraft, stackcraft | Community fragment shaders to read and fork. |
+| [The Book of Shaders](https://thebookofshaders.com) | package | new | pagecraft, stackcraft | Step-by-step guide to fragment shaders. |
+| [gltfjsx](https://github.com/pmndrs/gltfjsx) | package | new | pagecraft, stackcraft | Turns glTF models into reusable React Three Fiber components. |
+| [gltfpack](https://github.com/zeux/meshoptimizer/blob/master/gltf/README.md) | package | new | pagecraft, stackcraft | Compresses and optimizes glTF files for fast web delivery. |
+| [Needle Viewer](https://viewer.needle.tools) | package | new | pagecraft, stackcraft | Drop in a glTF to inspect it and check what it will cost. |
 
 ### Deploy
 
@@ -341,14 +341,14 @@ A tagged snapshot of the Resources section of [stealth.pm](https://www.stealth.p
 
 | Site | Kind | Status | Used by | What it is |
 | --- | --- | --- | --- | --- |
-| [Easing Wizard](https://easingwizard.com) | web tool | new | stagecraft, pagecraft (ui-sources) layer 1 | Design cubic-bezier, spring and bounce curves visually. |
-| [Anime.js Easing Editor](https://animejs.com/easing-editor) | web tool | new | stagecraft, pagecraft (ui-sources) layer 1 | Tune easing curves and springs with a live preview. |
-| [Easing Gradients](https://larsenwork.com/easing-gradients) | web tool | new | stagecraft, pagecraft (ui-sources) layer 1 | Gradients with eased stops, so fades lose their hard edge. |
-| [cubic-bezier.com](https://cubic-bezier.com) | web tool | new | stagecraft, pagecraft (ui-sources) layer 1 | Compare two curves side by side. |
-| [Easings.net](https://easings.net) | web tool | new | stagecraft, pagecraft (ui-sources) layer 1 | Reference of standard easing functions. |
-| [Clippy](https://bennettfeely.com/clippy) | web tool | new | stagecraft, pagecraft (ui-sources) layer 1 | Visual clip-path builder. |
-| [Easing Graphs](https://www.easing.dev) | web tool | new | stagecraft, pagecraft (ui-sources) layer 1 | Curated easing curves, graphed side by side. |
-| [shadowLab](https://shadowlab.mocarski.design) | web tool | new | stagecraft, pagecraft (ui-sources) layer 1 | Build box shadows for web and React Native in one place. |
+| [Easing Wizard](https://easingwizard.com) | web tool | new | pagecraft (ui-sources) layer 1 | Design cubic-bezier, spring and bounce curves visually. |
+| [Anime.js Easing Editor](https://animejs.com/easing-editor) | web tool | new | pagecraft (ui-sources) layer 1 | Tune easing curves and springs with a live preview. |
+| [Easing Gradients](https://larsenwork.com/easing-gradients) | web tool | new | pagecraft (ui-sources) layer 1 | Gradients with eased stops, so fades lose their hard edge. |
+| [cubic-bezier.com](https://cubic-bezier.com) | web tool | new | pagecraft (ui-sources) layer 1 | Compare two curves side by side. |
+| [Easings.net](https://easings.net) | web tool | new | pagecraft (ui-sources) layer 1 | Reference of standard easing functions. |
+| [Clippy](https://bennettfeely.com/clippy) | web tool | new | pagecraft (ui-sources) layer 1 | Visual clip-path builder. |
+| [Easing Graphs](https://www.easing.dev) | web tool | new | pagecraft (ui-sources) layer 1 | Curated easing curves, graphed side by side. |
+| [shadowLab](https://shadowlab.mocarski.design) | web tool | new | pagecraft (ui-sources) layer 1 | Build box shadows for web and React Native in one place. |
 
 ### Color & contrast
 
@@ -378,34 +378,34 @@ A tagged snapshot of the Resources section of [stealth.pm](https://www.stealth.p
 
 | Site | Kind | Status | Used by | What it is |
 | --- | --- | --- | --- | --- |
-| [SVGOMG](https://jakearchibald.github.io/svgomg) | web tool | new | pagecraft (ui-sources) layer 4, stagecraft | Optimize SVGs with a live preview. |
-| [SVG Path Editor](https://yqnn.github.io/svg-path-editor) | web tool | new | pagecraft (ui-sources) layer 4, stagecraft | Edit path commands point by point. |
-| [Squoosh](https://squoosh.app) | web tool | new | pagecraft (ui-sources) layer 4, stagecraft | Compare image codecs and compress in the browser. |
-| [RealFaviconGenerator](https://realfavicongenerator.net) | web tool | new | pagecraft (ui-sources) layer 4, stagecraft | Every favicon and touch icon from one source. |
-| [Transform](https://transform.tools) | web tool | new | pagecraft (ui-sources) layer 4, stagecraft | Convert SVG to JSX, JSON to TypeScript and more. |
-| [OG Playground](https://og-playground.vercel.app) | web tool | new | pagecraft (ui-sources) layer 4, stagecraft | Prototype OG images with Satori. |
+| [SVGOMG](https://jakearchibald.github.io/svgomg) | web tool | new | pagecraft (ui-sources) layer 4 | Optimize SVGs with a live preview. |
+| [SVG Path Editor](https://yqnn.github.io/svg-path-editor) | web tool | new | pagecraft (ui-sources) layer 4 | Edit path commands point by point. |
+| [Squoosh](https://squoosh.app) | web tool | new | pagecraft (ui-sources) layer 4 | Compare image codecs and compress in the browser. |
+| [RealFaviconGenerator](https://realfavicongenerator.net) | web tool | new | pagecraft (ui-sources) layer 4 | Every favicon and touch icon from one source. |
+| [Transform](https://transform.tools) | web tool | new | pagecraft (ui-sources) layer 4 | Convert SVG to JSX, JSON to TypeScript and more. |
+| [OG Playground](https://og-playground.vercel.app) | web tool | new | pagecraft (ui-sources) layer 4 | Prototype OG images with Satori. |
 
 ### Code & product shots
 
 | Site | Kind | Status | Used by | What it is |
 | --- | --- | --- | --- | --- |
-| [ray.so](https://ray.so) | web tool | new | stagecraft | Beautiful images of code snippets. |
-| [ui.camera](https://ui.camera) | web tool | new | stagecraft | Product photography and video of interfaces, made in the browser. |
-| [RegExr](https://regexr.com) | web tool | new | stagecraft | Build and test regular expressions with live highlighting. |
+| [ray.so](https://ray.so) | web tool | new | pagecraft (ui-sources) | Beautiful images of code snippets. |
+| [ui.camera](https://ui.camera) | web tool | new | pagecraft (ui-sources) | Product photography and video of interfaces, made in the browser. |
+| [RegExr](https://regexr.com) | web tool | new | pagecraft (ui-sources) | Build and test regular expressions with live highlighting. |
 
 ### Performance & accessibility
 
 | Site | Kind | Status | Used by | What it is |
 | --- | --- | --- | --- | --- |
-| [PageSpeed Insights](https://pagespeed.web.dev) | web tool | new | auditcraft, stagecraft | Lab and field Core Web Vitals for any URL. |
-| [axe DevTools](https://www.deque.com/axe) | web tool | new | auditcraft, stagecraft | Automated accessibility testing in the browser. |
-| [WAVE](https://wave.webaim.org) | web tool | new | auditcraft, stagecraft | Visual accessibility report on the page. |
-| [Bundlephobia](https://bundlephobia.com) | web tool | new | auditcraft, stagecraft | Cost of an npm package before you install it. |
-| [Polypane](https://polypane.app) | web tool | new | auditcraft, stagecraft | Browser for building responsive, accessible sites. |
-| [Responsively](https://responsively.app) | web tool | new | auditcraft, stagecraft | Open-source multi-viewport dev browser. |
-| [rams](https://www.rams.ai) | web tool | new | auditcraft, stagecraft | Automated design review for generated code: accessibility and visual bugs. |
-| [Agentation](https://www.agentation.com) | web tool | new | auditcraft, stagecraft | Gives an agent visual feedback on what it just built. |
-| [Remediate](https://www.remediate.ski) | web tool | new | auditcraft, stagecraft | In-app feedback with screenshots and annotations, routed to your tracker. |
+| [PageSpeed Insights](https://pagespeed.web.dev) | web tool | new | auditcraft, pagecraft | Lab and field Core Web Vitals for any URL. |
+| [axe DevTools](https://www.deque.com/axe) | web tool | new | auditcraft, pagecraft | Automated accessibility testing in the browser. |
+| [WAVE](https://wave.webaim.org) | web tool | new | auditcraft, pagecraft | Visual accessibility report on the page. |
+| [Bundlephobia](https://bundlephobia.com) | web tool | new | auditcraft, pagecraft | Cost of an npm package before you install it. |
+| [Polypane](https://polypane.app) | web tool | new | auditcraft, pagecraft | Browser for building responsive, accessible sites. |
+| [Responsively](https://responsively.app) | web tool | new | auditcraft, pagecraft | Open-source multi-viewport dev browser. |
+| [rams](https://www.rams.ai) | web tool | new | auditcraft, pagecraft | Automated design review for generated code: accessibility and visual bugs. |
+| [Agentation](https://www.agentation.com) | web tool | new | auditcraft, pagecraft | Gives an agent visual feedback on what it just built. |
+| [Remediate](https://www.remediate.ski) | web tool | new | auditcraft, pagecraft | In-app feedback with screenshots and annotations, routed to your tracker. |
 
 ## [Assets](https://www.stealth.pm/assets) (45)
 
@@ -446,11 +446,11 @@ A tagged snapshot of the Resources section of [stealth.pm](https://www.stealth.p
 
 | Site | Kind | Status | Used by | What it is |
 | --- | --- | --- | --- | --- |
-| [unDraw](https://undraw.co) | asset source | new | pagecraft (ui-sources), stagecraft | Open-source illustrations with a recolor control. |
-| [Blush](https://blush.design) | asset source | new | pagecraft (ui-sources), stagecraft | Mix-and-match illustration systems from many artists. |
-| [Open Peeps](https://www.openpeeps.com) | asset source | new | pagecraft (ui-sources), stagecraft | Hand-drawn character library you can recombine. |
-| [Humaaans](https://www.humaaans.com) | asset source | new | pagecraft (ui-sources), stagecraft | Modular people illustrations. |
-| [Hashvatar](https://www.hashvatar.com) | asset source | new | pagecraft (ui-sources), stagecraft | Deterministic avatars from any string, in gradient or dither. |
+| [unDraw](https://undraw.co) | asset source | new | pagecraft (ui-sources) | Open-source illustrations with a recolor control. |
+| [Blush](https://blush.design) | asset source | new | pagecraft (ui-sources) | Mix-and-match illustration systems from many artists. |
+| [Open Peeps](https://www.openpeeps.com) | asset source | new | pagecraft (ui-sources) | Hand-drawn character library you can recombine. |
+| [Humaaans](https://www.humaaans.com) | asset source | new | pagecraft (ui-sources) | Modular people illustrations. |
+| [Hashvatar](https://www.hashvatar.com) | asset source | new | pagecraft (ui-sources) | Deterministic avatars from any string, in gradient or dither. |
 
 ### Color systems
 
@@ -466,23 +466,23 @@ A tagged snapshot of the Resources section of [stealth.pm](https://www.stealth.p
 
 | Site | Kind | Status | Used by | What it is |
 | --- | --- | --- | --- | --- |
-| [fffuel](https://www.fffuel.co) | asset source | new | stagecraft | SVG generators for noise, blobs, gradients and patterns. |
-| [Haikei](https://haikei.app) | asset source | new | stagecraft | Generative SVG shapes and backgrounds. |
-| [Poly Haven](https://polyhaven.com) | asset source | used for stage textures and HDRIs | stagecraft | HDRIs, textures and models, all CC0. |
-| [Sketchfab](https://sketchfab.com) | asset source | new | stagecraft | 3D model marketplace with an embeddable viewer. |
-| [Unsplash](https://unsplash.com) | asset source | new | stagecraft | Free high-resolution photography. |
-| [Images in motion](https://iim.smartsquad.io) | asset source | new | stagecraft | Continuous animated image columns running in opposite directions. |
+| [fffuel](https://www.fffuel.co) | asset source | new | pagecraft (ui-sources) | SVG generators for noise, blobs, gradients and patterns. |
+| [Haikei](https://haikei.app) | asset source | new | pagecraft (ui-sources) | Generative SVG shapes and backgrounds. |
+| [Poly Haven](https://polyhaven.com) | asset source | new | pagecraft (ui-sources) | HDRIs, textures and models, all CC0. |
+| [Sketchfab](https://sketchfab.com) | asset source | new | pagecraft (ui-sources) | 3D model marketplace with an embeddable viewer. |
+| [Unsplash](https://unsplash.com) | asset source | new | pagecraft (ui-sources) | Free high-resolution photography. |
+| [Images in motion](https://iim.smartsquad.io) | asset source | new | pagecraft (ui-sources) | Continuous animated image columns running in opposite directions. |
 
 ### Audio
 
 | Site | Kind | Status | Used by | What it is |
 | --- | --- | --- | --- | --- |
-| [ElevenLabs](https://elevenlabs.io) | asset source | new | stagecraft | AI voices, sound effects and music generation. |
-| [Splice](https://splice.com/features/sounds) | asset source | new | stagecraft | Royalty-free sample library for sound design. |
-| [FMOD](https://www.fmod.com) | asset source | new | stagecraft | Adaptive audio middleware for games and interactive work. |
-| [soundcn](https://soundcn.xyz) | asset source | new | stagecraft | 700+ UI sound effects curated for web apps. |
-| [Cuelume](https://cuelume.dev) | asset source | new | stagecraft | Interaction sounds synthesised live with Web Audio, no files to ship. |
-| [@web-kits/audio](https://audio.raphaelsalaja.com) | asset source | new | stagecraft | Declarative audio synthesis for the web. |
+| [ElevenLabs](https://elevenlabs.io) | asset source | new | pagecraft (ui-sources) | AI voices, sound effects and music generation. |
+| [Splice](https://splice.com/features/sounds) | asset source | new | pagecraft (ui-sources) | Royalty-free sample library for sound design. |
+| [FMOD](https://www.fmod.com) | asset source | new | pagecraft (ui-sources) | Adaptive audio middleware for games and interactive work. |
+| [soundcn](https://soundcn.xyz) | asset source | new | pagecraft (ui-sources) | 700+ UI sound effects curated for web apps. |
+| [Cuelume](https://cuelume.dev) | asset source | new | pagecraft (ui-sources) | Interaction sounds synthesised live with Web Audio, no files to ship. |
+| [@web-kits/audio](https://audio.raphaelsalaja.com) | asset source | new | pagecraft (ui-sources) | Declarative audio synthesis for the web. |
 
 ## [Learn](https://www.stealth.pm/learn) (44)
 
@@ -490,37 +490,37 @@ A tagged snapshot of the Resources section of [stealth.pm](https://www.stealth.p
 
 | Site | Kind | Status | Used by | What it is |
 | --- | --- | --- | --- | --- |
-| [Invisible Details of Interaction Design](https://rauno.me/craft/interaction-design) | reading | new | pagecraft (ui-sources), stagecraft | Why good interactions feel inevitable, with live demos. |
-| [Josh W. Comeau](https://www.joshwcomeau.com) | reading | new | pagecraft (ui-sources), stagecraft | Interactive CSS and React explainers. The spring and shadow posts are essential. |
-| [Emil Kowalski](https://emilkowal.ski) | reading | new | pagecraft (ui-sources), stagecraft | Writing on animation and component craft. |
-| [Ahmad Shadeed](https://ishadeed.com) | reading | new | pagecraft (ui-sources), stagecraft | Deep CSS layout write-ups with interactive figures. |
-| [Codrops](https://tympanus.net/codrops) | reading | new | pagecraft (ui-sources), stagecraft | Experimental front-end tutorials: WebGL, scroll, transitions. |
-| [web.dev](https://web.dev) | reading | new | pagecraft (ui-sources), stagecraft | Guides on performance, Core Web Vitals and platform features. |
-| [Smashing Magazine](https://www.smashingmagazine.com) | reading | new | pagecraft (ui-sources), stagecraft | Long-form articles on front-end, UX and accessibility. |
-| [CSS-Tricks](https://css-tricks.com) | reading | new | pagecraft (ui-sources), stagecraft | Archive of CSS techniques and almanac entries. |
-| [Nielsen Norman Group](https://www.nngroup.com/articles) | reading | new | pagecraft (ui-sources), stagecraft | Research-backed usability articles. |
-| [You Don't Need Animations](https://emilkowal.ski/ui/you-dont-need-animations) | reading | new | pagecraft (ui-sources), stagecraft | The case against animating what people see a hundred times a day. |
-| [Developing Taste](https://emilkowal.ski/ui/developing-taste) | reading | new | pagecraft (ui-sources), stagecraft | Taste as a trained instinct, and how to train it. |
-| [Details That Make Interfaces Feel Better](https://jakub.kr/writing/details-that-make-interfaces-feel-better) | reading | new | pagecraft (ui-sources), stagecraft | Small decisions that separate a good interface from a right one. |
-| [Family Values](https://benji.org/family-values) | reading | new | pagecraft (ui-sources), stagecraft | How Family decided what its app should feel like. |
-| [Limit the number of details](https://design.lightspark.com/limit-the-number-of-details) | reading | new | pagecraft (ui-sources), stagecraft | Every detail spends attention. Cutting some is what funds the rest. |
-| [HTML Can Do That](https://chrisburnell.com/html-can-do-that) | reading | new | pagecraft (ui-sources), stagecraft | Behavior that used to need JavaScript and now ships in HTML. |
-| [Front-of-the-front-end](https://bradfrost.com/blog/post/front-of-the-front-end-and-back-of-the-front-end-web-development) | reading | new | pagecraft (ui-sources), stagecraft | The split inside front-end work, finally named clearly. |
-| [Anatomy of AI Input](https://ibelick.com/anatomy-ai-input) | reading | new | pagecraft (ui-sources), stagecraft | What an agent input is actually made of, part by part. |
+| [Invisible Details of Interaction Design](https://rauno.me/craft/interaction-design) | reading | new | pagecraft (ui-sources) | Why good interactions feel inevitable, with live demos. |
+| [Josh W. Comeau](https://www.joshwcomeau.com) | reading | new | pagecraft (ui-sources) | Interactive CSS and React explainers. The spring and shadow posts are essential. |
+| [Emil Kowalski](https://emilkowal.ski) | reading | new | pagecraft (ui-sources) | Writing on animation and component craft. |
+| [Ahmad Shadeed](https://ishadeed.com) | reading | new | pagecraft (ui-sources) | Deep CSS layout write-ups with interactive figures. |
+| [Codrops](https://tympanus.net/codrops) | reading | new | pagecraft (ui-sources) | Experimental front-end tutorials: WebGL, scroll, transitions. |
+| [web.dev](https://web.dev) | reading | new | pagecraft (ui-sources) | Guides on performance, Core Web Vitals and platform features. |
+| [Smashing Magazine](https://www.smashingmagazine.com) | reading | new | pagecraft (ui-sources) | Long-form articles on front-end, UX and accessibility. |
+| [CSS-Tricks](https://css-tricks.com) | reading | new | pagecraft (ui-sources) | Archive of CSS techniques and almanac entries. |
+| [Nielsen Norman Group](https://www.nngroup.com/articles) | reading | new | pagecraft (ui-sources) | Research-backed usability articles. |
+| [You Don't Need Animations](https://emilkowal.ski/ui/you-dont-need-animations) | reading | new | pagecraft (ui-sources) | The case against animating what people see a hundred times a day. |
+| [Developing Taste](https://emilkowal.ski/ui/developing-taste) | reading | new | pagecraft (ui-sources) | Taste as a trained instinct, and how to train it. |
+| [Details That Make Interfaces Feel Better](https://jakub.kr/writing/details-that-make-interfaces-feel-better) | reading | new | pagecraft (ui-sources) | Small decisions that separate a good interface from a right one. |
+| [Family Values](https://benji.org/family-values) | reading | new | pagecraft (ui-sources) | How Family decided what its app should feel like. |
+| [Limit the number of details](https://design.lightspark.com/limit-the-number-of-details) | reading | new | pagecraft (ui-sources) | Every detail spends attention. Cutting some is what funds the rest. |
+| [HTML Can Do That](https://chrisburnell.com/html-can-do-that) | reading | new | pagecraft (ui-sources) | Behavior that used to need JavaScript and now ships in HTML. |
+| [Front-of-the-front-end](https://bradfrost.com/blog/post/front-of-the-front-end-and-back-of-the-front-end-web-development) | reading | new | pagecraft (ui-sources) | The split inside front-end work, finally named clearly. |
+| [Anatomy of AI Input](https://ibelick.com/anatomy-ai-input) | reading | new | pagecraft (ui-sources) | What an agent input is actually made of, part by part. |
 
 ### Courses & books
 
 | Site | Kind | Status | Used by | What it is |
 | --- | --- | --- | --- | --- |
-| [animations.dev](https://animations.dev) | reading | new | pagecraft (ui-sources), stagecraft | Course on web animation: easing, timing, springs and restraint. |
-| [Refactoring UI](https://www.refactoringui.com) | reading | new | pagecraft (ui-sources), stagecraft | Tactical visual design advice written for developers. |
-| [Practical Typography](https://practicaltypography.com) | reading | new | pagecraft (ui-sources), stagecraft | Matthew Butterick's online book on type for screens. |
-| [The Shape of Design](https://shapeofdesignbook.com) | reading | new | pagecraft (ui-sources), stagecraft | Frank Chimero's short book on why and how we make things. |
-| [Stripe Press](https://press.stripe.com) | reading | new | pagecraft (ui-sources), stagecraft | Beautifully made books on technology and craft. |
-| [InnerPing](https://www.innerping.com) | reading | new | pagecraft (ui-sources), stagecraft | Field manual on how consumer products earn attention, habits and word of mouth. |
-| [Design Books](https://designbooks.org) | reading | new | pagecraft (ui-sources), stagecraft | A reading list sorted by what you want to get better at. |
-| [Interactive SVG Animations](https://www.svg.guide) | reading | new | pagecraft (ui-sources), stagecraft | A short interactive course on animating SVG properly. |
-| [A Five-Minute Guide to Better Typography](https://www.pierrickcalvez.com/journal/a-five-minute-guide-to-better-typography) | reading | new | pagecraft (ui-sources), stagecraft | The short version of what most type mistakes have in common. |
+| [animations.dev](https://animations.dev) | reading | new | pagecraft (ui-sources) | Course on web animation: easing, timing, springs and restraint. |
+| [Refactoring UI](https://www.refactoringui.com) | reading | new | pagecraft (ui-sources) | Tactical visual design advice written for developers. |
+| [Practical Typography](https://practicaltypography.com) | reading | new | pagecraft (ui-sources) | Matthew Butterick's online book on type for screens. |
+| [The Shape of Design](https://shapeofdesignbook.com) | reading | new | pagecraft (ui-sources) | Frank Chimero's short book on why and how we make things. |
+| [Stripe Press](https://press.stripe.com) | reading | new | pagecraft (ui-sources) | Beautifully made books on technology and craft. |
+| [InnerPing](https://www.innerping.com) | reading | new | pagecraft (ui-sources) | Field manual on how consumer products earn attention, habits and word of mouth. |
+| [Design Books](https://designbooks.org) | reading | new | pagecraft (ui-sources) | A reading list sorted by what you want to get better at. |
+| [Interactive SVG Animations](https://www.svg.guide) | reading | new | pagecraft (ui-sources) | A short interactive course on animating SVG properly. |
+| [A Five-Minute Guide to Better Typography](https://www.pierrickcalvez.com/journal/a-five-minute-guide-to-better-typography) | reading | new | pagecraft (ui-sources) | The short version of what most type mistakes have in common. |
 
 ### Patterns & guidelines
 
@@ -566,21 +566,21 @@ A tagged snapshot of the Resources section of [stealth.pm](https://www.stealth.p
 
 | Site | Kind | Status | Used by | What it is |
 | --- | --- | --- | --- | --- |
-| [Screen Studio](https://screen.studio) | desktop app | new | stagecraft capture, stackcraft | Screen recordings with automatic zoom and smooth cursor. |
-| [Recordly](https://recordly.dev) | desktop app | new | stagecraft capture, stackcraft | Open-source recorder with auto-zoom, animated cursor and webcam. |
-| [CleanShot X](https://cleanshot.com) | desktop app | new | stagecraft capture, stackcraft | Screenshots, scrolling capture and recording. |
-| [Cap](https://cap.so) | desktop app | new | stagecraft capture, stackcraft | Open-source recorder with shareable links. |
-| [OBS Studio](https://obsproject.com) | desktop app | new | stagecraft capture, stackcraft | Free, open-source recording and live streaming. |
-| [ShareX](https://getsharex.com) | desktop app | new | stagecraft capture, stackcraft | Open-source capture and upload tool for Windows. |
-| [Shottr](https://shottr.cc) | desktop app | new | stagecraft capture, stackcraft | Fast screenshots with pixel measurement and OCR. |
-| [Kap](https://getkap.co) | desktop app | new | stagecraft capture, stackcraft | Open-source recorder that exports GIF and MP4. |
-| [Rotato](https://rotato.app) | desktop app | new | stagecraft capture, stackcraft | Animated 3D device mockups from recordings. |
-| [Loom](https://www.loom.com) | desktop app | new | stagecraft capture, stackcraft | Async video messages with transcripts. |
-| [LosslessCut](https://mifi.no/losslesscut) | desktop app | new | stagecraft capture, stackcraft | Trim and cut video instantly without re-encoding. |
-| [OpenCut](https://opencut.app) | desktop app | new | stagecraft capture, stackcraft | Open-source video editor that runs anywhere. |
-| [DaVinci Resolve](https://www.blackmagicdesign.com/products/davinciresolve) | desktop app | new | stagecraft capture, stackcraft | Pro editing, color and audio, with a generous free tier. |
-| [NVIDIA ShadowPlay](https://www.nvidia.com/en-us/software/nvidia-app/#shadowplay) | desktop app | new | stagecraft capture, stackcraft | Low-overhead capture and instant replay on NVIDIA GPUs. |
-| [Parsec](https://parsec.app) | desktop app | new | stagecraft capture, stackcraft | Low-latency remote desktop, good enough for design and games. |
+| [Screen Studio](https://screen.studio) | desktop app | new | pagecraft capture, stackcraft | Screen recordings with automatic zoom and smooth cursor. |
+| [Recordly](https://recordly.dev) | desktop app | new | pagecraft capture, stackcraft | Open-source recorder with auto-zoom, animated cursor and webcam. |
+| [CleanShot X](https://cleanshot.com) | desktop app | new | pagecraft capture, stackcraft | Screenshots, scrolling capture and recording. |
+| [Cap](https://cap.so) | desktop app | new | pagecraft capture, stackcraft | Open-source recorder with shareable links. |
+| [OBS Studio](https://obsproject.com) | desktop app | new | pagecraft capture, stackcraft | Free, open-source recording and live streaming. |
+| [ShareX](https://getsharex.com) | desktop app | new | pagecraft capture, stackcraft | Open-source capture and upload tool for Windows. |
+| [Shottr](https://shottr.cc) | desktop app | new | pagecraft capture, stackcraft | Fast screenshots with pixel measurement and OCR. |
+| [Kap](https://getkap.co) | desktop app | new | pagecraft capture, stackcraft | Open-source recorder that exports GIF and MP4. |
+| [Rotato](https://rotato.app) | desktop app | new | pagecraft capture, stackcraft | Animated 3D device mockups from recordings. |
+| [Loom](https://www.loom.com) | desktop app | new | pagecraft capture, stackcraft | Async video messages with transcripts. |
+| [LosslessCut](https://mifi.no/losslesscut) | desktop app | new | pagecraft capture, stackcraft | Trim and cut video instantly without re-encoding. |
+| [OpenCut](https://opencut.app) | desktop app | new | pagecraft capture, stackcraft | Open-source video editor that runs anywhere. |
+| [DaVinci Resolve](https://www.blackmagicdesign.com/products/davinciresolve) | desktop app | new | pagecraft capture, stackcraft | Pro editing, color and audio, with a generous free tier. |
+| [NVIDIA ShadowPlay](https://www.nvidia.com/en-us/software/nvidia-app/#shadowplay) | desktop app | new | pagecraft capture, stackcraft | Low-overhead capture and instant replay on NVIDIA GPUs. |
+| [Parsec](https://parsec.app) | desktop app | new | pagecraft capture, stackcraft | Low-latency remote desktop, good enough for design and games. |
 
 ### Notes & organization
 
