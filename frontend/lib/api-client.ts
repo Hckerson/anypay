@@ -5,6 +5,7 @@ import {
     REQUEST_FAILED,
     RETRY_AFTER_HEADER,
 } from "@/lib/constants";
+import { recordServerTime } from "@/lib/server-clock";
 import type { ApiResponse, Endpoint } from "@/lib/types/api";
 
 type Method = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
@@ -37,7 +38,12 @@ export const parseRetryAfter = (
     return Math.max(0, Math.ceil((at - now) / MS_PER_SECOND));
 };
 
-const leaveOnUnauthorized = (status: number) => {
+const timestampOf = (data: unknown): unknown =>
+    typeof data === "object" && data !== null && "timestamp" in data
+        ? data.timestamp
+        : undefined;
+
+const leaveOnUnauthorized =(status: number) => {
     if (status !== 401 || typeof window === "undefined") return;
     if (!window.location.pathname.startsWith(AUTH_ROUTE_PREFIX)) {
         window.location.href = LOGIN_ROUTE;
@@ -51,13 +57,16 @@ const send = async <T>(
     options: RequestOptions = {},
     guarded = false,
 ): Promise<T> => {
+    const sentAt = Date.now();
     const response = await fetch(url, {
         ...options,
         method,
         headers: { ...JSON_HEADERS, ...options.headers },
         body: body === undefined ? undefined : JSON.stringify(body),
     });
+    const receivedAt = Date.now();
     const data: unknown = await response.json().catch(() => null);
+    if (guarded) recordServerTime(timestampOf(data), sentAt, receivedAt);
 
     if (!response.ok) {
         if (guarded) leaveOnUnauthorized(response.status);
