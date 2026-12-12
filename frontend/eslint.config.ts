@@ -72,7 +72,6 @@ const UI_SYNTAX = [
     },
 ];
 
-const STAGE = ".claude/skills/stagecraft/SKILL.md";
 const TOKENS = "styles/tokens.css";
 
 const VIEW_SYNTAX = [
@@ -110,18 +109,6 @@ const DATA_SYNTAX = [
     selector,
     message: `No em dashes in visible copy; seed data is copy.`,
 }));
-
-const STAGE_IMPORTS: RestrictedPath[] = [
-    {
-        name: "motion/react",
-        importNames: ["useScroll"],
-        message: `GSAP is the one scroll owner; Motion's useScroll never drives a stage. ${STAGE}, Requirements.`,
-    },
-    {
-        name: "stats-gl",
-        message: `No stats-gl panel in the code; measure performance with tools/shoot.mjs. ${STAGE}, Requirements.`,
-    },
-];
 
 const DEEP_RELATIVE = {
     group: ["../*", "../**"],
@@ -178,7 +165,6 @@ const restrictedImports = (
         paths: [
             { name: "uuid", message: ID_SOURCE },
             { name: "nanoid", message: ID_SOURCE },
-            ...STAGE_IMPORTS,
             ...paths,
         ],
         patterns: [PRIMITIVE_BASE, ICON_SET, CLASS_JOIN, ...patterns],
@@ -267,10 +253,6 @@ const starterConfig: ConfigArray = [
     {
         files: ROUTES,
         rules: { "starter/page-composes-only": "error" },
-    },
-    {
-        files: SOURCE,
-        rules: { "starter/stage-tells": "error" },
     },
     {
         files: TESTS,

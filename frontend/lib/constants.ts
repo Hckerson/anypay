@@ -43,8 +43,6 @@ export const MOTION_SPRING = {
     damping: 30,
 } as const;
 
-export const STAGE_WEBGL_PARAM = "webgl";
-
 export const MOBILE_BREAKPOINT = 768;
 
 export const MOBILE_MEDIA_QUERY = `(max-width: ${MOBILE_BREAKPOINT - 1}px)`;
