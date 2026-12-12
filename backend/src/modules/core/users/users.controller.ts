@@ -15,6 +15,7 @@ import {
     ADMIN_ONLY_FIELDS,
     OWN_PROFILE_ONLY,
     USER_EXISTS,
+    CANNOT_REMOVE_SELF,
     USER_NOT_FOUND,
 } from '../../../common/enums/auth';
 import {
@@ -106,8 +107,9 @@ export class UsersController {
     @ApiOperation({ summary: 'Delete user (Admin only)' })
     @ApiParam({ name: 'id', format: 'uuid' })
     @ApiEnvelope(UserResponseDto)
+    @ApiResponse({ status: 403, description: CANNOT_REMOVE_SELF })
     @ApiResponse({ status: 404, description: USER_NOT_FOUND })
-    remove(@Param('id', uuidPipe) id: string) {
-        return this.usersService.remove(id);
+    remove(@CurrentUser() user: AuthUser, @Param('id', uuidPipe) id: string) {
+        return this.usersService.remove(user, id);
     }
 }

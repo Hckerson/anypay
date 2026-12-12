@@ -430,6 +430,9 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "An admin cannot delete their own account"
+                    },
                     "404": {
                         "description": "User not found"
                     }

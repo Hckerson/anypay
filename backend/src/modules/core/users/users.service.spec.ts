@@ -224,6 +224,16 @@ describe('UsersService.update', () => {
 });
 
 describe('UsersService.remove', () => {
+    it('refuses to let an admin delete their own account', async () => {
+        const remove = jest.fn();
+        const service = await serviceWith({ delete: remove });
+
+        await expect(service.remove(ADMIN, ADMIN.id)).rejects.toBeInstanceOf(
+            ForbiddenException,
+        );
+        expect(remove).not.toHaveBeenCalled();
+    });
+
     it('answers 404 for a user that does not exist', async () => {
         const service = await serviceWith({
             delete: jest
@@ -231,7 +241,7 @@ describe('UsersService.remove', () => {
                 .mockRejectedValue(prismaFailure(RECORD_NOT_FOUND)),
         });
 
-        await expect(service.remove('usr_2')).rejects.toBeInstanceOf(
+        await expect(service.remove(ADMIN, 'usr_2')).rejects.toBeInstanceOf(
             NotFoundException,
         );
     });
@@ -243,7 +253,7 @@ describe('UsersService.remove', () => {
             incr,
         );
 
-        await service.remove('usr_2');
+        await service.remove(ADMIN, 'usr_2');
 
         expect(incr).toHaveBeenCalledWith(STATS_CACHE_VERSION_KEY);
     });

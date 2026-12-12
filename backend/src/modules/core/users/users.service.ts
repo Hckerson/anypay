@@ -11,6 +11,7 @@ import { RepoError } from '../../../common/errors/repo.error';
 import { PageQueryDto } from '../../../common/dto';
 import {
     ADMIN_ONLY_FIELDS,
+    CANNOT_REMOVE_SELF,
     OWN_PROFILE_ONLY,
     USER_EXISTS,
     USER_NOT_FOUND,
@@ -94,7 +95,8 @@ export class UsersService {
             .catch(translateRepoError);
     }
 
-    async remove(id: string): Promise<UserResponse> {
+    async remove(caller: AuthUser, id: string): Promise<UserResponse> {
+        if (caller.id === id) throw new ForbiddenException(CANNOT_REMOVE_SELF);
         const deleted = await this.userRepo
             .delete({ where: { id }, select: userSelect })
             .catch(translateRepoError);
