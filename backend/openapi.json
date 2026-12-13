@@ -720,6 +720,90 @@
                 ]
             }
         },
+        "/api/notifications": {
+            "get": {
+                "operationId": "NotificationsController_feed",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/NotificationFeedResponseDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Recent events for the signed-in user, newest first",
+                "tags": [
+                    "notifications"
+                ]
+            }
+        },
+        "/api/notifications/seen": {
+            "post": {
+                "operationId": "NotificationsController_markSeen",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/NotificationFeedResponseDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Mark every current notification as seen",
+                "tags": [
+                    "notifications"
+                ]
+            }
+        },
         "/api/invoices": {
             "post": {
                 "operationId": "InvoicesController_create",
@@ -2732,6 +2816,95 @@
                     "start",
                     "end",
                     "points"
+                ]
+            },
+            "NotificationKind": {
+                "type": "string",
+                "enum": [
+                    "USER_JOINED",
+                    "BILL_PAID",
+                    "BILL_NEEDS_REVIEW"
+                ]
+            },
+            "NotificationResponseDto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "Stable per event: kind and subject id"
+                    },
+                    "kind": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/NotificationKind"
+                            }
+                        ]
+                    },
+                    "at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "userId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                    },
+                    "userName": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "invoiceId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                    },
+                    "fiatCurrency": {
+                        "type": "string",
+                        "enum": [
+                            "NGN",
+                            "USD",
+                            "EUR",
+                            "GBP"
+                        ],
+                        "nullable": true
+                    },
+                    "fiatMinor": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Fiat amount in minor units"
+                    },
+                    "unread": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "kind",
+                    "at",
+                    "userId",
+                    "userName",
+                    "invoiceId",
+                    "fiatCurrency",
+                    "fiatMinor",
+                    "unread"
+                ]
+            },
+            "NotificationFeedResponseDto": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/NotificationResponseDto"
+                        }
+                    },
+                    "unread": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "items",
+                    "unread"
                 ]
             },
             "PayErrorCode": {

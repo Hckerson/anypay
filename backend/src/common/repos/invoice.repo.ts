@@ -21,6 +21,20 @@ export class InvoiceRepo {
         }
     }
 
+    async findMany<T extends Prisma.PaymentIntentFindManyArgs>(
+        params: Prisma.SelectSubset<T, Prisma.PaymentIntentFindManyArgs>,
+    ) {
+        try {
+            return await this.prisma.paymentIntent.findMany(params);
+        } catch (error) {
+            throw new RepoError(
+                'Failed to find invoices',
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                error,
+            );
+        }
+    }
+
     async create<T extends Prisma.PaymentIntentCreateArgs>(
         params: Prisma.SelectSubset<T, Prisma.PaymentIntentCreateArgs>,
     ) {
