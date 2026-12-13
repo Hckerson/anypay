@@ -7,6 +7,29 @@ export const actionPostDtoSchema = z.object({
 });
 export type ActionPostDto = z.infer<typeof actionPostDtoSchema>;
 
+export const activityChangeDtoSchema = z.object({
+    decimals: z.number(),
+    deltaBaseUnits: z.string(),
+    mint: z.string(),
+});
+export type ActivityChangeDto = z.infer<typeof activityChangeDtoSchema>;
+
+export const activityKindSchema = z.enum(["RECEIVED", "SENT", "SWAP", "OTHER"]);
+export type ActivityKind = z.infer<typeof activityKindSchema>;
+
+export const activityItemDtoSchema = z.object({
+    blockTime: z.string().nullable(),
+    changes: z.array(activityChangeDtoSchema),
+    failed: z.boolean(),
+    kind: activityKindSchema,
+    signature: z.string(),
+    valueUsdMicro: z.string().nullable(),
+});
+export type ActivityItemDto = z.infer<typeof activityItemDtoSchema>;
+
+export const activityRequestDtoSchema = z.object({ address: z.string() });
+export type ActivityRequestDto = z.infer<typeof activityRequestDtoSchema>;
+
 export const apiEnvelopeDtoSchema = z.object({
     message: z.string(),
     statusCode: z.number(),
@@ -70,6 +93,16 @@ export const authResponseDtoSchema = z.object({
     user: authResponseUserDtoSchema,
 });
 export type AuthResponseDto = z.infer<typeof authResponseDtoSchema>;
+
+export const candleDtoSchema = z.object({
+    close: z.string(),
+    high: z.string(),
+    low: z.string(),
+    open: z.string(),
+    t: z.number(),
+    volumeUsdMicro: z.string(),
+});
+export type CandleDto = z.infer<typeof candleDtoSchema>;
 
 export const createInvoiceDtoSchema = z.object({
     destination: z.string(),
@@ -149,6 +182,9 @@ export const healthResponseDtoSchema = z.object({
     status: z.enum(["ok"]),
 });
 export type HealthResponseDto = z.infer<typeof healthResponseDtoSchema>;
+
+export const historyRangeSchema = z.enum(["24H", "7D", "30D", "1Y"]);
+export type HistoryRange = z.infer<typeof historyRangeSchema>;
 
 export const invoiceLimitDtoSchema = z.object({
     fiatCurrency: z.enum(["NGN", "USD", "EUR", "GBP"]),
@@ -469,6 +505,9 @@ export const shareLinksResponseDtoSchema = z.object({
 });
 export type ShareLinksResponseDto = z.infer<typeof shareLinksResponseDtoSchema>;
 
+export const sortOrderSchema = z.enum(["asc", "desc"]);
+export type SortOrder = z.infer<typeof sortOrderSchema>;
+
 export const statusResponseDtoSchema = z.object({
     payments: z.array(paymentResponseDtoSchema),
     remainingMinor: z.string(),
@@ -498,6 +537,20 @@ export const tokenCostResponseDtoSchema = z.object({
     remainingUsdcMinor: z.string(),
 });
 export type TokenCostResponseDto = z.infer<typeof tokenCostResponseDtoSchema>;
+
+export const tokenHistoryResponseDtoSchema = z.object({
+    candles: z.array(candleDtoSchema),
+    change24hBps: z.number().nullable(),
+    fetchedAt: z.string(),
+    mint: z.string(),
+    priceScale: z.number(),
+    priceUsdScaled: z.string().nullable(),
+    range: historyRangeSchema,
+    source: z.string(),
+});
+export type TokenHistoryResponseDto = z.infer<
+    typeof tokenHistoryResponseDtoSchema
+>;
 
 export const tokenSafetyResponseDtoSchema = z.object({
     level: z.enum(["SAFE", "CAUTION", "RISKY", "UNKNOWN"]),
@@ -541,3 +594,16 @@ export const userResponseDtoSchema = z.object({
     updatedAt: z.string(),
 });
 export type UserResponseDto = z.infer<typeof userResponseDtoSchema>;
+
+export const userSortSchema = z.enum(["name", "lastActive", "createdAt"]);
+export type UserSort = z.infer<typeof userSortSchema>;
+
+export const walletActivityResponseDtoSchema = z.object({
+    address: z.string(),
+    fetchedAt: z.string(),
+    items: z.array(activityItemDtoSchema),
+    source: z.string(),
+});
+export type WalletActivityResponseDto = z.infer<
+    typeof walletActivityResponseDtoSchema
+>;

@@ -5,6 +5,7 @@ import type {
     AuthResponseDto,
     FxResponseDto,
     HealthResponseDto,
+    HistoryRange,
     InvoiceLimitsResponseDto,
     InvoiceResponseDto,
     NotificationFeedResponseDto,
@@ -18,11 +19,15 @@ import type {
     ReceiptResponseDto,
     ScanResponseDto,
     ShareLinksResponseDto,
+    SortOrder,
     StatusResponseDto,
     TokenCostResponseDto,
+    TokenHistoryResponseDto,
     TokenSafetyResponseDto,
     UserCountResponseDto,
     UserResponseDto,
+    UserSort,
+    WalletActivityResponseDto,
 } from "./schemas";
 
 export const routes = {
@@ -63,6 +68,8 @@ export const routes = {
     receiptsFindOne: (id: string) =>
         `/api/receipts/${id}` as Endpoint<ReceiptResponseDto>,
     rpcForward: (network: string) => `/api/rpc/${network}` as Endpoint<unknown>,
+    scanActivity: () =>
+        "/api/preview/activity" as Endpoint<WalletActivityResponseDto>,
     scanPreview: () => "/api/preview/scan" as Endpoint<PreviewResponseDto>,
     scanScan: (id: string) =>
         `/api/pay/${id}/scan` as Endpoint<ScanResponseDto>,
@@ -77,6 +84,8 @@ export const routes = {
         `/api/stats/users/total${queryString(query)}` as Endpoint<PeriodTotalResponseDto>,
     tokensCost: (mint: string, query: { intentId: string; owner: string }) =>
         `/api/tokens/${mint}/cost${queryString(query)}` as Endpoint<TokenCostResponseDto>,
+    tokensHistory: (mint: string, query: { range: HistoryRange }) =>
+        `/api/tokens/${mint}/history${queryString(query)}` as Endpoint<TokenHistoryResponseDto>,
     tokensSafety: (mint: string) =>
         `/api/tokens/${mint}/safety` as Endpoint<TokenSafetyResponseDto>,
     usersCount: (query?: {
@@ -92,6 +101,8 @@ export const routes = {
         q?: string;
         role?: "ADMIN" | "USER";
         status?: "ACTIVE" | "PENDING" | "SUSPENDED";
+        sort?: UserSort;
+        order?: SortOrder;
     }) => `/api/users${queryString(query)}` as Endpoint<UserResponseDto[]>,
     usersFindOne: (id: string) =>
         `/api/users/${id}` as Endpoint<UserResponseDto>,
