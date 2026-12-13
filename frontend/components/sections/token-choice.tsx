@@ -6,7 +6,6 @@ import { useId, useState, type ReactNode } from "react";
 import { ExcludedTokenRow } from "@/components/features/excluded-token-row";
 import { TokenMethodRow } from "@/components/features/token-method-row";
 import { EmptyState, EmptyStateContent, EmptyStateDescription, EmptyStateHeader, EmptyStateMedia, EmptyStateTitle } from "@/components/patterns/empty-state";
-import { RadioGroup } from "@/components/ui/radio-group";
 import type { ScanResponseDto, TokenOptionDto } from "@/lib/contract/schemas";
 import { PICKER_COPY } from "@/lib/pay/picker-constants";
 import { BILL_LIST, BILL_STACK, METHOD_GROUP_HEADING } from "@/lib/ui/bill-checkout";
@@ -20,19 +19,24 @@ type TokenChoiceProps = {
     renderDetail?: (option: TokenOptionDto, cancel: () => void) => ReactNode;
     empty?: ReactNode;
     stale?: boolean;
+    busy?: boolean;
     className?: string;
 };
 
-export function TokenChoice({ scan, value, defaultValue, onValueChange, renderDetail, empty, stale = false, className }: TokenChoiceProps) {
+export function TokenChoice({ scan, value, defaultValue, onValueChange, renderDetail, empty, stale = false, busy = false, className }: TokenChoiceProps) {
     const { options, excluded, suggestedIndex } = scan;
     const id = useId();
     const suggested = suggestedIndex === null ? null : (options[suggestedIndex]?.mint ?? null);
     const [inner, setInner] = useState<string | null>(defaultValue === undefined ? suggested : defaultValue);
     const selected = value === undefined ? inner : value;
 
-    const choose = (next: string | null) => {
+    const apply = (next: string | null) => {
         if (value === undefined) setInner(next);
         onValueChange?.(next);
+    };
+    const choose = (next: string | null) => {
+        if (busy) return;
+        apply(next);
     };
     const cancel = () => choose(null);
 
@@ -46,12 +50,7 @@ export function TokenChoice({ scan, value, defaultValue, onValueChange, renderDe
                     <h3 id={`${id}-options`} className={METHOD_GROUP_HEADING}>
                         {PICKER_COPY.title}
                     </h3>
-                    <RadioGroup
-                        aria-labelledby={`${id}-options`}
-                        value={selected}
-                        onValueChange={(next) => choose(next as string)}
-                        className={BILL_LIST}
-                    >
+                    <div className={BILL_LIST}>
                         {options.map((option) => (
                             <TokenMethodRow
                                 key={option.mint}
@@ -59,9 +58,10 @@ export function TokenChoice({ scan, value, defaultValue, onValueChange, renderDe
                                 selected={selected === option.mint}
                                 suggested={suggested === option.mint}
                                 detail={selected === option.mint ? renderDetail?.(option, cancel) : undefined}
+                                onToggle={() => choose(selected === option.mint ? null : option.mint)}
                             />
                         ))}
-                    </RadioGroup>
+                    </div>
                 </section>
             ) : (
                 <EmptyState variant="compact" role="status">

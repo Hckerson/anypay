@@ -76,3 +76,12 @@ export const PAY_METADATA = {
     title: "Pay a bill",
     description: "Pay this bill with any token in your Solana wallet.",
 } as const;
+
+export const CLOSED_BILL_COPY = {
+    PAID: { title: "This bill is paid", body: "The vendor has the money. Your receipt has the details.", action: "Open receipt" },
+    UNMATCHED: { title: "We couldn't verify a payment", body: "A payment didn't match this bill. The vendor will need to review it before anything else is paid." },
+    EXPIRED: { title: "This bill has expired", body: "Ask the vendor for a new bill to pay." },
+    CANCELLED: { title: "This bill was cancelled", body: "The vendor cancelled this bill. Nothing more can be paid on it." },
+} as const;
+
+export const BILL_ERROR_RETRY = "Try again";

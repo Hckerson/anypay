@@ -38,7 +38,7 @@ export function SafetyDetail({ safety, pending, failed, onRetry, onBack }: Safet
                 title={SAFETY_LABEL[safety.level]}
                 description={SAFETY_DETAIL_COPY.rules(safety.rulesVersion, safety.source)}
                 onDismiss={onBack}
-                aria-label={SAFETY_DETAIL_COPY.back}
+                dismissLabel={SAFETY_DETAIL_COPY.back}
             />
             {safety.reasons.length ? (
                 <>

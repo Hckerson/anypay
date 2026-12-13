@@ -5,14 +5,12 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CURRENCY_NAMES, FIAT_CURRENCIES, INVOICE_COPY } from "@/lib/invoice/constants";
-import type { useInvoiceForm } from "@/lib/hooks/use-invoice-form";
 import { type FiatCurrency, formatFiat } from "@/lib/money";
-
-type Form = ReturnType<typeof useInvoiceForm>;
+import type { AmountForm } from "@/lib/types/amount-form";
 
 const ITEMS = FIAT_CURRENCIES.map((code) => ({ value: code, label: `${code} · ${CURRENCY_NAMES[code]}` }));
 
-export function InvoiceAmountField({ form, amountId }: { form: Form; amountId: string }) {
+export function InvoiceAmountField({ form, amountId }: { form: AmountForm; amountId: string }) {
     const { values, errors, rate } = form;
     const currency = values.fiatCurrency;
     const limits =

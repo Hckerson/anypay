@@ -5,15 +5,16 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import Image from "next/image";
 import { useState } from "react";
 import { METHOD_ICON } from "@/lib/ui/bill-checkout";
+import { cn } from "@/lib/utils/cn";
 
-type TokenIconProps = { src: string | null };
+type TokenIconProps = { src: string | null; tone?: string };
 
-export function TokenIcon({ src }: TokenIconProps) {
+export function TokenIcon({ src, tone }: TokenIconProps) {
     const [failed, setFailed] = useState<string | null>(null);
     const shown = src !== null && failed !== src;
 
     return (
-        <span aria-hidden className={METHOD_ICON}>
+        <span aria-hidden className={cn(METHOD_ICON, tone)}>
             {shown ? (
                 <Image
                     src={src}

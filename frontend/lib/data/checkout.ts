@@ -1,4 +1,5 @@
-import type { PlanResponseDto, ShareLinksResponseDto, StatusResponseDto, TokenSafetyResponseDto } from "@/lib/contract/schemas";
+import type { InvoiceResponseDto, PlanResponseDto, ShareLinksResponseDto, StatusResponseDto, TokenSafetyResponseDto } from "@/lib/contract/schemas";
+import { BILL_SAMPLE_INVOICE } from "@/lib/data/bill-checkout";
 import type { BatchState } from "@/lib/pay/batch";
 import type { PayStage } from "@/lib/pay/flow";
 import type { HandoffSession, PaymentDetail } from "@/lib/types";
@@ -79,4 +80,16 @@ export const CHECKOUT_SAMPLE_LINKS: ShareLinksResponseDto = {
 export const CHECKOUT_SAMPLE_SESSION: HandoffSession = {
     title: "₦25,000.00 to Mama Put Kitchen",
     detail: "Devnet · vendor receives $18.28",
+};
+
+export const CHECKOUT_SAMPLE_INVOICE: InvoiceResponseDto = {
+    ...BILL_SAMPLE_INVOICE,
+    id: CHECKOUT_SAMPLE_ID,
+    status: CHECKOUT_SAMPLE_STATUS.status,
+    usdcReceivedMinor: CHECKOUT_SAMPLE_STATUS.usdcReceivedMinor,
+    checkoutPath: `/pay/${CHECKOUT_SAMPLE_ID}`,
+    receiptPath: `/receipt/${CHECKOUT_SAMPLE_ID}`,
+    createdAt: "2026-12-12T18:30:00Z",
+    paidAt: null,
+    fxRateScaled: "1367600000",
 };

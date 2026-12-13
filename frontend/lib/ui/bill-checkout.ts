@@ -27,6 +27,15 @@ export const BILL_BOX_TONE: Record<BillBoxTone, string> = {
 
 export const BILL_TITLE = "truncate text-base font-semibold";
 
+export const BILL_STATUS_WORD = "shrink-0 text-caption font-medium";
+
+export const BILL_STATUS_INK: Record<BillBoxTone, string> = {
+    due: "text-text-muted",
+    paid: "text-success",
+    attention: "text-warning",
+    alert: "text-error",
+};
+
 export const BILL_SUBTITLE = "truncate text-caption text-text-muted";
 
 export const BILL_SUBTITLE_WRAP = "text-caption text-pretty text-text-muted wrap-anywhere";
@@ -41,8 +50,8 @@ export const METHOD_CARD = [
 ].join(" ");
 
 export const METHOD_CARD_STATE = {
-    selected: "border-border-dark",
-    rest: "border-border-dark hover:border-border-dark/80 hover:bg-muted/20",
+    selected: "border-border",
+    rest: "border-border hover:border-border-dark hover:bg-muted/20",
     static: "border-border",
 } as const;
 

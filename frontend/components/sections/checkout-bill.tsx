@@ -3,13 +3,12 @@
 import { AlertCircleIcon, Coins01Icon, GlobalIcon, Invoice01Icon, Note01Icon, Tick02Icon, Wallet01Icon } from "@hugeicons/core-free-icons";
 import { BillRow } from "@/components/features/bill-row";
 import { CopyButton } from "@/components/features/copy-button";
-import { StatusTag } from "@/components/ui/status-tag";
 import { shortAddress } from "@/lib/address";
 import { BILL_COPY } from "@/lib/bill/constants";
 import { ADDRESS_COPIED, COPY_ADDRESS_LABEL, NETWORK_LABELS } from "@/lib/constants";
 import { formatFiat, formatUsdc } from "@/lib/money";
-import { BILL_STATUS_STATES, billBoxOf, spokenFiat } from "@/lib/pay/bill-checkout";
-import { BILL_CHECKOUT_COPY } from "@/lib/pay/bill-checkout-copy";
+import { billBoxOf, billSubtitle, spokenFiat } from "@/lib/pay/bill-checkout";
+import { BILL_CHECKOUT_COPY, BILL_STATUS_WORD } from "@/lib/pay/bill-checkout-copy";
 import type { BillBoxTone, CheckoutBill as Bill } from "@/lib/types/bill-checkout";
 import { BILL_LIST } from "@/lib/ui/bill-checkout";
 import { cn } from "@/lib/utils/cn";
@@ -23,10 +22,11 @@ const STATUS_ICON: Record<BillBoxTone, typeof Invoice01Icon> = {
 
 type CheckoutBillProps = {
     bill: Bill;
+    paidVia?: string | null;
     className?: string;
 };
 
-export function CheckoutBill({ bill, className }: CheckoutBillProps) {
+export function CheckoutBill({ bill, paidVia, className }: CheckoutBillProps) {
     const tone = billBoxOf(bill.status);
 
     return (
@@ -34,9 +34,10 @@ export function CheckoutBill({ bill, className }: CheckoutBillProps) {
             <BillRow
                 icon={STATUS_ICON[tone]}
                 tone={tone}
+                live
                 title={BILL_COPY.amountDue}
-                status={<StatusTag state={bill.status} states={BILL_STATUS_STATES} />}
-                subtitle={BILL_CHECKOUT_COPY.reference(bill.reference)}
+                status={{ key: bill.status, label: BILL_STATUS_WORD[bill.status], tone }}
+                subtitle={billSubtitle(bill.status, bill.reference, paidVia)}
                 value={
                     <>
                         <span aria-hidden>{formatFiat(bill.fiatMinor, bill.fiatCurrency)}</span>

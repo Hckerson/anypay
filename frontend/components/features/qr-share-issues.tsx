@@ -1,6 +1,5 @@
 import { Alert02Icon, AlertDiamondIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Button } from "@/components/ui/button";
 import type { QrIssue } from "@/lib/types";
 import { QR_SHARE_FIX, QR_SHARE_FIX_TONE, QR_SHARE_ISSUE_TONE } from "@/lib/ui/qr-share";
 import { cn } from "@/lib/utils/cn";
@@ -16,14 +15,13 @@ export function QrShareIssues({ issues, onFix }: { issues: QrIssue[]; onFix: (va
                     <span className="flex min-w-0 flex-wrap items-center gap-x-2">
                         <span className="py-1">{issue.message}</span>
                         {issue.fix ? (
-                            <Button
-                                variant="outline"
-                                size="xs"
+                            <button
+                                type="button"
                                 className={cn(QR_SHARE_FIX, QR_SHARE_FIX_TONE[issue.tone])}
                                 onClick={() => issue.fix && onFix(issue.fix.value)}
                             >
                                 {issue.fix.label}
-                            </Button>
+                            </button>
                         ) : null}
                     </span>
                 </li>

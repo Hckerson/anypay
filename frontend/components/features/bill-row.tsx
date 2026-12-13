@@ -11,7 +11,9 @@ import {
     BILL_CARD,
     BILL_REDUCED,
     BILL_ROW,
+    BILL_STATUS_INK,
     BILL_STATUS_SWAP,
+    BILL_STATUS_WORD,
     BILL_SUBTITLE,
     BILL_SUBTITLE_WRAP,
     BILL_TITLE,
@@ -23,21 +25,22 @@ type BillRowProps = {
     icon: CheckoutIcon;
     tone?: BillBoxTone;
     title: ReactNode;
-    status?: ReactNode;
+    status?: { key: string; label: string; tone: BillBoxTone };
     subtitle?: ReactNode;
     wrap?: boolean;
     value?: ReactNode;
+    live?: boolean;
     className?: string;
 };
 
-export function BillRow({ icon, tone = "due", title, status, subtitle, wrap = false, value, className }: BillRowProps) {
+export function BillRow({ icon, tone = "due", title, status, subtitle, wrap = false, value, live = false, className }: BillRowProps) {
     const reduced = usePrefersReducedMotion();
     const transition = reduced ? BILL_REDUCED : BILL_STATUS_SWAP;
     const box = reduced ? { opacity: 0 } : { scale: 0.75, opacity: 0 };
     const line = reduced ? { opacity: 0 } : { opacity: 0, y: 2 };
 
     return (
-        <div className={cn(BILL_CARD, BILL_ROW, className)}>
+        <div aria-live={live ? "polite" : undefined} className={cn(BILL_CARD, BILL_ROW, className)}>
             <div className="flex min-w-0 items-center gap-3">
                 <div aria-hidden className={cn(BILL_BOX, BILL_BOX_TONE[tone])}>
                     <AnimatePresence mode="wait" initial={false}>
@@ -61,7 +64,18 @@ export function BillRow({ icon, tone = "due", title, status, subtitle, wrap = fa
                                 <span aria-hidden className="text-caption text-text-muted">
                                     •
                                 </span>
-                                <span className="shrink-0">{status}</span>
+                                <AnimatePresence mode="wait" initial={false}>
+                                    <motion.span
+                                        key={status.key}
+                                        initial={line}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        exit={reduced ? { opacity: 0 } : { opacity: 0, y: -2 }}
+                                        transition={transition}
+                                        className={cn(BILL_STATUS_WORD, BILL_STATUS_INK[status.tone])}
+                                    >
+                                        {status.label}
+                                    </motion.span>
+                                </AnimatePresence>
                             </>
                         ) : null}
                     </div>

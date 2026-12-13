@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { PriceHoldTimer } from "@/components/features/price-hold-timer";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { priceLinesOf } from "@/lib/pay/bill-checkout";
 import { PRICE_HOLD_COPY } from "@/lib/pay/bill-checkout-copy";
 import { PAY_ACTION } from "@/lib/pay/constants";
@@ -60,8 +61,15 @@ export function PriceHold({ lines, quote, secondsLeft, onPay, onCancel, onRequot
                         {ACTION_LABEL[PAY_ACTION.requote]}
                     </Button>
                 ) : (
-                    <Button loading={working} aria-label={working ? PAY_COPY.paying : undefined} onClick={pay} className={DETAIL_BUTTON}>
-                        {PAY_COPY.pay}
+                    <Button disabled={working} onClick={pay} className={DETAIL_BUTTON}>
+                        {working ? (
+                            <>
+                                <Spinner className="size-3.5" />
+                                <span>{PRICE_HOLD_COPY.processing}</span>
+                            </>
+                        ) : (
+                            <span>{PAY_COPY.pay}</span>
+                        )}
                     </Button>
                 )}
             </div>

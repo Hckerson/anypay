@@ -27,11 +27,12 @@ type CalloutProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
     icon?: ReactNode;
     action?: ReactNode;
     onDismiss?: () => void;
+    dismissLabel?: string;
     live?: boolean;
     className?: string;
 };
 
-export function Callout({ title, description, tone = "neutral", icon, action, onDismiss, live = false, className, ...rest }: CalloutProps) {
+export function Callout({ title, description, tone = "neutral", icon, action, onDismiss, dismissLabel = CALLOUT_DISMISS, live = false, className, ...rest }: CalloutProps) {
     const role = live ? (tone === "danger" ? "alert" : "status") : "note";
     const layout = action ? "action" : "plain";
     return (
@@ -50,7 +51,7 @@ export function Callout({ title, description, tone = "neutral", icon, action, on
                 {action ? <div className={CALLOUT_ACTION}>{action}</div> : null}
                 {onDismiss ? (
                     <div className={cn("row-start-1 flex h-[1lh] items-center text-base", CALLOUT_CLOSE_AT[layout])}>
-                        <Button size="icon-sm" variant="ghost" aria-label={CALLOUT_DISMISS} className={CALLOUT_CLOSE} onClick={onDismiss}>
+                        <Button size="icon-sm" variant="ghost" aria-label={dismissLabel} className={CALLOUT_CLOSE} onClick={onDismiss}>
                             <HugeiconsIcon icon={Cancel01Icon} strokeWidth={1.8} aria-hidden />
                         </Button>
                     </div>

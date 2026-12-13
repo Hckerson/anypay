@@ -20,7 +20,7 @@ export const TRX_TILE = "grid size-8 flex-none place-items-center rounded-lg bor
 
 export const TRX_SUB = "truncate text-caption text-text-secondary";
 
-export const TRX_CHIP = "flex-none rounded-full border border-warning/30 bg-warning/14 px-1.5 text-micro leading-4 font-medium text-warning";
+export const TRX_CHIP = "flex-none rounded-full border border-warning-fill/30 bg-warning-fill/14 px-1.5 text-micro leading-4 font-medium text-warning";
 
 export const TRX_AMOUNT = "flex-none font-semibold whitespace-nowrap figure data-[income=true]:text-success";
 
@@ -42,7 +42,7 @@ export const TRX_COPY = [
     "transition-colors duration-(--durations-fast) ease-(--timing-functions-smooth) motion-reduce:transition-none",
     "hover:border-border-dark hover:bg-trx-copy-hover",
     "outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
-    "data-[copied=true]:border-success/40 data-[copied=true]:text-success",
+    "data-[copied=true]:border-success-fill/40 data-[copied=true]:text-success",
 ].join(" ");
 
 export const trxVars = (surface: string, accent: string) => ({
