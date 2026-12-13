@@ -2,27 +2,55 @@
 
 # Placeholder Glossary
 
-Each placeholder below is defined once here and referenced everywhere else in this prompt. Fill them in for your product; never inline a specific brand or domain elsewhere.
+Each placeholder below is defined once here and referenced everywhere else in this prompt. Never inline a specific brand or domain elsewhere. Each one carries its **AnyPay value**, derived from the backend (see Backend Contract). When the backend changes, update the value here and nowhere else.
 
-- **{{PRODUCT_NAME}}** — the product being designed.
-- **{{DOMAIN}}** — its domain/industry.
-- **{{REFERENCE_PRODUCTS}}** — the category-defining products in {{DOMAIN}}, used as benchmarks for features and flows only — never for look or feel.
-- **{{PERSONAS}}** — the full set of user roles: primary, secondary, and internal/operational.
-- **{{CORE_ENTITY}}** / **{{CORE_ENTITY_PLURAL}}** — the primary domain record type, singular and plural (e.g. listings, orders, cases, documents).
-- **{{PRIMARY_FLOWS}}** — the domain's core user journeys.
-- **{{SUPPORTING_FLOWS}}** — cross-cutting flows the domain requires beyond its primary journeys (e.g. authentication, profile management, notifications, support, payments, messaging, reviews).
-- **{{ROLE_HOMES}}** — where each role in {{PERSONAS}} lands after sign-in and what it needs there.
-- **{{ROLE}}** — a single role drawn from {{PERSONAS}}.
-- **{{DOMAIN_TOOL}}** — a domain-specific utility (e.g. a calculator).
-- **{{DOMAIN_TRANSACTION}}** — the domain's core transaction (e.g. booking/checkout).
-- **{{DOMAIN_SPECIFIC_LIBS}}** — optional libraries only some domains need.
-- **{{SCALE_TARGET}}** — the target scale the system must support.
-- **{{TIER}}** — the product's tier (e.g. consumer, SMB, enterprise); sets how much governance, permissions and cross-product consistency the spec carries.
-- **{{CONTRACT_COUNT}}** — target interaction contract count.
-- **{{SECTION_COUNT}}** — target section count.
-- **{{PAGE_COUNT}}** — target page count.
-- **{{TIMELINE_WEEKS}}** — implementation timeline in weeks.
-- **{{QA_ITEM_COUNT}}** — target QA item count.
+- **{{PRODUCT_NAME}}**: the product being designed.
+  AnyPay value: AnyPay.
+- **{{DOMAIN}}**: its domain or industry.
+  AnyPay value: consumer crypto payments on Solana. Invoices are priced in fiat and paid with any token in the buyer's wallet; the merchant receives USDC.
+- **{{REFERENCE_PRODUCTS}}**: the category-defining products in {{DOMAIN}}, used as benchmarks for features and flows only, never for look or feel.
+  AnyPay value: Solana Pay merchant checkouts and hosted payment links (Stripe Payment Links, Helio). Benchmark the invoice, quote, payment and receipt flow only.
+- **{{PERSONAS}}**: the full set of user roles: primary, secondary, and internal/operational.
+  AnyPay value, five roles:
+    - **Merchant** (primary): creates and shares invoices. No account is needed, because `POST /api/invoices` is public and invoices are not owned by a user.
+    - **Buyer** (primary): pays an invoice from a connected wallet. Needs no account.
+    - **Evaluator** (secondary): a hackathon judge or a curious visitor previewing a real mainnet wallet, read-only.
+    - **Account holder** (`UserRole.USER`): signs in and manages their profile.
+    - **Admin** (`UserRole.ADMIN`, internal): manages users and reads sign-up stats.
+- **{{CORE_ENTITY}}** / **{{CORE_ENTITY_PLURAL}}**: the primary domain record type, singular and plural.
+  AnyPay value: invoice / invoices (the backend's `PaymentIntent`). Each one has quotes, payments and at most one receipt.
+- **{{PRIMARY_FLOWS}}**: the domain's core user journeys.
+  AnyPay value:
+    1. Create an invoice in NGN, USD, EUR or GBP, within the per-currency limits.
+    2. Share it as a checkout link, a Solana Pay QR code or a Blink.
+    3. Pay with one token: scan the wallet, get a locked quote, sign, submit, wait for confirmation.
+    4. Pay with up to three tokens (a dust plan): plan, batch quotes, sign each leg, submit the legs in turn.
+    5. Preview any mainnet wallet's scan and dust plan, read-only.
+    6. Read the receipt once the server confirms payment on-chain.
+- **{{SUPPORTING_FLOWS}}**: cross-cutting flows the domain requires beyond its primary journeys.
+  AnyPay value: wallet connect and network (devnet or mainnet); token safety detail; live FX and invoice limits; registering and signing in; editing the profile; admin user management and sign-up stats; not-found and server-error recovery.
+- **{{ROLE_HOMES}}**: where each role in {{PERSONAS}} lands, and what it needs there.
+  AnyPay value:
+    - Merchant: invoice creation.
+    - Buyer: the invoice's checkout.
+    - Evaluator: the wallet preview.
+    - Account holder: their profile.
+    - Admin: users and stats.
+- **{{ROLE}}**: a single role drawn from {{PERSONAS}}.
+- **{{DOMAIN_TOOL}}**: a domain-specific utility.
+  AnyPay value: the read-only mainnet wallet preview (scan and dust plan), and the per-token safety and routed-cost check.
+- **{{DOMAIN_TRANSACTION}}**: the domain's core transaction.
+  AnyPay value: checkout. The buyer gets a quote locked for `DEFAULT_QUOTE_TTL_MS`, signs it, and the signed transaction is submitted; the server verifies the payment.
+- **{{DOMAIN_SPECIFIC_LIBS}}**: optional libraries only some domains need.
+  AnyPay value: the Solana wallet adapter and `@solana/web3.js` v1 (pinned on purpose, see `docs/TEAM_BRIEFING.md` §7), and `qrcode.react`. All are already installed.
+- **{{SCALE_TARGET}}**: the target scale the system must support.
+  AnyPay value: a public demo under hackathon judging. The binding limits are the backend's: the plan throttle and re-pick limits in `src/common/enums/plan.ts`, the CoinGecko plan's rate limit, and the per-currency invoice limits from `GET /api/invoices/limits`.
+- **{{TIER}}**: the product's tier (e.g. consumer, SMB, enterprise); sets how much governance, permissions and cross-product consistency the spec carries.
+  AnyPay value: consumer. The track's test is "could someone new to crypto use it without help?", so the product uses no jargon.
+- **{{CONTRACT_COUNT}}**, **{{SECTION_COUNT}}**, **{{PAGE_COUNT}}**, **{{QA_ITEM_COUNT}}**: counts.
+  AnyPay value: outputs, not targets. Report what the spec defines, never pad it to reach a number.
+- **{{TIMELINE_WEEKS}}**: the implementation timeline in weeks.
+  AnyPay value: under one week. The hard deadline is 15 Dec 2026, 23:59:59 UTC (`docs/TEAM_BRIEFING.md` §1).
 - **{{OUTPUT_DIR}}** — the directory all generated files are written to (default: `generated/design-os/`). The seed prompt itself lives in `design-os/`; `generated/design-os/` holds generated output only. In AnyPay it is tracked in git so the team shares it; everything else under `generated/` stays ignored (`/generated/*` with a `!/generated/design-os/` exception in `.gitignore`).
 
 You are operating as a **Product Strategist**, **UX Architect**, **Information Architect**, **Frontend System Architect**, and **Senior Next.js Engineer**.
@@ -115,6 +143,80 @@ Accessibility
 Testing
 
 - Unit / component tests and end-to-end tests.
+
+---
+
+# Backend Contract
+
+The backend already exists, and the frontend spec is written against it. The spec never invents what the backend does not serve.
+
+**Source of truth, in order:**
+
+1. `../backend/openapi.json`: every public endpoint, its request and its response.
+2. `lib/contract/`: generated from (1) by `pnpm contract`. The frontend imports endpoints and shapes from `@/lib/contract` and never edits that folder.
+3. `../backend/prisma/schema.prisma` and `../backend/src/common/enums/`: statuses, roles, currencies, error codes and limits.
+4. `docs/TEAM_BRIEFING.md`: product intent, edge cases and the rules for the hackathon submission.
+
+Read (1) and (3) before Phase 1. When they disagree with this prompt, the backend wins: correct this section, then generate.
+
+## Endpoints by flow
+
+Each endpoint is listed as access, method and path. "Public" means no token is needed; "bearer" means the request needs a signed-in user's token.
+
+- **Invoice: create and share**
+    - public `POST /api/invoices` (a repeated `Idempotency-Key` returns the original invoice)
+    - public `GET /api/invoices/limits`
+    - public `GET /api/fx`
+    - public `GET /api/pay/{id}/links`
+- **Checkout: read**
+    - public `GET /api/pay/{id}`
+    - public `GET /api/pay/{id}/status`
+- **Checkout: one token**
+    - public `POST /api/pay/{id}/scan`
+    - public `GET /api/tokens/{mint}/safety`
+    - public `GET /api/tokens/{mint}/cost`
+    - public `POST /api/pay/{id}/quotes`
+    - public `POST /api/pay/{id}/payments`
+- **Checkout: dust plan**
+    - public `POST /api/pay/{id}/plan` (up to 3 legs on mainnet, up to 2 on devnet)
+    - public `POST /api/pay/{id}/quotes/batch`
+    - public `POST /api/pay/{id}/payments`
+- **Wallet RPC**: public `POST /api/rpc/{network}`, an allow-listed proxy that the wallet adapter uses.
+- **Wallet preview (mainnet, read-only)**
+    - public `POST /api/preview/scan`
+    - public `POST /api/preview/plan`
+- **Receipt**: public `GET /api/receipts/{id}`. It carries only the status until the invoice is paid.
+- **Blink and Solana Pay**
+    - public `GET /actions.json`
+    - public `GET /api/actions/icon.svg`
+    - public `GET` and `POST` `/api/actions/pay/{id}`
+    - public `GET` and `POST` `/api/solana-pay/{id}`
+- **Auth**
+    - public `POST /api/auth/register`
+    - public `POST /api/auth/login`
+- **Profile**
+    - bearer `GET /api/users/me`
+    - bearer `PATCH /api/users/{id}` (own profile only; only an admin may change the role or status)
+- **Admin**
+    - bearer, admin only: `GET`, `POST` `/api/users`; `GET`, `DELETE` `/api/users/{id}`
+    - bearer, admin only: `GET /api/stats/users/total`, `GET /api/stats/users/series`
+- **Health**: public `GET /api/health`.
+- **Not a frontend surface**: the cron-secret sweep (`POST verify-sweep`) and the settlement, routing and verification modules. They run server-side and are never pages or flows.
+
+## Rules the spec obeys
+
+- **Every page and section names its endpoints.** "Required data" and "Data requirements" cite the method and path they read or write.
+- **When a need has no endpoint, flag it; never invent one.** A need with no endpoint (for example a merchant's invoice history, notifications or messages) is listed under Assumptions as **No endpoint**. It carries the status **Specified** in Phase 8 and names the backend change it waits on.
+- **Only the backend computes money and status.** It prices, ranks tokens, decides safety and decides "paid". The frontend shows those results and never re-ranks, re-prices or infers payment from the wallet.
+- **Statuses come from the backend, verbatim.** Use `IntentStatus` (`OPEN`, `PARTIAL`, `PAID`, `UNMATCHED`, `EXPIRED`, `CANCELLED`), `PaymentStatus` and `SafetyLevel` from the schema. Every value gets a defined state in Phases 4 to 6, and none is merged or renamed.
+- **Error codes map to plain messages.** Each `PayErrorCode` in `../backend/src/common/enums/pay.ts` has a recovery path in Phase 2 and a message rule in Phase 6. The frontend's mapping lives in `lib/pay/` constants.
+- **Money is integer minor units.** Fiat and token amounts travel as `BigInt` minor units, and formatting is a display concern. FX and limits come from `GET /api/fx` and `GET /api/invoices/limits`, never from constants.
+- **Quotes expire.** A quote is locked for `DEFAULT_QUOTE_TTL_MS`. Expiry, re-quote and a rejected expired payment (`QUOTE_EXPIRED`) are specified states, not edge notes.
+- **Network is a mode.** Devnet pays with devnet USDC or SOL; mainnet routes a swap to USDC. The wallet preview is always mainnet and read-only. The spec says, for every flow, which networks it runs on.
+- **Payment requests are idempotent.** A repeated invoice create, quote submission or payment returns the original. Double-submits are a specified state.
+- **Access follows the backend.** Public pages need no session. Pages that need a bearer token are gated, and admin-only pages are gated by `UserRole.ADMIN`. Phase 3's permissions mirror this list exactly.
+- **CoinGecko attribution is a content requirement.** It accompanies every price, FX rate, wallet value and safety result (`docs/TEAM_BRIEFING.md` §3). How it looks is decided at build time.
+- **Keep the contract in sync.** After a backend DTO changes, run `pnpm contract`. `pnpm contract:check` fails while `lib/contract/` is stale.
 
 ---
 
@@ -280,7 +382,9 @@ Describe structure and reachability only: which pages exist, how they relate, wh
 
 For every page create functional blueprints.
 
-Examples include (keep only the pages the domain needs; list omitted examples under Assumptions):
+Derive the page set from the Backend Contract's flows. Every page serves at least one listed endpoint group, or is listed under Assumptions as **No endpoint** (see Backend Contract › Rules). Error pages (404 and 500) are the exception.
+
+Generic examples (keep only the pages the domain needs; list omitted examples under Assumptions):
 
 Home
 
@@ -332,9 +436,11 @@ User objective
 
 Primary tasks (what the user comes to get done, as goals in their own words; never fields, buttons or links)
 
-Required data
+Required data (each item cites its endpoint, as method and path)
 
-Permissions
+Permissions (public, bearer, or admin only, per the Backend Contract)
+
+Networks (devnet, mainnet, or both)
 
 Device needs (what users on each device need to do; never layout)
 
@@ -452,7 +558,13 @@ Contexts
 
 Stores
 
-API organization
+API organization:
+
+- Endpoints and request shapes are imported from `@/lib/contract`.
+- `lib/api-routes.ts` is only for endpoints the backend does not publish.
+- Authenticated reads go through Server Components or GET route handlers.
+- Authenticated mutations wrap Server Actions in `lib/actions/`.
+- Public checkout reads and writes go through TanStack Query hooks in `lib/hooks/`.
 
 Component organization
 
@@ -527,9 +639,15 @@ Scalability
 
 Performance
 
-State coverage
+State coverage (every `IntentStatus`, `PaymentStatus` and `SafetyLevel` value has a defined state)
 
-Error handling
+Contract coverage:
+
+- Every endpoint in the Backend Contract is used by a flow, or is named as unused with a reason.
+- Every "Required data" item resolves to an endpoint.
+- Every **No endpoint** need is listed with the backend change it waits on.
+
+Error handling (every `PayErrorCode` has a recovery path and a plain message)
 
 Loading behavior
 
@@ -803,6 +921,14 @@ Before delivering, audit Phases 1–5, Phase 8 and the implementation prompt aga
 - says where something appears: top, bottom, under, above, beside, left, right, sidebar, header, banner, hero, card, modal or any other position or container.
 
 Phase 6 names interactive element types because its job is their behaviour, and Phase 7 names files and folders because its job is code organisation. Neither may say how or where anything appears.
+
+Audit the same files against the Backend Contract as well. A passage fails when it:
+
+- assumes data that no endpoint returns;
+- names a status, role or error code the backend does not define;
+- lets the frontend compute a price, a ranking, a safety level or "paid".
+
+Each such passage is rewritten, or its need is moved to Assumptions as **No endpoint**.
 
 List what the audit rewrote or removed under **Changed** in the manifest.
 
