@@ -21,7 +21,7 @@ export function DashboardCrumbs({ name, home, tabs, role }: DashboardCrumbsProps
                 const last = index === crumbs.length - 1;
                 return (
                     <li key={`level-${index}`} className={cn("crumb-in flex min-w-0 items-center", !first && !last && "@max-bar-narrow:hidden")} style={{ "--crumb-index": index } as CSSProperties}>
-                        <svg viewBox="0 0 18 22" aria-hidden className="h-5.5 w-4.5 shrink-0 text-border">
+                        <svg viewBox="0 0 18 22" aria-hidden className="h-5.5 w-4.5 shrink-0 text-foreground/17">
                             <path d="M11.5 4 6.5 18" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
                         </svg>
                         <Link

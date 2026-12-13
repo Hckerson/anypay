@@ -68,6 +68,8 @@ export const MOBILE_BREAKPOINT = 768;
 
 export const MOBILE_MEDIA_QUERY = `(max-width: ${MOBILE_BREAKPOINT - 1}px)`;
 
+export const HOVER_CAPABLE_QUERY = "(hover: hover) and (pointer: fine)";
+
 export const MAIN_CONTENT_ID = "main";
 
 export const SKIP_LINK_LABEL = "Skip to content";

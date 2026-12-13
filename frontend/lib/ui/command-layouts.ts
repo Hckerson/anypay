@@ -1,4 +1,5 @@
 import type { CommandSlot, CommandVariant } from "@/lib/ui/command";
+import { COSS_ALPHA_EDGE } from "@/lib/ui/edges";
 
 export const COMMAND_LAYOUTS: Record<CommandVariant, Partial<Record<CommandSlot, string>>> = {
     spotlight: {
@@ -16,15 +17,15 @@ export const COMMAND_LAYOUTS: Record<CommandVariant, Partial<Record<CommandSlot,
         itemIcon: "size-5.5 [&>*]:rounded-md",
         itemSubtitle: "text-base",
         itemEnd: "text-base @max-[30rem]:[&>[data-slot=command-keys]]:hidden",
-        key: "h-6 min-w-6 rounded-md border-text/15 bg-transparent text-caption text-text/75",
+        key: "h-6 min-w-6 rounded-md border-text/15 dark:border-text/15 bg-transparent text-caption text-text/75",
         inputAction: "h-9 gap-2.5 ps-3 pe-1.5 text-base hover:bg-wash-hover/70",
         footer: "pointer-events-none absolute inset-x-3 bottom-3 border-t-0",
         footerLead: "pointer-events-auto",
-        footerBar: "pointer-events-auto h-11 gap-0.5 rounded-full border border-border bg-background-alt px-1.5 shadow-command-pill",
+        footerBar: `pointer-events-auto h-11 gap-0.5 rounded-full border ${COSS_ALPHA_EDGE.border} bg-background-alt px-1.5 shadow-command-pill`,
         footerAction:
             "h-8 rounded-full ps-3.5 pe-1.5 text-base @max-[30rem]:px-3 @max-[30rem]:[&>[data-slot=command-keys]]:hidden",
         footerButton:
-            "pointer-events-auto size-11 rounded-full border border-border bg-background-alt shadow-command-pill [&_svg]:size-4.5",
+            `pointer-events-auto size-11 rounded-full border ${COSS_ALPHA_EDGE.border} bg-background-alt shadow-command-pill [&_svg]:size-4.5`,
         footerDivider: "mx-1.5 h-5",
     },
     compact: {
@@ -68,7 +69,7 @@ export const COMMAND_LAYOUTS: Record<CommandVariant, Partial<Record<CommandSlot,
         footer: "h-11 bg-background-muted/30 px-3",
     },
     inline: {
-        root: "rounded-2xl border border-border bg-background-alt shadow-xs",
+        root: `rounded-2xl border ${COSS_ALPHA_EDGE.border} bg-background-alt shadow-xs`,
         inputRow: "h-12 px-4",
         inputIcon: "size-4",
         input: "text-base",
@@ -76,7 +77,7 @@ export const COMMAND_LAYOUTS: Record<CommandVariant, Partial<Record<CommandSlot,
         group: "not-first:mt-1.5",
         groupLabel: "px-2.5 pb-1 pt-2",
         item: "min-h-12 gap-3 rounded-xl px-2.5 py-2 text-base",
-        itemIcon: "size-8 rounded-lg border border-border bg-background [&_svg]:size-4",
+        itemIcon: `size-8 rounded-lg border ${COSS_ALPHA_EDGE.border} bg-background [&_svg]:size-4`,
         itemSubtitle: "text-caption",
         itemEnd: "text-caption",
         footer: "h-10 px-3 text-caption",

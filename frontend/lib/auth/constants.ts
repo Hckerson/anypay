@@ -112,3 +112,9 @@ export const PASSWORD_NUMBER_OR_SYMBOL = /[\d\W]/;
 export const PASSWORD_RULE_MET = "Met:";
 
 export const PASSWORD_RULE_UNMET = "Not met:";
+
+export const LOCAL_SESSION_IDENTITY = { sub: "local-dev", email: "local@anypay.dev" } as const;
+
+export const LOCAL_SESSION_DEFAULT_ROLE = "ADMIN";
+
+export const LOCAL_SESSION_LIFETIME_S = 60 * 60 * 24;

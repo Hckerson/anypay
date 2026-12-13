@@ -2,6 +2,10 @@ import { DASHBOARD_ROUTE } from "@/lib/constants";
 
 export { DASHBOARD_ROUTE };
 
+export { USERS_COPY } from "@/lib/dashboard/users-copy";
+
+export { USERS_CREATE_COPY, USERS_LIVE } from "@/lib/dashboard/users-create-copy";
+
 export const SETTINGS_ROUTE = `${DASHBOARD_ROUTE}/settings`;
 
 export const USERS_ROUTE = `${DASHBOARD_ROUTE}/users`;

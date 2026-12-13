@@ -20,11 +20,11 @@ export function DashboardSearch({ tabs }: { tabs: readonly DashboardTab[] }) {
             type="button"
             aria-label={DASHBOARD_SEARCH_LABEL}
             aria-keyshortcuts={isMac ? "Meta+K" : "Control+K"}
-            className="inline-flex h-9 w-65 shrink-0 cursor-text items-center gap-2 rounded-lg border border-border bg-background ps-3 pe-1.5 text-start text-sm text-text-muted transition-[border-color,box-shadow,background-color] duration-(--durations-fast) hover:border-border-dark/50 hover:bg-background-alt motion-reduce:transition-none @max-bar-mid:w-9 @max-bar-mid:justify-center @max-bar-mid:p-0"
+            className="inline-flex h-9 w-65 shrink-0 cursor-text items-center gap-2 rounded-lg border border-foreground/9 bg-background ps-3 pe-1.5 text-start text-sm text-text-muted transition-[border-color,box-shadow,background-color] duration-(--durations-fast) hover:border-foreground/16 hover:bg-background-alt motion-reduce:transition-none @max-bar-mid:w-9 @max-bar-mid:justify-center @max-bar-mid:p-0"
         >
             <HugeiconsIcon icon={Search01Icon} strokeWidth={2} className="size-3.75 shrink-0" />
             <span aria-hidden className="flex-1 truncate @max-bar-mid:hidden">{DASHBOARD_SEARCH_LABEL}</span>
-            <span aria-hidden className="inline-flex h-5.5 items-center rounded-md border border-b-2 border-border bg-background-alt px-1.5 text-micro font-semibold text-text-muted @max-bar-mid:hidden">
+            <span aria-hidden className="inline-flex h-5.5 items-center rounded-md border border-b-2 border-foreground/10 bg-background-alt px-1.5 text-micro font-semibold text-text-muted @max-bar-mid:hidden">
                 {isMac ? SEARCH_KEYS.mac : SEARCH_KEYS.other}
             </span>
         </button>

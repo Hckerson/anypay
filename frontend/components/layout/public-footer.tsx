@@ -9,7 +9,7 @@ import { copyrightLine, FOOTER_CATEGORIES, FOOTER_NAV_LABEL, FOOTER_TAGLINE, SIT
 
 export function PublicFooter() {
     return (
-        <footer className="bg-background">
+        <footer className="bg-background print:hidden">
             <div className="px-4 pt-16 pb-(--spacing-10) sm:px-6 lg:px-8">
                 <div className="mx-auto flex max-w-page flex-col gap-12">
                     <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-16">

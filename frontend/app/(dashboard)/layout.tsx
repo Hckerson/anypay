@@ -7,6 +7,7 @@ import { QueryProvider } from "@/components/providers/query-provider";
 import { NEXT_PARAM } from "@/lib/auth/constants";
 import { DASHBOARD_ROUTE, LOGIN_ROUTE } from "@/lib/constants";
 import { getUserCount } from "@/lib/dashboard/server";
+import { DASHBOARD_MAIN } from "@/lib/ui/dashboard-shell";
 import { getCurrentUser } from "@/lib/utils/current-user";
 import { getSession } from "@/lib/utils/session";
 
@@ -27,7 +28,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
                 role={session.role}
                 userCount={userCount}
             />
-            <MainContent>{children}</MainContent>
+            <MainContent className={DASHBOARD_MAIN}>{children}</MainContent>
         </QueryProvider>
     );
 }

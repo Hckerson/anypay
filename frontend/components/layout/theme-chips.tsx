@@ -24,7 +24,7 @@ export function ThemeChips({ labels = {} }: { labels?: ThemeChipLabels }) {
                 aria-label={themeLabel}
                 value={theme}
                 onValueChange={(value: Theme) => setTheme(value)}
-                className="flex h-6 rounded-full ring-1 ring-border"
+                className="flex h-6 rounded-full ring-1 ring-foreground/10 dark:ring-foreground/13"
             >
                 {OPTIONS.map(({ value, icon }) => {
                     const label = labels[value] ?? THEME_LABELS[value];

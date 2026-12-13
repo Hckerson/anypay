@@ -29,7 +29,7 @@ type AccountMenuProps = {
 };
 
 const TRIGGER_CLASS =
-    "relative grid size-8 shrink-0 cursor-pointer place-content-center overflow-hidden rounded-full bg-text text-label font-medium text-text-inverse outline-none transition-shadow duration-(--durations-fast) hover:shadow-[0_0_0_4px_var(--colors-wash-active)] focus-visible:shadow-[0_0_0_2px_var(--colors-background),0_0_0_4px_var(--colors-focus)] data-popup-open:shadow-[0_0_0_4px_var(--colors-wash-active)]";
+    "relative grid size-8 shrink-0 cursor-pointer place-content-center overflow-hidden rounded-full bg-text text-label font-medium text-text-inverse outline-none transition-shadow duration-(--durations-fast) hover:shadow-[0_0_0_4px_var(--colors-account-halo)] focus-visible:shadow-[0_0_0_2px_var(--colors-background),0_0_0_4px_var(--colors-focus)] data-popup-open:shadow-[0_0_0_4px_var(--colors-account-halo)]";
 
 export function AccountMenu({ name, email, image, items = [], onSignOut, side = "below", align = "end", labels = {}, trigger }: AccountMenuProps) {
     const initial = (name.trim()[0] ?? "?").toUpperCase();

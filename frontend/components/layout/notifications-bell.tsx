@@ -1,7 +1,7 @@
 "use client";
 
 import { Notification03Icon } from "@hugeicons/core-free-icons";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { NotificationRow } from "@/components/layout/notification-row";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
@@ -15,7 +15,14 @@ import {
 import { useMarkNotificationsSeen } from "@/lib/hooks/use-mark-notifications-seen";
 import { useNotifications } from "@/lib/hooks/use-notifications";
 
-export function NotificationsBell({ role }: { role: keyof typeof NOTIFICATIONS_EMPTY }) {
+type NotificationsBellProps = {
+    role: keyof typeof NOTIFICATIONS_EMPTY;
+    triggerClassName?: string;
+    iconClassName?: string;
+    unreadMark?: ReactNode;
+};
+
+export function NotificationsBell({ role, triggerClassName, iconClassName, unreadMark }: NotificationsBellProps) {
     const { data, isError } = useNotifications();
     const markSeen = useMarkNotificationsSeen();
     const [open, setOpen] = useState(false);
@@ -31,11 +38,15 @@ export function NotificationsBell({ role }: { role: keyof typeof NOTIFICATIONS_E
         >
             <PopoverTrigger
                 aria-label={notificationsButtonLabel(unread)}
-                className="relative grid size-9 shrink-0 place-items-center rounded-lg border border-border bg-background-alt text-text-secondary transition-colors duration-(--durations-fast) motion-reduce:transition-none hover:bg-wash-hover hover:text-text pointer-coarse:size-touch-min"
+                className={
+                    triggerClassName ??
+                    "relative grid size-9 shrink-0 place-items-center rounded-lg border border-foreground/9 bg-background-alt text-text-secondary transition-colors duration-(--durations-fast) motion-reduce:transition-none hover:bg-wash-hover hover:text-text pointer-coarse:size-touch-min"
+                }
             >
-                <HugeiconsIcon icon={Notification03Icon} strokeWidth={1.8} className="size-icon-sm" />
-                {unread > 0 ? (
-                    <span aria-hidden className="figure absolute top-1.25 end-1.25 grid h-3.75 min-w-3.75 place-items-center rounded-full border-2 border-background bg-accent px-1 text-micro leading-2.75 font-bold text-text-inverse">
+                <HugeiconsIcon icon={Notification03Icon} strokeWidth={1.8} className={iconClassName ?? "size-icon-sm"} />
+                {unread > 0 && unreadMark ? unreadMark : null}
+                {unread > 0 && !unreadMark ? (
+                    <span aria-hidden className="figure absolute top-1.25 end-1.25 grid h-3.75 min-w-3.75 place-items-center rounded-full border-2 border-background-alt bg-accent px-1 text-micro leading-2.75 font-bold text-text-inverse">
                         {unread > UNREAD_BADGE_MAX ? `${UNREAD_BADGE_MAX}+` : unread}
                     </span>
                 ) : null}

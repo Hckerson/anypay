@@ -1,7 +1,7 @@
 import { generateKeyPairSync } from "node:crypto";
 import { SignJWT, importPKCS8 } from "jose";
 import { NextRequest } from "next/server";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { DASHBOARD_ROUTE, LOGIN_ROUTE, SESSION_COOKIE } from "@/lib/constants";
 
 const real = generateKeyPairSync("rsa", {
@@ -93,3 +93,22 @@ describe("route protection", () => {
         expect(response.headers.get("location")).toBeNull();
     });
 });
+
+describe("local development", () => {
+    afterEach(() => {
+        vi.unstubAllEnvs();
+    });
+
+    it("lets an anonymous visitor into a protected route under next dev", async () => {
+        vi.stubEnv("NODE_ENV", "development");
+        const response = await proxy(requestFor("/dashboard"));
+        expect(response.headers.get("location")).toBeNull();
+    });
+
+    it("still protects the route in production", async () => {
+        vi.stubEnv("NODE_ENV", "production");
+        const response = await proxy(requestFor("/dashboard"));
+        expect(response.headers.get("location")).toContain("/auth/login");
+    });
+});
+

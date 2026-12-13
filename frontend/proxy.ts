@@ -6,12 +6,14 @@ import {
     PROTECTED_ROUTE_PREFIXES,
     SESSION_COOKIE,
 } from "@/lib/constants";
+import { authIsOff } from "@/lib/utils/local-session";
 import { verifySessionToken } from "@/lib/utils/verify-session-token";
 
 const covers = (pathname: string, prefix: string) =>
     pathname === prefix || pathname.startsWith(`${prefix}/`);
 
 export const proxy = async (request: NextRequest) => {
+    if (authIsOff()) return NextResponse.next();
     const { pathname } = request.nextUrl;
     const token = request.cookies.get(SESSION_COOKIE)?.value;
     const session = token ? await verifySessionToken(token) : null;
