@@ -17,6 +17,7 @@ const merge = extendTailwindMerge({
                 "row",
                 "pay-bar",
                 "form-label",
+                "mark",
             ],
         },
         classGroups: {
