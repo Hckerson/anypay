@@ -196,6 +196,36 @@ export const loginDtoSchema = z.object({
 });
 export type LoginDto = z.infer<typeof loginDtoSchema>;
 
+export const notificationKindSchema = z.enum([
+    "USER_JOINED",
+    "BILL_PAID",
+    "BILL_NEEDS_REVIEW",
+]);
+export type NotificationKind = z.infer<typeof notificationKindSchema>;
+
+export const notificationResponseDtoSchema = z.object({
+    at: z.string(),
+    fiatCurrency: z.enum(["NGN", "USD", "EUR", "GBP"]).nullable(),
+    fiatMinor: z.string().nullable(),
+    id: z.string(),
+    invoiceId: z.string().nullable(),
+    kind: notificationKindSchema,
+    unread: z.boolean(),
+    userId: z.string().nullable(),
+    userName: z.string().nullable(),
+});
+export type NotificationResponseDto = z.infer<
+    typeof notificationResponseDtoSchema
+>;
+
+export const notificationFeedResponseDtoSchema = z.object({
+    items: z.array(notificationResponseDtoSchema),
+    unread: z.number(),
+});
+export type NotificationFeedResponseDto = z.infer<
+    typeof notificationFeedResponseDtoSchema
+>;
+
 export const paymentResponseDtoSchema = z.object({
     id: z.string(),
     signature: z.string().nullable(),
@@ -493,6 +523,9 @@ export const updateUserDtoSchema = z.object({
     status: z.enum(["ACTIVE", "PENDING", "SUSPENDED"]).optional(),
 });
 export type UpdateUserDto = z.infer<typeof updateUserDtoSchema>;
+
+export const userCountResponseDtoSchema = z.object({ total: z.number() });
+export type UserCountResponseDto = z.infer<typeof userCountResponseDtoSchema>;
 
 export const userResponseDtoSchema = z.object({
     avatar: z.string().nullable(),

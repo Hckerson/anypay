@@ -7,6 +7,7 @@ import type {
     HealthResponseDto,
     InvoiceLimitsResponseDto,
     InvoiceResponseDto,
+    NotificationFeedResponseDto,
     PaymentResponseDto,
     PeriodSeriesResponseDto,
     PeriodTotalResponseDto,
@@ -20,6 +21,7 @@ import type {
     StatusResponseDto,
     TokenCostResponseDto,
     TokenSafetyResponseDto,
+    UserCountResponseDto,
     UserResponseDto,
 } from "./schemas";
 
@@ -51,6 +53,10 @@ export const routes = {
         `/api/pay/${id}` as Endpoint<InvoiceResponseDto>,
     invoicesLimits: () =>
         "/api/invoices/limits" as Endpoint<InvoiceLimitsResponseDto>,
+    notificationsFeed: () =>
+        "/api/notifications" as Endpoint<NotificationFeedResponseDto>,
+    notificationsMarkSeen: () =>
+        "/api/notifications/seen" as Endpoint<NotificationFeedResponseDto>,
     planPlan: (id: string) =>
         `/api/pay/${id}/plan` as Endpoint<PlanResponseDto>,
     planPreview: () => "/api/preview/plan" as Endpoint<PlanResponseDto>,
@@ -73,9 +79,20 @@ export const routes = {
         `/api/tokens/${mint}/cost${queryString(query)}` as Endpoint<TokenCostResponseDto>,
     tokensSafety: (mint: string) =>
         `/api/tokens/${mint}/safety` as Endpoint<TokenSafetyResponseDto>,
+    usersCount: (query?: {
+        q?: string;
+        role?: "ADMIN" | "USER";
+        status?: "ACTIVE" | "PENDING" | "SUSPENDED";
+    }) =>
+        `/api/users/count${queryString(query)}` as Endpoint<UserCountResponseDto>,
     usersCreate: () => "/api/users" as Endpoint<UserResponseDto>,
-    usersFindAll: (query?: { limit?: number; offset?: number }) =>
-        `/api/users${queryString(query)}` as Endpoint<UserResponseDto[]>,
+    usersFindAll: (query?: {
+        limit?: number;
+        offset?: number;
+        q?: string;
+        role?: "ADMIN" | "USER";
+        status?: "ACTIVE" | "PENDING" | "SUSPENDED";
+    }) => `/api/users${queryString(query)}` as Endpoint<UserResponseDto[]>,
     usersFindOne: (id: string) =>
         `/api/users/${id}` as Endpoint<UserResponseDto>,
     usersGetMe: () => "/api/users/me" as Endpoint<UserResponseDto>,

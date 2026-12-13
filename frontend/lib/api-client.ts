@@ -97,6 +97,7 @@ export const apiClient = {
 };
 
 export const local = {
+    get: <T>(url: string) => send<T>(url, "GET"),
     post: <T>(url: string, body: unknown) => send<T>(url, "POST", body),
     delete: <T>(url: string) => send<T>(url, "DELETE"),
 };
