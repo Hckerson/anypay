@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
     AUTH_ROUTE_PREFIX,
-    HOME_ROUTE,
+    DASHBOARD_ROUTE,
     LOGIN_ROUTE,
     PROTECTED_ROUTE_PREFIXES,
     SESSION_COOKIE,
@@ -17,7 +17,7 @@ export const proxy = async (request: NextRequest) => {
     const session = token ? await verifySessionToken(token) : null;
 
     if (session && covers(pathname, AUTH_ROUTE_PREFIX)) {
-        return NextResponse.redirect(new URL(HOME_ROUTE, request.url));
+        return NextResponse.redirect(new URL(DASHBOARD_ROUTE, request.url));
     }
 
     if (

@@ -10,6 +10,14 @@ export const HOME_ROUTE = "/";
 
 export const DASHBOARD_ROUTE = "/dashboard";
 
+export const PREVIEW_ROUTE = "/preview";
+
+export const KIT_ROUTE = "/kit";
+
+export const payRoute = (id: string) => `/pay/${id}`;
+
+export const receiptRoute = (id: string) => `/receipt/${id}`;
+
 export const PROTECTED_ROUTE_PREFIXES = [DASHBOARD_ROUTE];
 
 export const SITE_URL =
@@ -33,16 +41,21 @@ export const RETRY_AFTER_HEADER = "Retry-After";
 export const PASSWORD_MIN_LENGTH = 8;
 
 export const MOTION_DURATION = {
-    fast: 0.2,
-    normal: 0.35,
-    slow: 0.6,
-    slower: 0.8,
+    fast: 0.12,
+    normal: 0.2,
+    slow: 0.32,
+    slower: 0.48,
+} as const;
+
+export const MOTION_EASE = {
+    in: [0.32, 0, 0.67, 0],
+    out: [0.22, 1, 0.36, 1],
 } as const;
 
 export const MOTION_SPRING = {
     type: "spring",
-    stiffness: 100,
-    damping: 30,
+    visualDuration: 0.32,
+    bounce: 0,
 } as const;
 
 export const MOBILE_BREAKPOINT = 768;
@@ -50,6 +63,8 @@ export const MOBILE_BREAKPOINT = 768;
 export const MOBILE_MEDIA_QUERY = `(max-width: ${MOBILE_BREAKPOINT - 1}px)`;
 
 export const MAIN_CONTENT_ID = "main";
+
+export const SKIP_LINK_LABEL = "Skip to content";
 
 export const CLOSE_LABEL = "Close";
 
@@ -103,12 +118,21 @@ export const GECKOTERMINAL_URL = "https://www.geckoterminal.com";
 export const ATTRIBUTION_LOGOS = {
     coingeckoApi: {
         alt: "CoinGecko API",
+        width: 1000,
+        height: 182,
         light: "/brand/coingecko-api-on-light.svg",
         dark: "/brand/coingecko-api-on-dark.svg",
     },
     geckoterminal: {
         alt: "GeckoTerminal",
+        width: 1002,
+        height: 191,
         light: "/brand/geckoterminal-on-light.svg",
         dark: "/brand/geckoterminal-on-dark.svg",
     },
 } as const;
+
+export const ATTRIBUTION_CREDITS = [
+    { label: COINGECKO_ATTRIBUTION, href: COINGECKO_API_URL },
+    { label: GECKOTERMINAL_ATTRIBUTION, href: GECKOTERMINAL_URL },
+] as const;

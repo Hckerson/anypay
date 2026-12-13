@@ -1,0 +1,33 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import type { ReactNode } from "react";
+import { DashboardHeader } from "@/components/layout/dashboard-header";
+import { MainContent } from "@/components/layout/main-content";
+import { QueryProvider } from "@/components/providers/query-provider";
+import { NEXT_PARAM } from "@/lib/auth/constants";
+import { DASHBOARD_ROUTE, LOGIN_ROUTE } from "@/lib/constants";
+import { getUserCount } from "@/lib/dashboard/server";
+import { getCurrentUser } from "@/lib/utils/current-user";
+import { getSession } from "@/lib/utils/session";
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
+
+export default async function DashboardLayout({ children }: { children: ReactNode }) {
+    const session = await getSession();
+    if (!session) redirect(`${LOGIN_ROUTE}?${NEXT_PARAM}=${DASHBOARD_ROUTE}`);
+    const [me, userCount] = await Promise.all([
+        getCurrentUser(),
+        session.role === "ADMIN" ? getUserCount() : undefined,
+    ]);
+    return (
+        <QueryProvider>
+            <DashboardHeader
+                name={me.ok ? me.data.fullName : session.email}
+                email={session.email}
+                role={session.role}
+                userCount={userCount}
+            />
+            <MainContent>{children}</MainContent>
+        </QueryProvider>
+    );
+}
