@@ -76,7 +76,7 @@ const TOKENS = "styles/tokens.css";
 
 const VIEW_SYNTAX = [
     ...classStrings(
-        "/(^|\\s|:)[a-z-]+-\\[(#|rgba?\\(|hsla?\\(|oklch\\(|oklab\\(|color-mix\\()/",
+        "/\\[[^\\]]*(#[0-9a-fA-F]{3,8}\\b|rgba?\\(|hsla?\\(|oklch\\(|oklab\\(|color-mix\\()/",
         `Colours come from ${TOKENS}; an arbitrary colour is a value nobody named.`,
     ),
     ...classStrings(
@@ -150,6 +150,20 @@ const ICON_SET = {
         "Icons come from Hugeicons Free (@hugeicons/react + @hugeicons/core-free-icons, docs/stack.md). Tabler is banned (docs/source-ledger.md).",
 };
 
+const LEDGER_BANS = {
+    group: [
+        "@mingcute/react",
+        "@mantine/*",
+        "@park-ui/*",
+        "@iconify-json/tabler",
+        "@iconify-json/ri",
+        "@iconify-json/mingcute",
+        "@iconify-json/material-symbols",
+    ],
+    message:
+        "This source is permanently banned (docs/source-ledger.md). Pick another through ui-sources or stackcraft.",
+};
+
 const CLASS_JOIN = {
     group: ["clsx", "classnames"],
     message:
@@ -167,7 +181,7 @@ const restrictedImports = (
             { name: "nanoid", message: ID_SOURCE },
             ...paths,
         ],
-        patterns: [PRIMITIVE_BASE, ICON_SET, CLASS_JOIN, ...patterns],
+        patterns: [PRIMITIVE_BASE, ICON_SET, CLASS_JOIN, LEDGER_BANS, ...patterns],
     },
 ];
 
@@ -211,6 +225,17 @@ const starterConfig: ConfigArray = [
     },
     {
         files: VIEWS,
+        rules: {
+            "no-restricted-syntax": [
+                "error",
+                ...ID_SYNTAX,
+                ...UI_SYNTAX,
+                ...VIEW_SYNTAX,
+            ],
+        },
+    },
+    {
+        files: ["lib/ui/**/*.ts"],
         rules: {
             "no-restricted-syntax": [
                 "error",
