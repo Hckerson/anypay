@@ -159,6 +159,9 @@ const LEDGER_BANS = {
         "@iconify-json/ri",
         "@iconify-json/mingcute",
         "@iconify-json/material-symbols",
+        "@iconify-json/radix-icons",
+        "@ark-ui/*",
+        "@ariakit/*",
     ],
     message:
         "This source is permanently banned (docs/source-ledger.md). Pick another through ui-sources or stackcraft.",
