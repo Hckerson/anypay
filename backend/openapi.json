@@ -180,6 +180,41 @@
                             "default": 0,
                             "type": "integer"
                         }
+                    },
+                    {
+                        "name": "q",
+                        "required": false,
+                        "in": "query",
+                        "description": "Part of a name or email, any case.",
+                        "schema": {
+                            "maxLength": 100,
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "role",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "ADMIN",
+                                "USER"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "ACTIVE",
+                                "PENDING",
+                                "SUSPENDED"
+                            ]
+                        }
                     }
                 ],
                 "responses": {
@@ -217,7 +252,85 @@
                         "bearer": []
                     }
                 ],
-                "summary": "Get all users (Admin only)",
+                "summary": "Get users, optionally searched and filtered (Admin only)",
+                "tags": [
+                    "users"
+                ]
+            }
+        },
+        "/api/users/count": {
+            "get": {
+                "operationId": "UsersController_count",
+                "parameters": [
+                    {
+                        "name": "q",
+                        "required": false,
+                        "in": "query",
+                        "description": "Part of a name or email, any case.",
+                        "schema": {
+                            "maxLength": 100,
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "role",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "ADMIN",
+                                "USER"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "ACTIVE",
+                                "PENDING",
+                                "SUSPENDED"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/UserCountResponseDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Count users matching the same search and filters (Admin only)",
                 "tags": [
                     "users"
                 ]
@@ -2458,6 +2571,17 @@
                     "fullName",
                     "email",
                     "password"
+                ]
+            },
+            "UserCountResponseDto": {
+                "type": "object",
+                "properties": {
+                    "total": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "total"
                 ]
             },
             "UpdateUserDto": {

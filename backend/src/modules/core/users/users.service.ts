@@ -8,7 +8,6 @@ import { UserRepo } from '../../../common/repos/user.repo';
 import { CacheService } from '../../../common/cache/cache.service';
 import { STATS_CACHE_VERSION_KEY } from '../../../common/enums/cache';
 import { RepoError } from '../../../common/errors/repo.error';
-import { PageQueryDto } from '../../../common/dto';
 import {
     ADMIN_ONLY_FIELDS,
     CANNOT_REMOVE_SELF,
@@ -20,11 +19,34 @@ import {
     RECORD_NOT_FOUND,
     UNIQUE_VIOLATION,
 } from '../../../common/enums/prisma';
-import { User } from '../../../../generated/prisma/client';
+import { Prisma, User } from '../../../../generated/prisma/client';
 import { UserRole } from '../../../../generated/prisma/enums';
 import type { AuthUser } from '../../../common/security';
 import { PasswordUtil } from '../../../lib/password';
-import { CreateUserDto, UpdateUserDto, UserResponse, userSelect } from './dto';
+import {
+    CreateUserDto,
+    UpdateUserDto,
+    UserCountResponseDto,
+    UserFilterDto,
+    UserQueryDto,
+    UserResponse,
+    userSelect,
+} from './dto';
+
+const filterWhere = ({
+    q,
+    role,
+    status,
+}: UserFilterDto): Prisma.UserWhereInput => ({
+    ...(role && { role }),
+    ...(status && { status }),
+    ...(q && {
+        OR: [
+            { fullName: { contains: q, mode: 'insensitive' } },
+            { email: { contains: q, mode: 'insensitive' } },
+        ],
+    }),
+});
 
 const translateRepoError = (error: unknown): never => {
     if (error instanceof RepoError && error.hasPrismaCode(UNIQUE_VIOLATION)) {
@@ -53,13 +75,21 @@ export class UsersService {
         return created;
     }
 
-    async findAll(page: PageQueryDto): Promise<UserResponse[]> {
+    async findAll(query: UserQueryDto): Promise<UserResponse[]> {
+        const { limit, offset, ...filter } = query;
         return this.userRepo.findMany({
+            where: filterWhere(filter),
             select: userSelect,
             orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-            take: page.limit,
-            skip: page.offset,
+            take: limit,
+            skip: offset,
         });
+    }
+
+    async count(filter: UserFilterDto): Promise<UserCountResponseDto> {
+        return {
+            total: await this.userRepo.count({ where: filterWhere(filter) }),
+        };
     }
 
     async findById(id: string): Promise<UserResponse | null> {

@@ -124,6 +124,62 @@ describe('UsersService.findAll', () => {
     });
 });
 
+describe('UsersService search and filters', () => {
+    it('matches name or email in any case and narrows by role and status', async () => {
+        const findMany = jest.fn().mockResolvedValue([]);
+        const service = await serviceWith({ findMany });
+
+        await service.findAll({
+            limit: 20,
+            offset: 0,
+            q: 'ada',
+            role: UserRole.ADMIN,
+            status: 'ACTIVE',
+        });
+
+        expect(findMany).toHaveBeenCalledWith(
+            expect.objectContaining({
+                where: {
+                    role: UserRole.ADMIN,
+                    status: 'ACTIVE',
+                    OR: [
+                        { fullName: { contains: 'ada', mode: 'insensitive' } },
+                        { email: { contains: 'ada', mode: 'insensitive' } },
+                    ],
+                },
+            }),
+        );
+    });
+
+    it('adds no condition when nothing is asked for', async () => {
+        const findMany = jest.fn().mockResolvedValue([]);
+        const service = await serviceWith({ findMany });
+
+        await service.findAll({ limit: 20, offset: 0 });
+
+        expect(findMany).toHaveBeenCalledWith(
+            expect.objectContaining({ where: {} }),
+        );
+    });
+
+    it('counts with the same conditions as the list', async () => {
+        const count = jest.fn().mockResolvedValue(3);
+        const service = await serviceWith({ count });
+
+        await expect(service.count({ q: 'ada' })).resolves.toEqual({
+            total: 3,
+        });
+        expect(count).toHaveBeenCalledWith({
+            where: {
+                OR: [
+                    { fullName: { contains: 'ada', mode: 'insensitive' } },
+                    { email: { contains: 'ada', mode: 'insensitive' } },
+                ],
+            },
+        });
+    });
+});
+
 describe('UsersService.findOne', () => {
     it('answers 404 instead of an empty profile', async () => {
         const service = await serviceWith({
