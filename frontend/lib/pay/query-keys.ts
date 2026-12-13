@@ -25,6 +25,8 @@ export const payKeys = {
     receipt: (id: string) => [ROOT, "receipt", id] as const,
     invoiceLimits: () => [ROOT, "invoice-limits"] as const,
     health: () => [ROOT, "health"] as const,
+    fx: () => [ROOT, "fx"] as const,
+    shareLinks: (id: string) => [ROOT, "share-links", id] as const,
     previewScan: (address: string) => [ROOT, "preview-scan", address] as const,
     safety: (mint: string) => [ROOT, "safety", mint] as const,
 };

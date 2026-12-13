@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
     formatFiat,
     formatToken,
+    fiatToUsdcMinor,
     formatUsdc,
+    isWithin,
     isZero,
+    parseFiat,
     ratioPercent,
 } from "./money";
 
@@ -37,5 +40,34 @@ describe("money", () => {
         expect(ratioPercent("3000000", "2500000")).toBe(100);
         expect(ratioPercent("5", "0")).toBe(0);
         expect(ratioPercent("-5", "100")).toBe(0);
+    });
+});
+
+describe("parseFiat", () => {
+    it("reads whole and decimal amounts into minor units", () => {
+        expect(parseFiat("25000")).toBe("2500000");
+        expect(parseFiat("25,000.5")).toBe("2500050");
+        expect(parseFiat(".75")).toBe("75");
+    });
+
+    it("rejects text, signs and extra decimals", () => {
+        expect(parseFiat("abc")).toBeNull();
+        expect(parseFiat("-5")).toBeNull();
+        expect(parseFiat("1.234")).toBeNull();
+        expect(parseFiat("")).toBeNull();
+    });
+});
+
+describe("fiatToUsdcMinor", () => {
+    it("matches the backend: rounds up to the next USDC minor unit", () => {
+        expect(fiatToUsdcMinor("2500000", 2, "1500000000", 6)).toBe("16666667");
+        expect(fiatToUsdcMinor("1000", 2, "1000000", 6)).toBe("10000000");
+    });
+});
+
+describe("isWithin", () => {
+    it("includes both limits", () => {
+        expect(isWithin("100", "100", "200")).toBe(true);
+        expect(isWithin("201", "100", "200")).toBe(false);
     });
 });

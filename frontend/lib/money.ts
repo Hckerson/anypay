@@ -117,3 +117,31 @@ export const ratioPercent = (
     if (percent < BigInt(0)) return 0;
     return Number(percent > HUNDRED ? HUNDRED : percent);
 };
+
+const DECIMAL_INPUT = /^\d+(\.\d*)?$|^\.\d+$/;
+const GROUPING = /[,\s]/g;
+
+export const parseFiat = (input: string, decimals: number = FIAT_DECIMALS): string | null => {
+    const cleaned = input.replace(GROUPING, "");
+    if (!DECIMAL_INPUT.test(cleaned)) return null;
+    const [whole = "", fraction = ""] = cleaned.split(".");
+    if (fraction.length > decimals) return null;
+    const minor = BigInt(`${whole || "0"}${fraction.padEnd(decimals, "0")}`);
+    return minor.toString();
+};
+
+export const fiatToUsdcMinor = (
+    fiatMinor: string,
+    fiatDecimals: number,
+    fxRateScaled: string,
+    scale: number,
+): string =>
+    ceilDiv(
+        toUnits(fiatMinor) * TEN ** BigInt(USDC_DECIMALS + scale),
+        toUnits(fxRateScaled) * TEN ** BigInt(fiatDecimals),
+    ).toString();
+
+export const isWithin = (minor: string, min: string, max: string): boolean => {
+    const value = toUnits(minor);
+    return value >= toUnits(min) && value <= toUnits(max);
+};
