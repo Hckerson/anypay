@@ -13,10 +13,12 @@ The record every pagecraft layer reads when a layer file says "the brief's". Val
 | --- | --- | --- |
 | 258 blue | Action, its focus ring, and selection (one family) | `primary*`, `accent*`, `focus` |
 | 190 teal | Chart series only, kept off the action hue (admin stats) | `highlight*` |
+| 190 teal, 48 orange, 315 purple | Chart series, in this fixed order (sign-up stats, P11). Validated with the dataviz six-checks script against the card surface in both themes: lightness band, chroma floor, CVD separation all-pairs (worst 14.2 light / 13.9 dark), normal-vision floor (25.9 / 26.6), 3:1 against the surface. Kept off the action blue; beside a state colour the chart leans on the state's icon and word, never hue alone | `chart-1`…`chart-3` |
 | 150 green | Success: paid, confirmed, SAFE | `success`, `success-light` |
 | 65 / 75 amber | Warning: part paid, short, not matched, CAUTION | `warning`, `warning-light` |
 | 27 red | Error: needs review, failed (solid fill), RISKY | `error`, `error-light` |
 | 300 violet | Info: paid twice | `info`, `info-light` |
+| 25, 70, 115, 155, 200, 235, 280, 325 identity | Object identity only: the tile behind a payment's merchant initial (S2) and a token method's icon (S4), picked by hashing the name or mint (hyperblur transaction-list's hashed hue, owner row 49). Never an action, selection or state | `identity-1`…`identity-8` (ink), `-light` (tile), `-edge` (tile border) |
 | 255 cool neutral | Every grey, wash, hairline, shadow and scrim (TOK-B6) | `background*`, `text*`, `border*`, `wash-*`, `skeleton`, `overlay` |
 
 - **Neutral states** (open, expired, cancelled, confirming, UNKNOWN) use `text-secondary` on `background-muted`, no hue.

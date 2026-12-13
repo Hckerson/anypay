@@ -306,8 +306,8 @@ A tagged snapshot of the Resources section of [stealth.pm](https://www.stealth.p
 
 | Site | Kind | Status | Used by | What it is |
 | --- | --- | --- | --- | --- |
-| [Three.js](https://threejs.org) | package | new: a 3D object or scene in a section (pagecraft 3d.md); a page told through 3D is out of scope | pagecraft (ui-sources), stackcraft; layers effect | The standard 3D library for the web. |
-| [React Three Fiber](https://r3f.docs.pmnd.rs) | package | new: a 3D object or scene in a section (pagecraft 3d.md); a page told through 3D is out of scope | pagecraft (ui-sources), stackcraft; layers effect | React renderer for Three.js from Poimandres. |
+| [Three.js](https://threejs.org) | package | new: a 3D object or scene in a section (pagecraft 3d.md); a page told through 3D when the owner chooses it (pagecraft, 3D is the owner's call) | pagecraft (ui-sources), stackcraft; layers effect | The standard 3D library for the web. |
+| [React Three Fiber](https://r3f.docs.pmnd.rs) | package | new: a 3D object or scene in a section (pagecraft 3d.md); a page told through 3D when the owner chooses it (pagecraft, 3D is the owner's call) | pagecraft (ui-sources), stackcraft; layers effect | React renderer for Three.js from Poimandres. |
 | [OGL](https://github.com/oframe/ogl) | package | new: a decorative background; needs its SEC-B14 fallback | pagecraft (ui-sources), stackcraft; layers effect | Minimal WebGL library for shader planes and light scenes. |
 | [Paper Shaders](https://shaders.paper.design) | package | new: a decorative background; needs its SEC-B14 fallback | pagecraft (ui-sources), stackcraft; layers effect | Zero-dependency shaders: mesh gradients, grain, dithering. |
 | [ShaderGradient](https://www.shadergradient.co) | package | new: a decorative background; needs its SEC-B14 fallback | pagecraft (ui-sources), stackcraft; layers effect | Animated 3D gradients as a React component. |
