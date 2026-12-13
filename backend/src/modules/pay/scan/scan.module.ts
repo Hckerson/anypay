@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { MarketModule } from '../market/market.module';
 import { RoutingModule } from '../routing/routing.module';
 import { SettlementModule } from '../settlement/settlement.module';
+import { WalletActivityService } from './activity.service';
+import { HistoryService } from './history.service';
 import { HoldingsService } from './holdings.service';
 import { PreviewService } from './preview.service';
 import { ScanController } from './scan.controller';
@@ -23,6 +25,8 @@ import { TokensService } from './tokens.service';
         ScanFundingService,
         PreviewService,
         TokensService,
+        HistoryService,
+        WalletActivityService,
     ],
 })
 export class ScanModule {}

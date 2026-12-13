@@ -86,9 +86,28 @@ export const tokenInfoSchema = z.object({
     }),
 });
 
+/** `GET /onchain/networks/solana/tokens/{address}/ohlcv/{timeframe}`: `[unix s, open, high, low, close, volume USD]` rows. */
+export const ohlcvSchema = z.object({
+    data: z.object({
+        attributes: z.object({
+            ohlcv_list: z.array(
+                z.tuple([
+                    z.coerce.number().int().nonnegative(),
+                    decimal,
+                    decimal,
+                    decimal,
+                    decimal,
+                    decimal,
+                ]),
+            ),
+        }),
+    }),
+});
+
 export type SimplePrice = z.infer<typeof simplePriceSchema>;
 export type TokenPriceBody = z.infer<typeof tokenPriceSchema>;
 export type WalletBalancesBody = z.infer<typeof walletBalancesSchema>;
 export type WalletBalanceRow =
     WalletBalancesBody['data']['attributes']['balances'][number];
 export type TokenInfoBody = z.infer<typeof tokenInfoSchema>;
+export type OhlcvBody = z.infer<typeof ohlcvSchema>;

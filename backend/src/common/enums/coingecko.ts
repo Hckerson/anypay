@@ -61,3 +61,13 @@ export const WALLET_BALANCES_QUERY = {
     networks: COINGECKO_NETWORK,
     per_page: String(COINGECKO_WALLET_PER_PAGE),
 };
+
+/** `GET /onchain/networks/solana/tokens/{address}/ohlcv/{timeframe}` (paid plans; candles newest first). */
+export const coingeckoTokenOhlcvPath = (
+    address: string,
+    timeframe: string,
+): string =>
+    `/onchain/networks/${COINGECKO_NETWORK}/tokens/${address}/ohlcv/${timeframe}`;
+
+/** OHLCV priced in USD, the quote every other market figure uses. */
+export const OHLCV_CURRENCY = 'usd';

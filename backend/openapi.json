@@ -1704,6 +1704,83 @@
                 ]
             }
         },
+        "/api/preview/activity": {
+            "post": {
+                "operationId": "ScanController_activity",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ActivityRequestDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/WalletActivityResponseDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "VALIDATION: Some details are missing or invalid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "RATE_LIMITED: Too many requests. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "RPC_UNAVAILABLE: The Solana network is not responding. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Read-only: any mainnet wallet's most recent transactions and its own balance changes",
+                "tags": [
+                    "scan"
+                ]
+            }
+        },
         "/api/tokens/{mint}/safety": {
             "get": {
                 "operationId": "TokensController_safety",
@@ -1881,6 +1958,91 @@
                     }
                 },
                 "summary": "Routed cost of paying the rest of an invoice with this token",
+                "tags": [
+                    "tokens"
+                ]
+            }
+        },
+        "/api/tokens/{mint}/history": {
+            "get": {
+                "operationId": "TokensController_history",
+                "parameters": [
+                    {
+                        "name": "mint",
+                        "required": true,
+                        "in": "path",
+                        "description": "Base58 token mint",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "range",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "$ref": "#/components/schemas/HistoryRange"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/TokenHistoryResponseDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "VALIDATION: Some details are missing or invalid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "RATE_LIMITED: Too many requests. Try again shortly",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "PRICE_UNAVAILABLE: A price for this token is not available right now",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "One token's USD price candles for a range, with its live price and 24 h move",
                 "tags": [
                     "tokens"
                 ]
@@ -3942,6 +4104,122 @@
                     "address"
                 ]
             },
+            "ActivityKind": {
+                "type": "string",
+                "enum": [
+                    "RECEIVED",
+                    "SENT",
+                    "SWAP",
+                    "OTHER"
+                ]
+            },
+            "ActivityChangeDto": {
+                "type": "object",
+                "properties": {
+                    "mint": {
+                        "type": "string",
+                        "description": "Mint; native SOL as the wrapped-SOL mint"
+                    },
+                    "deltaBaseUnits": {
+                        "type": "string",
+                        "format": "int64",
+                        "description": "Signed change in base units, network fee excluded"
+                    },
+                    "decimals": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "mint",
+                    "deltaBaseUnits",
+                    "decimals"
+                ]
+            },
+            "ActivityItemDto": {
+                "type": "object",
+                "properties": {
+                    "signature": {
+                        "type": "string"
+                    },
+                    "blockTime": {
+                        "format": "date-time",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "failed": {
+                        "type": "boolean"
+                    },
+                    "kind": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ActivityKind"
+                            }
+                        ]
+                    },
+                    "changes": {
+                        "description": "Largest change first",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ActivityChangeDto"
+                        }
+                    },
+                    "valueUsdMicro": {
+                        "type": "string",
+                        "format": "int64",
+                        "nullable": true,
+                        "description": "USD micro-units of the largest change at the live price"
+                    }
+                },
+                "required": [
+                    "signature",
+                    "blockTime",
+                    "failed",
+                    "kind",
+                    "changes",
+                    "valueUsdMicro"
+                ]
+            },
+            "WalletActivityResponseDto": {
+                "type": "object",
+                "properties": {
+                    "address": {
+                        "type": "string"
+                    },
+                    "items": {
+                        "description": "Newest first",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ActivityItemDto"
+                        }
+                    },
+                    "fetchedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "source": {
+                        "type": "string",
+                        "example": "Solana RPC"
+                    }
+                },
+                "required": [
+                    "address",
+                    "items",
+                    "fetchedAt",
+                    "source"
+                ]
+            },
+            "ActivityRequestDto": {
+                "type": "object",
+                "properties": {
+                    "address": {
+                        "type": "string",
+                        "description": "Any base58 mainnet wallet; read-only"
+                    }
+                },
+                "required": [
+                    "address"
+                ]
+            },
             "TokenSafetyResponseDto": {
                 "type": "object",
                 "properties": {
@@ -4021,6 +4299,107 @@
                     "inBaseUnits",
                     "remainingUsdcMinor",
                     "premiumBps"
+                ]
+            },
+            "HistoryRange": {
+                "type": "string",
+                "enum": [
+                    "24H",
+                    "7D",
+                    "30D",
+                    "1Y"
+                ]
+            },
+            "CandleDto": {
+                "type": "object",
+                "properties": {
+                    "t": {
+                        "type": "number",
+                        "description": "Candle open time, Unix seconds"
+                    },
+                    "open": {
+                        "type": "string",
+                        "format": "int64",
+                        "description": "Open, USD per whole token scaled by 10^priceScale"
+                    },
+                    "high": {
+                        "type": "string",
+                        "format": "int64"
+                    },
+                    "low": {
+                        "type": "string",
+                        "format": "int64"
+                    },
+                    "close": {
+                        "type": "string",
+                        "format": "int64"
+                    },
+                    "volumeUsdMicro": {
+                        "type": "string",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "t",
+                    "open",
+                    "high",
+                    "low",
+                    "close",
+                    "volumeUsdMicro"
+                ]
+            },
+            "TokenHistoryResponseDto": {
+                "type": "object",
+                "properties": {
+                    "mint": {
+                        "type": "string"
+                    },
+                    "range": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/HistoryRange"
+                            }
+                        ]
+                    },
+                    "candles": {
+                        "description": "Oldest first",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CandleDto"
+                        }
+                    },
+                    "priceUsdScaled": {
+                        "type": "string",
+                        "format": "int64",
+                        "nullable": true,
+                        "description": "Live price, scaled by 10^priceScale; null when unpriced"
+                    },
+                    "change24hBps": {
+                        "type": "number",
+                        "nullable": true
+                    },
+                    "priceScale": {
+                        "type": "number",
+                        "description": "Decimal places in every scaled price"
+                    },
+                    "fetchedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "source": {
+                        "type": "string",
+                        "example": "CoinGecko API"
+                    }
+                },
+                "required": [
+                    "mint",
+                    "range",
+                    "candles",
+                    "priceUsdScaled",
+                    "change24hBps",
+                    "priceScale",
+                    "fetchedAt",
+                    "source"
                 ]
             },
             "PlanLegDto": {

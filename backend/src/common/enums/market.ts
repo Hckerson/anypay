@@ -125,3 +125,80 @@ export const DEVNET_TOKEN_LABEL = {
 /** PRICE_UNAVAILABLE as documented on GET /fx, where it means the exchange rates, not a token. */
 export const FX_UNAVAILABLE_DESCRIPTION =
     'Live exchange rates are not available right now. Try again shortly';
+
+// ─── Preview history and activity (P04, owner row 83) ────────────────────────
+
+export enum HistoryRange {
+    DAY = '24H',
+    WEEK = '7D',
+    MONTH = '30D',
+    YEAR = '1Y',
+}
+
+export type OhlcvTimeframe = 'minute' | 'hour' | 'day';
+
+/**
+ * How each range is read from CoinGecko's token OHLCV endpoint, which allows only
+ * minute 1/5/15, hour 1/4/12 and day 1 candles and six months per call. `group`
+ * merges that many source candles into one, so every range lands on the candle
+ * size the dashboard draws: 30 min, 4 h, daily and weekly.
+ */
+export const HISTORY_RANGE_PLAN: Record<
+    HistoryRange,
+    {
+        timeframe: OhlcvTimeframe;
+        aggregate: number;
+        limit: number;
+        calls: number;
+        group: number;
+        ttlSeconds: number;
+    }
+> = {
+    [HistoryRange.DAY]: {
+        timeframe: 'minute',
+        aggregate: 15,
+        limit: 96,
+        calls: 1,
+        group: 2,
+        ttlSeconds: 60,
+    },
+    [HistoryRange.WEEK]: {
+        timeframe: 'hour',
+        aggregate: 4,
+        limit: 42,
+        calls: 1,
+        group: 1,
+        ttlSeconds: 300,
+    },
+    [HistoryRange.MONTH]: {
+        timeframe: 'day',
+        aggregate: 1,
+        limit: 30,
+        calls: 1,
+        group: 1,
+        ttlSeconds: 900,
+    },
+    [HistoryRange.YEAR]: {
+        timeframe: 'day',
+        aggregate: 1,
+        limit: 182,
+        calls: 2,
+        group: 7,
+        ttlSeconds: 3_600,
+    },
+};
+
+/** Recent transactions read per preview; each one costs a parsed-transaction read. */
+export const ACTIVITY_LIMIT = 5;
+
+export const ACTIVITY_CACHE_TTL_SECONDS = 15;
+
+/** Attribution for activity, which is read from the chain rather than CoinGecko. */
+export const ACTIVITY_SOURCE = 'Solana RPC';
+
+export enum ActivityKind {
+    RECEIVED = 'RECEIVED',
+    SENT = 'SENT',
+    SWAP = 'SWAP',
+    OTHER = 'OTHER',
+}
