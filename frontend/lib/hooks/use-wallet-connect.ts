@@ -25,7 +25,7 @@ import {
 } from "@/lib/wallet/errors";
 import { byPreference } from "@/lib/wallet/links";
 
-export type WalletOption = { name: WalletName; icon: string };
+export type WalletOption = { name: WalletName; icon: string; detected: boolean };
 
 const READY: ReadonlySet<WalletReadyState> = new Set([
     WalletReadyState.Installed,
@@ -70,7 +70,11 @@ export function useWalletConnect() {
         () =>
             wallets
                 .filter(({ readyState }) => READY.has(readyState))
-                .map(({ adapter }) => ({ name: adapter.name, icon: adapter.icon }))
+                .map(({ adapter, readyState }) => ({
+                    name: adapter.name,
+                    icon: adapter.icon,
+                    detected: readyState === WalletReadyState.Installed,
+                }))
                 .sort(byPreference),
         [wallets],
     );
@@ -99,7 +103,7 @@ export function useWalletConnect() {
         clearWalletError();
     }, []);
 
-    const errorFor = (name: WalletName): WalletErrorKind | null =>
+    const errorFor = (name: string): WalletErrorKind | null =>
         failure && (failure.walletName ?? walletName) === name ? failure.kind : null;
 
     const address = publicKey?.toBase58() ?? null;
