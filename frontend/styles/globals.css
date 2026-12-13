@@ -18,6 +18,31 @@
     --color-success-fill: var(--colors-success-fill);
     --color-warning-fill: var(--colors-warning-fill);
     --color-error-fill: var(--colors-error-fill);
+    --color-trx-copy-hover: var(--colors-trx-copy-hover);
+    --color-identity-1: var(--colors-identity-1);
+    --color-identity-1-light: var(--colors-identity-1-light);
+    --color-identity-1-edge: var(--colors-identity-1-edge);
+    --color-identity-2: var(--colors-identity-2);
+    --color-identity-2-light: var(--colors-identity-2-light);
+    --color-identity-2-edge: var(--colors-identity-2-edge);
+    --color-identity-3: var(--colors-identity-3);
+    --color-identity-3-light: var(--colors-identity-3-light);
+    --color-identity-3-edge: var(--colors-identity-3-edge);
+    --color-identity-4: var(--colors-identity-4);
+    --color-identity-4-light: var(--colors-identity-4-light);
+    --color-identity-4-edge: var(--colors-identity-4-edge);
+    --color-identity-5: var(--colors-identity-5);
+    --color-identity-5-light: var(--colors-identity-5-light);
+    --color-identity-5-edge: var(--colors-identity-5-edge);
+    --color-identity-6: var(--colors-identity-6);
+    --color-identity-6-light: var(--colors-identity-6-light);
+    --color-identity-6-edge: var(--colors-identity-6-edge);
+    --color-identity-7: var(--colors-identity-7);
+    --color-identity-7-light: var(--colors-identity-7-light);
+    --color-identity-7-edge: var(--colors-identity-7-edge);
+    --color-identity-8: var(--colors-identity-8);
+    --color-identity-8-light: var(--colors-identity-8-light);
+    --color-identity-8-edge: var(--colors-identity-8-edge);
     --color-primary: var(--colors-primary);
     --color-primary-dark: var(--colors-primary-dark);
     --color-primary-light: var(--colors-primary-light);
@@ -78,6 +103,9 @@
     --color-ring: var(--colors-focus);
     --color-emphasis: var(--colors-emphasis);
     --color-emphasis-foreground: var(--colors-emphasis-foreground);
+    --color-qr-ink: var(--colors-qr-ink);
+    --color-qr-paper: var(--colors-qr-paper);
+    --color-auth-provider-hover: var(--colors-auth-provider-hover);
 
     --text-micro: var(--font-sizes-micro);
     --text-micro--line-height: var(--line-heights-micro);
@@ -105,10 +133,20 @@
     --container-prose: var(--measures-prose);
     --container-settings: var(--measures-settings);
     --container-page: var(--measures-page);
+    --container-sign-in: var(--measures-sign-in);
+    --container-sign-up: var(--measures-sign-up);
+    --container-auth-split: var(--measures-auth-split);
+    --container-auth-compact: var(--measures-auth-compact);
     --container-bar-narrow: 37.5rem;
     --container-bar-mid: 53.75rem;
     --animate-status-ping: status-ping 1.8s var(--timing-functions-out) infinite;
     --animate-orb-arrive: orb-arrive var(--durations-normal) var(--timing-functions-out);
+    --animate-trx-in: trx-in var(--durations-slow) var(--timing-functions-out) both;
+    --animate-handoff-scan: handoff-scan var(--durations-handoff-scan) var(--timing-functions-handoff-scan) infinite;
+    --animate-handoff-float: handoff-float var(--durations-handoff-float) var(--timing-functions-in-out) infinite;
+    --animate-handoff-fresh: handoff-fresh var(--durations-slower) var(--timing-functions-out);
+    --animate-stepper-forward: stepper-forward var(--durations-slow) var(--timing-functions-out) both;
+    --animate-stepper-back: stepper-back var(--durations-slow) var(--timing-functions-out) both;
 
     --opacity-disabled: var(--opacities-disabled);
 
@@ -197,6 +235,15 @@
     --shadow-command-panel: var(--shadows-command-panel);
     --shadow-command-pill: var(--shadows-command-pill);
     --shadow-popover: var(--shadows-popover);
+    --shadow-pay-method-on: var(--shadows-pay-method-on);
+    --shadow-stepper-current: var(--shadows-stepper-current);
+    --shadow-callout: var(--shadows-callout);
+    --shadow-auth-error: var(--shadows-auth-error);
+    --shadow-handoff-panel: var(--shadows-handoff-panel);
+    --shadow-handoff-card: var(--shadows-handoff-card);
+    --shadow-handoff-focus: var(--shadows-handoff-focus);
+    --shadow-handoff-scan: var(--shadows-handoff-scan);
+    --shadow-handoff-phone: var(--shadows-handoff-phone);
 
     --radius-none: var(--radii-none);
     --radius-xs: var(--radii-xs);
@@ -554,5 +601,69 @@
     @media (prefers-reduced-motion: reduce) {
         animation: none;
         --taut: 60deg;
+    }
+}
+
+@keyframes trx-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes handoff-scan {
+    0% {
+        top: 8px;
+    }
+    50% {
+        top: calc(100% - 10px);
+    }
+    100% {
+        top: 8px;
+    }
+}
+
+@keyframes handoff-float {
+    0%,
+    100% {
+        transform: translateY(0) rotate(-2deg);
+    }
+    50% {
+        transform: translateY(-10px) rotate(-1deg);
+    }
+}
+
+@keyframes handoff-fresh {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes stepper-forward {
+    from {
+        opacity: 0;
+        transform: translateX(28px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes stepper-back {
+    from {
+        opacity: 0;
+        transform: translateX(-28px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
     }
 }

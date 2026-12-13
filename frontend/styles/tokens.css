@@ -39,6 +39,30 @@
     --colors-success-fill: oklch(0.674 0.181 150);
     --colors-warning-fill: oklch(0.763 0.164 65);
     --colors-error-fill: oklch(0.605 0.24 27);
+    --colors-identity-1: oklch(0.45 0.08 25);
+    --colors-identity-1-light: oklch(0.94 0.025 25);
+    --colors-identity-1-edge: oklch(0.86 0.045 25);
+    --colors-identity-2: oklch(0.45 0.08 70);
+    --colors-identity-2-light: oklch(0.94 0.025 70);
+    --colors-identity-2-edge: oklch(0.86 0.045 70);
+    --colors-identity-3: oklch(0.45 0.08 115);
+    --colors-identity-3-light: oklch(0.94 0.025 115);
+    --colors-identity-3-edge: oklch(0.86 0.045 115);
+    --colors-identity-4: oklch(0.45 0.08 155);
+    --colors-identity-4-light: oklch(0.94 0.025 155);
+    --colors-identity-4-edge: oklch(0.86 0.045 155);
+    --colors-identity-5: oklch(0.45 0.08 200);
+    --colors-identity-5-light: oklch(0.94 0.025 200);
+    --colors-identity-5-edge: oklch(0.86 0.045 200);
+    --colors-identity-6: oklch(0.45 0.08 235);
+    --colors-identity-6-light: oklch(0.94 0.025 235);
+    --colors-identity-6-edge: oklch(0.86 0.045 235);
+    --colors-identity-7: oklch(0.45 0.08 280);
+    --colors-identity-7-light: oklch(0.94 0.025 280);
+    --colors-identity-7-edge: oklch(0.86 0.045 280);
+    --colors-identity-8: oklch(0.45 0.08 325);
+    --colors-identity-8-light: oklch(0.94 0.025 325);
+    --colors-identity-8-edge: oklch(0.86 0.045 325);
 
     --colors-background: oklch(0.97 0.004 255);
     --colors-background-alt: oklch(0.99 0.004 255);
@@ -126,6 +150,10 @@
     --measures-settings: 40rem;
     --measures-form-label: 8rem;
     --measures-page: 72rem;
+    --measures-sign-in: 23.75rem;
+    --measures-sign-up: 25rem;
+    --measures-auth-split: 42.5rem;
+    --measures-auth-compact: 20rem;
 
     --spacing-0: ;
     --spacing-1: 0.25rem;
@@ -135,7 +163,7 @@
     --spacing-5: ;
     --spacing-6: 1.5rem;
     --spacing-8: 2rem;
-    --spacing-10: ;
+    --spacing-10: 2.5rem;
     --spacing-12: 3rem;
     --spacing-16: 4rem;
     --spacing-20: ;
@@ -182,15 +210,19 @@
 
     --durations-fast: 120ms;
     --durations-normal: 200ms;
-    --durations-slow: ;
-    --durations-slower: ;
+    --durations-slow: 320ms;
+    --durations-slower: 480ms;
     --durations-overlay-enter: 200ms;
     --durations-overlay-exit: 140ms;
 
     --durations-fast-reduced: 120ms;
     --durations-normal-reduced: 120ms;
-    --durations-slow-reduced: ;
-    --durations-slower-reduced: ;
+    --durations-slow-reduced: 120ms;
+    --durations-slower-reduced: 0ms;
+    --durations-stagger: 40ms;
+    --durations-tick: 1s;
+    --durations-handoff-float: 7s;
+    --durations-handoff-scan: 2.6s;
     --durations-overlay-enter-reduced: 120ms;
     --durations-overlay-exit-reduced: 100ms;
 
@@ -203,6 +235,7 @@
     --timing-functions-collapse-spring: linear(0, 0.5 8%, 0.9 20%, 1.02 34%, 1 60%, 1);
     --timing-functions-spring: linear(0, 0.08 6%, 0.25 14%, 0.55 26%, 0.82 40%, 0.98 55%, 1.015 68%, 1.008 80%, 1);
     --timing-functions-back-out: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --timing-functions-handoff-scan: cubic-bezier(0.45, 0, 0.55, 1);
 
     --shadows-sm: 0 1px 2px 0 color-mix(in oklch, var(--colors-text) 12%, transparent);
     --shadows-md: 0 1px 2px 0 color-mix(in oklch, var(--colors-text) 6%, transparent), 0 4px 12px -2px color-mix(in oklch, var(--colors-text) 10%, transparent);
@@ -232,6 +265,25 @@
     --shadows-command-panel: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
     --shadows-command-pill: 0 10px 15px -3px rgb(0 0 0 / 0.2), 0 4px 6px -4px rgb(0 0 0 / 0.2);
     --shadows-popover: 0 0 0 var(--sizes-hairline) var(--colors-border), 0 4px 8px -2px rgb(0 0 0 / 0.06), 0 12px 32px -4px rgb(0 0 0 / 0.1);
+    --shadows-pay-method-on: 0 0 0 3px color-mix(in oklab, var(--colors-primary) 16%, transparent), 0 10px 30px -14px var(--colors-primary);
+    --shadows-stepper-current: 0 0 0 4px color-mix(in oklab, var(--colors-primary) 22%, transparent);
+    --shadows-callout: inset 0 0 0 1px var(--colors-border-light), inset 0 1px 0 rgb(255 255 255 / 0.9);
+    --shadows-auth-error: inset 0 0 0 1px color-mix(in oklab, var(--colors-error) 24%, transparent);
+    --scales-auth-press: 0.97;
+    --brightness-auth-hover: 1.08;
+    --colors-auth-provider-hover: color-mix(in oklab, var(--colors-background-muted) 85%, var(--colors-text));
+    --shadows-handoff-panel: inset 0 1px 0 rgb(255 255 255 / 0.06);
+    --shadows-handoff-phone: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 30px 60px -20px rgb(0 0 0 / 0.9);
+    --gradients-handoff-grid: linear-gradient(color-mix(in oklab, var(--colors-text) 3%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--colors-text) 3%, transparent) 1px, transparent 1px);
+    --gradients-handoff-grid-mask: radial-gradient(50% 70% at 80% 50%, black, transparent);
+    --gradients-handoff-card: linear-gradient(180deg, color-mix(in oklab, var(--colors-background-alt) 92%, transparent), color-mix(in oklab, var(--colors-background) 94%, transparent));
+    --gradients-handoff-phone: linear-gradient(145deg, var(--colors-tile-to), var(--colors-tile-from));
+    --gradients-handoff-screen: linear-gradient(180deg, var(--colors-background-alt), var(--colors-background));
+    --colors-qr-ink: oklch(0 0 0);
+    --colors-qr-paper: oklch(1 0 0);
+    --shadows-empty-state-media: inset 0 1px 0 color-mix(in oklab, var(--colors-text) 6%, transparent);
+    --colors-trx-copy-hover: color-mix(in oklab, var(--colors-background-muted), var(--colors-text) 5%);
+    --colors-empty-state-secondary-hover: color-mix(in oklab, var(--colors-background-muted) 85%, var(--colors-text));
 
     --radii-none: 0;
     --radii-xs: 0.125rem;
@@ -249,7 +301,7 @@
 
     --outline-widths-focus: 2px;
     --outline-offsets-focus: 2px;
-    --outline-offsets-focus-inset: ;
+    --outline-offsets-focus-inset: -2px;
 
     --z-indices-base: ;
     --z-indices-dropdown: ;
@@ -261,6 +313,20 @@
     --z-indices-tooltip: 50;
     --z-indices-popover-panel: 50;
     --z-indices-skip-link: 80;
+}
+
+
+[data-handoff] {
+    --handoff-accent: var(--colors-primary);
+    --handoff-accent-ink: var(--colors-primary-dark);
+    --handoff-accent-light: var(--colors-primary-light);
+    --shadows-handoff-card: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 40px 80px -30px rgb(0 0 0 / 0.9), 0 0 60px -20px color-mix(in oklab, var(--handoff-accent) 50%, transparent);
+    --shadows-handoff-focus: 0 0 0 4px color-mix(in oklab, var(--handoff-accent) 18%, transparent);
+    --shadows-handoff-scan: 0 0 12px 2px color-mix(in oklab, var(--handoff-accent) 70%, transparent);
+    --gradients-handoff-panel: radial-gradient(60% 80% at 100% 50%, color-mix(in oklab, var(--handoff-accent) 24%, transparent), transparent 70%), radial-gradient(40% 50% at 0% 0%, color-mix(in oklab, var(--colors-accent) 8%, transparent), transparent 70%), linear-gradient(180deg, var(--colors-background-alt), var(--colors-background));
+    --gradients-handoff-logo: linear-gradient(135deg, var(--handoff-accent), var(--handoff-accent-ink));
+    --gradients-handoff-slide: linear-gradient(135deg, color-mix(in oklab, var(--handoff-accent) 60%, var(--colors-background)), var(--handoff-accent-light));
+    --gradients-handoff-scan: linear-gradient(0deg, color-mix(in oklab, var(--handoff-accent) 22%, transparent), transparent);
 }
 
 .dark {
@@ -295,6 +361,30 @@
     --colors-success-fill: oklch(0.674 0.181 150);
     --colors-warning-fill: oklch(0.847 0.168 75);
     --colors-error-fill: oklch(0.645 0.241 27);
+    --colors-identity-1: oklch(0.84 0.08 25);
+    --colors-identity-1-light: oklch(0.28 0.04 25);
+    --colors-identity-1-edge: oklch(0.36 0.05 25);
+    --colors-identity-2: oklch(0.84 0.08 70);
+    --colors-identity-2-light: oklch(0.28 0.04 70);
+    --colors-identity-2-edge: oklch(0.36 0.05 70);
+    --colors-identity-3: oklch(0.84 0.08 115);
+    --colors-identity-3-light: oklch(0.28 0.04 115);
+    --colors-identity-3-edge: oklch(0.36 0.05 115);
+    --colors-identity-4: oklch(0.84 0.08 155);
+    --colors-identity-4-light: oklch(0.28 0.04 155);
+    --colors-identity-4-edge: oklch(0.36 0.05 155);
+    --colors-identity-5: oklch(0.84 0.08 200);
+    --colors-identity-5-light: oklch(0.28 0.04 200);
+    --colors-identity-5-edge: oklch(0.36 0.05 200);
+    --colors-identity-6: oklch(0.84 0.08 235);
+    --colors-identity-6-light: oklch(0.28 0.04 235);
+    --colors-identity-6-edge: oklch(0.36 0.05 235);
+    --colors-identity-7: oklch(0.84 0.08 280);
+    --colors-identity-7-light: oklch(0.28 0.04 280);
+    --colors-identity-7-edge: oklch(0.36 0.05 280);
+    --colors-identity-8: oklch(0.84 0.08 325);
+    --colors-identity-8-light: oklch(0.28 0.04 325);
+    --colors-identity-8-edge: oklch(0.36 0.05 325);
 
     --colors-background: oklch(0.17 0.004 255);
     --colors-background-alt: oklch(0.205 0.004 255);
@@ -327,6 +417,7 @@
     --shadows-surface-rim-3: inset 0 1px 0 0 oklch(1 0 0 / 0.02), inset 0 0 0 1px oklch(1 0 0 / 0.02);
     --shadows-popover: 0 0 0 var(--sizes-hairline) var(--colors-border), 0 12px 32px -4px rgb(0 0 0 / 0.5);
     --shadows-segmented-inset: inset 0 1px 4px rgb(0 0 0 / 0.14);
+    --shadows-callout: inset 0 0 0 1px var(--colors-border-light), inset 0 1px 0 rgb(255 255 255 / 0.06);
     --colors-badge-info: color-mix(in oklab, var(--colors-background-alt), var(--colors-info) 20%);
     --colors-badge-success: color-mix(in oklab, var(--colors-background-alt), var(--colors-success) 20%);
     --colors-badge-warning: color-mix(in oklab, var(--colors-background-alt), var(--colors-warning) 20%);
@@ -342,8 +433,8 @@
     :root {
         --durations-fast: var(--durations-fast-reduced);
         --durations-normal: var(--durations-normal-reduced);
-        --durations-slow: ;
-        --durations-slower: ;
+        --durations-slow: var(--durations-slow-reduced);
+        --durations-slower: var(--durations-slower-reduced);
         --durations-overlay-enter: var(--durations-overlay-enter-reduced);
         --durations-overlay-exit: var(--durations-overlay-exit-reduced);
     }

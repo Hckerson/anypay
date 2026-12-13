@@ -10,20 +10,20 @@ import { copyrightLine, FOOTER_CATEGORIES, FOOTER_NAV_LABEL, FOOTER_TAGLINE, SIT
 export function PublicFooter() {
     return (
         <footer className="bg-background">
-            <div className="px-4 pt-16 pb-10 sm:px-6 lg:px-8">
-                <div className="mx-auto flex max-w-6xl flex-col gap-14">
+            <div className="px-4 pt-16 pb-(--spacing-10) sm:px-6 lg:px-8">
+                <div className="mx-auto flex max-w-page flex-col gap-12">
                     <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-16">
                         <div className="flex flex-col items-start gap-6">
                             <div className="flex flex-col gap-3">
-                                <Link href={HOME_ROUTE} className="flex items-center gap-2 self-start rounded-ndeko-md text-base font-semibold outline-none focus-visible:ring-3 focus-visible:ring-focus">
+                                <Link href={HOME_ROUTE} className="flex min-h-target-min items-center gap-2 self-start rounded-ndeko-md text-base font-semibold outline-none focus-visible:ring-3 focus-visible:ring-focus pointer-coarse:min-h-touch-min">
                                     <Mark className="size-6" />
                                     {SITE_NAME}
                                 </Link>
-                                <p className="max-w-xs text-sm leading-normal text-pretty text-muted-foreground">{FOOTER_TAGLINE}</p>
+                                <p className="max-w-xs text-sm text-pretty text-muted-foreground">{FOOTER_TAGLINE}</p>
                             </div>
                             <FooterNewsletter />
                         </div>
-                        <nav aria-label={FOOTER_NAV_LABEL} className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4">
+                        <nav aria-label={FOOTER_NAV_LABEL} className="grid grid-cols-2 gap-x-6 gap-y-(--spacing-10) sm:grid-cols-4">
                             {FOOTER_CATEGORIES.map((category) => (
                                 <div key={category.title} className="flex flex-col gap-3">
                                     <h2 className="text-caption font-medium text-muted-foreground">{category.title}</h2>

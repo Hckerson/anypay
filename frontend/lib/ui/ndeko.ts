@@ -11,20 +11,20 @@ export const NDEKO_FOCUS_RING = "focus-visible:outline-none focus-visible:ring-3
 
 export const NDEKO_CONTROL = [
     "w-full min-w-0 rounded-ndeko-md border border-transparent bg-card text-lg text-foreground",
-    "shadow-xs hairline-ring ring-foreground/12 outline-none",
+    "shadow-xs hairline-ring ring-input outline-none",
     "transition-[color,box-shadow,border-color] duration-(--durations-fast)",
     "selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground/75 md:text-sm",
-    "dark:bg-foreground/4 dark:ring-foreground/15",
+    "dark:bg-foreground/4 dark:ring-input",
     "focus-visible:border-foreground/30 focus-visible:ring-3 focus-visible:ring-ring dark:focus-visible:border-foreground/25 dark:focus-visible:ring-ring",
     "aria-invalid:border-destructive/60 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40",
     "data-invalid:border-destructive/60 data-invalid:ring-destructive/20 dark:data-invalid:ring-destructive/40",
-    "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
+    "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-disabled",
 ].join(" ");
 
 export const NDEKO_CONTROL_SIZES = {
-    sm: "h-7 px-2 text-caption md:text-caption",
-    default: "h-8 px-2.5",
-    lg: "h-9 px-3",
+    sm: "h-7 px-2 text-caption md:text-caption pointer-coarse:h-touch-min",
+    default: "h-8 px-2.5 pointer-coarse:h-touch-min",
+    lg: "h-9 px-3 pointer-coarse:h-touch-min",
 } as const;
 
 export type NdekoControlSize = keyof typeof NDEKO_CONTROL_SIZES;
@@ -35,7 +35,7 @@ export const NDEKO_FILE_INPUT =
 export const NDEKO_SEARCH_INPUT = "[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none";
 
 export const NDEKO_LABEL =
-    "flex select-none items-center gap-2 text-sm font-medium leading-none text-foreground peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-data-disabled:cursor-not-allowed peer-data-disabled:opacity-50 group-data-disabled:pointer-events-none group-data-disabled:opacity-50";
+    "flex select-none items-center gap-2 text-label text-foreground peer-disabled:cursor-not-allowed peer-disabled:opacity-disabled peer-data-disabled:cursor-not-allowed peer-data-disabled:opacity-disabled group-data-disabled:pointer-events-none group-data-disabled:opacity-disabled";
 
 export const NDEKO_FIELD_ERROR =
     "text-error text-caption transition-[opacity,translate] duration-(--durations-normal) ease-(--timing-functions-out) data-ending-style:opacity-0 data-ending-style:duration-(--durations-fast) data-starting-style:-translate-y-0.5 data-starting-style:opacity-0";
@@ -59,7 +59,7 @@ export const ndekoButtonVariants = cva(
         "outline-none transition-[color,background-color,box-shadow,scale] duration-(--durations-fast) ease-(--timing-functions-out)",
         "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         "active:not-aria-[haspopup]:scale-97",
-        "disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50",
+        "disabled:pointer-events-none disabled:opacity-disabled data-disabled:pointer-events-none data-disabled:opacity-disabled",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
     ].join(" "),
     {
@@ -73,12 +73,12 @@ export const ndekoButtonVariants = cva(
                 link: "rounded-ndeko-md text-primary underline-offset-4 hover:underline",
             },
             size: {
-                sm: "h-7 px-2.5 text-caption",
-                default: "h-8 px-3.5 text-sm",
-                lg: "h-9 px-4 text-sm",
-                "icon-sm": "size-7",
-                icon: "size-8",
-                "icon-lg": "size-9",
+                sm: "h-7 px-2.5 text-caption pointer-coarse:h-touch-min",
+                default: "h-8 px-3.5 text-sm pointer-coarse:h-touch-min",
+                lg: "h-9 px-4 text-sm pointer-coarse:h-touch-min",
+                "icon-sm": "size-7 pointer-coarse:size-touch-min",
+                icon: "size-8 pointer-coarse:size-touch-min",
+                "icon-lg": "size-9 pointer-coarse:size-touch-min",
             },
         },
         defaultVariants: { variant: "default", size: "default" },

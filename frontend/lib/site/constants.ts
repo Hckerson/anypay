@@ -48,7 +48,7 @@ export const NEWSLETTER = {
     submit: "Subscribe",
     submitting: "Subscribing",
     subscribed: "You are subscribed",
-    nextUpdate: "The next update goes to",
+    nextUpdate: { lead: "The next update goes to", end: "." },
     another: "Use another address",
     emptyError: "Enter an email address to subscribe",
     shapeError: "Check the address, it should look like name@example.com",

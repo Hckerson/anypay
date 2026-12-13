@@ -24,10 +24,11 @@ function useMeasuredSize(target: HTMLElement | null) {
 }
 
 function targetOf(axis: SizeAxis, size: MeasuredSize | null) {
-    if (!size) return { height: "auto", width: "auto" };
-    if (axis === "height") return { height: size.height };
-    if (axis === "width") return { width: size.width };
-    return { height: size.height, width: size.width };
+    const height = size ? size.height : "auto";
+    const width = size ? size.width : "auto";
+    if (axis === "height") return { height };
+    if (axis === "width") return { width };
+    return { height, width };
 }
 
 function transitionOf(shouldReduceMotion: boolean | null): Transition {

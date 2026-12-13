@@ -9,7 +9,7 @@ export function FooterLink({ href, label }: { href: string; label: string }) {
         <Link
             href={href}
             aria-current={current ? "page" : undefined}
-            className="rounded-sm text-sm text-foreground/80 outline-none transition-colors duration-(--durations-fast) hover:text-foreground focus-visible:ring-3 focus-visible:ring-focus motion-reduce:transition-none"
+            className="inline-flex min-h-target-min items-center rounded-sm text-sm text-text-secondary underline-offset-4 outline-none transition-colors duration-(--durations-fast) hover:text-text focus-visible:ring-3 focus-visible:ring-focus motion-reduce:transition-none pointer-coarse:min-h-touch-min aria-[current=page]:font-medium aria-[current=page]:text-text aria-[current=page]:underline"
         >
             {label}
         </Link>
