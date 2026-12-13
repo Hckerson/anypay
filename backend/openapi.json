@@ -215,6 +215,24 @@
                                 "SUSPENDED"
                             ]
                         }
+                    },
+                    {
+                        "name": "sort",
+                        "required": false,
+                        "in": "query",
+                        "description": "Column to sort by; name sorts on the full name.",
+                        "schema": {
+                            "$ref": "#/components/schemas/UserSort"
+                        }
+                    },
+                    {
+                        "name": "order",
+                        "required": false,
+                        "in": "query",
+                        "description": "Sort direction; users never active sort last.",
+                        "schema": {
+                            "$ref": "#/components/schemas/SortOrder"
+                        }
                     }
                 ],
                 "responses": {
@@ -2655,6 +2673,21 @@
                     "fullName",
                     "email",
                     "password"
+                ]
+            },
+            "UserSort": {
+                "type": "string",
+                "enum": [
+                    "name",
+                    "lastActive",
+                    "createdAt"
+                ]
+            },
+            "SortOrder": {
+                "type": "string",
+                "enum": [
+                    "asc",
+                    "desc"
                 ]
             },
             "UserCountResponseDto": {

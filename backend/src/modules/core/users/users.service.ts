@@ -24,12 +24,18 @@ import { UserRole } from '../../../../generated/prisma/enums';
 import type { AuthUser } from '../../../common/security';
 import { PasswordUtil } from '../../../lib/password';
 import {
+    DEFAULT_SORT_ORDER,
+    DEFAULT_USER_SORT,
+    UserSort,
+} from '../../../common/enums/users';
+import {
     CreateUserDto,
     UpdateUserDto,
     UserCountResponseDto,
     UserFilterDto,
     UserQueryDto,
     UserResponse,
+    UserSortDto,
     userSelect,
 } from './dto';
 
@@ -47,6 +53,21 @@ const filterWhere = ({
         ],
     }),
 });
+
+const sortWith = ({
+    sort = DEFAULT_USER_SORT,
+    order = DEFAULT_SORT_ORDER,
+}: UserSortDto): Prisma.UserOrderByWithRelationInput[] => {
+    const tieBreak = { id: order };
+    switch (sort) {
+        case UserSort.NAME:
+            return [{ fullName: order }, tieBreak];
+        case UserSort.LAST_ACTIVE:
+            return [{ lastActive: { sort: order, nulls: 'last' } }, tieBreak];
+        case UserSort.CREATED_AT:
+            return [{ createdAt: order }, tieBreak];
+    }
+};
 
 const translateRepoError = (error: unknown): never => {
     if (error instanceof RepoError && error.hasPrismaCode(UNIQUE_VIOLATION)) {
@@ -76,11 +97,11 @@ export class UsersService {
     }
 
     async findAll(query: UserQueryDto): Promise<UserResponse[]> {
-        const { limit, offset, ...filter } = query;
+        const { limit, offset, sort, order, ...filter } = query;
         return this.userRepo.findMany({
             where: filterWhere(filter),
             select: userSelect,
-            orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+            orderBy: sortWith({ sort, order }),
             take: limit,
             skip: offset,
         });

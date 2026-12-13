@@ -6,7 +6,13 @@ import {
     UserRole,
 } from '../../../../../generated/prisma/enums';
 import { PageQueryDto } from '../../../../common/dto';
-import { USER_QUERY_MAX_LENGTH } from '../../../../common/enums/users';
+import {
+    DEFAULT_SORT_ORDER,
+    DEFAULT_USER_SORT,
+    SortOrder,
+    USER_QUERY_MAX_LENGTH,
+    UserSort,
+} from '../../../../common/enums/users';
 
 const trimmed = ({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim() || undefined : value;
@@ -33,7 +39,30 @@ export class UserFilterDto {
     status?: UserAccountStatus;
 }
 
+export class UserSortDto {
+    @ApiPropertyOptional({
+        enum: UserSort,
+        enumName: 'UserSort',
+        default: DEFAULT_USER_SORT,
+        description: 'Column to sort by; name sorts on the full name.',
+    })
+    @IsOptional()
+    @IsEnum(UserSort)
+    sort?: UserSort = DEFAULT_USER_SORT;
+
+    @ApiPropertyOptional({
+        enum: SortOrder,
+        enumName: 'SortOrder',
+        default: DEFAULT_SORT_ORDER,
+        description: 'Sort direction; users never active sort last.',
+    })
+    @IsOptional()
+    @IsEnum(SortOrder)
+    order?: SortOrder = DEFAULT_SORT_ORDER;
+}
+
 export class UserQueryDto extends IntersectionType(
     PageQueryDto,
     UserFilterDto,
+    UserSortDto,
 ) {}

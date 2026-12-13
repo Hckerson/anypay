@@ -16,6 +16,7 @@ import {
     UNIQUE_VIOLATION,
 } from '../../../common/enums/prisma';
 import { PasswordUtil } from '../../../lib/password';
+import { SortOrder, UserSort } from '../../../common/enums/users';
 import type { AuthUser } from '../../../common/security';
 import { UsersService } from './users.service';
 
@@ -121,6 +122,35 @@ describe('UsersService.findAll', () => {
                 orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
             }),
         );
+    });
+});
+
+describe('UsersService sorting', () => {
+    const expectOrder = async (query: object, orderBy: unknown) => {
+        const findMany = jest.fn().mockResolvedValue([]);
+        const service = await serviceWith({ findMany });
+        await service.findAll({ limit: 20, offset: 0, ...query });
+        expect(findMany).toHaveBeenCalledWith(
+            expect.objectContaining({ orderBy }),
+        );
+    };
+
+    it('sorts by name on the full name, in the asked direction', async () => {
+        await expectOrder({ sort: UserSort.NAME, order: SortOrder.DESC }, [
+            { fullName: 'desc' },
+            { id: 'desc' },
+        ]);
+    });
+
+    it('puts users who were never active last, either way', async () => {
+        await expectOrder(
+            { sort: UserSort.LAST_ACTIVE, order: SortOrder.ASC },
+            [{ lastActive: { sort: 'asc', nulls: 'last' } }, { id: 'asc' }],
+        );
+    });
+
+    it('sorts by join date, oldest first, when nothing is asked for', async () => {
+        await expectOrder({}, [{ createdAt: 'asc' }, { id: 'asc' }]);
     });
 });
 
