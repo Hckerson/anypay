@@ -1,0 +1,70 @@
+"use client";
+
+import { mergeProps } from "@base-ui/react/merge-props";
+import { useRender } from "@base-ui/react/use-render";
+import type { VariantProps } from "class-variance-authority";
+import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
+import { Ripple } from "@/components/ui/ripple";
+import { Spinner } from "@/components/ui/spinner";
+import { buttonVariants, type MorphShape, morphClasses, morphRadius, tautSize } from "@/lib/ui/button-variants";
+import { cn } from "@/lib/utils/cn";
+
+export type ButtonProps = useRender.ComponentProps<"button"> & {
+    variant?: VariantProps<typeof buttonVariants>["variant"];
+    size?: VariantProps<typeof tautSize>["size"];
+    width?: VariantProps<typeof tautSize>["width"];
+    shape?: MorphShape;
+    morph?: boolean;
+    loading?: boolean;
+    selected?: boolean;
+};
+
+export function Button({
+    className,
+    variant = "default",
+    size = "default",
+    width,
+    shape = "round",
+    morph = false,
+    render,
+    children,
+    loading = false,
+    selected,
+    disabled: disabledProp,
+    ...props
+}: ButtonProps): ReactElement {
+    const isDisabled = Boolean(loading || disabledProp);
+    const hasRenderChildren = isValidElement<{ children?: ReactNode }>(render) && render.props.children !== undefined;
+    const resolvedRender = hasRenderChildren ? cloneElement(render, { children: undefined }) : render;
+    const resolvedChildren = children ?? (hasRenderChildren ? render.props.children : undefined);
+
+    const defaultProps = {
+        children: (
+            <>
+                <Ripple disabled={isDisabled} />
+                <span className={cn("relative z-10 inline-flex items-center justify-center [gap:inherit]", loading && "invisible")}>
+                    {resolvedChildren}
+                </span>
+                {loading ? <Spinner className="pointer-events-none absolute z-20 size-(--icon)" data-slot="button-loading-indicator" /> : null}
+            </>
+        ),
+        className: cn(
+            buttonVariants({ variant }),
+            tautSize({ size, width }),
+            morphClasses({ press: morph, radius: morphRadius(shape, selected, morph) }),
+            className,
+        ),
+        "aria-disabled": isDisabled || undefined,
+        "aria-pressed": selected,
+        "data-disabled": isDisabled ? "" : undefined,
+        "data-loading": loading ? "" : undefined,
+        "data-selected": selected === undefined ? undefined : selected ? "true" : "false",
+        "data-size": size,
+        "data-slot": "button",
+        "data-variant": variant,
+        disabled: resolvedRender ? undefined : isDisabled,
+        type: (resolvedRender ? undefined : "button") as "button" | undefined,
+    };
+
+    return useRender({ defaultTagName: "button", props: mergeProps<"button">(defaultProps, props), render: resolvedRender });
+}
