@@ -6,13 +6,17 @@ export const LOGIN_ROUTE = `${AUTH_ROUTE_PREFIX}/login`;
 
 export const REGISTER_ROUTE = `${AUTH_ROUTE_PREFIX}/register`;
 
+export const FORGOT_PASSWORD_ROUTE = `${AUTH_ROUTE_PREFIX}/forgot-password`;
+
+export const TERMS_ROUTE = "/terms";
+
+export const PRIVACY_ROUTE = "/privacy";
+
 export const HOME_ROUTE = "/";
 
 export const DASHBOARD_ROUTE = "/dashboard";
 
 export const PREVIEW_ROUTE = "/preview";
-
-export const KIT_ROUTE = "/kit";
 
 export const payRoute = (id: string) => `/pay/${id}`;
 
@@ -39,6 +43,8 @@ export const SESSION_UNAVAILABLE = "The account was created but sign-in failed";
 export const RETRY_AFTER_HEADER = "Retry-After";
 
 export const PASSWORD_MIN_LENGTH = 8;
+
+export const PASSWORD_MAX_LENGTH = 72;
 
 export const MOTION_DURATION = {
     fast: 0.12,
