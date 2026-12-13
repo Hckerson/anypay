@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_COOKIE } from "@/lib/constants";
+import { revalidatePath } from "next/cache";
+import { USERS_ROUTE } from "@/lib/dashboard/constants";
 import { createUser } from "./create-user";
+
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 const SESSION_TOKEN = "signed.jwt.value";
 
@@ -53,6 +57,7 @@ beforeEach(() => {
 
 afterEach(() => {
     vi.unstubAllGlobals();
+    vi.mocked(revalidatePath).mockClear();
 });
 
 describe("createUser", () => {
@@ -65,8 +70,9 @@ describe("createUser", () => {
         );
     });
 
-    it("returns the created user", async () => {
+    it("returns the created user and refreshes the users list", async () => {
         expect(await createUser(NEW_USER)).toEqual({ ok: true, data: user });
+        expect(revalidatePath).toHaveBeenCalledWith(USERS_ROUTE);
     });
 
     it("refuses a malformed input before reaching the backend", async () => {
