@@ -82,22 +82,29 @@ Owner row 28: footers-01 replaces footers-02. Compared headless at 1440, dark an
 | ID | Part | Original | Ours | State |
 | --- | --- | --- | --- | --- |
 | B2.1 | Footer padding | `px-4 pt-16 pb-10 sm:px-6 lg:px-8` | Same classes | ✅ |
-| B2.2 | Outer stack | `max-w-6xl flex-col gap-14` | Same (left edge 144px in both at 1440, less our scrollbar) | ✅ |
+| B2.2 | Outer stack | `max-w-6xl flex-col gap-14` | `max-w-page` (the page-width token, 72rem, same as `max-w-6xl`) `flex-col gap-12`: 56px off the spacing scale, snapped to the 48px step (TOK-B13, owner row 30) | ⚖ |
 | B2.3 | Top grid | `gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-16` | Same; columns start at 661px in both | ✅ |
 | B2.4 | Brand | Mark `size-6` + name, `text-sm` 14px semibold, `gap-2`, `rounded-md` 8px | Mark `size-6` + `SITE_NAME`, `text-base` (14px) semibold, `gap-2`, `rounded-ndeko-md` (8px) | ✅ |
-| B2.5 | Tagline | `text-muted-foreground max-w-xs text-[13px]`, inherited 1.5 line height | `text-sm` (13px) `leading-normal`, `max-w-xs`, `text-muted-foreground`, from `FOOTER_TAGLINE` (20px line pitch in both) | ✅ |
+| B2.5 | Tagline | `text-muted-foreground max-w-xs text-[13px]`, inherited 1.5 line height | `text-sm` (13px) on its role line height, `max-w-xs`, `text-muted-foreground`, from `FOOTER_TAGLINE`; the redundant `leading-normal` override dropped (SC-B1, owner row 30) | ✅ |
 | B2.6 | Newsletter form | `AnimatedSize max-w-sm`, Field + Input + outline Button, validation, spinner, subscribed panel with StatusOrb, "Use another address", reduced-motion variants, 800ms simulated submit | All ported whole on `ndeko-*` primitives (`NdekoAnimatedSize`, `NdekoField`, `NdekoInput`, `NdekoButton`, `NdekoStatusOrb`); copy in `NEWSLETTER`, delay `NEWSLETTER_SUBMIT_DELAY_MS` | ✅ |
 | B2.7 | Newsletter motion | Panel 200ms `[0.23,1,0.32,1]`; label spring bounce 0 / 0.3s; orb-arrive 280ms | Panel `MOTION_DURATION.normal` (200ms) on `MOTION_EASE.out`; spring kept exact; orb-arrive on `--durations-normal` (owner row 19) | ⚖ |
 | B2.8 | Link nav | `grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4`, heading `text-xs font-medium` muted, list `gap-2` | Same; four AnyPay columns (Product, Resources, Account, Legal) in `FOOTER_CATEGORIES`, real routes where they exist, `#` otherwise | ✅ |
 | B2.9 | Link row pitch | 32px (inherited 24px line + `gap-2`) | `leading-6` on the list: 32px measured | ✅ |
-| B2.10 | Link style | `text-foreground/80 hover:text-foreground text-[13px] transition-colors` | `text-foreground/80 hover:text-foreground text-sm` (13px), `transition-colors` on `--durations-fast` | ✅ |
+| B2.10 | Link style | `text-foreground/80 hover:text-foreground text-[13px] transition-colors` | `text-text-secondary hover:text-text text-sm` (13px), `transition-colors` on `--durations-fast`: foreground at 80% is off the text ladder, mapped to the secondary role (L 0.42 vs about 0.38 light; 0.80 vs about 0.79 dark) (TOK-B1, owner row 30). Links grow to 44px on coarse pointers (PRI-B11) | ⚖ |
 | B2.11 | Bottom row | `flex-col-reverse gap-4 sm:flex-row sm:justify-between`, copyright `text-xs` muted | Same, `text-caption` muted, `copyrightLine()` | ✅ |
 | B2.12 | Social buttons | Ghost `size=icon` buttons, `text-muted-foreground`, `-ms-2 gap-1 sm:ms-0`, GitHub / X / LinkedIn | `NdekoButton` ghost icon rendered as `<a>` with link role; GitHub (repo), X and LinkedIn (`#`) in `SOCIAL_LINKS`; Lucide glyphs swapped for Hugeicons | ⚖ |
-| B2.13 | Current-page link state | None | `aria-current="page"` kept (owner row 22), no visual state | ⚖ |
+| B2.13 | Current-page link state | None | `aria-current="page"` kept (owner row 22) with a visible state: full `text` colour, medium weight, underline, so it is not colour alone (CHR-B1, owner row 31) | ⚖ |
 | B2.14 | Focus indicator | 3px ring at 25% | 3px ring at full `focus` colour on brand and links: a 25% ring fails WCAG 1.4.11 (3:1). Control and button rings follow the `NDEKO_CONTROL` / `ndekoButtonVariants` map | ⚖ |
 | B2.15 | Colours | shadcn names | Same-role tokens; button rings use `ndeko-primary-ring` / `ndeko-error-ring` tokens in place of bracketed `color-mix` (lint) | ⚖ |
 | B2.16 | Legal bar | caliper: full-bleed bar, own `border-t border-border`, `py-4 px-4 sm:px-6`, `justify-between`, wraps | Unchanged | ✅ |
 | B2.17 | Font | Their sans | Project sans, so text widths differ by a few px and the newsletter description fits on one line | ➖ |
+| B2.18 | Newsletter field boundary | `ring-foreground/12` (`/15` dark), about 1.3:1 | `ring-input` (`border-dark`) in both themes: the source edge fails 3:1 on an empty field (PRI-B12, WCAG 1.4.11, owner row 30) | ⚖ |
+| B2.19 | Touch targets | Field, buttons and icon buttons 28–36px at every pointer | `NDEKO_CONTROL_SIZES` and `ndekoButtonVariants` sizes grow to 44px (`touch-min`) on coarse pointers; brand and nav links get `min-h-target-min`, 44px on coarse pointers (PRI-B11, owner row 30) | ⚖ |
+| B2.20 | After subscribing | Focus falls to the page; the status panel is mounted with its text (`role="status"`) | `announce(NEWSLETTER.subscribed)` through the app announcer, focus moves to "Use another address"; "Use another address" returns focus to the field (FEEL-B16, owner row 30) | ⚖ |
+| B2.21 | Disabled and label | `opacity-50`; label `text-sm font-medium leading-none` | `opacity-disabled` token (same 0.5); label on the `text-label` role (13px / 18px / 500) (PRI-B7, SC-B2, owner row 30) | ⚖ |
+| B2.22 | Subscribed panel spacing | `gap-0.5`, link `py-0.5` | `gap-(--gaps-xs)` and `py-1` (4px, the nearest scale step, within 2px) (TOK-B13, owner row 30) | ➖ |
+| B2.23 | Subscribe busy width | Button widens from "Subscribe" to spinner + "Subscribing" on the label spring | Width held at the resting label's (87px): while busy the label is hidden and the spinner takes its place in the same grid cell, "Subscribing" kept as screen-reader text; the source's label spring is dropped (PRI-B6, owner rows 32 and 34) | ⚖ |
+| B2.24 | Newsletter width | Before measuring, `AnimatedSize` animates both axes to `auto`, leaving an inline `width: auto` that beats `w-full`; in the `items-start` column the form then sizes to its content, so the field shrinks 70px when the error replaces the description | Only the animated axis is set to `auto` (`ndeko-animated-size.tsx` `targetOf`); the form fills `max-w-sm` and the field holds its width through error, busy and subscribed (measured every frame at 1440 and 390) | ⚖ |
 
 ### B3. Dashboard frame, hyperblur nav-app-header
 
@@ -565,3 +572,208 @@ Behaviour breaks, fix first: B6.53 (unverified, see row), B6.83 (theme chips ove
 | B6.93 | Panel label | `aria-label="Account"` | `aria-label="Account"` on the panel (measured) | ✅ |
 | B6.94 | Panel z-index | 70 | `--z-indices-menu` 70 (measured 70) | ✅ |
 | B6.95 | Base UI menu mechanics, icons, theme store, colours, structure | — | Owner row 12; reuse; same role; one component per file | ⚖ |
+
+### B7. Checkout parts: hyperblur transaction-list, download-qr-handoff, stepper; litt callout; bollard split-allocator, qr-share
+
+S4 (hyperblur pay-method-picker + onchain-ui asset-row) was replaced by the owner mid-port (paceui Bill Checkout methods list, later run); its started files are not part of B7. No headless run was allowed in this session, so every value row that needs a computed-style proof stays ❌ "proof pending".
+
+**Payment progress** · [features/transaction-list.tsx](../components/features/transaction-list.tsx), [features/transaction-row.tsx](../components/features/transaction-row.tsx), [ui/transaction-list.ts](../lib/ui/transaction-list.ts), [pay/progress.ts](../lib/pay/progress.ts), [sections/payment-progress.tsx](../components/sections/payment-progress.tsx)
+
+| ID | Part | Original | Ours | State |
+| --- | --- | --- | --- | --- |
+| B7.1 | Colours | Dark hex palette, `#2f7bff` accent, `#3ecf8e` income, `#f5a524` pending | Same-role tokens: surface `background-alt`, text roles, `primary` open wash 11%, `success` income, `warning` pending chip | ⚖ |
+| B7.2 | `surface` and `accent` props | Accept any colour string | Removed: a colour prop injects literals the token rule bans (brief, TOK-B4) | ⚖ |
+| B7.3 | Merchant tile colour | Hue hashed from the merchant name (hsl) | Tile takes the payment status tone (`LEG_STATUS_MARKS`): one job per hue (brief) | ⚖ |
+| B7.4 | Data | Flat list grouped in the component; numeric amounts summed for the day net | Groups built in `lib/pay/progress.ts`; amounts are preformatted strings and the net is optional, because money is bigint (`lib/money.ts`); the status endpoint carries no per-payment amount, so the amount slot is empty for payments | ⚖ |
+| B7.5 | Type | 13 / 11 / 12 / 10px | `text-sm` 13, `text-micro` 11 (600, role weight), `text-caption` 12, `text-micro` for 10px | ➖ |
+| B7.6 | Entrance | 0.36s, 40ms stagger, (.2,.8,.2,1) | `--durations-slow` 320ms, `--durations-stagger` 40ms, out curve | ➖ |
+| B7.7 | Drawer and detail motion | 0.3s rows, 0.25s detail, 50ms delay | slow 320ms, normal 200ms, 40ms delay | ➖ |
+| B7.8 | Copy button | 26px native button, inline SVG icons, 1.6s feedback | taut Button `xs` (32px), Hugeicons Copy01 / Tick02, `COPY_FEEDBACK_MS` 2s (button rule; icon-set rule) | ⚖ |
+| B7.9 | Detail radius | 9px | 10px (`rounded-lg`, within 2px) | ➖ |
+| B7.10 | Spacing, tile, container query, sticky day header | 7/10px padding, 32px tile, hidden under 300px | Same px on the 4px scale (`py-1.75`, `px-2.5`), `@max-[300px]` | ❌ proof pending |
+
+**Wallet hand-off** · [sections/wallet-handoff.tsx](../components/sections/wallet-handoff.tsx) and its `-copy`, `-form`, `-visual`, `-qr` parts, [ui/wallet-handoff.ts](../lib/ui/wallet-handoff.ts)
+
+| ID | Part | Original | Ours | State |
+| --- | --- | --- | --- | --- |
+| B7.11 | QR | Decorative pseudo-random pattern, regenerated per refresh period | Real QR of the checkout URL via `qrcode.react` (level Q so the centre logo never breaks the scan). The refresh period is 0 in the checkout (`HANDOFF_REFRESH_SECONDS`), since a bill link never changes, so the "Code refreshes in" timer is not shown (owner row 46) | ⚖ |
+| B7.12 | Logo in the QR | Product "S" glyph on accent→indigo gradient | AnyPay mark (glyph, mono) on `primary`→`primary-dark` gradient | ⚖ |
+| B7.13 | Colours and gradients | Dark-only hex, violet accent, sky glow | Character tokens `--gradients-handoff-*` built from colour roles; accent → `primary`, sky glow → `accent` (one action family) | ⚖ |
+| B7.14 | Panel and card radius | 28px panel, 26px card, 24px phone screen | Card role `rounded-card` 24px (shared role adapts) | ⚖ |
+| B7.15 | QR and logo radius | 18px, 13px | 16px, 14px (within 2px) | ➖ |
+| B7.16 | Shadows, float, scan line | Source values | Tokens holding exact values: `--shadows-handoff-card/-panel/-focus/-scan/-phone`, `--durations-handoff-float` 7s, `--durations-handoff-scan` 2.6s, `--timing-functions-handoff-scan` | ❌ proof pending |
+| B7.17 | Title type | `clamp(28px, 4cqi, 44px)` / 650 | `text-h1` 28→40px / 600 (type role adapts) | ⚖ |
+| B7.18 | Subtitle and steps type | 15px / 14px | `text-lg` 16 / `text-base` 14 | ➖ |
+| B7.19 | Send button | Pill, near-white fill, scale .97 press | taut Button default (primary action, its own press) | ⚖ |
+| B7.20 | Store links | 34px tall | 34px, 44px on coarse pointers (PRI-B11) | ⚖ |
+| B7.21 | Icons | Inline SVG phone and download | Hugeicons SmartPhone01, Download04 | ⚖ |
+| B7.22 | Copy | Slate product copy, "Get it for X" | AnyPay copy in `HANDOFF_COPY`; store labels from `WALLET_COPY.get` | ⚖ |
+| B7.23 | Timer bar | `width 1s linear` | `--durations-tick` 1s linear, off under reduced motion | ❌ proof pending |
+| B7.24 | Fresh fade | 0.6s ease | `--durations-slower` 480ms | ➖ |
+
+**Safety callout** · [features/callout.tsx](../components/features/callout.tsx), [ui/callout.ts](../lib/ui/callout.ts), [sections/safety-detail.tsx](../components/sections/safety-detail.tsx)
+
+| ID | Part | Original | Ours | State |
+| --- | --- | --- | --- | --- |
+| B7.25 | Dependencies | litt base, litt button, litt icons | Project tokens, taut Button (`icon-sm` ghost), Hugeicons (owner row 38) | ⚖ |
+| B7.26 | Radius | 8px (`--litt-radius-surface`) | Card role 24px (`rounded-card`; shared role adapts) | ⚖ |
+| B7.27 | Surface | `surface-1`, 1px `line` inset, top highlight | `background-alt` + `--shadows-callout` (`border-light` inset, highlight 0.9 light / 0.06 dark) | ❌ proof pending |
+| B7.28 | Type | body 15/22, small 14/20 | `text-base` 14/20, `text-sm` 13/20 | ➖ |
+| B7.29 | Tone colours | litt fg-subtle, success, warning, danger | `text-secondary`, `success`, `warning`, `error` | ⚖ |
+| B7.30 | Close button | litt sm ghost, 44px on coarse | taut `icon-sm` ghost (36px), `size-touch-min` on coarse | ⚖ |
+
+**Dust plan** · [features/split-allocator.tsx](../components/features/split-allocator.tsx), `-row`, `-status`, [features/blast-radius-chip.tsx](../components/features/blast-radius-chip.tsx), [ui/split-allocator.ts](../lib/ui/split-allocator.ts), [pay/split.ts](../lib/pay/split.ts), [sections/dust-plan.tsx](../components/sections/dust-plan.tsx)
+
+| ID | Part | Original | Ours | State |
+| --- | --- | --- | --- | --- |
+| B7.31 | Editing | Full editor (inputs, give-rest, split evenly, scale down) | Read-only in the checkout: `SplitAllocator` gained `readOnly`; `DustPlan` sets it, so amounts cannot be typed and "Split evenly" and give/take are not rendered (V-BR1: legs come from the server; owner row 46) | ⚖ |
+| B7.32 | Colours | amber, red, emerald, `bg-accent` hover | `warning`, `error`, `success`, `wash-hover` | ⚖ |
+| B7.33 | Focus ring | 3px `ring/50` | 3px `focus` at full strength on buttons (PRI-B4 3:1); field keeps `focus/50` inside its own border | ⚖ |
+| B7.34 | Buttons | Native 32px and 28px buttons | taut Button `xs` / ghost, height kept at 28px with `h-7` | ⚖ |
+| B7.35 | Type | 14 / 12 / 11px | `text-base` 14, `text-caption` 12, `text-micro` 11 | ❌ proof pending |
+| B7.36 | Icons | lucide Check, TriangleAlert, CircleAlert | Hugeicons Tick02, Alert02, AlertDiamond | ⚖ |
+| B7.37 | field-hazard-status dependency | Whole package (status card, notice, meter, board, diff) | Only the parts these two components use: `BlastRadiusChip`, `ConsequenceSentence`, `mapFieldState`, fix-button classes | ⚖ |
+
+**Approve and send** · [features/stepper.tsx](../components/features/stepper.tsx), [features/stepper-head.tsx](../components/features/stepper-head.tsx), [ui/stepper.ts](../lib/ui/stepper.ts), [sections/approve-and-send.tsx](../components/sections/approve-and-send.tsx)
+
+| ID | Part | Original | Ours | State |
+| --- | --- | --- | --- | --- |
+| B7.38 | Back / Next | Wizard buttons that move the step | Not rendered in the checkout: `Stepper` gained `controls` (default on); `ApproveAndSend` sets `controls={false}` and `allowClickNavigation={false}`, since the payment flow moves the step (owner row 46) | ⚖ |
+| B7.39 | Colours | `#2f7bff`, white alphas, `#121212` | `primary`, text alphas, `background-alt` | ⚖ |
+| B7.40 | Todo dot and title text | white 55% and 50% | `text-muted` (WCAG 1.4.3: 50% white fails 4.5:1) | ⚖ |
+| B7.41 | Current ring | `0 0 0 4px` accent 22% | `--shadows-stepper-current` (exact) | ❌ proof pending |
+| B7.42 | Motion | Fill .45s, dots .3s, panel .35s, (.2,.9,.2,1) | slower 480ms, slow 320ms, slow 320ms, out curve | ➖ |
+| B7.43 | Check icon | Inline SVG, stroke 3.5 | Hugeicons Tick02 at stroke 3.5 | ⚖ |
+| B7.44 | Controlled step | Internal state only | Kept; the section remounts with `initialStep` per phase | ⚖ |
+
+**Share QR** · [features/qr-share.tsx](../components/features/qr-share.tsx), `-readback`, `-issues`, [qr/](../lib/qr/encode.ts), [ui/qr-share.ts](../lib/ui/qr-share.ts), [sections/share-and-blink.tsx](../components/sections/share-and-blink.tsx)
+
+| ID | Part | Original | Ours | State |
+| --- | --- | --- | --- | --- |
+| B7.45 | Encoder | One 312-line file | Split into `lib/qr/tables.ts`, `patterns.ts`, `encode.ts`, `check.ts` (150-line lint cap); logic unchanged, round-trip test added | ⚖ |
+| B7.46 | QR colour | `fill="#000"` on white | `currentColor` on `--colors-qr-ink` / `--colors-qr-paper` (no literal colour in views) | ⚖ |
+| B7.47 | Change fade | 250ms ease-out, `matchMedia` check | 200ms out curve, `usePrefersReducedMotion` (hydration-safe) | ➖ |
+| B7.48 | Colours | amber, red, emerald | `warning`, `error`, `success` | ⚖ |
+| B7.49 | Icons and fix buttons | lucide, native 24px buttons | Hugeicons, taut Button `xs` held at 24px with `h-6` | ⚖ |
+| B7.50 | One-tap fixes in checkout | Change the URL | `ShareAndBlink` encodes `links.solanaPayUrl` (the Solana Pay request a wallet scans); the URL checks find no host on a `solana:` link, so only the length/density check applies and no one-tap fix shows (owner row 46) | ⚖ |
+
+### B8. Checkout bill, methods and detail: paceui Bill Checkout; uai empty-state
+
+paceui [Bill Checkout](https://paceui.com/blocks/app/payment) (`@paceui/app-payment-3`, licence not stated; owner rows 39, 41–43) ported whole in three parts: bill row (S1), methods list (S4), detail panel (S7 lines). uai [empty-state](https://uaiblocks.dev/components/empty-state) (`@uai/empty-state`; owner row 40) for S10. No headless run was allowed in this session, so every value row that needs a computed-style proof stays ❌ "proof pending".
+
+**Bill (S1)** · [features/bill-row.tsx](../components/features/bill-row.tsx), [sections/checkout-bill.tsx](../components/sections/checkout-bill.tsx), [ui/bill-checkout.ts](../lib/ui/bill-checkout.ts), [pay/bill-checkout.ts](../lib/pay/bill-checkout.ts)
+
+| ID | Part | Original | Ours | State |
+| --- | --- | --- | --- | --- |
+| B8.1 | Bill status | 3 states (due, paid, attention), coloured word only | All 6 invoice statuses through `StatusTag` with `INVOICE_STATUS_MARKS` words plus a mark (OPEN, PARTIAL dot; PAID check; UNMATCHED, EXPIRED, CANCELLED cross) (brief: status never colour alone; owner brief) | ⚖ |
+| B8.2 | Status icon box | Receipt / check / alert; muted, `emerald-500`, `amber-500` solid | Invoice01 / Tick02 / AlertCircle (Hugeicons); `bg-muted` + `border`, `bg-success`, `bg-warning`, `bg-error` (error added for UNMATCHED) under `text-inverse` | ⚖ |
+| B8.3 | Icon swap and line motion | 0.18s, (0.22,1,0.36,1), scale .75 / y 2px | `MOTION_DURATION.normal` 0.2s, `MOTION_EASE.out` (same curve); reduced motion crossfades at 120ms, no travel | ➖ |
+| B8.4 | Row radius | `rounded-md` (8px) | Card role `rounded-card` 24px (shared role adapts, as B7.26) | ⚖ |
+| B8.5 | Icon box radius | 8px | 10px `rounded-lg` (within 2px; concentric with the 24px card at 14px inset) | ➖ |
+| B8.6 | Type | 14px / 600 title, 12px subtitle, 14px / 600 amount | `text-base` 14px / 600, `text-caption` 12px, `text-base` 14px / 600 + `figure` | ❌ proof pending |
+| B8.7 | Added rows | Bill row only | Pays to (short address + CopyButton), Vendor receives (USDC), Network, Note (`BILL_COPY.noNote` when empty) in the same row style (owner row 41/42) | ⏸ |
+| B8.8 | Live region | `aria-live="polite"` on the bill row | Removed; `StatusTag` carries its own polite status, so the change is announced once | ⚖ |
+| B8.9 | Amount | `Intl` currency string | `formatFiat` visible (aria-hidden) + spoken form with the currency name (`spokenFiat`), spec P02-S1 | ⚖ |
+
+**Token choice (S4)** · [sections/token-choice.tsx](../components/sections/token-choice.tsx), [features/token-method-row.tsx](../components/features/token-method-row.tsx), [features/excluded-token-row.tsx](../components/features/excluded-token-row.tsx), [features/method-meta.tsx](../components/features/method-meta.tsx), [features/token-icon.tsx](../components/features/token-icon.tsx), [features/token-safety-mark.tsx](../components/features/token-safety-mark.tsx)
+
+| ID | Part | Original | Ours | State |
+| --- | --- | --- | --- | --- |
+| B8.10 | Selection semantics | `<button aria-expanded>` per method, click again to collapse | Base UI `RadioGroup` + `Radio.Root` (roving focus, arrow keys); collapse by Cancel only, a radio can't be unchecked by click (spec: single-select group) | ⚖ |
+| B8.11 | Groups | "Cash Payment", "Crypto Payment" | `PICKER_COPY.title` "Pay with" = scan `options` in server order (never sorted or filtered); `PICKER_COPY.excluded` "Can't pay with" = `excluded` rows with `reasonText`, not selectable | ⚖ |
+| B8.12 | Method meta line | fee summary • (zap) arrival | held • value • safety word + mark • covers / partial • (flash) fee covered • premium over market • Suggested (spec P02-S4) | ⚖ |
+| B8.13 | Method icon | CDN brand logos, coloured gradient tiles | Scan `logoUrl` if present, else neutral `bg-muted` tile with Hugeicons Coins01 (owner brief: CDN logos not used) | ⚖ |
+| B8.14 | Zap colour | `indigo-500` fill | `primary` fill | ⚖ |
+| B8.15 | Method card border | `border` | `border-dark` at rest and selected (PRI-B12: the tile's boundary identifies the control) | ⚖ |
+| B8.16 | Method card radius | 8px | `rounded-card` 24px (shared role) | ⚖ |
+| B8.17 | Focus | Browser default on the button | 2px `focus` outline at 2px offset around the whole card (`has-focus-visible`), PRI-B4 | ⚖ |
+| B8.18 | Collapse spring | stiffness 340, damping 32, mass 0.8 | Same, `BILL_COLLAPSE_SPRING`; reduced motion: opacity only, 120ms | ❌ proof pending |
+| B8.19 | Safety word | None | SAFE / CAUTION / RISKY / UNKNOWN word (`SAFETY_BADGE`) + Hugeicons mark in `SAFETY_TONE` ink, `SAFETY_LABEL` for screen readers | ⚖ |
+
+**Price lines (S7)** · [sections/price-hold.tsx](../components/sections/price-hold.tsx), [features/price-hold-timer.tsx](../components/features/price-hold-timer.tsx), [hooks/use-countdown-announce.ts](../lib/hooks/use-countdown-announce.ts)
+
+| ID | Part | Original | Ours | State |
+| --- | --- | --- | --- | --- |
+| B8.20 | Detail rows | Amount, Method, Transaction fee, Estimated arrival | You pay (per line), Vendor receives, fee covered / repaid, one-time account setup (from `quoteLines` and the quote), as a `dl` | ⚖ |
+| B8.21 | Time held | None | `SegmentMeter` (seconds left of `QUOTE_LOCK_SECONDS`, fed by `useCountdown` / `serverNow` via the page) inside `role="timer"`; announcements at 30s, 10s and expiry; "runs out soon" in text under 15s | ⚖ |
+| B8.22 | Panel radius | 8px | 10px `rounded-lg` (within 2px) | ➖ |
+| B8.23 | Buttons | 40px, 8px radius, Pay `bg-foreground` | taut Buttons, default size 40px, pill (control radius role); Pay in the action colour `primary` (brief: blue is action) | ⚖ |
+| B8.24 | Busy | Spinner + "Processing..." label | taut `loading` (spinner replaces the label, width kept), accessible name `PAY_COPY.paying` (owner row 34 pattern) | ⚖ |
+| B8.25 | Paid / cancel effects | Internal: bill turns Paid, cancel turns "Needs payment" | Status comes from P02-S2; Cancel clears the selection; expired price swaps Pay for "Get a new price" | ⚖ |
+| B8.26 | Demo timer | 650ms fake pay | Removed; Pay calls the `onPay` prop (S8 later) | ⚖ |
+
+**Test money help (S10)** · [patterns/empty-state.tsx](../components/patterns/empty-state.tsx), [patterns/empty-state-action.tsx](../components/patterns/empty-state-action.tsx), [ui/empty-state.ts](../lib/ui/empty-state.ts), [ui/empty-state-context.ts](../lib/ui/empty-state-context.ts), [sections/test-money-help.tsx](../components/sections/test-money-help.tsx)
+
+| ID | Part | Original | Ours | State |
+| --- | --- | --- | --- | --- |
+| B8.27 | Client boundary | `createContext` with no directive | `"use client"` on the context module and both pattern files | ⚖ |
+| B8.28 | Link action | `Button asChild` wrapping `<a>` | Styled `<a>` with taut `buttonVariants` + `tautSize xs` + the action variant (Base UI: links are not rendered through Button) | ⚖ |
+| B8.29 | Deps | `uai-utils` cn, `uai-theme` tokens | `@/lib/utils/cn`, project tokens | ⚖ |
+| B8.30 | Card and compact radius | 14px, 12px | `rounded-card` 24px (shared role) | ⚖ |
+| B8.31 | Media radius | 12px / 10px | 10px `rounded-lg` | ➖ |
+| B8.32 | Media inset highlight | `inset 0 1px 0` foreground 6% | `--shadows-empty-state-media` (exact; token to add) | ❌ proof pending |
+| B8.33 | Type | Title 15/20, 13/18, xl; description 13/19, 12/17, 14/20; note 11.5 / 11 / 12px | `text-base` 14/20, `text-label` 13/18, `text-h3` 20/28; `text-sm` 13/20, `text-caption` 12/16, `text-base` 14/20; note `text-caption` 12/16 for all | ➖ |
+| B8.34 | Title tracking | -0.01em | `--letter-spacings-heading` -0.015em (lint bans arbitrary tracking) | ⚖ |
+| B8.35 | Page media numeral | Geist Mono, `clamp(3.5rem,10vw,6rem)` | Plex Mono, `text-h1` 28→40px (type role adapts) | ⚖ |
+| B8.36 | Note colour | `subtle-foreground` | `text-muted` (ROW-B7: lowest step that reaches 4.5:1) | ⚖ |
+| B8.37 | Action press and hover | `active:scale-[0.97]`, primary `brightness 1.08`, secondary 85/15 mix, 140ms out-quint | Same scale and brightness; secondary `--colors-empty-state-secondary-hover` (token to add); `--durations-fast` 120ms, `ease-out` (same curve) | ❌ proof pending |
+| B8.38 | Action focus | `outline-2` offset 2 `ring` | taut ring 2px, offset 2px, `focus` | ➖ |
+| B8.39 | Action height | `min-h-8` (32px) / 28px compact | taut `xs` 32px; compact keeps `min-h-7` | ❌ proof pending |
+| B8.40 | S10 content | Generic | Title, one sentence, `DEVNET_FAUCETS` links (new tab, `NEW_TAB_HINT` sr-only), optional CopyButton for the buyer's address (spec: easy to copy on a phone), "Check again" primary (`onCheckAgain`), note "Test money has no real value." | ⚖ |
+
+### B9. Auth: uai sign-in-card, sign-up-card
+
+Owner rows 44, 47 and 48: uai [sign-in-card](https://uaiblocks.dev/components/sign-in-card) for P05 and uai [sign-up-card](https://uaiblocks.dev/components/sign-up-card) for P06, each in uai's own card, landed whole (row 48 replaces the stripped build of row 44). Code copied by hand from the registry JSON (`/r/sign-in-card.json`, `/r/sign-up-card.json`); page composition, copy and wrapper widths follow each demo's `usage.tsx`. All three variants (`card`, `split`, `compact`) are ported as the `variant` prop of [sections/sign-in-form.tsx](../components/sections/sign-in-form.tsx) and [sections/register-form.tsx](../components/sections/register-form.tsx); both pages use `card` (`AUTH_PAGE_VARIANT`, the demo default). The two sources share one chrome, so the source's context (`SignInCardContext`) lands once as [auth/auth-card-context.ts](../lib/auth/auth-card-context.ts) and its parts as the compound [patterns/auth-card.tsx](../components/patterns/auth-card.tsx); the per-variant classes (the source's `signInCardChrome`) are `authCardChrome` in [ui/auth-card.ts](../lib/ui/auth-card.ts). Rows under the sign-in card cover both cards. No headless run was allowed in this session, so every value row that needs a computed-style proof stays ❌ "proof pending".
+
+**Sign-in card** · [patterns/auth-card.tsx](../components/patterns/auth-card.tsx), [patterns/auth-card-providers.tsx](../components/patterns/auth-card-providers.tsx), [patterns/form-card-header.tsx](../components/patterns/form-card-header.tsx), [patterns/text-field.tsx](../components/patterns/text-field.tsx), [patterns/password-field.tsx](../components/patterns/password-field.tsx), [patterns/form-card-alert.tsx](../components/patterns/form-card-alert.tsx), [patterns/form-card-submit.tsx](../components/patterns/form-card-submit.tsx), [sections/sign-in-form.tsx](../components/sections/sign-in-form.tsx), [ui/auth-card.ts](../lib/ui/auth-card.ts), [auth/constants.ts](../lib/auth/constants.ts), [actions/sign-in.ts](../lib/actions/sign-in.ts), [login/page.tsx](../app/%28auth%29/auth/login/page.tsx), [(auth)/layout.tsx](../app/%28auth%29/layout.tsx)
+
+| ID | Part | Original | Ours | State |
+| --- | --- | --- | --- | --- |
+| B9.1 | Dependencies | shadcn button, input, label, separator, toggle, checkbox; uai-theme, uai-utils; lucide; class-variance-authority | taut Button, taut Input (`unstyled`, carrying uai's control classes), cubby Field label and error, cubby Checkbox, project Separator (Base UI), a native toggle button, `cn`, Hugeicons, project tokens; the variant classes are a plain function, so cva is not needed (Base UI rule, icon-set lint) | ⚖ |
+| B9.2 | Card radius | `card`, `split` 14px; `compact` 12px | `rounded-card` 24px for all three (shared card role, owner row 47) | ⏸ |
+| B9.3 | Card padding, edge, surface | `p-5` / `p-6` / `p-3.5` by variant, 1px `border`, `bg-card` | Same padding per variant (`AUTH_CARD_PADDING`), `border-border`, `bg-card` (`background-alt`) | ❌ proof pending |
+| B9.4 | Control height | 38px (`card`, `split`); 34px (`compact`) | `h-10` 40px (taut control role); `h-control-md` 36px; both within 2px | ➖ |
+| B9.5 | Control radius | 10px; `compact` 8px | `rounded-lg` 10px for all three (compact snaps within 2px to the card's control radius) | ❌ proof pending |
+| B9.6 | Control boundary | `border` (uai hairline) | `border-border`, as the source: WCAG 1.4.11 does not require a boundary here (A14 settlement, precedent B4.31); the earlier forced `border-dark` was not a hard rule and is reverted (owner, border complaint 2026-12-13) | ✅ |
+| B9.7 | Control hover border | Steps from `border` to `border-strong` | Steps from `border` to `border-dark` (the project's stronger border role) | ❌ proof pending |
+| B9.8 | Focus ring | 3px `primary` at 24%; invalid 3px `destructive` at 22% | 3px `focus` at full strength; invalid 3px `error` (a 24% ring fails WCAG 1.4.11; brief) | ⚖ |
+| B9.9 | Invalid edge | `destructive` at 70% | `border-error` | ⚖ |
+| B9.10 | Type | Title 17/24 600 −0.015em (compact 15/20); description 13/18 (compact 12.5/18); label 12.5/16 500; input 13px (compact 12.5px); divider and field message 11.5/16; options, footer, error, consent 12/16 | Title `text-h4` 18/24 600 (compact `text-h6` 14/20) with the heading tracking (−0.015em, exact); description `text-sm` 13/20 (compact `text-caption` 12/16); `text-label` 13/18 500; `text-sm` for every control; `text-caption` 12/16 for the rest. Shared type roles, each within 2px | ➖ |
+| B9.11 | Title element | `h2`, body face | `h1` (the page has no other heading); takes the display face and width from the `h1` base rule | ⚖ |
+| B9.12 | Colours | `muted-foreground`, `subtle-foreground`, `primary-ink`, `destructive-ink`, `destructive/10`, `secondary`, `success-ink`, `primary/16` | `text-muted` (A19, also for subtle), `primary-dark` links, `error` text, `error-light` wash, `secondary` (`background-muted`), `success`, `primary-light` (brief colour roles) | ⚖ |
+| B9.13 | Error edge | `inset 0 0 0 1px` destructive 24% | `--shadows-auth-error` (exact, on `error`) | ❌ proof pending |
+| B9.14 | Submit press and hover | `active:scale-[0.97]`, `hover:brightness-[1.08]` | `--scales-auth-press` 0.97, `--brightness-auth-hover` 1.08 (exact); no scale under reduced motion | ❌ proof pending |
+| B9.15 | Submit and provider buttons | shadcn Button, pill, 2px `ring` outline offset 2; submit `bg-primary` / `primary-foreground`, disabled 60% | taut Button (pill, 2px `focus` ring offset 2, ripple); submit `bg-primary` with its paired foreground `text-inverse`; disabled 60% kept | ⚖ |
+| B9.16 | Busy spinner | lucide LoaderCircle `animate-spin` | taut Spinner `xs` (16px), hidden from assistive technology; the label says "Signing in…" | ⚖ |
+| B9.17 | Enter motion | tw-animate-css `fade-in-0 zoom-in-75` (toggle icon), `fade-in-0 slide-in-from-top-1` (error), `zoom-in-50` (guide tick), `slide-in-from-bottom-1` 240ms (verification) | `@starting-style` (`starting:`) opacity, scale 75% / 50% and ±4px travel, on `--durations-fast` / `-normal` and `--timing-functions-out`; travel dropped under reduced motion through `usePrefersReducedMotion` (tw-animate-css is not installed) | ⚖ |
+| B9.18 | Password toggle | shadcn Toggle; label swaps "Show password" / "Hide password"; outline offset −3px | Native button with `aria-pressed`, fixed label "Show password" (APG: the label never changes with the state), `aria-controls`; offset `--outline-offsets-focus-inset` −2px (within range); 44px target on coarse pointers (brief) | ⚖ |
+| B9.19 | Field message | `role="alert"` on each invalid message | Base UI field error with no role; field errors are summarised in the error summary, which takes focus and is an alert, so nothing is announced twice (C36: errors summarised and assertive) | ⚖ |
+| B9.20 | Label | shadcn Label, stays the text colour when invalid | cubby `FieldLabel` (turns `error` when invalid) | ⚖ |
+| B9.21 | Copy | Demo: "Welcome back", "Sign in to continue to your workspace.", "Continue with SSO", "Continue with GitHub", "or continue with email", "Email", "Password", "Remember me", "Forgot password?", "Sign in" / "Try again" / "Signing in…", "New here? Create an account" | The same strings, verbatim, in `SIGN_IN_TITLE`, `SIGN_IN_DESCRIPTION`, `AUTH_PROVIDERS`, `SIGN_IN_FIELDS`, `SIGN_IN_LABEL`, `SIGN_IN_COPY`. The browser title stays "Sign in" (`SIGN_IN_LABEL`) | ❌ proof pending |
+| B9.22 | Error copy | Demo error slot "We could not sign you in. Check your details and try again."; field message "That password did not match…" | Error slot carries the spec's messages (`INVALID_CREDENTIALS`, throttled, offline). No password field message: it would say which field failed, which P05 forbids (OWASP generic authentication error) | ❌ owner call |
+| B9.23 | Providers fieldset | SSO and GitHub buttons (lucide Building2, Code2 at stroke 1.8, 16px), legend "Sign-in providers", `secondary` fill, hover `color-mix(secondary 85%, foreground)`, press 0.97, disabled 50% while submitting | Restored. Hugeicons `Building06Icon` and `SourceCodeIcon` (icon-set lint) at stroke 1.8 and 16px; `bg-secondary`; hover `--colors-auth-provider-hover` (the source's mix, exact, on `background-muted` and `text`); `--scales-auth-press`; disabled 50% while submitting. Each click calls the optional `onProvider` prop; the pages pass none because the backend has no OAuth endpoint | ❌ proof pending |
+| B9.24 | Divider | Two separators and "or continue with email" ("or" in `split`, vertical rules from `sm`), 11.5/16 `subtle-foreground` | Restored with the same labels and split behaviour; project Separator (Base UI), `aria-hidden`; `text-caption` `text-muted` | ❌ proof pending |
+| B9.25 | Forgot password link | `Forgot password?` beside Remember me | Restored on the same row, linking to `FORGOT_PASSWORD_ROUTE` (`/auth/forgot-password`). The page does not exist yet and the backend has no reset endpoint | ❌ proof pending |
+| B9.26 | Remember me | Native checkbox, checked by default, no behaviour | Rendered and wired: unchecked keeps the session cookie for the browser session only; checked keeps `SESSION_MAX_AGE` (owner row 46) | ⏸ |
+| B9.27 | `split` and `compact` variants | Three variants: header, title, description, body grid, group gap, control height and radius, footer per variant; `split` lays providers, divider and fields in three columns from `sm` | All three ported as the `variant` prop (`authCardChrome`); the pages use `card` | ❌ proof pending |
+| B9.28 | Width | Demo wrapper 380px (`split` 680px, `compact` 320px) | `--measures-sign-in` 23.75rem, `--measures-auth-split` 42.5rem, `--measures-auth-compact` 20rem (exact) | ❌ proof pending |
+| B9.29 | Placement | Demo canvas centres the card both ways | `AUTH_CANVAS` in the auth layout: full-height flex, centred both ways, with the mobile gutter and section margin around it | ❌ proof pending |
+| B9.30 | Throttled state | Not in source | 429 from the backend returns "Too many attempts. Try again in N seconds." from `Retry-After` (spec C36). The C27 live countdown is not wired | ⚖ |
+
+**Sign-up card** · [patterns/auth-card-consent.tsx](../components/patterns/auth-card-consent.tsx), [patterns/auth-card-verification.tsx](../components/patterns/auth-card-verification.tsx), [sections/register-form.tsx](../components/sections/register-form.tsx), [sections/register-fields.tsx](../components/sections/register-fields.tsx), [sections/register-password-guide.tsx](../components/sections/register-password-guide.tsx), [auth/password-rules.ts](../lib/auth/password-rules.ts), the shared patterns above, [actions/register.ts](../lib/actions/register.ts), [validations/auth.ts](../lib/validations/auth.ts), [register/page.tsx](../app/%28auth%29/auth/register/page.tsx)
+
+| ID | Part | Original | Ours | State |
+| --- | --- | --- | --- | --- |
+| B9.31 | Chrome | Same classes as the sign-in card | Same as B9.2–B9.20, one class file and one compound pattern | ⚖ |
+| B9.32 | Providers and divider | SSO and GitHub, legend "Sign-up providers", "or create with email" | Restored, as B9.23 and B9.24 | ❌ proof pending |
+| B9.33 | Fields | Name, Work email, Password | The same, with uai's labels; plus an optional phone field (`type="tel"`, `autocomplete="tel"`; spec P06 addition). The password is never asked twice (C37) | ⚖ |
+| B9.34 | Password guide | "At least 8 characters", "One number or symbol"; lucide Check / Circle at strokes 2.2 / 1.6; met turns `muted-foreground` with a `success-ink` tick | Both source rules, verbatim, plus the spec addition "No more than 72 characters" (V-BR21); Hugeicons Tick02 / Circle at the same strokes; met turns `text-muted` with a `success` tick; shown as the field's description | ❌ proof pending |
+| B9.35 | "One number or symbol" enforcement | The demo refuses the submit until both rules are met | The Server Action refuses it too (`signUpSchema`, `PASSWORD_RULES.numberOrSymbol`). The backend's `RegisterDto` checks length only, so a direct API call can still set such a password | ❌ backend gap |
+| B9.36 | Consent checkbox | shadcn Checkbox 14px, 4px radius, 1px `subtle-foreground` border, primary fill, 12px tick; "I agree to the Terms and Privacy Policy." with links; `required` | Restored: cubby Checkbox (Base UI) `primary`, 14px, `rounded-sm` 4px, 12px tick; the same sentence verbatim; Terms → `TERMS_ROUTE` (`/terms`), Privacy → `PRIVACY_ROUTE` (`/privacy`); neither page exists yet. Required: the Server Action refuses without it (`CONSENT_REQUIRED`, linked from the error summary) and does not send it, since the backend has no consent field | ❌ proof pending |
+| B9.37 | Consent boundary and focus | 1px `subtle-foreground` border; 2px `ring` outline offset 2 | The cubby checkbox's 2px inset `border-dark` ring (A14 settled: the ring is the only sign of the control) and its own focus outline | ⚖ |
+| B9.38 | Consent default | Demo `defaultChecked` | Unchecked: a pre-ticked box is not valid consent (GDPR Art. 4(11), Recital 32; CJEU C-673/17 Planet49) | ⚖ |
+| B9.39 | Verification state | "Check your inbox" / "We sent a verification link to …", MailCheck in a `primary/16` circle, "Open the link…", "Use another email" | Ported whole (`AuthCardVerification`, Hugeicons `MailCheckIcon`, `primary-light` circle, `rounded-cubby-lg` 12px panel, `role="status"`); "Use another email" returns to the form. Never reached today: the backend signs the user in at once and sends no verification email, so the action never returns `verification` | ❌ backend gap |
+| B9.40 | Copy | Demo: "Create your account", "Start with SSO or use your work email.", "Create account" / "Try again" / "Creating account…", "Already have an account? Sign in" | The same strings, verbatim, in `REGISTER_COPY`. The browser title stays "Create account" | ❌ proof pending |
+| B9.41 | Error copy | Demo error slot "We could not create your account. Review the password and try again."; field message "Meet both password requirements and try again." | Error slot carries the spec's outcomes (B9.42); each field error names its rule (`PASSWORD_RULES`, `FULL_NAME_REQUIRED`, `CONSENT_REQUIRED`) in the error summary | ❌ owner call |
+| B9.42 | Outcomes | Demo timer: verification or error | 409 says the account exists, with a link to sign-in that keeps the email; created but no token shows `SESSION_UNAVAILABLE` with a sign-in link; success signs in and opens P08 `SETTINGS_ROUTE` (C37) | ⚖ |
+| B9.43 | Width | Demo wrapper 400px (`split` 680px, `compact` 320px) | `--measures-sign-up` 25rem, then the shared `split` and `compact` widths (exact) | ❌ proof pending |
