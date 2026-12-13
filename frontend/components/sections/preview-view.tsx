@@ -1,0 +1,50 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { PreviewDashboard } from "@/components/sections/preview-dashboard";
+import { PreviewPlanTrial } from "@/components/sections/preview-plan-trial";
+import { PreviewScanState } from "@/components/sections/preview-scan-state";
+import { PreviewWalletCard } from "@/components/sections/preview-wallet-card";
+import { usePreviewView } from "@/lib/hooks/use-preview-view";
+import { PREVIEW_COPY } from "@/lib/pay/picker-constants";
+import { microToNumber } from "@/lib/preview/format";
+import { dayChange, toRows } from "@/lib/preview/portfolio";
+import type { PreviewSeed } from "@/lib/types/preview";
+
+type PreviewViewProps = { initialAddress: string | null; seed: PreviewSeed | null; title: string };
+
+export function PreviewView({ initialAddress, seed, title }: PreviewViewProps) {
+    const router = useRouter();
+    const view = usePreviewView(initialAddress, seed, (href) => router.push(href));
+    const data = view.scan.data;
+    const total = data ? microToNumber(data.totalValueUsdMicro) : 0;
+    const day = data ? dayChange(toRows(data, () => undefined)).pl : null;
+    return (
+        <div className="flex flex-col gap-(--gaps-xl)">
+            <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-(--gaps-xl) md:grid-cols-[minmax(0,1fr)_auto]">
+                <div className="flex max-w-prose flex-col gap-(--gaps-sm)">
+                    <h1 className="m-0 text-h1">{title}</h1>
+                    <p className="m-0 text-lg text-text-secondary">{PREVIEW_COPY.body}</p>
+                    <p className="m-0 text-caption font-medium tracking-wide text-text-secondary uppercase">{PREVIEW_COPY.readOnly}</p>
+                </div>
+                <PreviewWalletCard
+                    address={view.address}
+                    total={total}
+                    dayPl={day}
+                    busy={view.scan.isFetching}
+                    recent={view.recent}
+                    onOpen={view.open}
+                    onAction={view.onAction}
+                />
+            </div>
+            {view.invalidParam ? <PreviewScanState state="invalid" address={null} /> : null}
+            {view.address && view.scan.isPending ? <PreviewScanState state="scanning" address={view.address} /> : null}
+            {view.scan.isError ? (
+                <PreviewScanState state="error" address={view.address} rateLimited={view.rateLimited} onRetry={() => void view.scan.refetch()} />
+            ) : null}
+            {data && data.tokens.length === 0 ? <PreviewScanState state="empty" address={view.address} /> : null}
+            {data && data.tokens.length > 0 ? <PreviewDashboard scan={data} activity={view.activity} seed={seed} onCopy={view.copy} /> : null}
+            <PreviewPlanTrial address={data ? view.address : null} />
+        </div>
+    );
+}
