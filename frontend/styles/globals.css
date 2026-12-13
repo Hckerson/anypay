@@ -58,6 +58,7 @@
     --color-workspace-from: var(--colors-workspace-from);
     --color-ndeko-primary-ring: var(--colors-ndeko-primary-ring);
     --color-ndeko-error-ring: var(--colors-ndeko-error-ring);
+    --color-ndeko-thumb: var(--colors-ndeko-thumb);
     --color-badge-primary-hover: var(--colors-badge-primary-hover);
     --color-badge-error-hover: var(--colors-badge-error-hover);
     --color-badge-secondary-hover: var(--colors-badge-secondary-hover);
@@ -105,12 +106,20 @@
     --color-emphasis-foreground: var(--colors-emphasis-foreground);
     --color-qr-ink: var(--colors-qr-ink);
     --color-qr-paper: var(--colors-qr-paper);
+    --color-print-ink: var(--colors-print-ink);
+    --color-print-paper: var(--colors-print-paper);
+    --color-print-secondary: var(--colors-print-secondary);
+    --color-print-muted: var(--colors-print-muted);
+    --color-print-rule: var(--colors-print-rule);
+    --color-print-rule-light: var(--colors-print-rule-light);
     --color-auth-provider-hover: var(--colors-auth-provider-hover);
 
     --text-micro: var(--font-sizes-micro);
     --text-micro--line-height: var(--line-heights-micro);
     --text-micro--font-weight: var(--font-weights-micro);
     --text-micro--letter-spacing: var(--letter-spacings-micro);
+
+    --tracking-stamp: var(--letter-spacings-stamp);
 
     --spacing: var(--spacing-1);
     --spacing-header: var(--sizes-header);
@@ -133,6 +142,7 @@
     --container-prose: var(--measures-prose);
     --container-settings: var(--measures-settings);
     --container-page: var(--measures-page);
+    --container-checkout-pay: var(--measures-checkout-pay);
     --container-sign-in: var(--measures-sign-in);
     --container-sign-up: var(--measures-sign-up);
     --container-auth-split: var(--measures-auth-split);
@@ -147,6 +157,12 @@
     --animate-handoff-fresh: handoff-fresh var(--durations-slower) var(--timing-functions-out);
     --animate-stepper-forward: stepper-forward var(--durations-slow) var(--timing-functions-out) both;
     --animate-stepper-back: stepper-back var(--durations-slow) var(--timing-functions-out) both;
+    --animate-hb-crypto-rise: hb-crypto-rise var(--durations-slower) var(--timing-functions-hb-crypto-rise) both;
+    --animate-hb-crypto-wipe: hb-crypto-wipe var(--durations-slower) var(--timing-functions-hb-crypto) both;
+    --animate-hb-crypto-grow: hb-crypto-grow var(--durations-slower) var(--timing-functions-hb-crypto) both;
+    --animate-hb-crypto-arc: hb-crypto-arc var(--durations-slower) var(--timing-functions-hb-crypto) both;
+    --animate-hb-crypto-bar: hb-crypto-bar var(--durations-slower) var(--timing-functions-hb-crypto) both;
+    --animate-hb-crypto-marquee: hb-crypto-marquee var(--durations-hb-crypto-marquee) linear infinite;
 
     --opacity-disabled: var(--opacities-disabled);
 
@@ -244,6 +260,9 @@
     --shadow-handoff-focus: var(--shadows-handoff-focus);
     --shadow-handoff-scan: var(--shadows-handoff-scan);
     --shadow-handoff-phone: var(--shadows-handoff-phone);
+    --shadow-ndeko-card: var(--shadows-ndeko-card);
+    --shadow-ndeko-tab: var(--shadows-ndeko-tab);
+    --shadow-ndeko-switch-thumb: var(--shadows-ndeko-switch-thumb);
 
     --radius-none: var(--radii-none);
     --radius-xs: var(--radii-xs);
@@ -264,6 +283,14 @@
 }
 
 @layer base {
+    *,
+    ::before,
+    ::after,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--colors-border);
+    }
+
     html {
         font-family: var(--fonts-body);
         color: var(--colors-text);
@@ -443,6 +470,37 @@
     box-shadow: var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
 }
 
+@utility ndeko-keycap {
+    background-image: var(--gradients-ndeko-keycap);
+    box-shadow: var(--shadows-ndeko-keycap);
+}
+
+@utility hairline-divide-y {
+    :where(& > :not(:last-child)) {
+        border-top-width: 0px;
+        border-bottom-style: var(--tw-border-style, solid);
+        border-bottom-width: var(--sizes-hairline);
+    }
+}
+
+@utility ndeko-chip {
+    color: color-mix(in oklab, var(--chip, currentcolor) 72%, black);
+    background-image: linear-gradient(to bottom, color-mix(in oklab, var(--chip, currentcolor) 7%, white), color-mix(in oklab, var(--chip, currentcolor) 17%, white));
+    box-shadow: inset 0 0 0 var(--sizes-hairline) color-mix(in oklab, var(--chip, currentcolor) 30%, transparent), inset 0 -1px 0 color-mix(in oklab, var(--chip, currentcolor) 26%, transparent), 0 1px 1.5px color-mix(in oklab, var(--chip, currentcolor) 16%, transparent);
+
+    &:where(.dark, .dark *) {
+        color: color-mix(in oklab, var(--chip, currentcolor) 62%, white);
+        background-image: linear-gradient(to bottom, color-mix(in oklab, var(--chip, currentcolor) 16%, transparent), color-mix(in oklab, var(--chip, currentcolor) 24%, transparent));
+        box-shadow: inset 0 0 0 var(--sizes-hairline) color-mix(in oklab, var(--chip, currentcolor) 36%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.06);
+    }
+}
+
+@utility ndeko-mesh {
+    --mesh-body: oklch(var(--lightness-ndeko-mesh) var(--chroma-ndeko-mesh) var(--mesh-hue, 250));
+    background-color: var(--mesh-body);
+    background-image: radial-gradient(circle at var(--mesh-key, 23% 23%), color-mix(in oklch, var(--mesh-body) 22%, var(--colors-ndeko-mesh-key)), transparent 60%), radial-gradient(circle at var(--mesh-shade, 83% 83%), color-mix(in oklch, var(--mesh-body) 52%, var(--colors-ndeko-mesh-shade)), transparent 66%), radial-gradient(circle at var(--mesh-rim, 88% 18%), color-mix(in oklch, var(--mesh-body) 48%, var(--colors-ndeko-mesh-rim)), transparent 50%);
+}
+
 @utility ndeko-orb-md {
     box-shadow: 0 0 0 var(--sizes-hairline) var(--colors-border), 0 0 0 4px color-mix(in oklab, var(--orb) 10%, transparent), 0 0 0 8px color-mix(in oklab, var(--orb) 5%, transparent), 0 1px 2px rgb(0 0 0 / 0.08), 0 3px 8px -2px color-mix(in oklab, var(--orb) 45%, transparent);
 }
@@ -604,6 +662,20 @@
     }
 }
 
+@utility karaui-digit-in {
+    animation: karaui-digit-in var(--karaui-digit-duration) var(--timing-functions-out) var(--karaui-digit-delay) backwards;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+@keyframes karaui-digit-in {
+    from {
+        translate: 0 var(--karaui-digit-from);
+    }
+}
+
 @keyframes trx-in {
     from {
         opacity: 0;
@@ -665,5 +737,43 @@
     to {
         opacity: 1;
         transform: translateX(0);
+    }
+}
+
+@keyframes hb-crypto-rise {
+    from { opacity: 0; transform: translate3d(0, 10px, 0); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes hb-crypto-wipe {
+    from { clip-path: inset(-6px 100% -6px -6px); }
+    to { clip-path: inset(-6px -6px -6px -6px); }
+}
+
+@keyframes hb-crypto-grow {
+    from { transform: scaleY(0); opacity: 0; }
+    to { transform: scaleY(1); opacity: 1; }
+}
+
+@keyframes hb-crypto-arc {
+    from { stroke-dasharray: 0 100; }
+}
+
+@keyframes hb-crypto-bar {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+@keyframes hb-crypto-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-hb-crypto] *,
+    [data-hb-crypto] *::before,
+    [data-hb-crypto] *::after {
+        animation: none !important;
+        transition: none !important;
     }
 }

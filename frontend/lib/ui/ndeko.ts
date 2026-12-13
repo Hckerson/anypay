@@ -5,16 +5,18 @@ export const NDEKO_SPRING = { type: "spring", bounce: 0, duration: 0.3 } as cons
 
 export const NDEKO_INSTANT = { duration: 0 } as const;
 
+export const NDEKO_ICON_STROKE = 1.75;
+
 export const NDEKO_PANEL_TRANSITION = { duration: MOTION_DURATION.normal, ease: MOTION_EASE.out } as const;
 
 export const NDEKO_FOCUS_RING = "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring";
 
 export const NDEKO_CONTROL = [
     "w-full min-w-0 rounded-ndeko-md border border-transparent bg-card text-lg text-foreground",
-    "shadow-xs hairline-ring ring-input outline-none",
+    "shadow-xs hairline-ring ring-foreground/12 outline-none",
     "transition-[color,box-shadow,border-color] duration-(--durations-fast)",
     "selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground/75 md:text-sm",
-    "dark:bg-foreground/4 dark:ring-input",
+    "dark:bg-foreground/4 dark:ring-foreground/15",
     "focus-visible:border-foreground/30 focus-visible:ring-3 focus-visible:ring-ring dark:focus-visible:border-foreground/25 dark:focus-visible:ring-ring",
     "aria-invalid:border-destructive/60 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40",
     "data-invalid:border-destructive/60 data-invalid:ring-destructive/20 dark:data-invalid:ring-destructive/40",

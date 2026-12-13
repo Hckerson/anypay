@@ -13,6 +13,7 @@ import {
 import { cn } from "@/lib/utils/cn";
 
 export type SegmentedControlProps<Value = string> = {
+    indicatorClassName?: string;
     invalid?: boolean;
     size?: SegmentedControlSize;
 } & RadioGroupPrimitive.Props<Value>;
@@ -28,6 +29,7 @@ const SegmentedControlContext = createContext<SegmentedControlContextValue>({ si
 export function SegmentedControl<Value = string>({
     children,
     className,
+    indicatorClassName,
     invalid,
     size = "default",
     ...props
@@ -50,7 +52,7 @@ export function SegmentedControl<Value = string>({
                 {children}
                 <span
                     aria-hidden="true"
-                    className={segmentedControlIndicatorClass}
+                    className={cn(segmentedControlIndicatorClass, indicatorClassName)}
                     data-slot="segmented-control-indicator"
                     ref={indicatorRef}
                 />
