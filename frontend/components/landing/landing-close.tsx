@@ -19,7 +19,7 @@ export function LandingClose() {
             className="on-stage landing-section-timeline relative isolate overflow-hidden"
         >
             <LandingRail closing />
-            <LandingField variant="converge" className="-z-10" />
+            <LandingField variant="beams" className="-z-10" />
             <div
                 className={cn(
                     LANDING_WRAP,

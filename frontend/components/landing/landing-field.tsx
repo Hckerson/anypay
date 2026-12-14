@@ -2,16 +2,16 @@
 
 import { useEffect, useRef } from "react";
 import {
-    drawWave,
-    type FieldVariant,
-    type Particle,
-    spawn,
-    stepConverge,
-} from "@/lib/landing/field";
+    BEAM_COUNT,
+    type Beam,
+    createBeam,
+    drawBeams,
+} from "@/lib/landing/beams";
+import { drawWave, type FieldVariant } from "@/lib/landing/field";
 import { cn } from "@/lib/utils/cn";
 
 const DPR_CAP = 2;
-const PARTICLES = 140;
+const STILL_STEPS = 90;
 
 export function LandingField({
     variant,
@@ -27,18 +27,28 @@ export function LandingField({
         const ctx = canvas?.getContext("2d");
         if (!canvas || !ctx) return;
         const style = getComputedStyle(canvas);
+        const read = (name: string) => style.getPropertyValue(name).trim();
         const ink = {
-            dot: style.getPropertyValue("--colors-stage-line").trim(),
-            glow: style.getPropertyValue("--colors-stage-glow").trim(),
+            dot: read("--colors-stage-line"),
+            glow: read("--colors-stage-glow"),
         };
+        const inks = [
+            read("--colors-stage-glow"),
+            read("--colors-stage-action"),
+            read("--colors-stage-line"),
+        ];
         const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
         let w = 0;
         let h = 0;
         let frame = 0;
         let last = 0;
         let visible = false;
-        let parts: Particle[] = [];
+        let beams: Beam[] = [];
 
+        const paint = (now: number, dt: number) => {
+            if (variant === "wave") drawWave(ctx, w, h, now / 1000, ink);
+            else drawBeams(ctx, w, h, beams, inks, dt);
+        };
         const size = () => {
             const dpr = Math.min(devicePixelRatio || 1, DPR_CAP);
             w = canvas.clientWidth;
@@ -46,19 +56,15 @@ export function LandingField({
             canvas.width = Math.round(w * dpr);
             canvas.height = Math.round(h * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            parts = Array.from({ length: PARTICLES }, () => ({
-                ...spawn(w, h, 3),
-                x: Math.random() * w,
-            }));
-        };
-        const paint = (now: number) => {
-            const dt = Math.min(3, last ? (now - last) / 16.7 : 1);
-            last = now;
-            if (variant === "wave") drawWave(ctx, w, h, now / 1000, ink);
-            else stepConverge(ctx, w, h, parts, ink, dt);
+            beams = Array.from({ length: BEAM_COUNT }, () =>
+                createBeam(w, h, inks.length),
+            );
+            if (still) for (let i = 0; i < STILL_STEPS; i++) paint(0, 1);
         };
         const loop = (now: number) => {
-            paint(now);
+            const dt = Math.min(3, last ? (now - last) / 16.7 : 1);
+            last = now;
+            paint(now, dt);
             frame =
                 visible && !document.hidden ? requestAnimationFrame(loop) : 0;
         };
@@ -69,29 +75,19 @@ export function LandingField({
         };
 
         size();
-        if (still) {
-            if (variant === "wave") drawWave(ctx, w, h, 0, ink);
-            else
-                for (let i = 0; i < 240; i++)
-                    stepConverge(ctx, w, h, parts, ink, 1);
-        }
         const io = new IntersectionObserver(([entry]) => {
             visible = entry.isIntersecting;
             start();
         });
         io.observe(canvas);
-        const ro = new ResizeObserver(() => {
-            size();
-            if (still && variant === "wave") drawWave(ctx, w, h, 0, ink);
-        });
+        const ro = new ResizeObserver(size);
         ro.observe(canvas);
-        const onVis = () => start();
-        document.addEventListener("visibilitychange", onVis);
+        document.addEventListener("visibilitychange", start);
         return () => {
             cancelAnimationFrame(frame);
             io.disconnect();
             ro.disconnect();
-            document.removeEventListener("visibilitychange", onVis);
+            document.removeEventListener("visibilitychange", start);
         };
     }, [variant]);
 
