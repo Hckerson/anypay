@@ -438,6 +438,29 @@
         transform-origin: center;
         scale: var(--seam-open) 1;
         border-radius: 9999px;
+        transition:
+            scale var(--durations-signature-settle) var(--timing-functions-out),
+            opacity var(--durations-signature-settle) var(--timing-functions-out);
+    }
+
+    &[data-moment="landing-seam"] > .seam-segment {
+        animation: seam-drift var(--durations-signature-settle) var(--timing-functions-out) both;
+        animation-delay: calc(max(var(--i) - 5.5, 5.5 - var(--i)) * 45ms);
+    }
+
+    &[data-moment="receipt-seam"][data-closed] > .seam-segment {
+        animation: seam-close var(--durations-signature-settle) var(--timing-functions-out) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        & > .seam-segment {
+            transition: opacity var(--durations-fast) var(--timing-functions-out);
+        }
+
+        &[data-moment] > .seam-segment,
+        &[data-moment][data-closed] > .seam-segment {
+            animation: seam-fade var(--durations-fast) var(--timing-functions-out) both;
+        }
     }
 
     & > .seam-segment:not([data-joined]) {
@@ -451,6 +474,53 @@
     & > .seam-segment[data-joined],
     &[data-closed] > .seam-segment {
         scale: 1.04 1;
+    }
+}
+
+@utility hold-seam {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 1px;
+    overflow: hidden;
+    border-radius: 9999px;
+    pointer-events: none;
+    background: color-mix(in oklab, var(--colors-success) 18%, transparent);
+
+    & > span {
+        display: block;
+        height: 100%;
+        background: var(--colors-success);
+        transform-origin: left;
+        scale: var(--hold, 1) 1;
+        transition: scale var(--durations-hold-tick) var(--timing-functions-hold);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        & > span {
+            transition: none;
+        }
+    }
+}
+
+@keyframes seam-drift {
+    from {
+        opacity: 0;
+        translate: calc((var(--i) - 5.5) * 0.5rem) 0;
+        scale: 0.2 1;
+    }
+}
+
+@keyframes seam-close {
+    from {
+        opacity: 0.32;
+        scale: var(--seam-open) 1;
+    }
+}
+
+@keyframes seam-fade {
+    from {
+        opacity: 0;
     }
 }
 

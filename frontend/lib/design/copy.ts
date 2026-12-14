@@ -30,6 +30,7 @@ export const DESIGN_COPY = {
         inputs: { title: "Inputs", note: "Control edges use border-dark; focus rings use the focus colour." },
         surfaces: { title: "Surfaces", note: "Cards, tables and empty states sit on depth levels 1 and 2." },
         layers: { title: "Floating layers", note: "Menus open instantly. Popovers grow from their trigger. Dialogs and toasts sit on level 4." },
+        seam: { title: "Settle seam", note: "Segmented while unpaid, joined when paid. The price hold drains in green, in real time. No prices are shown here.", advance: "Next step", reset: "Reset", start: "Start the hold", last: "Last ten seconds" },
         identity: { title: "Status and identity", note: "Status colours each keep one job. Identity colours never mean an action or a state." },
     },
 } as const;

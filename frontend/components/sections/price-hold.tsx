@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { HoldSeam } from "@/components/features/hold-seam";
 import { PriceHoldTimer } from "@/components/features/price-hold-timer";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { priceLinesOf } from "@/lib/pay/bill-checkout";
 import { PRICE_HOLD_COPY } from "@/lib/pay/bill-checkout-copy";
 import { PAY_ACTION } from "@/lib/pay/constants";
-import { ACTION_LABEL, PAY_COPY } from "@/lib/pay/pay-copy";
+import { ACTION_LABEL, PAY_COPY, QUOTE_LOCK_SECONDS } from "@/lib/pay/pay-copy";
 import type { QuoteLine } from "@/lib/pay/quote-lines";
 import type { PriceHoldQuote } from "@/lib/types/bill-checkout";
 import { DETAIL_ACTIONS, DETAIL_BUTTON, DETAIL_LABEL, DETAIL_PANEL, DETAIL_ROW, DETAIL_VALUE } from "@/lib/ui/bill-checkout";
@@ -41,7 +42,8 @@ export function PriceHold({ lines, quote, secondsLeft, onPay, onCancel, onRequot
 
     return (
         <div role="group" aria-label={PRICE_HOLD_COPY.region} className={className}>
-            <div className={DETAIL_PANEL}>
+            <div className={cn(DETAIL_PANEL, "relative overflow-hidden")}>
+                {secondsLeft === null ? null : <HoldSeam share={Math.min(secondsLeft, QUOTE_LOCK_SECONDS) / QUOTE_LOCK_SECONDS} />}
                 <dl className="space-y-2.5">
                     {priceLinesOf(lines, quote).map((line) => (
                         <div key={line.id} className={DETAIL_ROW}>

@@ -26,6 +26,8 @@ export const RECEIPT_STAMP_TONE: Record<StatusTone, string> = {
     neutral: "border-text-muted/70 text-text-muted",
 };
 
+export const RECEIPT_STAMP_LAND_DELAY = 0.55;
+
 export const RECEIPT_STAMP_PRINT = "print:border-print-ink print:text-print-ink";
 
 export const RECEIPT_SEAM_ROW = "relative my-(--gaps-xl)";

@@ -284,7 +284,8 @@
     --durations-sheet: var(--durations-slow);
     --durations-progress: 1100ms;
     --durations-count: ;
-    --durations-signature-settle: ;
+    --durations-signature-settle: 900ms;
+    --durations-hold-tick: 1000ms;
 
     --timing-functions-in: cubic-bezier(0.32, 0, 0.67, 0);
     --timing-functions-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -299,7 +300,7 @@
     --timing-functions-panel-swap: ;
     --timing-functions-sheet: var(--timing-functions-drawer);
     --timing-functions-count: ;
-    --timing-functions-hold: ;
+    --timing-functions-hold: var(--timing-functions-linear);
     --timing-functions-overshoot: linear(0, 0.42 6%, 0.86 14%, 1.06 24%, 1.07 32%, 1.02 46%, 0.995 60%, 1);
     --timing-functions-collapse-spring: linear(0, 0.5 8%, 0.9 20%, 1.02 34%, 1 60%, 1);
     --timing-functions-spring: linear(0, 0.08 6%, 0.25 14%, 0.55 26%, 0.82 40%, 0.98 55%, 1.015 68%, 1.008 80%, 1);
