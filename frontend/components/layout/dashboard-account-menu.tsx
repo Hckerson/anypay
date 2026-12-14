@@ -4,7 +4,7 @@ import { Settings01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useRouter } from "next/navigation";
 import { AccountMenu } from "@/components/layout/account-menu";
-import { LOGIN_ROUTE } from "@/lib/constants";
+import { HOME_ROUTE } from "@/lib/constants";
 import { SETTINGS_LABEL, SETTINGS_ROUTE } from "@/lib/dashboard/constants";
 import { useLogout } from "@/lib/hooks/use-logout";
 
@@ -14,7 +14,7 @@ export function DashboardAccountMenu({ name, email }: { name: string; email?: st
     const signOut = () =>
         logout.mutate(undefined, {
             onSuccess: () => {
-                router.replace(LOGIN_ROUTE);
+                router.replace(HOME_ROUTE);
                 router.refresh();
             },
         });

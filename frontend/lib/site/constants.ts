@@ -1,4 +1,4 @@
-import { HOME_ROUTE, LOGIN_ROUTE, PREVIEW_ROUTE, REGISTER_ROUTE } from "@/lib/constants";
+import { HOME_ROUTE, PREVIEW_ROUTE } from "@/lib/constants";
 
 export const SITE_NAME = "AnyPay";
 
@@ -76,13 +76,6 @@ export const FOOTER_CATEGORIES = [
             { label: "Supported tokens", href: "#" },
             { label: "Changelog", href: "#" },
             { label: "Status", href: "#" },
-        ],
-    },
-    {
-        title: "Account",
-        links: [
-            { label: SIGN_IN_LABEL, href: LOGIN_ROUTE },
-            { label: REGISTER_LABEL, href: REGISTER_ROUTE },
             { label: "Contact", href: "#" },
         ],
     },

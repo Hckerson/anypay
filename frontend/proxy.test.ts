@@ -2,7 +2,7 @@ import { generateKeyPairSync } from "node:crypto";
 import { SignJWT, importPKCS8 } from "jose";
 import { NextRequest } from "next/server";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { DASHBOARD_ROUTE, LOGIN_ROUTE, SESSION_COOKIE } from "@/lib/constants";
+import { DASHBOARD_ROUTE, HOME_ROUTE, LOGIN_ROUTE, SESSION_COOKIE } from "@/lib/constants";
 
 const real = generateKeyPairSync("rsa", {
     modulusLength: 2048,
@@ -41,19 +41,17 @@ beforeAll(async () => {
 });
 
 describe("route protection", () => {
-    it("sends an anonymous visitor on a protected route to the login page", async () => {
+    it("sends an anonymous visitor on a protected route home", async () => {
         const response = await proxy(requestFor("/dashboard"));
 
         expect(response.status).toBe(307);
-        expect(locationOf(response).pathname).toBe(LOGIN_ROUTE);
+        expect(locationOf(response).pathname).toBe(HOME_ROUTE);
     });
 
-    it("remembers where the visitor was headed", async () => {
+    it("does not point the visitor at a sign-in page", async () => {
         const response = await proxy(requestFor("/dashboard/settings"));
 
-        expect(locationOf(response).searchParams.get("next")).toBe(
-            "/dashboard/settings",
-        );
+        expect(locationOf(response).searchParams.get("next")).toBeNull();
     });
 
     it("lets a verified session through to a protected route", async () => {
@@ -66,7 +64,7 @@ describe("route protection", () => {
         const forged = `${validToken.split(".").slice(0, 2).join(".")}.forged`;
         const response = await proxy(requestFor("/dashboard", forged));
 
-        expect(locationOf(response).pathname).toBe(LOGIN_ROUTE);
+        expect(locationOf(response).pathname).toBe(HOME_ROUTE);
     });
 
     it("clears the rejected cookie so it cannot be retried", async () => {
@@ -108,7 +106,7 @@ describe("local development", () => {
     it("still protects the route in production", async () => {
         vi.stubEnv("NODE_ENV", "production");
         const response = await proxy(requestFor("/dashboard"));
-        expect(response.headers.get("location")).toContain("/auth/login");
+        expect(locationOf(response).pathname).toBe(HOME_ROUTE);
     });
 });
 

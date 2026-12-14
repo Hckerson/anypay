@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import {
     AUTH_ROUTE_PREFIX,
     DASHBOARD_ROUTE,
-    LOGIN_ROUTE,
+    HOME_ROUTE,
     PROTECTED_ROUTE_PREFIXES,
     SESSION_COOKIE,
 } from "@/lib/constants";
@@ -26,10 +26,7 @@ export const proxy = async (request: NextRequest) => {
         !session &&
         PROTECTED_ROUTE_PREFIXES.some((prefix) => covers(pathname, prefix))
     ) {
-        const destination = new URL(LOGIN_ROUTE, request.url);
-        destination.searchParams.set("next", pathname);
-
-        const redirect = NextResponse.redirect(destination);
+        const redirect = NextResponse.redirect(new URL(HOME_ROUTE, request.url));
         if (token) redirect.cookies.delete(SESSION_COOKIE);
         return redirect;
     }
