@@ -70,4 +70,13 @@ export const INVOICE_COPY = {
     linksLoading: "Getting the QR code and Blink",
     linksFailed: "The QR code and Blink didn't load.",
     another: "Create another invoice",
+    titleLead: "Ask for an exact amount.",
+    titleRest: "Get paid in USDC.",
+    homeLabel: "AnyPay home",
+    howTitle: "How it works",
+    how: [
+        { title: "Bill in your currency", line: "Set a price in naira, dollars, euros or pounds, then share a link, a Solana Pay QR or a Blink." },
+        { title: "They pay with any token", line: "Your customer sees which tokens in their wallet cover the bill and whether each is safe to sell, priced live by CoinGecko." },
+        { title: "You receive USDC", line: "USDC lands in your wallet, and the receipt is issued only after the payment is verified on-chain." },
+    ],
 } as const;

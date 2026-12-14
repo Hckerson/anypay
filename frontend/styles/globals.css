@@ -428,6 +428,32 @@
     }
 }
 
+@utility settle-seam {
+    --seam-ink: var(--colors-accent);
+    --seam-open: 0.62;
+    filter: drop-shadow(0 1px 3px color-mix(in oklab, var(--seam-ink) 45%, transparent));
+
+    & > .seam-segment {
+        background: var(--seam-ink);
+        transform-origin: center;
+        scale: var(--seam-open) 1;
+        border-radius: 9999px;
+    }
+
+    & > .seam-segment[data-joined],
+    &[data-closed] > .seam-segment {
+        scale: 1.04 1;
+    }
+}
+
+@utility lit-field {
+    background-image:
+        radial-gradient(70% 60% at 18% 8%, color-mix(in oklab, var(--colors-accent) 18%, transparent), transparent 70%),
+        radial-gradient(45% 55% at 62% 0%, color-mix(in oklab, var(--colors-accent-light) 95%, transparent), transparent 72%),
+        radial-gradient(35% 40% at 0% 60%, color-mix(in oklab, var(--colors-accent) 6%, transparent), transparent 70%);
+    mask-image: linear-gradient(180deg, #000 55%, transparent);
+}
+
 @utility lead-pair {
     color: var(--colors-text-secondary);
 
