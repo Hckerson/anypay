@@ -1,3 +1,4 @@
+import { LandingRail } from "@/components/landing/landing-rail";
 import Link from "next/link";
 import { PreviewLens } from "@/components/illustration/preview-lens";
 import { LandingIntro } from "@/components/landing/landing-intro";
@@ -10,8 +11,9 @@ export function LandingPreview() {
     return (
         <section
             aria-labelledby="landing-preview-title"
-            className="py-(--margins-section-md)"
+            className="landing-section-timeline relative py-(--margins-section-md)"
         >
+            <LandingRail />
             <div className={cn(LANDING_WRAP)}>
                 <div className="reveal rounded-card border-border bg-card shadow-depth-1 grid items-center gap-(--margins-section-sm) overflow-hidden border p-(--paddings-lg) md:grid-cols-2 md:p-(--paddings-xl)">
                     <div className="flex flex-col items-start gap-(--gaps-xl)">

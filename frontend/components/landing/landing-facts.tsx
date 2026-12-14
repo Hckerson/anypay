@@ -1,3 +1,4 @@
+import { LandingRail } from "@/components/landing/landing-rail";
 import { LandingField } from "@/components/landing/landing-field";
 import { LANDING_FACTS } from "@/lib/landing/copy";
 import { LANDING_WRAP } from "@/lib/ui/landing";
@@ -7,8 +8,9 @@ export function LandingFacts() {
     return (
         <section
             aria-labelledby="landing-facts-title"
-            className="on-stage relative isolate overflow-hidden"
+            className="on-stage landing-section-timeline relative isolate overflow-hidden"
         >
+            <LandingRail />
             <LandingField
                 variant="wave"
                 className="-z-10 [mask-image:linear-gradient(180deg,transparent_10%,black_60%)]"

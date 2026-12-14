@@ -1,3 +1,4 @@
+import { LandingRail } from "@/components/landing/landing-rail";
 import { VerifiedSeal } from "@/components/illustration/verified-seal";
 import { LandingIntro } from "@/components/landing/landing-intro";
 import { LandingReceipt } from "@/components/landing/landing-receipt";
@@ -15,6 +16,7 @@ export function LandingVerified() {
                 "border-border bg-background-alt border-y",
             )}
         >
+            <LandingRail />
             <div
                 className={cn(
                     LANDING_WRAP,

@@ -1,3 +1,4 @@
+import { LandingRail } from "@/components/landing/landing-rail";
 import { ShareFan } from "@/components/illustration/share-fan";
 import { LandingIntro } from "@/components/landing/landing-intro";
 import { InvoiceCreate } from "@/components/sections/invoice-create";
@@ -22,6 +23,7 @@ export function LandingCreate({
             aria-labelledby="landing-create-title"
             className={cn(LANDING_SECTION, "scroll-mt-16")}
         >
+            <LandingRail />
             <div
                 className={cn(
                     LANDING_WRAP,

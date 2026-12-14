@@ -1,3 +1,4 @@
+import { LandingRail } from "@/components/landing/landing-rail";
 import { SpotBill } from "@/components/illustration/spot-bill";
 import { SpotSettle } from "@/components/illustration/spot-settle";
 import { SpotTokens } from "@/components/illustration/spot-tokens";
@@ -16,6 +17,7 @@ export function LandingHow() {
             aria-labelledby="landing-how-title"
             className={cn(LANDING_SECTION, "scroll-mt-16")}
         >
+            <LandingRail />
             <div
                 className={cn(
                     LANDING_WRAP,

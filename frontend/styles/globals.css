@@ -549,6 +549,7 @@
     --colors-text-muted: var(--colors-stage-ink-secondary);
     --colors-border: var(--colors-stage-rule);
     --colors-focus: var(--colors-stage-glow);
+    --seam-ink: var(--colors-stage-glow);
 }
 
 @utility lead-pair {

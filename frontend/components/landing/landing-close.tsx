@@ -1,3 +1,4 @@
+import { LandingRail } from "@/components/landing/landing-rail";
 import Link from "next/link";
 import { LandingField } from "@/components/landing/landing-field";
 import { PREVIEW_ROUTE } from "@/lib/constants";
@@ -15,8 +16,9 @@ export function LandingClose() {
         <section
             aria-labelledby="landing-close-title"
             data-landing-close=""
-            className="on-stage relative isolate overflow-hidden"
+            className="on-stage landing-section-timeline relative isolate overflow-hidden"
         >
+            <LandingRail closing />
             <LandingField variant="converge" className="-z-10" />
             <div
                 className={cn(

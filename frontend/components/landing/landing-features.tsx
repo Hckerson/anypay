@@ -1,3 +1,4 @@
+import { LandingRail } from "@/components/landing/landing-rail";
 import { DustPays } from "@/components/illustration/dust-pays";
 import { NoSol } from "@/components/illustration/no-sol";
 import { LandingFeatureCard } from "@/components/landing/landing-feature-card";
@@ -14,6 +15,7 @@ export function LandingFeatures() {
             aria-labelledby="landing-features-title"
             className={LANDING_SECTION}
         >
+            <LandingRail />
             <div
                 className={cn(
                     LANDING_WRAP,

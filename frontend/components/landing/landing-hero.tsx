@@ -1,3 +1,4 @@
+import { LandingRail } from "@/components/landing/landing-rail";
 import Link from "next/link";
 import { HeroStage } from "@/components/illustration/hero-stage";
 import { MomentSignal } from "@/components/illustration/moment-signal";
@@ -14,8 +15,9 @@ export function LandingHero() {
     return (
         <section
             aria-labelledby="landing-hero-title"
-            className="on-stage relative isolate overflow-hidden pt-16"
+            className="on-stage landing-section-timeline relative isolate overflow-hidden pt-16"
         >
+            <LandingRail />
             <div
                 className={cn(
                     LANDING_WRAP,

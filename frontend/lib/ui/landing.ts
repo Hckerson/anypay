@@ -9,7 +9,7 @@ export const LANDING_WRAP =
     "mx-auto w-full max-w-page px-(--paddings-md) md:px-(--paddings-lg)";
 
 export const LANDING_SECTION =
-    "relative py-(--margins-section-lg) lg:py-(--margins-section-xl)";
+    "landing-section-timeline relative py-(--margins-section-lg) lg:py-(--margins-section-xl)";
 
 export const LANDING_EYEBROW = "text-label font-medium text-primary-dark";
 

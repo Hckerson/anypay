@@ -193,11 +193,20 @@
         pointer-events: none;
         background-image: radial-gradient(
             circle at center,
-            color-mix(in oklab, var(--ill-grid-ink, currentColor) 18%, transparent) 1px,
+            color-mix(
+                    in oklab,
+                    var(--ill-grid-ink, currentColor) 18%,
+                    transparent
+                )
+                1px,
             transparent 1.5px
         );
         background-size: 18px 18px;
-        mask-image: radial-gradient(60% 60% at 50% 50%, #000 30%, transparent 78%);
+        mask-image: radial-gradient(
+            60% 60% at 50% 50%,
+            #000 30%,
+            transparent 78%
+        );
     }
 }
 
@@ -266,14 +275,25 @@
 }
 
 @utility seam-dashes {
-    background-image: repeating-linear-gradient(90deg, var(--seam-ink, var(--colors-primary)) 0 1.25rem, transparent 1.25rem 1.75rem);
+    background-image: repeating-linear-gradient(
+        90deg,
+        var(--seam-ink, var(--colors-primary)) 0 1.25rem,
+        transparent 1.25rem 1.75rem
+    );
     opacity: 0.45;
 }
 
 @utility seam-join-x {
     transform-origin: left center;
     background-color: var(--seam-ink, var(--colors-primary));
-    filter: drop-shadow(0 0 3px color-mix(in oklab, var(--seam-ink, var(--colors-primary)) 55%, transparent));
+    filter: drop-shadow(
+        0 0 3px
+            color-mix(
+                in oklab,
+                var(--seam-ink, var(--colors-primary)) 55%,
+                transparent
+            )
+    );
 
     @supports (animation-timeline: view()) {
         @media (prefers-reduced-motion: no-preference) {
@@ -287,6 +307,70 @@
 @keyframes seam-join-x {
     from {
         scale: 0 1;
+    }
+}
+
+@utility landing-rail {
+    position: absolute;
+    top: 0;
+    left: 0.375rem;
+    width: 2px;
+    height: 4rem;
+    pointer-events: none;
+
+    @media (width >= 48rem) {
+        left: max(0.75rem, calc((100% - var(--measures-page)) / 2 - 1.5rem));
+        bottom: 0;
+        height: auto;
+    }
+
+    & > [data-rail-base] {
+        position: absolute;
+        inset: 0;
+        background-image: repeating-linear-gradient(
+            180deg,
+            var(--seam-ink, var(--colors-primary)) 0 1.25rem,
+            transparent 1.25rem 1.75rem
+        );
+        opacity: 0.35;
+    }
+
+    & > [data-rail-join] {
+        position: absolute;
+        inset: 0;
+        transform-origin: center top;
+        background-color: var(--seam-ink, var(--colors-primary));
+        filter: drop-shadow(
+            0 0 3px
+                color-mix(
+                    in oklab,
+                    var(--seam-ink, var(--colors-primary)) 55%,
+                    transparent
+                )
+        );
+
+        @supports (animation-timeline: view()) {
+            @media (prefers-reduced-motion: no-preference) {
+                animation: seam-join-y linear both;
+                animation-timeline: --landing-section;
+                animation-range: cover 5% cover 60%;
+            }
+        }
+    }
+
+    &[data-closed] > [data-rail-join] {
+        animation: none;
+        filter: drop-shadow(0 0 8px var(--seam-ink, var(--colors-primary)));
+    }
+}
+
+@utility landing-section-timeline {
+    view-timeline: --landing-section block;
+}
+
+@keyframes seam-join-y {
+    from {
+        scale: 1 0;
     }
 }
 

@@ -1,3 +1,4 @@
+import { LandingRail } from "@/components/landing/landing-rail";
 import { TokenSafetyMark } from "@/components/features/token-safety-mark";
 import { Attribution } from "@/components/features/attribution";
 import { LandingIntro } from "@/components/landing/landing-intro";
@@ -13,6 +14,7 @@ export function LandingSafety() {
             aria-labelledby="landing-safety-title"
             className={LANDING_SECTION}
         >
+            <LandingRail />
             <div
                 className={cn(
                     LANDING_WRAP,
