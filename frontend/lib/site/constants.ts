@@ -33,58 +33,32 @@ export const PREVIEW_LABEL = "See it on a wallet";
 
 export const FOOTER_NAV_LABEL = "Footer";
 
+export const GITHUB_URL = "https://github.com/Hckerson/anypay";
+
+export const LIVE_API_ORIGIN = "https://anypay-backend.vercel.app";
+
 export const SOCIAL_LINKS = [
-    { label: "AnyPay on GitHub", href: "https://github.com/Hckerson/anypay", icon: "github" },
-    { label: "AnyPay on X", href: "#", icon: "x" },
-    { label: "AnyPay on LinkedIn", href: "#", icon: "linkedin" },
+    { label: "AnyPay on GitHub", href: GITHUB_URL, icon: "github" },
 ] as const;
 
-export const FOOTER_TAGLINE = "Bills in naira, paid in any Solana token, settled to you in USDC";
-
-export const NEWSLETTER = {
-    label: "Product updates",
-    description: "One email a month with what shipped, each with an unsubscribe link",
-    placeholder: "you@example.com",
-    submit: "Subscribe",
-    submitting: "Subscribing",
-    subscribed: "You are subscribed",
-    nextUpdate: { lead: "The next update goes to", end: "." },
-    another: "Use another address",
-    emptyError: "Enter an email address to subscribe",
-    shapeError: "Check the address, it should look like name@example.com",
-} as const;
-
-export const NEWSLETTER_SUBMIT_DELAY_MS = 800;
-
-export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const FOOTER_TAGLINE =
+    "Bills in naira, paid in any Solana token, settled to you in USDC";
 
 export const FOOTER_CATEGORIES = [
     {
         title: "Product",
         links: [
-            { label: CREATE_INVOICE_LABEL, href: HOME_ROUTE },
+            { label: CREATE_INVOICE_LABEL, href: `${HOME_ROUTE}#create` },
             { label: PREVIEW_LABEL, href: PREVIEW_ROUTE },
-            { label: "Checkout", href: "#" },
-            { label: "Settlement", href: "#" },
-            { label: "Pricing", href: "#" },
         ],
     },
     {
-        title: "Resources",
+        title: "Developers",
         links: [
-            { label: "Documentation", href: "#" },
-            { label: "Supported tokens", href: "#" },
-            { label: "Changelog", href: "#" },
-            { label: "Status", href: "#" },
-            { label: "Contact", href: "#" },
-        ],
-    },
-    {
-        title: "Legal",
-        links: [
-            { label: "Privacy", href: "#" },
-            { label: "Terms", href: "#" },
-            { label: "Cookies", href: "#" },
+            { label: "Source on GitHub", href: GITHUB_URL },
+            { label: "Live API health", href: `${LIVE_API_ORIGIN}/api/health` },
+            { label: "Live exchange rates", href: `${LIVE_API_ORIGIN}/api/fx` },
+            { label: "Blink rules", href: `${LIVE_API_ORIGIN}/actions.json` },
         ],
     },
 ] as const;
