@@ -68,12 +68,18 @@
     --colors-identity-8-light: oklch(0.94 0.025 325);
     --colors-identity-8-edge: oklch(0.86 0.045 325);
 
-    --colors-background: oklch(0.97 0.004 255);
-    --colors-background-alt: oklch(0.99 0.004 255);
-    --colors-background-muted: oklch(0.945 0.004 255);
+    /* Surface ladder (DIRECTION 4a/4b): level 0 page, 1 card (paper), 2 muted,
+       3 popover/menu, 4 dialog/command/toast. Light floats are white paper;
+       separation comes from the depth levels below, not from fill. */
+    --colors-background: oklch(0.985 0.003 255);
+    --colors-background-alt: oklch(1 0 0);
+    --colors-background-muted: oklch(0.955 0.004 255);
+    --colors-surface-3: oklch(1 0 0);
+    --colors-surface-4: oklch(1 0 0);
+    --colors-highlight-edge: oklch(1 0 0 / 0.7);
 
-    --colors-text: oklch(0.22 0.012 255);
-    --colors-text-secondary: oklch(0.42 0.012 255);
+    --colors-text: oklch(0.2 0.02 258);
+    --colors-text-secondary: oklch(0.45 0.03 255);
     --colors-text-muted: oklch(0.48 0.012 255);
     --colors-text-inverse: oklch(0.99 0.004 255);
     --colors-emphasis: oklch(0.45 0.012 255);
@@ -94,13 +100,18 @@
     --fonts-body: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
     --fonts-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
 
+    /* Display: once per page (landing hero, closing call to action). */
+    --font-sizes-display: clamp(2.5rem, 1.913rem + 2.6087vw, 4rem);
+    --line-heights-display: 1.05;
+    --font-weights-display: 500;
+
     --font-sizes-h1: clamp(1.75rem, 1.4565rem + 1.3043vw, 2.5rem);
     --line-heights-h1: 1.1;
-    --font-weights-h1: 600;
+    --font-weights-h1: 500;
 
     --font-sizes-h2: clamp(1.375rem, 1.2283rem + 0.6522vw, 1.75rem);
     --line-heights-h2: 1.2;
-    --font-weights-h2: 600;
+    --font-weights-h2: 500;
 
     --font-sizes-h3: 1.25rem;
     --line-heights-h3: 1.75rem;
@@ -148,10 +159,22 @@
     --letter-spacings-micro: 0.06em;
     --line-heights-devl-roll: 1.15em;
     --letter-spacings-hb-gap: 0.1em;
-    --letter-spacings-heading: -0.015em;
+    /* Tracking is size-specific (DIRECTION 3). `heading` stays as the h2 value
+       for its existing consumers (wordmark, empty state, auth card). */
+    --letter-spacings-display: -0.025em;
+    --letter-spacings-h1: -0.02em;
+    --letter-spacings-h2: -0.015em;
+    --letter-spacings-h3: -0.01em;
+    --letter-spacings-heading: var(--letter-spacings-h2);
     --letter-spacings-stamp: 0.2em;
 
-    --font-widths-display: 85;
+    /* Stat numerals: real values only, never made-up ones. */
+    --font-sizes-stat: 2.5rem;
+    --line-heights-stat: 1.1;
+    --font-weights-stat: 400;
+
+    /* Normal width (was 85). The wdth axis stays loaded for one release. */
+    --font-widths-display: 100;
 
     --measures-prose: 65ch;
     --measures-settings: 40rem;
@@ -176,7 +199,7 @@
     --spacing-16: 4rem;
     --spacing-20: ;
     --spacing-24: 6rem;
-    --spacing-32: ;
+    --spacing-32: 8rem;
 
     --gaps-xs: var(--spacing-1);
     --gaps-sm: var(--spacing-2);
@@ -196,6 +219,7 @@
     --margins-section-md: var(--spacing-12);
     --margins-section-lg: var(--spacing-16);
     --margins-section-xl: var(--spacing-24);
+    --margins-section-2xl: var(--spacing-32);
 
     --sizes-header: 3.5rem;
     --sizes-nav-item: 2.25rem;
@@ -236,11 +260,45 @@
     --durations-overlay-enter-reduced: 120ms;
     --durations-overlay-exit-reduced: 100ms;
 
+    /* Motion presets (DIRECTION 4g). Declared empty until a consumer lands
+       (brief TOK-B19, enforced by tokens.test.ts); Phase 3 fills each one, and
+       its reduced twin, when it wires the first component. Approved values:
+         press          fast 120ms, out, scale 0.97 (reduced: 120ms, scale 1)
+         hover          fast 120ms, ease, (hover: hover) only
+         menu           enter 0ms, exit 140ms, out (dashboard menus + command only, DECISIONS Q8)
+         popover        enter 200ms / exit 140ms, out, scale 0.97 + opacity, origin-aware (reduced: 120ms fade)
+         panel-swap     160ms, smooth (reduced: 120ms fade, no shift)
+         sheet          slow 320ms, drawer curve (reduced: 120ms fade)
+         count          slower 480ms, out (reduced: 0ms)
+         hold           real time, linear
+         signature      settle <= 1200ms, whole moment <= 4s (reduced: end state, <= 200ms fade) */
+    --durations-press: ;
+    --scales-press: ;
+    --durations-hover: ;
+    --durations-menu-enter: ;
+    --durations-menu-exit: ;
+    --durations-popover-enter: ;
+    --durations-popover-exit: ;
+    --scales-popover-from: ;
+    --durations-panel-swap: ;
+    --durations-sheet: ;
+    --durations-count: ;
+    --durations-signature-settle: ;
+
     --timing-functions-in: cubic-bezier(0.32, 0, 0.67, 0);
     --timing-functions-out: cubic-bezier(0.22, 1, 0.36, 1);
     --timing-functions-in-out: cubic-bezier(0.65, 0, 0.35, 1);
     --timing-functions-linear: linear;
     --timing-functions-smooth: cubic-bezier(0.25, 0, 0.3, 1);
+    --timing-functions-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --timing-functions-press: ;
+    --timing-functions-hover: ;
+    --timing-functions-menu: ;
+    --timing-functions-popover: ;
+    --timing-functions-panel-swap: ;
+    --timing-functions-sheet: ;
+    --timing-functions-count: ;
+    --timing-functions-hold: ;
     --timing-functions-overshoot: linear(0, 0.42 6%, 0.86 14%, 1.06 24%, 1.07 32%, 1.02 46%, 0.995 60%, 1);
     --timing-functions-collapse-spring: linear(0, 0.5 8%, 0.9 20%, 1.02 34%, 1 60%, 1);
     --timing-functions-spring: linear(0, 0.08 6%, 0.25 14%, 0.55 26%, 0.82 40%, 0.98 55%, 1.015 68%, 1.008 80%, 1);
@@ -248,43 +306,73 @@
     --timing-functions-handoff-scan: cubic-bezier(0.45, 0, 0.55, 1);
     --timing-functions-hb-pagination: cubic-bezier(0.34, 1.25, 0.64, 1);
 
-    --shadows-sm: 0 1px 2px 0 color-mix(in oklch, var(--colors-text) 12%, transparent);
-    --shadows-md: 0 1px 2px 0 color-mix(in oklch, var(--colors-text) 6%, transparent), 0 4px 12px -2px color-mix(in oklch, var(--colors-text) 10%, transparent);
-    --shadows-lg: 0 2px 4px 0 color-mix(in oklch, var(--colors-text) 6%, transparent), 0 12px 32px -4px color-mix(in oklch, var(--colors-text) 14%, transparent);
-    --shadows-xl: 0 4px 8px 0 color-mix(in oklch, var(--colors-text) 6%, transparent), 0 20px 48px -8px color-mix(in oklch, var(--colors-text) 18%, transparent);
+    /* Depth levels (DIRECTION 4c). Each level is border + highlight + shadow.
+       `--depth-N` is the composite for surfaces that draw no border of their
+       own; `--depth-N-shadow` alone for surfaces that already have one.
+       0 page, 1 card/row, 2 raised/sticky, 3 popover/menu, 4 dialog/command/toast. */
+    --depth-1-border: var(--colors-border);
+    --depth-2-border: var(--colors-border);
+    --depth-3-border: color-mix(in oklab, var(--colors-text) 10%, transparent);
+    --depth-4-border: color-mix(in oklab, var(--colors-text) 10%, transparent);
+    --depth-1-highlight: inset 0 1px 0 0 var(--colors-highlight-edge);
+    --depth-2-highlight: inset 0 1px 0 0 var(--colors-highlight-edge);
+    --depth-3-highlight: inset 0 1px 0 0 var(--colors-highlight-edge);
+    --depth-4-highlight: inset 0 1px 0 0 var(--colors-highlight-edge);
+    --depth-1-shadow: 0 1px 2px 0 color-mix(in oklab, var(--colors-text) 4%, transparent);
+    --depth-2-shadow: 0 2px 4px 0 color-mix(in oklab, var(--colors-text) 4%, transparent), 0 8px 24px -8px color-mix(in oklab, var(--colors-text) 10%, transparent);
+    --depth-3-shadow: 0 2px 4px 0 color-mix(in oklab, var(--colors-text) 4%, transparent), 0 12px 32px -4px color-mix(in oklab, var(--colors-text) 10%, transparent);
+    --depth-4-shadow: 0 4px 8px 0 color-mix(in oklab, var(--colors-text) 5%, transparent), 0 24px 48px -12px color-mix(in oklab, var(--colors-text) 18%, transparent);
+    --depth-1: 0 0 0 var(--sizes-hairline) var(--depth-1-border), var(--depth-1-highlight), var(--depth-1-shadow);
+    --depth-2: 0 0 0 var(--sizes-hairline) var(--depth-2-border), var(--depth-2-highlight), var(--depth-2-shadow);
+    --depth-3: 0 0 0 var(--sizes-hairline) var(--depth-3-border), var(--depth-3-highlight), var(--depth-3-shadow);
+    --depth-4: 0 0 0 var(--sizes-hairline) var(--depth-4-border), var(--depth-4-highlight), var(--depth-4-shadow);
+
+    /* Shadow aliases. Every existing name still resolves; source-named shadows
+       now point at a shared depth level (DECISIONS Q1). The level is in each
+       line's comment. Not aliased, on purpose (they are not elevation):
+       state and selection rings (pay-method-on, stepper-current, auth-error,
+       handoff-focus, hb-crypto-row-on, hb-crypto-coin), control insets and
+       bevels (segmented-inset, thumb, ndeko-switch-thumb, ndeko-keycap, tile,
+       button, empty-state-media), illustration and accent glows (handoff-card,
+       handoff-phone, handoff-scan, hb-pagination, hb-crypto-logo, hb-crypto-cta).
+       `2xl` stays empty (no consumer). */
+    --shadows-sm: var(--depth-1-shadow); /* alias: level 1 */
+    --shadows-md: var(--depth-2-shadow); /* alias: level 2 */
+    --shadows-lg: var(--depth-3-shadow); /* alias: level 3 */
+    --shadows-xl: var(--depth-4-shadow); /* alias: level 4 */
     --shadows-2xl: ;
-    --shadows-dialog: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-    --shadows-surface-3: 0 0 0 1px oklch(0 0 0 / 0.045), 0 1px 1px -0.5px oklch(0 0 0 / 0.06), 0 3px 3px -1.5px oklch(0 0 0 / 0.06);
-    --shadows-surface-rim-3: 0 0 transparent;
+    --shadows-dialog: var(--depth-4); /* alias: level 4 composite (dialog draws no border) */
+    --shadows-surface-3: var(--depth-1); /* alias: level 1 composite (ring in the recipe) */
+    --shadows-surface-rim-3: var(--depth-1-highlight); /* alias: level 1 highlight */
     --shadows-thumb: 0 1px 2px 0 oklch(0.18 0 0 / 0.15);
-    --shadows-toast: 0 0 0 0.0625rem var(--colors-toast-ring), 0 0.25rem 0.5rem 0.1875rem rgb(0 0 0 / 0.15), 0 0.0625rem 0.1875rem 0 rgb(0 0 0 / 0.3);
-    --shadows-level-1: 0 0.0625rem 0.125rem 0 rgb(0 0 0 / 0.3), 0 0.0625rem 0.1875rem 0.0625rem rgb(0 0 0 / 0.15);
-    --shadows-level-2: 0 0.0625rem 0.125rem 0 rgb(0 0 0 / 0.3), 0 0.125rem 0.375rem 0.125rem rgb(0 0 0 / 0.15);
+    --shadows-toast: 0 0 0 0.0625rem var(--colors-toast-ring), var(--depth-4-highlight), var(--depth-4-shadow); /* alias: level 4, keeps taut toast ring colour */
+    --shadows-level-1: var(--depth-1-shadow); /* alias: level 1 */
+    --shadows-level-2: var(--depth-2-shadow); /* alias: level 2 */
     --shadows-tile: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 2px rgb(0 0 0 / 0.2);
     --shadows-button: 0 1px 2px rgb(0 0 0 / 0.14), inset 0 1px 0 rgb(255 255 255 / 0.12);
     --shadows-segmented-inset: inset 0 1px 4px rgb(0 0 0 / 0.05);
-    --shadows-card-elevated: 0 0.0625rem 0.1875rem rgb(0 0 0 / 0.2), 0 0.25rem 0.5rem 0.1875rem rgb(0 0 0 / 0.1);
+    --shadows-card-elevated: var(--depth-2-shadow); /* alias: level 2 */
     --colors-badge-primary-hover: color-mix(in oklab, var(--colors-primary), var(--colors-background) 10%);
     --colors-badge-error-hover: color-mix(in oklab, var(--colors-error), var(--colors-background) 10%);
     --colors-badge-secondary-hover: color-mix(in oklab, var(--colors-background-muted), var(--colors-text) 8%);
     --colors-badge-info: color-mix(in oklab, var(--colors-background-alt), var(--colors-info) 14%);
     --colors-badge-success: color-mix(in oklab, var(--colors-background-alt), var(--colors-success) 14%);
     --colors-badge-warning: color-mix(in oklab, var(--colors-background-alt), var(--colors-warning) 14%);
-    --shadows-menu: 0 0 0 1px color-mix(in oklab, var(--colors-text) 8%, transparent), 0 1px 1px 0 rgb(0 0 0 / 0.02), 0 8px 16px -4px rgb(0 0 0 / 0.04), 0 24px 32px -8px rgb(0 0 0 / 0.06), 0 0 0 1px var(--colors-background);
+    --shadows-menu: var(--depth-3); /* alias: level 3 composite (ring in the recipe) */
     --colors-account-halo: color-mix(in oklab, var(--colors-text) 8%, transparent);
-    --shadows-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-    --shadows-command-dialog: 0 25px 50px -12px rgb(0 0 0 / 0.25);
-    --shadows-command-panel: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
-    --shadows-command-pill: 0 10px 15px -3px rgb(0 0 0 / 0.2), 0 4px 6px -4px rgb(0 0 0 / 0.2);
-    --shadows-popover: 0 0 0 var(--sizes-hairline) var(--colors-border), 0 4px 8px -2px rgb(0 0 0 / 0.06), 0 12px 32px -4px rgb(0 0 0 / 0.1);
+    --shadows-xs: var(--depth-1-shadow); /* alias: level 1 */
+    --shadows-command-dialog: var(--depth-4-shadow); /* alias: level 4 */
+    --shadows-command-panel: var(--depth-4-shadow); /* alias: level 4 */
+    --shadows-command-pill: var(--depth-3-shadow); /* alias: level 3 */
+    --shadows-popover: var(--depth-3); /* alias: level 3 composite (ring in the recipe) */
     --shadows-pay-method-on: 0 0 0 3px color-mix(in oklab, var(--colors-primary) 16%, transparent), 0 10px 30px -14px var(--colors-primary);
     --shadows-stepper-current: 0 0 0 4px color-mix(in oklab, var(--colors-primary) 22%, transparent);
-    --shadows-callout: inset 0 0 0 1px var(--colors-border-light), inset 0 1px 0 rgb(255 255 255 / 0.9);
+    --shadows-callout: inset 0 0 0 1px var(--depth-1-border), var(--depth-1-highlight); /* alias: level 1, inset edge kept */
     --shadows-auth-error: inset 0 0 0 1px color-mix(in oklab, var(--colors-error) 24%, transparent);
     --scales-auth-press: 0.97;
     --brightness-auth-hover: 1.08;
     --colors-auth-provider-hover: color-mix(in oklab, var(--colors-background-muted) 85%, var(--colors-text));
-    --shadows-handoff-panel: inset 0 1px 0 rgb(255 255 255 / 0.06);
+    --shadows-handoff-panel: var(--depth-1-highlight); /* alias: level 1 highlight */
     --shadows-handoff-phone: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 30px 60px -20px rgb(0 0 0 / 0.9);
     --gradients-handoff-grid: linear-gradient(color-mix(in oklab, var(--colors-text) 3%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--colors-text) 3%, transparent) 1px, transparent 1px);
     --gradients-handoff-grid-mask: radial-gradient(50% 70% at 80% 50%, black, transparent);
@@ -302,14 +390,14 @@
     --shadows-empty-state-media: inset 0 1px 0 color-mix(in oklab, var(--colors-text) 6%, transparent);
     --colors-trx-copy-hover: color-mix(in oklab, var(--colors-background-muted), var(--colors-text) 5%);
     --colors-empty-state-secondary-hover: color-mix(in oklab, var(--colors-background-muted) 85%, var(--colors-text));
-    --shadows-ndeko-card: 0 1px 2px rgb(0 0 0 / 0.04);
-    --shadows-ndeko-tab: 0 1px 2px rgb(0 0 0 / 0.08);
-    --shadows-devl-bar: 0 10px 15px -3px rgb(0 0 0 / 0.15), 0 4px 6px -4px rgb(0 0 0 / 0.15);
-    --shadows-devl-panel: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-    --shadows-devl-tab: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-    --shadows-devl-card: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-    --shadows-devl-indicator: 0 1px 3px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.05);
-    --shadows-devl-tip: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+    --shadows-ndeko-card: var(--depth-1-shadow); /* alias: level 1 */
+    --shadows-ndeko-tab: var(--depth-1-shadow); /* alias: level 1 */
+    --shadows-devl-bar: var(--depth-3-shadow); /* alias: level 3 */
+    --shadows-devl-panel: var(--depth-3-shadow); /* alias: level 3 */
+    --shadows-devl-tab: var(--depth-1-shadow); /* alias: level 1 */
+    --shadows-devl-card: var(--depth-1-shadow); /* alias: level 1 */
+    --shadows-devl-indicator: var(--depth-1-shadow); /* alias: level 1 */
+    --shadows-devl-tip: var(--depth-3-shadow); /* alias: level 3 */
     --masks-devl-roll: linear-gradient(transparent, black 20%, black 80%, transparent);
     --shadows-hb-pagination: 0 4px 14px color-mix(in srgb, var(--colors-primary) 38%, transparent);
     --gradients-ndeko-keycap: linear-gradient(to bottom, #ffffff, #f1f2f4);
@@ -328,9 +416,9 @@
     --gradients-hb-crypto-coin: linear-gradient(135deg, var(--hb-coin), var(--colors-background-muted));
     --shadows-hb-crypto-logo: inset 0 0 0 1px color-mix(in oklab, var(--colors-text) 12%, transparent), 0 8px 24px -8px var(--colors-primary);
     --shadows-hb-crypto-cta: inset 0 0 0 1px color-mix(in oklab, var(--colors-text) 20%, transparent), 0 6px 20px -8px var(--colors-primary);
-    --shadows-hb-crypto-card: inset 0 1px 0 color-mix(in oklab, var(--colors-text) 5%, transparent);
+    --shadows-hb-crypto-card: var(--depth-1-highlight); /* alias: level 1 highlight */
     --shadows-hb-crypto-coin: inset 0 0 0 1px color-mix(in oklab, var(--colors-text) 14%, transparent);
-    --shadows-hb-crypto-tip: 0 16px 36px -10px rgb(0 0 0 / 0.8);
+    --shadows-hb-crypto-tip: var(--depth-3-shadow); /* alias: level 3 */
     --shadows-hb-crypto-row-on: inset 2px 0 0 var(--colors-primary);
     --masks-hb-crypto-tick: linear-gradient(90deg, transparent, black 6%, black 94%, transparent);
     --durations-hb-crypto-marquee: 38s;
@@ -346,19 +434,25 @@
     --brightness-hb-crypto-hot: 1.35;
     --opacities-hb-crypto-dim: 0.28;
 
+    /* Radius ladder (DIRECTION 4d): 2 / 4 / 6 / 10 / 12 / 16 / 20 / full.
+       xl moves 14 -> 12 to sit on the ladder. */
     --radii-none: 0;
     --radii-xs: 0.125rem;
     --radii-sm: 0.25rem;
     --radii-md: 0.375rem;
     --radii-lg: 0.625rem;
-    --radii-xl: 0.875rem;
-    --radii-full: 9999px;
-    --radii-cubby-lg: 0.75rem;
-    --radii-dialog: 1.5rem;
-    --radii-card: 1.5rem;
-    --radii-ndeko-md: 0.5rem;
+    --radii-xl: 0.75rem;
     --radii-2xl: 1rem;
-    --radii-spotlight: 1.375rem;
+    --radii-3xl: 1.25rem;
+    --radii-full: 9999px;
+
+    /* Radius aliases (DECISIONS Q1, Q7). Source and role names keep working. */
+    --radii-cubby-lg: var(--radii-xl); /* alias: xl 12 (was 12, unchanged) */
+    --radii-ndeko-md: var(--radii-lg); /* alias: lg 10 (was 8; 6 and 10 equally near, 10 matches the 12px fields beside it) */
+    --radii-spotlight: var(--radii-3xl); /* alias: 3xl 20 (was 22) */
+    --radii-dialog: var(--radii-3xl); /* alias: 3xl 20 (was 24); phone sheets keep 24, see the media block below */
+    --radii-card: var(--radii-3xl); /* alias: 3xl 20 public and auth (was 24); 2xl 16 inside the dashboard, see below */
+    --radii-sheet: 1.5rem;
 
     --outline-widths-focus: 2px;
     --outline-offsets-focus: 2px;
@@ -450,20 +544,28 @@
     --colors-identity-8-light: oklch(0.28 0.04 325);
     --colors-identity-8-edge: oklch(0.36 0.05 325);
 
-    --colors-background: oklch(0.17 0.004 255);
-    --colors-background-alt: oklch(0.205 0.004 255);
-    --colors-background-muted: oklch(0.24 0.004 255);
+    /* Dark ladder (DIRECTION 4a, Linear depth model): near-black page, one small
+       step per level, edges and a top highlight instead of shadow. */
+    --colors-background: oklch(0.145 0.004 255);
+    --colors-background-alt: oklch(0.18 0.004 255);
+    --colors-background-muted: oklch(0.215 0.004 255);
+    --colors-surface-3: oklch(0.245 0.004 255);
+    --colors-surface-4: oklch(0.275 0.004 255);
+    --colors-highlight-edge: oklch(1 0 0 / 0.04);
 
     --colors-text: oklch(0.95 0.012 255);
     --colors-text-secondary: oklch(0.8 0.012 255);
     --colors-text-muted: oklch(0.7 0.012 255);
-    --colors-text-inverse: oklch(0.17 0.004 255);
+    --colors-text-inverse: oklch(0.145 0.004 255);
     --colors-emphasis: oklch(0.56 0.012 255);
     --colors-emphasis-foreground: oklch(0.99 0.004 255);
 
-    --colors-border: oklch(0.27 0.004 255);
-    --colors-border-light: oklch(0.27 0.004 255);
-    --colors-border-dark: oklch(0.54 0.012 255);
+    /* border 0.235: 1.19:1 hairline on the page (quieter than 1.27:1 before,
+       DECISIONS Q6). border-dark 0.56: control boundary >= 3:1 on every level
+       up to surface-4 (3.19:1), director fix to the Phase 1 value 0.54. */
+    --colors-border: oklch(0.235 0.004 255);
+    --colors-border-light: oklch(0.235 0.004 255);
+    --colors-border-dark: oklch(0.56 0.012 255);
 
     --colors-wash-hover: oklch(0.95 0.012 255 / 0.04);
     --colors-wash-active: oklch(0.95 0.012 255 / 0.07);
@@ -472,24 +574,37 @@
     --colors-overlay: oklch(0.08 0.004 255 / 0.6);
     --colors-focus: oklch(0.74 0.135 258);
 
-    --shadows-sm: 0 1px 2px 0 color-mix(in oklch, var(--colors-text-inverse) 40%, transparent);
-    --shadows-md: 0 1px 2px 0 color-mix(in oklch, var(--colors-text-inverse) 30%, transparent), 0 4px 12px -2px color-mix(in oklch, var(--colors-text-inverse) 50%, transparent);
-    --shadows-lg: 0 2px 4px 0 color-mix(in oklch, var(--colors-text-inverse) 30%, transparent), 0 12px 32px -4px color-mix(in oklch, var(--colors-text-inverse) 60%, transparent);
-    --shadows-xl: 0 4px 8px 0 color-mix(in oklch, var(--colors-text-inverse) 30%, transparent), 0 20px 48px -8px color-mix(in oklch, var(--colors-text-inverse) 60%, transparent);
+    --depth-1-border: var(--colors-border);
+    --depth-2-border: var(--colors-border);
+    --depth-3-border: oklch(1 0 0 / 0.08);
+    --depth-4-border: oklch(1 0 0 / 0.1);
+    --depth-1-shadow: 0 0 #0000;
+    --depth-2-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.4);
+    --depth-3-shadow: 0 12px 32px -4px rgb(0 0 0 / 0.5);
+    --depth-4-shadow: 0 24px 48px -12px rgb(0 0 0 / 0.6);
     --shadows-2xl: ;
-    --shadows-surface-3: 0 0 0 1px oklch(0 0 0 / 0.08), 0 1px 1px -0.5px oklch(0 0 0 / 0.18), 0 3px 3px -1.5px oklch(0 0 0 / 0.16);
-    --shadows-surface-rim-3: inset 0 1px 0 0 oklch(1 0 0 / 0.02), inset 0 0 0 1px oklch(1 0 0 / 0.02);
-    --shadows-devl-bar: 0 10px 15px -3px rgb(0 0 0 / 0.4), 0 4px 6px -4px rgb(0 0 0 / 0.4);
-    --shadows-popover: 0 0 0 var(--sizes-hairline) var(--colors-border), 0 12px 32px -4px rgb(0 0 0 / 0.5);
-    --shadows-menu: 0 0 0 1px color-mix(in oklab, var(--colors-text) 14%, transparent), 0 8px 16px -4px rgb(0 0 0 / 0.32), 0 24px 32px -8px rgb(0 0 0 / 0.4);
     --colors-account-halo: color-mix(in oklab, var(--colors-text) 9%, transparent);
     --shadows-segmented-inset: inset 0 1px 4px rgb(0 0 0 / 0.14);
-    --shadows-callout: inset 0 0 0 1px var(--colors-border-light), inset 0 1px 0 rgb(255 255 255 / 0.06);
     --colors-badge-info: color-mix(in oklab, var(--colors-background-alt), var(--colors-info) 20%);
     --colors-badge-success: color-mix(in oklab, var(--colors-background-alt), var(--colors-success) 20%);
     --colors-badge-warning: color-mix(in oklab, var(--colors-background-alt), var(--colors-warning) 20%);
     --gradients-ndeko-keycap: linear-gradient(to bottom, hsl(240 5% 16%), hsl(240 5% 12%));
     --shadows-ndeko-keycap: inset 0 0 0 var(--sizes-hairline) var(--colors-border), inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+
+/* Dashboard cards are 16px (DECISIONS Q7). The dashboard is the only layout
+   that renders a header directly before <main id="main">, so this scopes the
+   card radius without touching a component. */
+:where(header + #main) {
+    --radii-card: var(--radii-2xl);
+}
+
+/* Phone dialog sheets keep 24px top corners (DIRECTION 4d). The dialog uses
+   `rounded-t-dialog` only below the sm breakpoint. */
+@media (max-width: 39.999rem) {
+    :root {
+        --radii-dialog: var(--radii-sheet);
+    }
 }
 
 @media (min-resolution: 2dppx) {

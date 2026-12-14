@@ -92,7 +92,10 @@
     --color-muted-foreground: var(--colors-text-muted);
     --color-card: var(--colors-background-alt);
     --color-card-foreground: var(--colors-text);
-    --color-popover: var(--colors-background-alt);
+    --color-popover: var(--colors-surface-3);
+    --color-surface-3: var(--colors-surface-3);
+    --color-surface-4: var(--colors-surface-4);
+    --color-highlight-edge: var(--colors-highlight-edge);
     --color-popover-foreground: var(--colors-text);
     --color-primary-foreground: var(--colors-text-inverse);
     --color-secondary: var(--colors-background-muted);
@@ -113,6 +116,14 @@
     --color-print-rule: var(--colors-print-rule);
     --color-print-rule-light: var(--colors-print-rule-light);
     --color-auth-provider-hover: var(--colors-auth-provider-hover);
+
+    --text-display: var(--font-sizes-display);
+    --text-display--line-height: var(--line-heights-display);
+    --text-display--font-weight: var(--font-weights-display);
+    --text-display--letter-spacing: var(--letter-spacings-display);
+    --text-stat: var(--font-sizes-stat);
+    --text-stat--line-height: var(--line-heights-stat);
+    --text-stat--font-weight: var(--font-weights-stat);
 
     --text-micro: var(--font-sizes-micro);
     --text-micro--line-height: var(--line-heights-micro);
@@ -175,15 +186,15 @@
     --text-h1: var(--font-sizes-h1);
     --text-h1--line-height: var(--line-heights-h1);
     --text-h1--font-weight: var(--font-weights-h1);
-    --text-h1--letter-spacing: var(--letter-spacings-heading);
+    --text-h1--letter-spacing: var(--letter-spacings-h1);
     --text-h2: var(--font-sizes-h2);
     --text-h2--line-height: var(--line-heights-h2);
     --text-h2--font-weight: var(--font-weights-h2);
-    --text-h2--letter-spacing: var(--letter-spacings-heading);
+    --text-h2--letter-spacing: var(--letter-spacings-h2);
     --text-h3: var(--font-sizes-h3);
     --text-h3--line-height: var(--line-heights-h3);
     --text-h3--font-weight: var(--font-weights-h3);
-    --text-h3--letter-spacing: var(--letter-spacings-heading);
+    --text-h3--letter-spacing: var(--letter-spacings-h3);
     --text-h4: var(--font-sizes-h4);
     --text-h4--line-height: var(--line-heights-h4);
     --text-h4--font-weight: var(--font-weights-h4);
@@ -222,13 +233,19 @@
     --margin-section-md: var(--margins-section-md);
     --margin-section-lg: var(--margins-section-lg);
     --margin-section-xl: var(--margins-section-xl);
+    --margin-section-2xl: var(--margins-section-2xl);
 
     --ease-in: var(--timing-functions-in);
     --ease-out: var(--timing-functions-out);
     --ease-in-out: var(--timing-functions-in-out);
     --ease-linear: var(--timing-functions-linear);
     --ease-smooth: var(--timing-functions-smooth);
+    --ease-drawer: var(--timing-functions-drawer);
 
+    --shadow-depth-1: var(--depth-1);
+    --shadow-depth-2: var(--depth-2);
+    --shadow-depth-3: var(--depth-3);
+    --shadow-depth-4: var(--depth-4);
     --shadow-sm: var(--shadows-sm);
     --shadow-md: var(--shadows-md);
     --shadow-lg: var(--shadows-lg);
@@ -276,6 +293,7 @@
     --radius-card: var(--radii-card);
     --radius-ndeko-md: var(--radii-ndeko-md);
     --radius-2xl: var(--radii-2xl);
+    --radius-3xl: var(--radii-3xl);
     --radius-spotlight: var(--radii-spotlight);
 
     --default-transition-duration: var(--durations-fast);
@@ -341,6 +359,23 @@
     }
 }
 
+@utility lead-pair {
+    color: var(--colors-text-secondary);
+
+    & > :where(strong, b, :first-child) {
+        color: var(--colors-text);
+        font-weight: inherit;
+    }
+}
+
+@utility stat {
+    font-size: var(--font-sizes-stat);
+    line-height: var(--line-heights-stat);
+    font-weight: var(--font-weights-stat);
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: var(--letter-spacings-h3);
+}
+
 @utility figure {
     font-variant-numeric: lining-nums tabular-nums;
 }
@@ -396,11 +431,11 @@
 }
 
 @utility popup-surface {
-    border: 1px solid var(--colors-border);
+    border: 1px solid var(--depth-3-border);
     border-radius: var(--radii-lg);
-    background-color: var(--colors-background-alt);
+    background-color: var(--colors-surface-3);
     color: var(--colors-text);
-    box-shadow: var(--shadows-md);
+    box-shadow: var(--depth-3-highlight), var(--depth-3-shadow);
 }
 
 @utility popup-motion {
