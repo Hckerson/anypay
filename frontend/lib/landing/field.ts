@@ -11,6 +11,8 @@ export type Particle = {
     lane: number;
 };
 
+export const CONVERGE_Y = 0.8;
+
 const WAVE_COLS = 120;
 const WAVE_ROWS = 34;
 
@@ -68,15 +70,15 @@ export const stepConverge = (
     ink: FieldInk,
     dt: number,
 ) => {
-    ctx.fillStyle = "rgba(0,0,0,0)";
+    ctx.fillStyle = ink.dot;
     ctx.globalCompositeOperation = "destination-out";
-    ctx.globalAlpha = 0.22;
+    ctx.globalAlpha = 0.16;
     ctx.fillRect(0, 0, w, h);
     ctx.globalCompositeOperation = "source-over";
-    const cy = h * 0.5;
+    const cy = h * CONVERGE_Y;
     for (let i = 0; i < parts.length; i++) {
         const p = parts[i];
-        const tx = w / 2 + (p.lane - 1) * w * 0.12;
+        const tx = w / 2 + (p.lane - 1) * w * 0.16;
         const dx = tx - p.x;
         const dy = cy - p.y;
         const dist = Math.hypot(dx, dy) || 1;
@@ -88,7 +90,8 @@ export const stepConverge = (
         p.y += p.vy * dt;
         p.life += dt;
         const near = dist < 14;
-        ctx.globalAlpha = near ? 0.9 : Math.min(0.7, p.life / 40);
+        const low = Math.min(1, Math.max(0.15, (p.y / h - 0.35) / 0.4));
+        ctx.globalAlpha = near ? 0.9 : Math.min(0.75, p.life / 40) * low;
         ctx.fillStyle = near ? ink.glow : ink.dot;
         ctx.fillRect(p.x, p.y, near ? 3 : 2, near ? 3 : 2);
         if (near || p.life > 900) parts[i] = spawn(w, h, 3);
