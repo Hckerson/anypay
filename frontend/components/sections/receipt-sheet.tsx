@@ -7,10 +7,12 @@ import { ReceiptStatusBadge } from "@/components/features/receipt-status-badge";
 import { ReceiptActions } from "@/components/sections/receipt-actions";
 import { ReceiptPayments } from "@/components/sections/receipt-payments";
 import { ReceiptTotals } from "@/components/sections/receipt-totals";
+import { SettleSeam } from "@/components/ui/settle-seam";
 import { ADDRESS_COPIED, COPY_ADDRESS_LABEL } from "@/lib/constants";
 import { RECEIPT_COPY, RECEIPT_IDS } from "@/lib/receipt/constants";
 import type { ReceiptSheetModel } from "@/lib/receipt/sheet";
-import { RECEIPT_MUTED, RECEIPT_SHEET } from "@/lib/ui/receipt";
+import { RECEIPT_MUTED, RECEIPT_RULE_PRINT, RECEIPT_SEAM, RECEIPT_SEAM_ROW, RECEIPT_SHEET } from "@/lib/ui/receipt";
+import { SEAM_SEGMENTS } from "@/lib/ui/settle-seam";
 
 export function ReceiptSheet({ sheet }: { sheet: ReceiptSheetModel }) {
     return (
@@ -18,7 +20,6 @@ export function ReceiptSheet({ sheet }: { sheet: ReceiptSheetModel }) {
             aria-labelledby={RECEIPT_IDS.heading}
             className={RECEIPT_SHEET}
         >
-            <ReceiptStamp stamp={sheet.stamp} />
             <header className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                     <span
@@ -56,7 +57,12 @@ export function ReceiptSheet({ sheet }: { sheet: ReceiptSheetModel }) {
                     tone={sheet.badge.tone}
                 />
             </header>
-            <div className="mt-4 grid grid-cols-2 gap-4">
+            <div className={RECEIPT_SEAM_ROW}>
+                <SettleSeam data-moment="receipt-seam" joined={sheet.stamp.tone === "success" ? SEAM_SEGMENTS : 0} className={RECEIPT_SEAM} />
+                <div aria-hidden className={RECEIPT_RULE_PRINT} />
+                <ReceiptStamp stamp={sheet.stamp} />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
                 <ReceiptParty
                     title={RECEIPT_COPY.paidTo}
                     name={

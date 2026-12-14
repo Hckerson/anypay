@@ -915,3 +915,20 @@
         transition: none !important;
     }
 }
+
+@media print {
+    @page {
+        margin: 16mm 14mm;
+    }
+
+    html,
+    body {
+        background: var(--colors-print-paper);
+        color: var(--colors-print-ink);
+    }
+
+    .lit-field,
+    nextjs-portal {
+        display: none;
+    }
+}

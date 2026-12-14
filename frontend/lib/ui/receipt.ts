@@ -1,11 +1,11 @@
 import type { StatusTone } from "@/lib/bill/constants";
 
 export const RECEIPT_SHEET =
-    "relative w-full max-w-2xl overflow-hidden rounded-card border border-border bg-card p-5 text-foreground print:max-w-none print:overflow-visible print:rounded-none print:border-0 print:bg-print-paper print:p-0 print:text-print-ink";
+    "relative w-full max-w-2xl overflow-hidden rounded-card border border-border bg-card p-(--paddings-lg) text-text shadow-depth-2 md:p-(--paddings-xl) print:shadow-none print:max-w-none print:overflow-visible print:rounded-none print:border-0 print:bg-print-paper print:p-0 print:text-print-ink";
 
-export const RECEIPT_LABEL = "text-micro font-medium tracking-wide text-muted-foreground uppercase print:text-print-muted";
+export const RECEIPT_LABEL = "text-micro font-medium tracking-wide text-text-muted uppercase print:text-print-muted";
 
-export const RECEIPT_MUTED = "text-xs text-muted-foreground print:text-print-secondary";
+export const RECEIPT_MUTED = "text-xs text-text-secondary print:text-print-secondary";
 
 export const RECEIPT_HEAD_ROW =
     "border-b border-border text-start text-micro tracking-wide text-muted-foreground uppercase print:border-print-rule print:text-print-muted";
@@ -25,5 +25,13 @@ export const RECEIPT_STAMP_TONE: Record<StatusTone, string> = {
     info: "border-info/70 text-info",
     neutral: "border-text-muted/70 text-text-muted",
 };
+
+export const RECEIPT_STAMP_PRINT = "print:border-print-ink print:text-print-ink";
+
+export const RECEIPT_SEAM_ROW = "relative my-(--gaps-xl)";
+
+export const RECEIPT_SEAM = "relative inset-x-0 translate-y-0 print:hidden";
+
+export const RECEIPT_RULE_PRINT = "hidden border-t border-print-rule print:block";
 
 export const staggerOf = (index: number) => ({ animationDelay: `calc(var(--durations-stagger) * ${index})` });
