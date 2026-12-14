@@ -16,6 +16,7 @@ import {
     UNIQUE_VIOLATION,
 } from '../../../common/enums/prisma';
 import { PasswordUtil } from '../../../lib/password';
+import { SortOrder, UserSort } from '../../../common/enums/users';
 import type { AuthUser } from '../../../common/security';
 import { UsersService } from './users.service';
 
@@ -124,6 +125,91 @@ describe('UsersService.findAll', () => {
     });
 });
 
+describe('UsersService sorting', () => {
+    const expectOrder = async (query: object, orderBy: unknown) => {
+        const findMany = jest.fn().mockResolvedValue([]);
+        const service = await serviceWith({ findMany });
+        await service.findAll({ limit: 20, offset: 0, ...query });
+        expect(findMany).toHaveBeenCalledWith(
+            expect.objectContaining({ orderBy }),
+        );
+    };
+
+    it('sorts by name on the full name, in the asked direction', async () => {
+        await expectOrder({ sort: UserSort.NAME, order: SortOrder.DESC }, [
+            { fullName: 'desc' },
+            { id: 'desc' },
+        ]);
+    });
+
+    it('puts users who were never active last, either way', async () => {
+        await expectOrder(
+            { sort: UserSort.LAST_ACTIVE, order: SortOrder.ASC },
+            [{ lastActive: { sort: 'asc', nulls: 'last' } }, { id: 'asc' }],
+        );
+    });
+
+    it('sorts by join date, oldest first, when nothing is asked for', async () => {
+        await expectOrder({}, [{ createdAt: 'asc' }, { id: 'asc' }]);
+    });
+});
+
+describe('UsersService search and filters', () => {
+    it('matches name or email in any case and narrows by role and status', async () => {
+        const findMany = jest.fn().mockResolvedValue([]);
+        const service = await serviceWith({ findMany });
+
+        await service.findAll({
+            limit: 20,
+            offset: 0,
+            q: 'ada',
+            role: UserRole.ADMIN,
+            status: 'ACTIVE',
+        });
+
+        expect(findMany).toHaveBeenCalledWith(
+            expect.objectContaining({
+                where: {
+                    role: UserRole.ADMIN,
+                    status: 'ACTIVE',
+                    OR: [
+                        { fullName: { contains: 'ada', mode: 'insensitive' } },
+                        { email: { contains: 'ada', mode: 'insensitive' } },
+                    ],
+                },
+            }),
+        );
+    });
+
+    it('adds no condition when nothing is asked for', async () => {
+        const findMany = jest.fn().mockResolvedValue([]);
+        const service = await serviceWith({ findMany });
+
+        await service.findAll({ limit: 20, offset: 0 });
+
+        expect(findMany).toHaveBeenCalledWith(
+            expect.objectContaining({ where: {} }),
+        );
+    });
+
+    it('counts with the same conditions as the list', async () => {
+        const count = jest.fn().mockResolvedValue(3);
+        const service = await serviceWith({ count });
+
+        await expect(service.count({ q: 'ada' })).resolves.toEqual({
+            total: 3,
+        });
+        expect(count).toHaveBeenCalledWith({
+            where: {
+                OR: [
+                    { fullName: { contains: 'ada', mode: 'insensitive' } },
+                    { email: { contains: 'ada', mode: 'insensitive' } },
+                ],
+            },
+        });
+    });
+});
+
 describe('UsersService.findOne', () => {
     it('answers 404 instead of an empty profile', async () => {
         const service = await serviceWith({
@@ -224,6 +310,16 @@ describe('UsersService.update', () => {
 });
 
 describe('UsersService.remove', () => {
+    it('refuses to let an admin delete their own account', async () => {
+        const remove = jest.fn();
+        const service = await serviceWith({ delete: remove });
+
+        await expect(service.remove(ADMIN, ADMIN.id)).rejects.toBeInstanceOf(
+            ForbiddenException,
+        );
+        expect(remove).not.toHaveBeenCalled();
+    });
+
     it('answers 404 for a user that does not exist', async () => {
         const service = await serviceWith({
             delete: jest
@@ -231,7 +327,7 @@ describe('UsersService.remove', () => {
                 .mockRejectedValue(prismaFailure(RECORD_NOT_FOUND)),
         });
 
-        await expect(service.remove('usr_2')).rejects.toBeInstanceOf(
+        await expect(service.remove(ADMIN, 'usr_2')).rejects.toBeInstanceOf(
             NotFoundException,
         );
     });
@@ -243,7 +339,7 @@ describe('UsersService.remove', () => {
             incr,
         );
 
-        await service.remove('usr_2');
+        await service.remove(ADMIN, 'usr_2');
 
         expect(incr).toHaveBeenCalledWith(STATS_CACHE_VERSION_KEY);
     });

@@ -36,7 +36,7 @@ export class PlanController {
     @ApiParam({ name: 'id', format: 'uuid' })
     @ApiOperation({
         summary:
-            "Cover the invoice with up to 3 of the buyer's tokens; each leg built and simulated on mainnet",
+            "Cover the invoice with up to 3 of the buyer's tokens, each leg built and simulated on mainnet; on devnet, devnet USDC and SOL (at most 2 legs), each leg built and funding-checked",
     })
     @ApiEnvelope(PlanResponseDto)
     @ApiErrors(

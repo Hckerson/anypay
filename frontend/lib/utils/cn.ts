@@ -4,18 +4,20 @@ const merge = extendTailwindMerge({
     extend: {
         theme: {
             spacing: [
-                "sidebar",
-                "sidebar-mobile",
-                "sidebar-rail",
                 "header",
-                "settings-nav",
                 "nav-item",
                 "touch-min",
                 "control-sm",
                 "control-md",
                 "control-lg",
                 "avatar",
+                "icon-sm",
+                "icon-md",
+                "icon-lg",
+                "row",
+                "pay-bar",
                 "form-label",
+                "mark",
             ],
         },
         classGroups: {

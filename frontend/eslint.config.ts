@@ -13,6 +13,7 @@ const SOURCE = [...VIEWS, "lib/**/*.{ts,tsx}"];
 const ROUTES = ["app/**/page.tsx"];
 const COMPONENTS = ["components/**/*.tsx"];
 const PRIMITIVES = ["components/ui/**/*.tsx"];
+const PATTERNS = ["components/patterns/**/*.tsx"];
 const TESTS = ["**/*.test.ts"];
 
 type RestrictedPath = { name: string; importNames?: string[]; message: string };
@@ -71,12 +72,11 @@ const UI_SYNTAX = [
     },
 ];
 
-const STAGE = ".claude/skills/stagecraft/SKILL.md";
 const TOKENS = "styles/tokens.css";
 
 const VIEW_SYNTAX = [
     ...classStrings(
-        "/(^|\\s|:)[a-z-]+-\\[(#|rgba?\\(|hsla?\\(|oklch\\(|oklab\\(|color-mix\\()/",
+        "/\\[[^\\]]*(#[0-9a-fA-F]{3,8}\\b|rgba?\\(|hsla?\\(|oklch\\(|oklab\\(|color-mix\\()/",
         `Colours come from ${TOKENS}; an arbitrary colour is a value nobody named.`,
     ),
     ...classStrings(
@@ -110,18 +110,6 @@ const DATA_SYNTAX = [
     message: `No em dashes in visible copy; seed data is copy.`,
 }));
 
-const STAGE_IMPORTS: RestrictedPath[] = [
-    {
-        name: "motion/react",
-        importNames: ["useScroll"],
-        message: `GSAP is the one scroll owner; Motion's useScroll never drives a stage. ${STAGE}, Requirements.`,
-    },
-    {
-        name: "stats-gl",
-        message: `No stats-gl panel in the code; measure performance with tools/shoot.mjs. ${STAGE}, Requirements.`,
-    },
-];
-
 const DEEP_RELATIVE = {
     group: ["../*", "../**"],
     message:
@@ -150,15 +138,33 @@ const ICON_SET = {
     group: [
         "lucide-react",
         "@phosphor-icons/*",
-        "@hugeicons/*",
+        "@hugeicons-pro/*",
         "@heroicons/*",
         "@remixicon/*",
         "iconoir-react",
         "react-icons",
         "react-icons/*",
+        "@tabler/*",
     ],
     message:
-        "Icons come from @tabler/icons-react (docs/stack.md). shadcn writes them when iconLibrary is tabler.",
+        "Icons come from Hugeicons Free (@hugeicons/react + @hugeicons/core-free-icons, docs/stack.md). Tabler is banned (docs/source-ledger.md).",
+};
+
+const LEDGER_BANS = {
+    group: [
+        "@mingcute/react",
+        "@mantine/*",
+        "@park-ui/*",
+        "@iconify-json/tabler",
+        "@iconify-json/ri",
+        "@iconify-json/mingcute",
+        "@iconify-json/material-symbols",
+        "@iconify-json/radix-icons",
+        "@ark-ui/*",
+        "@ariakit/*",
+    ],
+    message:
+        "This source is permanently banned (docs/source-ledger.md). Pick another through ui-sources or stackcraft.",
 };
 
 const CLASS_JOIN = {
@@ -176,10 +182,9 @@ const restrictedImports = (
         paths: [
             { name: "uuid", message: ID_SOURCE },
             { name: "nanoid", message: ID_SOURCE },
-            ...STAGE_IMPORTS,
             ...paths,
         ],
-        patterns: [PRIMITIVE_BASE, ICON_SET, CLASS_JOIN, ...patterns],
+        patterns: [PRIMITIVE_BASE, ICON_SET, CLASS_JOIN, LEDGER_BANS, ...patterns],
     },
 ];
 
@@ -233,6 +238,17 @@ const starterConfig: ConfigArray = [
         },
     },
     {
+        files: ["lib/ui/**/*.ts"],
+        rules: {
+            "no-restricted-syntax": [
+                "error",
+                ...ID_SYNTAX,
+                ...UI_SYNTAX,
+                ...VIEW_SYNTAX,
+            ],
+        },
+    },
+    {
         files: ["lib/data/**/*.ts"],
         rules: {
             "no-restricted-syntax": [
@@ -257,7 +273,7 @@ const starterConfig: ConfigArray = [
         rules: { "starter/one-component-per-file": "error" },
     },
     {
-        files: PRIMITIVES,
+        files: [...PRIMITIVES, ...PATTERNS],
         rules: {
             "starter/one-component-per-file": ["error", { compound: true }],
         },
@@ -265,10 +281,6 @@ const starterConfig: ConfigArray = [
     {
         files: ROUTES,
         rules: { "starter/page-composes-only": "error" },
-    },
-    {
-        files: SOURCE,
-        rules: { "starter/stage-tells": "error" },
     },
     {
         files: TESTS,

@@ -121,6 +121,15 @@ export class QuoteResponseDto {
             'This transaction creates a USDC account the other legs of a sponsored batch rely on: submit it first and wait for confirmation before the rest',
     })
     createsAccounts: boolean;
+
+    @ApiProperty({
+        type: String,
+        format: 'int64',
+        nullable: true,
+        description:
+            'Lamports of rent the buyer pays in this transaction for token accounts it creates that don\'t exist yet (in a batch, an account several legs create is counted on the first leg only); "0" when none; null when sponsored (the relayer funds rent and reimbursementUsdcMinor already includes it)',
+    })
+    rentLamports: string | null;
 }
 
 export class QuoteBatchResponseDto {

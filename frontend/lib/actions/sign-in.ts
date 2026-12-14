@@ -1,14 +1,22 @@
 "use server";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { backendFetch } from "@/lib/api-server";
-import { NEXT_PARAM } from "@/lib/auth/constants";
-import { INVALID_CREDENTIALS, SESSION_COOKIE } from "@/lib/constants";
+import {
+    postAuth,
+    retryAfterSeconds,
+    saveSession,
+    THROTTLED_STATUS,
+} from "@/lib/auth/session-cookie";
+import {
+    NEXT_PARAM,
+    REMEMBER_FIELD,
+    SIGN_IN_COPY,
+} from "@/lib/auth/constants";
+import { INVALID_CREDENTIALS } from "@/lib/constants";
 import { routes } from "@/lib/contract/routes";
 import type { SignInState } from "@/lib/types/auth";
 import { fieldErrors } from "@/lib/utils/field-errors";
 import { safeNext } from "@/lib/utils/safe-next";
-import { readSession, SESSION_COOKIE_OPTIONS } from "@/lib/utils/session";
+import { readSession } from "@/lib/utils/session";
 import { signInSchema } from "@/lib/validations/auth";
 
 export const signIn = async (
@@ -23,18 +31,26 @@ export const signIn = async (
     if (!credentials.success)
         return { email, message: "", errors: fieldErrors(credentials.error) };
 
-    const session = await readSession(
-        await backendFetch(routes.authLogin(), {
-            method: "POST",
-            body: JSON.stringify(credentials.data),
-        }),
-    );
+    const upstream = await postAuth(routes.authLogin(), credentials.data);
+    if (!upstream)
+        return { email, message: SIGN_IN_COPY.offline, errors: {} };
+
+    if (upstream.status === THROTTLED_STATUS) {
+        const retryAfter = retryAfterSeconds(upstream);
+        return {
+            email,
+            message: SIGN_IN_COPY.throttled(retryAfter),
+            errors: {},
+            retryAfter,
+        };
+    }
+
+    const session = await readSession(upstream);
     if (!session) return { email, message: INVALID_CREDENTIALS, errors: {} };
 
-    (await cookies()).set(
-        SESSION_COOKIE,
+    await saveSession(
         session.accessToken,
-        SESSION_COOKIE_OPTIONS,
+        form.get(REMEMBER_FIELD) !== null,
     );
     redirect(safeNext(form.get(NEXT_PARAM)));
 };

@@ -1,0 +1,29 @@
+import type { StatusTone } from "@/lib/bill/constants";
+
+export const RECEIPT_SHEET =
+    "relative w-full max-w-2xl overflow-hidden rounded-card border border-border bg-card p-5 text-foreground print:max-w-none print:overflow-visible print:rounded-none print:border-0 print:bg-print-paper print:p-0 print:text-print-ink";
+
+export const RECEIPT_LABEL = "text-micro font-medium tracking-wide text-muted-foreground uppercase print:text-print-muted";
+
+export const RECEIPT_MUTED = "text-xs text-muted-foreground print:text-print-secondary";
+
+export const RECEIPT_HEAD_ROW =
+    "border-b border-border text-start text-micro tracking-wide text-muted-foreground uppercase print:border-print-rule print:text-print-muted";
+
+export const RECEIPT_ROW = "border-b border-border motion-safe:animate-trx-in print:break-inside-avoid print:border-print-rule-light";
+
+export const RECEIPT_CARD = "rounded-xl border border-border p-3 motion-safe:animate-trx-in";
+
+export const RECEIPT_TOTAL_RULE = "mt-1 border-t border-border pt-1.5 print:border-print-rule";
+
+export const RECEIPT_LINK = "addr rounded-xs underline-offset-2 hover:underline";
+
+export const RECEIPT_STAMP_TONE: Record<StatusTone, string> = {
+    success: "border-success/70 text-success",
+    warning: "border-warning/70 text-warning",
+    error: "border-error/70 text-error",
+    info: "border-info/70 text-info",
+    neutral: "border-text-muted/70 text-text-muted",
+};
+
+export const staggerOf = (index: number) => ({ animationDelay: `calc(var(--durations-stagger) * ${index})` });

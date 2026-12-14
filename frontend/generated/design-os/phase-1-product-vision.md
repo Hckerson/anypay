@@ -1,209 +1,284 @@
 # Phase 1 — Product Vision
 
-*AnyPay Design OS · v1.0 · 5 Dec 2026 · Fifth-generation spec · Next: [Phase 2 — Experience Maps](phase-2-experience-maps.md)*
+AnyPay Design OS · Version 1.0 · Generated 2026-12-12 · Seed: [`design-os/MASTER_PROMPT_COMPLETE.md`](../../design-os/MASTER_PROMPT_COMPLETE.md)
 
-This document is the single source of truth for what AnyPay is and why. Every later phase traces back to an ID defined here (personas `PER-*`, jobs `JTBD-*`, rules `BR-*`, invariants `INV-*`, generations `G1`–`G5`). Upstream source: `docs/TEAM_BRIEFING.md` (wins on any conflict about hackathon rules).
+Next: [Phase 2 — Experience Maps](phase-2-experience-maps.md) · Index: [DESIGN-OS-COMPLETE.md](DESIGN-OS-COMPLETE.md)
+
+This document is the single source of truth for what AnyPay is, who it serves and the rules it never breaks. Every later phase cites it by section ID (for example `V-BR3`). It defines what the product does; how anything looks is decided when each page is built, with the owner.
 
 ---
 
-## 1. Business Vision
+## Table of contents
 
-A vendor anywhere names a price in their own currency and gets paid in a stable dollar asset by anyone, holding anything, through any surface — and every payment is provable without trusting the vendor, the buyer, or AnyPay.
+1. Business vision
+2. Product purpose
+3. Business goals
+4. Value proposition
+5. Competitive positioning
+6. Primary personas
+7. Secondary personas
+8. Jobs To Be Done
+9. Business rules
+10. Success metrics
+11. KPIs
+12. North Star metric
+13. Governance
+14. Platform constraints
+15. Product principles
+16. Implementation philosophy
+17. Non-goals
+18. Future scalability considerations
+19. Assumptions
 
-## 2. Product Purpose
+---
 
-AnyPay turns a fiat price into a payment that any Solana token can settle, locks the price long enough to sign, settles into USDC, and proves the settlement on-chain before anyone is told it happened.
+## 1. Business vision
 
-## 3. The Problem, in Computational Frames
+A small merchant anywhere should be able to price a bill in their own currency and get paid in a stable dollar, while the buyer pays with whatever token happens to sit in their wallet. Crypto payments today make the merchant pick a token and make the buyer swap first; AnyPay removes both steps.
 
-| Stage | Real world | Computation |
-|---|---|---|
-| **Symptom** | A Lagos vendor quotes ₦25,000 in a DM. The buyer holds BONK, JUP and some dust. The sale stalls on "how much is that in…", or closes with a volatile or illiquid token, and proof is a screenshot. | `price: Amount<NGN>`, `balance: Map<Mint, Amount<Mint>>`, `paid?: Screenshot → Bool`. No common unit; the predicate reads attacker-controlled evidence. |
-| **Diagnosis** | Four things are missing. | **DX1** no conversion `f(Amount<NGN>, Mint, t) → Amount<Mint>` · **DX2** no time-bound commitment between quote and signature (race) · **DX3** no asset-quality gate (garbage in) · **DX4** no independent verification (trust sits on the client). |
-| **Fix** | Invoice → scan → quote → settle → verify. | Each stage closes one diagnosis (see §9 Generations). |
-| **Result** | Vendor gets at least the invoiced USDC with a receipt anyone can check. | The invariants in §11 hold for every payment. |
+The demo story that anchors every decision (`docs/TEAM_BRIEFING.md` §0, §12): a merchant in Lagos types ₦25,000, shares a link, and a buyer pays it with BONK in one signature. The merchant receives USDC, and the receipt is verified on-chain by the server.
 
-## 4. Business Goals
+**Why it matters for this submission.** AnyPay is entered in the Long Tail hackathon's Consumer Apps track. Judges score usefulness, CoinGecko data at work, execution, Solana integration, and design and demo. The track's test is "could someone new to crypto use it without help?" (`TEAM_BRIEFING.md` §1).
 
-| ID | Goal | Horizon |
-|---|---|---|
-| BG-1 | Win a top-3 place in the Long Tail hackathon, Consumer Apps track | Submit by 11 Dec 2026 (hard deadline 15 Dec 23:59 UTC) |
-| BG-2 | Make CoinGecko long-tail on-chain data the engine of every payment decision, not a decoration | Every quote, badge and preview |
-| BG-3 | Be usable by someone new to crypto without help (track lens) | Hackathon build |
-| BG-4 | Become the default way social-commerce vendors in Nigeria accept crypto | Post-hackathon (G3–G4) |
-| BG-5 | Become a payment surface machines and chats can pay as easily as people | G5 |
+## 2. Product purpose
 
-## 5. Value Proposition
+AnyPay turns a fiat-priced invoice into a payable checkout that accepts any priced Solana token and settles in USDC, with proof.
 
-- **Vendor:** "Price in naira. Get dollars. Know you got paid." — at least the invoiced USDC, verified, with a link you can drop in any chat.
-- **Buyer:** "Pay with whatever you hold." — see which of your tokens cover the bill, what each really costs, and whether it is safe, then sign once.
-- **Judge / evaluator:** a real, unmocked end-to-end payment on devnet plus a live view of real mainnet long-tail data.
+It does four things the reference wallet recipe does not, and the product leads with them (`TEAM_BRIEFING.md` §0):
 
-## 6. Competitive Positioning
+| ID | Capability | Backend source |
+| --- | --- | --- |
+| V-P1 | Fiat-priced invoices (NGN, USD, EUR, GBP) with a locked quote | `POST /api/invoices`, `POST /api/pay/{id}/quotes` |
+| V-P2 | Pay with any token, settle in USDC, in one signature | `POST /api/pay/{id}/quotes`, `POST /api/pay/{id}/payments` |
+| V-P3 | Server-side on-chain verification and a permanent receipt | `GET /api/pay/{id}/status`, `GET /api/receipts/{id}` |
+| V-P4 | A Blink and a Solana Pay request so the invoice can be paid from a post, a chat or a wallet scan | `GET /api/pay/{id}/links`, `/api/actions/pay/{id}`, `/api/solana-pay/{id}` |
 
-Benchmarked on features and flows only.
+Supporting capabilities: the wallet scan with plain-words safety results, the dust plan (up to three tokens pay one bill), network fee cover (the buyer with no SOL can still pay), and the read-only mainnet wallet preview.
+
+## 3. Business goals
+
+| ID | Goal | Measured by |
+| --- | --- | --- |
+| V-G1 | Place in the top three of the Consumer Apps track | Result on 22 Dec 2026 |
+| V-G2 | A judge completes the Definition of Done from the README alone, on the live URL (`TEAM_BRIEFING.md` §12) | Fresh-browser run passes end to end |
+| V-G3 | CoinGecko data visibly drives every money decision | Attribution present wherever a price, FX rate, wallet value or safety result appears |
+| V-G4 | Someone new to crypto pays without help | Unassisted first-time payment in a hallway test |
+| V-G5 | No mocked data anywhere, including the demo | Every displayed price traces to a live backend response |
+
+## 4. Value proposition
+
+- **Merchant:** "Price it in naira, get paid in dollars, share one link." No account, no token choice, no exchange step.
+- **Buyer:** "Pay with what you already hold." The checkout shows only tokens that can cover the bill, says in plain words whether each one is safe to sell, and locks the price before the buyer signs.
+- **Evaluator:** "See the long tail working on a real wallet without spending anything." The preview prices and checks a real mainnet wallet, read-only.
+
+## 5. Competitive positioning
+
+Benchmarks are used for features and flows only, never for look or feel.
 
 | Reference | What it does well | Where AnyPay differs |
-|---|---|---|
-| Paystack Payment Links | Naira-native links, familiar to Nigerian vendors | Buyer pays in any Solana token; settlement is a stable dollar asset; proof is on-chain |
-| Stripe Payment Links | Reusable links, ledger, refunds, statements | No card rails, no chargebacks, no custody; payer can be a chat or a machine (G5) |
-| Solana Pay checkouts | Wallet-native QR payments with a `reference` | Fiat pricing, any-token input via Jupiter, locked quotes, safety gate, server verification |
-| Builder Kit *Wallet interface* recipe | Prices a wallet, shows safety badges | **We must not be this recipe re-skinned.** AnyPay leads with invoice → quote → settle → verify → receipt; the wallet scan is a supporting step |
+| --- | --- | --- |
+| Solana Pay merchant checkouts | Reference-tagged transfer requests, QR payment | Fixed token; AnyPay accepts any priced token and swaps to USDC in the same transaction |
+| Stripe Payment Links | One shareable link per bill, hosted checkout, receipt | Card rails; AnyPay settles on-chain and verifies on the server |
+| Helio | Crypto payment links and checkout | Token-denominated pricing; AnyPay prices in fiat and locks a quote |
+| Builder Kit "Wallet interface" recipe | Prices a wallet and shows safety badges | AnyPay must not be this recipe reskinned (`TEAM_BRIEFING.md` §2). The scan is a supporting step inside a payment flow, never the headline |
 
-## 7. Personas
+**Position:** the only flow in the category that goes invoice in fiat → any token → USDC settlement → server-verified receipt, with every price sourced from CoinGecko.
 
-### Primary
+## 6. Primary personas
 
-| ID | Persona | Context | Primary jobs |
-|---|---|---|---|
-| **PER-V** | **Social-commerce vendor** (Ada, 27, sells skincare on Instagram and WhatsApp from Lagos) | Takes orders in DMs, prices in naira, wants dollars, already has a Phantom wallet, mobile-first | JTBD-1, JTBD-4, JTBD-6, JTBD-7 |
-| **PER-B** | **Buyer** (Tunde, 31, holds a mix of SPL tokens from trading) | Clicks a link or Blink in a chat; may be new to swapping; mobile or desktop | JTBD-2, JTBD-3 |
+### Merchant (`V-R1`)
 
-### Secondary
+- **Who:** a small seller (a Lagos tailor, a freelance designer) who prices in local currency.
+- **Account:** none. `POST /api/invoices` is public and invoices are not owned by a user.
+- **Wants:** to request an exact amount in their currency and be sure the money arrived.
+- **Fears:** receiving a volatile token; being underpaid; a link that looks untrustworthy to their customer.
+- **Crypto familiarity:** low to moderate. Knows their wallet address; does not know what a swap route is.
+- **Networks:** devnet always; mainnet only when the backend reports live payments open (`GET /api/health` → `liveEnabled`).
 
-| ID | Persona | Context | Primary jobs |
-|---|---|---|---|
-| **PER-J** | **Hackathon judge** | Evaluates from the README on a fresh browser with a devnet wallet; has ~10 minutes | JTBD-5 |
-| **PER-M** | **Machine payer** (an agent or service paying for a resource) | No UI; speaks HTTP; G5 | JTBD-8 |
+### Buyer (`V-R2`)
 
-### Internal / operational
+- **Who:** the merchant's customer, holding a Solana wallet (Phantom or Solflare) with assorted tokens.
+- **Account:** none.
+- **Wants:** to pay the exact bill quickly with a token they don't mind spending, and to know it worked.
+- **Fears:** paying too much, losing money to a bad token, signing something they don't understand, paying twice.
+- **Crypto familiarity:** ranges from first-time to fluent. The product is designed for first-time.
 
-| ID | Persona | Context | Primary jobs |
-|---|---|---|---|
-| **PER-O** | **Operator** (team member on call) | Watches health, CoinGecko credit use, RPC errors, unmatched payments | JTBD-9 |
+## 7. Secondary personas
+
+### Evaluator (`V-R3`)
+
+- **Who:** a hackathon judge or curious visitor whose devnet wallet holds only test SOL and USDC, so the long-tail data would otherwise be invisible (`TEAM_BRIEFING.md` §5, Judge mode).
+- **Wants:** to see real CoinGecko pricing and safety results on a real mainnet wallet, then pay a devnet bill for free.
+- **Access:** public, read-only on mainnet. Nothing is signed in the preview.
+
+### Account holder (`V-R4`, `UserRole.USER`)
+
+- **Who:** anyone who registers.
+- **Wants:** to sign in and keep their profile current.
+- **Access:** bearer token. Profile is their own only (`PATCH /api/users/{id}` rejects other users with `OWN_PROFILE_ONLY`).
+- **Note:** accounts do not own invoices today. Linking invoices to an account is a **No endpoint** need (see §19).
+
+### Admin (`V-R5`, `UserRole.ADMIN`, internal)
+
+- **Who:** the team lead or an operator.
+- **Wants:** to see and manage users and read sign-up numbers.
+- **Access:** bearer token with `UserRole.ADMIN`. Can change role and status; cannot delete their own account (`CANNOT_REMOVE_SELF`).
 
 ## 8. Jobs To Be Done
 
-| ID | When… | I want to… | So I can… | Persona | Gen |
-|---|---|---|---|---|---|
-| JTBD-1 | a customer agrees to buy | send a request for an exact naira amount | get paid without doing currency maths | PER-V | G1 |
-| JTBD-2 | I receive a payment request | see which of my tokens can pay it and what each really costs | pay without overpaying or using a risky token | PER-B | G1, G2 |
-| JTBD-3 | I have chosen a token | lock the price and pay in one step | not be surprised by a moving price | PER-B | G1 |
-| JTBD-4 | the buyer says "sent" | know it really arrived and how much | release the goods with confidence | PER-V | G1 |
-| JTBD-5 | I judge the project | run it end to end and see real long-tail data | score it fairly in minutes | PER-J | G1 |
-| JTBD-6 | I sell the same items repeatedly | post one link or Blink that keeps working | stop creating an invoice per order | PER-V | G3 |
-| JTBD-7 | money arrives | have it split, refunded or moved toward naira as I decide | run my business, not my wallet | PER-V | G4 |
-| JTBD-8 | an automated client needs a paid resource | pay it programmatically against the same price and proof | buy without a human | PER-M | G5 |
-| JTBD-9 | something fails | see what failed and why, without guessing | fix it before a judge or customer notices | PER-O | G1 |
+| ID | Persona | When I… | I want to… | So I can… |
+| --- | --- | --- | --- | --- |
+| J1 | Merchant | finish a job and need paying | request an exact amount in my currency | get paid without explaining crypto to my customer |
+| J2 | Merchant | have created a bill | share it the way my customer prefers (link, QR, post) | let them pay from wherever they are |
+| J3 | Merchant | have shared a bill | know when it is paid, and by how much | release the goods with confidence |
+| J4 | Buyer | open a bill | see which of my tokens can pay it and whether each is safe | choose without research |
+| J5 | Buyer | have chosen a token | know the exact amount I'll spend before I sign | never be surprised by the price |
+| J6 | Buyer | hold only small balances | combine a few tokens to cover the bill | pay without topping up |
+| J7 | Buyer | hold no SOL for fees | still pay | not be blocked by a fee I don't understand |
+| J8 | Buyer | have signed | know it worked and have proof | stop worrying and show the merchant |
+| J9 | Evaluator | am judging the app | see it price a real wallet's long tail | judge the CoinGecko integration fairly |
+| J10 | Account holder | have an account | sign in and keep my details current | be recognised by the app |
+| J11 | Admin | run the service | see who signed up and manage accounts | keep the user base healthy |
 
-## 9. The Five Generations
+## 9. Business rules
 
-AnyPay's scope is defined as five generations. Each is defined by **what the system knows** that the previous one did not. All five are specified; build scheduling lives only in [Phase 8](phase-8-implementation-roadmap.md).
-
-| Gen | Shift | Symptom it answers | Diagnosis | Fix (computation) | Result |
-|---|---|---|---|---|---|
-| **G1** | **Knows the price** | No common unit between price and balance; no proof | DX1–DX4 | `invoice → scan → quote(BigInt, 60 s) → settle(1 signature) → verify(findReference)` | INV-1…INV-5 |
-| **G2** | **Knows the route** | Spot price × balance hides what selling a long-tail token actually costs; small balances cannot pay | `value = balance × spot` is the wrong cost function | `cost(m) = order(m→USDC, ExactOut, invoice).inAmount × spot(m)`; `premium(m) = cost/invoiceUsd − 1`; rank by safety then premium; intents accept several payments (top-up) | INV-6, INV-7 |
-| **G3** | **Knows the vendor** | Invoices are orphans: no history, no reuse, no owner | No `Vendor` entity; identity = a typed address | Sign-In With Solana (signed nonce → session); `Vendor`; ledger; reusable `PayLink` (fixed or open amount) each with a Blink | INV-8 |
-| **G4** | **Knows the settlement** | Vendor thinks in naira, holds USDC; mistakes can't be reversed; shared sales need manual splits | System stops at "it arrived" | `SettlementRule.splits` (Σ bps = 10 000); refund as a vendor-signed transaction; off-ramp behind a provider interface; period statements | INV-9, INV-10 |
-| **G5** | **Knows the counterparty** | Only a browser wallet can pay; proof lives only in our database; risk thresholds are opaque constants | Surface bound to one client; proof bound to one store | One intent, many surfaces (web, QR, Blink, HTTP 402 machine payment); receipts signed by AnyPay and verifiable against chain without our DB; risk thresholds as named, versioned config with per-payment input logs | INV-11, INV-12 |
-
-## 10. Business Rules
+Every rule below is enforced by the backend; the frontend reflects it and never re-implements it.
 
 | ID | Rule | Source |
-|---|---|---|
-| BR-1 | Invoice currencies: NGN, USD, EUR, GBP. Settlement asset: USDC. | Brief §5 |
-| BR-2 | All money is integer minor units (`BigInt`). A CoinGecko decimal becomes an integer at exactly one boundary, rounding in the vendor's favour. | Brief §7 |
-| BR-3 | A quote is locked for 60 s. An expired quote can't be signed or accepted. | Brief §5 |
-| BR-4 | Payment status is decided only by the server, from chain data. The browser never writes status. | Brief §7 |
-| BR-5 | Mainnet settles by Jupiter swap into the vendor's USDC account; devnet settles by direct SOL/USDC transfer. | Brief §7 |
-| BR-6 | Tokens without a price or route are hidden from payment selection with the reason. | Brief §8 |
-| BR-7 | Safety rules: flag mint/freeze authority on, honeypot, top-10 holders > 50 %, `gt_score` < 40, liquidity < $10k, 24 h move > 10 %. The rules are stated to the user. | Brief §6 |
-| BR-8 | No mocked or fabricated prices, anywhere, including the demo. Outage → clear error, never stale or fake data. | Brief §2, §8 |
-| BR-9 | Every surface that shows CoinGecko-derived data carries attribution linked to the CoinGecko API page. | Brief §3 |
-| BR-10 | API keys exist only on the backend. | Brief §2 |
-| BR-11 | Invoices are idempotent: the same creation request never creates two intents; a second payment to a paid intent is recorded and flagged, never double-counted. | Brief §8 |
-| BR-12 | No jargon in user-facing language ("Pay ₦25,000 with your BONK", not "ExactIn via route"). | Brief §1 |
-| BR-13 (G2) | A token's ranking uses its routed cost, not its spot value. Route lookups are capped per checkout. | Gen 2 |
-| BR-14 (G3) | A vendor is identified only by a wallet signature. No email or password for vendors. | Gen 3 |
-| BR-15 (G4) | Split shares sum to exactly 10 000 basis points; refunds never exceed the amount received. | Gen 4 |
-| BR-16 (G5) | A portable receipt is valid only if its AnyPay signature verifies and the referenced transaction exists on-chain with matching amounts. | Gen 5 |
+| --- | --- | --- |
+| V-BR1 | Only the backend computes prices, rankings, safety levels and payment status. The frontend never re-prices, re-ranks or decides "paid". | `TEAM_BRIEFING.md` §4 |
+| V-BR2 | Money travels as integer minor units (strings of `BigInt`). Fiat has 2 decimals for all four currencies; USDC has 6. Formatting is display-only. | `enums/money.ts` |
+| V-BR3 | An invoice amount must sit within its currency's limits, read live from `GET /api/invoices/limits` or `GET /api/fx`, never from constants. | `INVOICE_MIN_MINOR`, `INVOICE_MAX_MINOR` |
+| V-BR4 | An invoice note is optional and at most 140 characters. | `INVOICE_NOTE_MAX_LENGTH` |
+| V-BR5 | A quote is locked for `DEFAULT_QUOTE_TTL_MS` (60 s). A payment against an expired quote is rejected with `QUOTE_EXPIRED` (HTTP 410). | `enums/pay.ts` |
+| V-BR6 | A quote is built for one buyer wallet (`owner`); that wallet is the only accepted payer. | `QuoteSnapshot.owner` |
+| V-BR7 | Only `OPEN` and `PARTIAL` invoices are payable. Any other status yields `INVOICE_NOT_PAYABLE`. | `PAYABLE_INTENT_STATUSES` |
+| V-BR8 | Underpayment marks the invoice `PARTIAL` and shows the shortfall; no paid receipt is issued. | `TEAM_BRIEFING.md` §8 |
+| V-BR9 | Overpayment from the slippage buffer marks `PAID` and shows the overpay on the receipt. | `Receipt.overpayMinor` |
+| V-BR10 | Repeated invoice creates, quote submissions and payments are idempotent: the original is returned and nothing is double-counted. A second real payment is recorded as `DUPLICATE`. | `IDEMPOTENCY_KEY_HEADER`, `PaymentStatus.DUPLICATE` |
+| V-BR11 | Wrong token or wrong recipient fails verification and marks `UNMATCHED`; never paid. | `TEAM_BRIEFING.md` §8 |
+| V-BR12 | A token that cannot be priced, routed, is not on the network, or needs SOL for fees is excluded, with its reason. | `ExcludedTokenDto.reason` |
+| V-BR13 | A dust plan uses at most 3 tokens on mainnet and at most 2 on devnet. | `MIX_MAX_LEGS`, `ATOMIC_MAX_LEGS` |
+| V-BR14 | Fee cover (sponsored) works with USDC only on devnet plans; the buyer repays the fee in USDC inside the same transaction. | `PLAN_SPONSORED_SOL_TEXT`, `reimbursementUsdcMinor` |
+| V-BR15 | Mainnet invoices can only be created and paid while live payments are open (`liveEnabled`); otherwise `NETWORK_DISABLED`. | `GET /api/health`, `FieldErrorReason.NETWORK_DISABLED` |
+| V-BR16 | The wallet preview is always mainnet and read-only. Nothing is signed. | `POST /api/preview/*` |
+| V-BR17 | CoinGecko attribution accompanies every price, FX rate, wallet value and safety result. | `TEAM_BRIEFING.md` §3 |
+| V-BR18 | A receipt carries only the status until the invoice is paid. | `GET /api/receipts/{id}` |
+| V-BR19 | No silent fallback to stale or mocked data when CoinGecko or RPC is down. | `TEAM_BRIEFING.md` §8 |
+| V-BR20 | A user may update only their own profile; only an admin may change role or status; an admin cannot delete their own account. | `enums/auth.ts` |
+| V-BR21 | Passwords are 8 to 72 characters. | `PASSWORD_MIN_LENGTH`, `PASSWORD_MAX_LENGTH` |
 
-## 11. Invariants (testable)
+## 10. Success metrics
 
-| ID | Invariant | Closes | Gen |
-|---|---|---|---|
-| INV-1 | ∀ intent with status PAID: Σ USDC delta on the vendor's account ≥ invoiced minor units | DX1 | G1 |
-| INV-2 | ∀ accepted payment: signed before `quote.expiresAt` | DX2 | G1 |
-| INV-3 | ∀ token offered for payment: priced ∧ routable ∧ safety level ≠ null | DX3 | G1 |
-| INV-4 | ∀ receipt: ∃ an on-chain transaction found by the intent's `reference`; no client call can change status | DX4 | G1 |
-| INV-5 | ∀ intent: count(PAID transitions) ≤ 1; later payments are recorded as duplicates | — | G1 |
-| INV-6 | ∀ token offered: premium is known before selection | — | G2 |
-| INV-7 | ∀ intent with multiple payments: status derives from Σ deltas, each payment found by its own reference | — | G2 |
-| INV-8 | ∀ vendor-scoped read or write: the session's wallet signed a fresh nonce | — | G3 |
-| INV-9 | ∀ receipt with a settlement rule: Σ split amounts = received delta | — | G4 |
-| INV-10 | ∀ intent: Σ refunds ≤ Σ received | — | G4 |
-| INV-11 | ∀ payer type (web, QR, Blink, machine): same intent, same verifier, same invariants | — | G5 |
-| INV-12 | ∀ portable receipt: verifiable with AnyPay's public key + chain, without AnyPay's database | — | G5 |
+| ID | Metric | Target | How measured |
+| --- | --- | --- | --- |
+| V-M1 | Invoice created → first payment submitted | ≥ 60% in hallway tests | Count in a scripted test of 5 first-time users |
+| V-M2 | Quote → signed payment within the 60 s lock | ≥ 80% of attempts | Ratio of `POST /payments` without `QUOTE_EXPIRED` |
+| V-M3 | Submitted payment → server-verified receipt | 100% of valid payments | `PAID` status reached, receipt readable |
+| V-M4 | Time from opening the checkout to signing | < 45 s for a first-time buyer | Hallway test stopwatch |
+| V-M5 | Unassisted completion | 4 of 5 testers need no help | Hallway test |
 
-## 12. Success Metrics & KPIs
+## 11. KPIs
 
-| Metric | Definition | Target (hackathon) |
-|---|---|---|
-| **North Star** | **Verified payments**: intents reaching PAID by server verification | ≥ 1 per judge session; demo runs clean 3/3 times |
-| Time to pay | Checkout open → receipt | < 60 s on devnet |
-| Quote success | Quotes signed before expiry / quotes created | ≥ 80 % |
-| Coverage | Share of a sample mainnet wallet's tokens that are priced and badged | Reported in README |
-| Judge completion | Judges who complete the Definition of Done from the README alone | 100 % in a fresh-browser test |
-| Unmatched rate | Intents in UNMATCHED / intents with a detected payment | 0 in demo |
-| CoinGecko efficiency | Credits per checkout | ≤ 12 (1 balances + ≤ 8 token info + 1 price + 1 FX + 1 re-price) |
-| Post-hackathon (G3+) | Active vendors per week, repeat-link payments | Defined at G3 kickoff |
+- Invoices created per day (backend count of `PaymentIntent`).
+- Share of invoices reaching `PAID`, `PARTIAL`, `UNMATCHED`, `EXPIRED`.
+- Share of payments by `PaymentStatus`.
+- Share of payments using a non-USDC token (proves the "any token" claim).
+- Share of payments using a dust plan; share using fee cover.
+- Quote expiry rate (`QUOTE_EXPIRED` per quote).
+- Error-code frequency per `PayErrorCode`.
+- Wallet previews run per day.
+- Registered users per period (`GET /api/stats/users/series`).
+
+No analytics endpoint exists for the invoice and payment KPIs; they are read from the database by the backend owner. A KPI dashboard in the frontend is a **No endpoint** need (§19).
+
+## 12. North Star metric
+
+**Verified fiat value settled through AnyPay** — the sum of `fiatMinor` across invoices reaching `PAID`, per currency.
+
+It moves only when a real merchant is really paid in full and the server has proven it, which is the whole product in one number.
 
 ## 13. Governance
 
-- **Owner:** team lead `@Hckerson` (single submitter, prize recipient).
-- **Spec authority:** `docs/TEAM_BRIEFING.md` for hackathon rules; this design OS for product behaviour; `frontend/.claude/CLAUDE.md` and `backend/.claude/CLAUDE.md` for code conventions (they override this OS on any conflict).
-- **Change control:** features change only by explicit instruction naming them; build state is recorded in Phase 8 only.
-- **Data truth:** CoinGecko (prices, FX, safety), Solana RPC via Helius (balances on devnet, transactions), Jupiter (routes).
+| Area | Owner | Rule |
+| --- | --- | --- |
+| Backend, money, status, `openapi.json`, enums | Emmanuel (`@Hckerson`) | The frontend consumes; changes arrive through `pnpm contract` |
+| Frontend, `lib/constants.ts`, `components/ui`, `lib/contract` sync | cage4d | Per `TEAM_BRIEFING.md` §4 |
+| Product scope (this design OS) | Team lead | Removal of a specified feature needs an explicit instruction naming it |
+| Visual design | Decided per page at build time, with the owner | Every UI question is logged in `docs/owner-decisions.md` |
+| New dependencies | The `stackcraft` skill, recorded in `docs/stack.md` | Nothing installs before approval |
+| Error copy | `lib/pay/constants.ts` | Each `PayErrorCode` and `FieldErrorReason` maps to plain words there |
 
-## 14. Platform Constraints
+**Tier: consumer.** Governance stays light: two owners, one seam (the HTTP contract), and no cross-product consistency layer.
 
-- Solana only; `@solana/web3.js@1` + `@solana/pay@0.2` pinned (wallet-adapter and `@solana/actions` depend on v1).
-- Jupiter routes mainnet only; devnet has no swaps.
-- CoinGecko wallet balances endpoint is Analyst-tier and mainnet-only; 500 RPM; 429s still consume credits.
-- Transaction size limit 1 232 bytes: one swap per transaction, so multi-token payment is sequential (G2).
-- Blinks unfurl natively on X only when registered with Dialect; dial.to used to work without registration but is paused by its owner (Dec 2026), so the checkout page renders the Blink itself.
-- Hosting: Vercel (frontend and backend), Neon Postgres, Upstash Redis.
-- Hackathon key is personal to the team lead; only the deployed backend holds it.
+## 14. Platform constraints
 
-## 15. Product Principles
+| ID | Constraint | Consequence |
+| --- | --- | --- |
+| V-C1 | Hard deadline 15 Dec 2026, 23:59:59 UTC | Under one week of build time remains; priority follows the judging criteria |
+| V-C2 | `@solana/web3.js` v1 and `@solana/pay` 0.2 are pinned on purpose | No upgrade during the hackathon (`TEAM_BRIEFING.md` §7) |
+| V-C3 | Jupiter routes on mainnet only | Devnet payments are direct SOL or USDC transfers |
+| V-C4 | CoinGecko prices mainnet tokens only | The mainnet preview exists so evaluators see the long tail |
+| V-C5 | Plan throttle `PLAN_THROTTLE_LIMIT` = 4 per minute per client; re-picks `PLAN_REPICK_LIMIT` = 2 | `RATE_LIMITED` with `retryAfter` is an expected state |
+| V-C6 | Blink and Solana Pay POSTs limited to `ACTION_POST_THROTTLE_LIMIT` = 10 per IP per minute | Same |
+| V-C7 | dial.to is paused and Phantom no longer renders Blinks | The Blink is demonstrated on AnyPay's own checkout |
+| V-C8 | All CoinGecko and Jupiter calls are server-side | The frontend never holds an API key |
+| V-C9 | The wallet adapter talks to Solana only through `POST /api/rpc/{network}` | Allow-listed methods only |
+| V-C10 | Hosting on Vercel; Neon Postgres; Upstash Redis | Frontend and backend deploy separately |
 
-1. **Prove, don't promise.** Nothing is "paid" until the chain says so.
-2. **Say the real cost.** Show what a payment costs in the buyer's terms, including premium and fees, before they commit.
-3. **Plain words.** Talk about bills, tokens and dollars, never routes, mints or slippage bps.
-4. **Fail loud, never fake.** When data is missing, say so; never fill the gap with a guess.
-5. **One signature.** Each payment step asks the buyer to sign once.
-6. **Safe by default.** Risky tokens can be visible but are never the suggested choice.
-7. **The vendor's numbers reconcile.** Every amount on a receipt can be traced to an on-chain delta.
+## 15. Product principles
 
-## 16. Implementation Philosophy
+How the product behaves and treats its users. No visual decisions.
 
-- Backend owns every external call, every number and every status; the frontend renders and asks.
-- Integer money end to end; one decimal-to-integer boundary, tested in isolation.
-- Contract-first: backend DTOs → `openapi.json` → generated Zod in `frontend/lib/contract`.
-- Each generation is additive: G2–G5 extend G1 entities, never replace them.
-- Observability before features: every external call is timed, logged and counted.
+1. **Plain words, always.** "Pay ₦25,000 with your BONK", never "swap ExactIn via route". No term a first-time user would need to look up.
+2. **The server is the truth.** The product never tells a user something is paid, priced or safe unless the backend said so.
+3. **Show the price before the signature.** The buyer sees exactly what leaves their wallet and what the merchant receives before the wallet opens.
+4. **Every failure has a next step.** Each error names what happened, whether money moved, and the one thing to do next.
+5. **Nothing was charged unless it was.** When a payment fails before landing, say so explicitly.
+6. **Never hide time pressure.** The quote's remaining time is always knowable, including to screen readers at set intervals.
+7. **Only offer what can work.** Tokens that cannot pay are left out with their reason, not shown as choices that fail.
+8. **Credit the data.** CoinGecko attribution travels with the data it describes.
+9. **Idempotent by default.** Any action can be retried safely; the product never double-charges.
+10. **No account to pay or get paid.** Accounts exist for profile and admin only.
 
-## 17. Non-Goals
+## 16. Implementation philosophy
 
-- Custody of funds (AnyPay never holds keys or balances).
-- Card or bank rails.
-- Chains other than Solana.
-- A token exchange or trading UI.
-- Chargebacks or buyer disputes (refunds are vendor-initiated, G4).
-- Learned / ML risk models (G5 risk is tunable rules, not a model).
-- Rust / Anchor programs.
+- **Contract first.** Every page reads and writes through `@/lib/contract`, generated from `../backend/openapi.json`. When the spec and the backend disagree, the backend wins and this OS is corrected.
+- **Logic in `lib/`, presentation at build time.** The existing hooks and pure functions in `lib/pay`, `lib/hooks`, `lib/receipt`, `lib/wallet` are reused; pages compose them.
+- **One source of truth for copy and constants.** Routes, durations, enums and copy used twice live in `lib/constants.ts` or `lib/<feature>/constants.ts` (project rule 1).
+- **Scope is preserved.** Not built is a status in Phase 8, never a deletion.
+- **Build in judging order.** Invoice → checkout → receipt → preview first; account and admin after.
 
-## 18. Future Scalability Considerations
+## 17. Non-goals
 
-- Designed for 10 000 invoices/day: CoinGecko responses cached (prices 15–30 s, token info 10 min) and shared across checkouts; verification runs as a polling worker with backoff, not per-request.
-- Credits scale with checkouts, not invoices: cap route and token-info lookups per checkout.
-- Status changes are events (G3), so the ledger, Blinks and machine payers subscribe instead of polling the chain.
-- More fiat currencies and more settlement assets are data, not code (enum + FX pair).
+| ID | Non-goal | Why |
+| --- | --- | --- |
+| V-N1 | Custody of funds | Settlement goes straight to the merchant's wallet |
+| V-N2 | Card or bank payments | Out of the Solana track |
+| V-N3 | Merchant accounts that own invoices | No endpoint today (§19) |
+| V-N4 | Refunds and cancellations initiated from the frontend | No endpoint; `CANCELLED` is shown when the backend sets it |
+| V-N5 | Token trading or a portfolio view | The preview is read-only evidence, not a wallet |
+| V-N6 | Rust or Anchor programs | 100% TypeScript (`TEAM_BRIEFING.md` §4) |
+| V-N7 | Copying the Builder Kit wallet recipe's code or layout | Disqualifying (`TEAM_BRIEFING.md` §2) |
+| V-N8 | Any mocked or fabricated price | Disqualifying |
 
-## Assumptions
+## 18. Future scalability considerations
 
-- A1: The persona is a Lagos social-commerce vendor (owner-approved 4 Dec), extending the brief's "Lagos merchant".
-- A2: Invoices do not expire by default; quotes do. An optional invoice expiry is a G3 PayLink setting.
-- A3: The Blink action is served from whichever domain is chosen on 6 Dec (open decision in the brief); this OS specifies behaviour, not the host.
-- A4: The x402-style machine payment flow (G5) and NGN off-ramp providers (G4) are unverified as of 5 Dec 2026 and are specified as interfaces.
+- **Invoice ownership.** When the backend links `PaymentIntent` to `User`, a merchant home with invoice history becomes possible (Phase 3 future expansion).
+- **Notifications.** A paid-invoice notification needs a webhook or push endpoint.
+- **More currencies.** `FiatCurrency` is an enum; the frontend reads currencies from `GET /api/fx`, so new ones need no frontend change.
+- **More legs.** `MIX_MAX_LEGS` is backend-owned; the frontend renders whatever `legs` the plan returns.
+- **Scale target.** A public demo under hackathon judging; binding limits are the plan throttle, the CoinGecko plan's rate limit (500 RPM on the Analyst plan) and the invoice limits. The frontend caches FX and limits through TanStack Query and never polls faster than `STATUS_POLL_MS` (2 s).
+
+## 19. Assumptions
+
+| ID | Assumption | Type | Waits on |
+| --- | --- | --- | --- |
+| A1 | Merchant invoice history | **No endpoint** | A `GET /api/invoices` scoped to a user, and an owner field on `PaymentIntent` |
+| A2 | Notifications when an invoice is paid | **No endpoint** | A notification or webhook endpoint |
+| A3 | Messages between merchant and buyer | **No endpoint** | Not planned |
+| A4 | Change password with a current-password check | **No endpoint** | `POST /api/users/me/password` (the frontend action `lib/actions/change-password.ts` calls it today and handles its 404). `PATCH /api/users/{id}` accepts `password` without the current one |
+| A5 | Invoice and payment KPI dashboard | **No endpoint** | Stats endpoints for intents and payments |
+| A6 | Cancelling an invoice | **No endpoint** | A cancel endpoint; `CANCELLED` exists in `IntentStatus` |
+| A7 | Sign out ends the frontend session only | Assumption | The backend issues stateless bearer tokens with no revoke endpoint |
+| A8 | The sample whale address used by the preview is a public mainnet wallet | Assumption | `PREVIEW_SAMPLE_ADDRESS` in `lib/pay/picker-constants.ts` |

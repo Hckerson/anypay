@@ -29,7 +29,8 @@ import { StatusService } from './status.service';
         MainnetFundingService,
         BatchFundingService,
     ],
-    // Blink and Solana Pay requests wrap the same quote engine (brief §4, QuoteService seam).
-    exports: [QuotesService],
+    // Blink and Solana Pay requests wrap the same quote engine (brief §4, QuoteService seam);
+    // devnet dust plans prepare their legs as the devnet batch does.
+    exports: [QuotesService, DevnetQuotesService, BatchFundingService],
 })
 export class CheckoutModule {}

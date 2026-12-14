@@ -1,211 +1,358 @@
 # Phase 9 — Quality Assurance
 
-*AnyPay Design OS · v1.0 · 5 Dec 2026 · Prev: [Phase 8](phase-8-implementation-roadmap.md) · Index: [DESIGN-OS-COMPLETE](DESIGN-OS-COMPLETE.md)*
+AnyPay Design OS · Version 1.0 · Generated 2026-12-12
 
-Functional QA across the whole system. Visual quality is judged per page at build time (pagecraft). An item applies only when its feature is Scheduled or later in [Phase 8](phase-8-implementation-roadmap.md); Deferred items stay listed and are checked when their generation is built. A feature is **Verified** when every applicable item passes.
+Previous: [Phase 8 — Implementation Roadmap](phase-8-implementation-roadmap.md) · Next: [START_HERE.md](START_HERE.md) · Implementation: [IMPLEMENTATION_PROMPT.md](IMPLEMENTATION_PROMPT.md)
 
----
+This phase reviews the whole system (Phases 1–8) and defines the checks every page must pass before its Phase 8 status moves from **Built** to **Verified**. QA here is functional; visual quality is judged when each page is built, with the owner.
 
-## A. Invariants (money correctness)
-
-- [ ] QA-A01 INV-1: PAID only when Σ vendor USDC delta ≥ target (test with exact, +1, −1 minor unit)
-- [ ] QA-A02 INV-2: payment signed after `expiresAt` is rejected by the server
-- [ ] QA-A03 INV-3: no unpriced or unroutable token is selectable
-- [ ] QA-A04 INV-4: no client request can change intent status (attempt via every public endpoint)
-- [ ] QA-A05 INV-5: two concurrent verifications of the same intent write one receipt
-- [ ] QA-A06 INV-6 (G2): every offered token carries a premium before selection
-- [ ] QA-A07 INV-7 (G2): two payments with distinct references sum correctly
-- [ ] QA-A08 INV-8 (G3): vendor endpoints reject sessions without a fresh signed nonce
-- [ ] QA-A09 INV-9 (G4): split deltas sum to the received delta
-- [ ] QA-A10 INV-10 (G4): refund above refundable is refused
-- [ ] QA-A11 INV-11 (G5): web, QR, Blink and machine payments verify through the same service
-- [ ] QA-A12 INV-12 (G5): portable receipt verifies with the public key + chain, DB offline
-- [ ] QA-A13 `lib/money` property tests: rounding always in vendor's favour
-- [ ] QA-A14 No `parseFloat`/`Number()` on token base units or minor units (grep both apps)
-- [ ] QA-A15 BigInt fields serialised as strings in every response
-- [ ] QA-A16 FX rate stored on the intent at creation and shown on the receipt
-- [ ] QA-A17 Overpay recorded and shown; never treated as an error
-- [ ] QA-A18 Verifier uses the BigInt post − pre delta helper on both networks; never `validateTransfer`
-
-## B. Hackathon compliance
-
-- [ ] QA-B01 No API keys or `.env` in git history (`git log -p | grep -i key` reviewed)
-- [ ] QA-B02 No mocked or fabricated prices anywhere, including demo and fixtures shown in UI
-- [ ] QA-B03 Attribution with brand-kit mark + link on wallet preview, token options, quote, receipt
-- [ ] QA-B04 README: setup, `backend/.env.example`, the two frontend keys listed in the README (no frontend example file, by owner decision 5 Dec), CoinGecko endpoints + where used, Solana usage, 2–4 screenshots, built-during statement, credits
-- [ ] QA-B05 Definition of Done achievable from README alone on a fresh browser
-- [ ] QA-B06 Product leads with invoice → settle → verify, not the wallet scan
-- [ ] QA-B07 No code or layout copied from the Builder Kit Wallet recipe
-- [ ] QA-B08 Demo ≤ 3 min, public link
-- [ ] QA-B09 Live URLs on Helius RPC, not public RPC
-- [ ] QA-B10 Submitted once before 15 Dec 23:59 UTC
-
-## C. Flow completeness (per Phase 2)
-
-- [ ] QA-C01 F-01 creates an idempotent intent; double-submit returns the same one
-- [ ] QA-C02 F-01 FX outage refuses creation with a clear message
-- [ ] QA-C03 F-02 coverable tokens only, ranked safety → premium → value
-- [ ] QA-C04 F-02 RISKY token requires acknowledgement
-- [ ] QA-C05 F-02 no-wallet path gives install guidance
-- [ ] QA-C06 F-02 nothing-covers path shows closest balances
-- [ ] QA-C07 F-02 paid invoice redirects to receipt
-- [ ] QA-C08 F-02 cancelled/expired invoice cannot be paid
-- [ ] QA-C09 F-03 not-found-yet path waits honestly then explains
-- [ ] QA-C10 F-03 PARTIAL shows shortfall
-- [ ] QA-C11 F-03 UNMATCHED explains the mismatch
-- [ ] QA-C12 F-03 duplicate payment flagged, not double-counted
-- [ ] QA-C13 F-04 Blink pays end to end (from the checkout page's Blink panel; dial.to is paused)
-- [ ] QA-C14 F-04 Blink errors link to the full checkout
-- [ ] QA-C15 F-05 preview works on a real mainnet address and the sample
-- [ ] QA-C16 F-05 preview never builds a transaction
-- [ ] QA-C17 F-06 empty devnet wallet gets faucet guidance; re-scan on return
-- [ ] QA-C18 F-07 expired quote blocks signing; refresh states the change
-- [ ] QA-C19 F-07 wallet left open past expiry → server rejects
-- [ ] QA-C20 F-08 (G2) top-up completes a PARTIAL intent
-- [ ] QA-C21 F-09 (G3) SIWS: nonce single-use, expiry enforced
-- [ ] QA-C22 F-10/11 (G3) paused link refuses payment; each use creates a new intent
-- [ ] QA-C23 F-12 (G3) live status updates arrive; polling fallback works
-- [ ] QA-C24 F-13 (G4) shares ≠ 100 % rejected
-- [ ] QA-C25 F-14 (G4) refund verified and shown on receipt
-- [ ] QA-C26 F-16 (G4) statement totals equal Σ receipts
-- [ ] QA-C27 F-17 (G5) 402 → pay → retry → resource
-- [ ] QA-C28 F-18 (G5) tampered receipt fails signature check
-- [ ] QA-C29 F-19 each external outage shows the right message and no stale data
-- [ ] QA-C30 Solana Pay QR pays from a mobile wallet
-
-## D. State coverage (per Phase 4/5)
-
-- [ ] QA-D01 Every page has loading, empty (where applicable), error and success states implemented
-- [ ] QA-D02 Every section's Load/Err/Empty from Phase 5 implemented
-- [ ] QA-D03 Progressive safety/premium loading per token
-- [ ] QA-D04 Receipt before verification shows confirming state, not 404
-- [ ] QA-D05 P-13 never leaks existence of vendor resources
-- [ ] QA-D06 P-14 shows request ID, no stack trace
-- [ ] QA-D07 Session expiry mid-vendor-flow returns to `next` after sign-in (G3)
-- [ ] QA-D08 Network disclosure present on every payment surface
-- [ ] QA-D09 Status sentences match Phase 3 taxonomy (no enum names in UI)
-- [ ] QA-D10 Money always shown with currency
-
-## E. Error handling
-
-- [ ] QA-E01 Every backend error code maps to a plain message (S-X.3)
-- [ ] QA-E02 `RATE_LIMITED` honours `retryAfter`; no tight retry loops
-- [ ] QA-E03 Wallet rejection is non-alarming and recoverable
-- [ ] QA-E04 Transaction simulation failure explained in plain words
-- [ ] QA-E05 Insufficient balance after re-price detected before signing
-- [ ] QA-E06 5xx responses sanitised by `HttpExceptionFilter`
-- [ ] QA-E07 Unhandled client errors caught by error boundary
-- [ ] QA-E08 Network errors on submit retry with the same idempotency key
-
-## F. Loading behaviour & performance
-
-- [ ] QA-F01 Checkout LCP ≤ 2.5 s mobile 4G
-- [ ] QA-F02 Checkout first-load JS within budget (Phase 7 §16)
-- [ ] QA-F03 Scan → first options ≤ 2 s p75
-- [ ] QA-F04 Quote lock ≤ 1.5 s p75 (mainnet)
-- [ ] QA-F05 Signature → receipt ≤ 15 s p75 (devnet)
-- [ ] QA-F06 Wallet adapter UI and QR lazy-loaded
-- [ ] QA-F07 `(vendor)` code absent from buyer bundles
-- [ ] QA-F08 Status polling backs off and stops on terminal
-- [ ] QA-F09 CoinGecko credits per checkout ≤ 12 (metric checked)
-- [ ] QA-F10 Cache TTLs match Phase 7b §6
-- [ ] QA-F11 Stage code never loads on checkout
-
-## G. Accessibility (WCAG 2.2 AA)
-
-- [ ] QA-G01 All inputs labelled; errors programmatically associated
-- [ ] QA-G02 Token selector has radio-group semantics; arrows work
-- [ ] QA-G03 Safety and premium conveyed in words, not colour alone
-- [ ] QA-G04 Countdown announces at 30 s, 10 s, expiry only
-- [ ] QA-G05 Disabled sign control exposes its reason
-- [ ] QA-G06 Status transitions announced; focus moves to outcome
-- [ ] QA-G07 Wallet chooser dialog traps and returns focus
-- [ ] QA-G08 QR has a text alternative
-- [ ] QA-G09 External links disclose new tab
-- [ ] QA-G10 Target size ≥ 24×24 CSS px (2.5.8); 44 px on touch per pagecraft
-- [ ] QA-G11 Focus visible and not obscured (2.4.11)
-- [ ] QA-G12 No functionality requires dragging (2.5.7)
-- [ ] QA-G13 Consistent help placement across pages (3.2.6)
-- [ ] QA-G14 No redundant entry: amount/currency remembered within a flow (3.3.7)
-- [ ] QA-G15 Sign-in does not require a cognitive test (3.3.8) — wallet signature satisfies it
-- [ ] QA-G16 Contrast ratios meet AA (verified at build)
-- [ ] QA-G17 Page titles unique and descriptive
-- [ ] QA-G18 Landmarks and heading order valid on every page
-- [ ] QA-G19 Reduced-motion preference respected
-- [ ] QA-G20 Screen-reader pass (VoiceOver iOS + NVDA) on P-01 → P-03
-
-## H. Responsiveness & devices
-
-- [ ] QA-H01 P-01 → P-03 complete at 390 px and 1440 px
-- [ ] QA-H02 Phantom in-app browser flow works (iOS + Android)
-- [ ] QA-H03 Solflare in-app browser flow works
-- [ ] QA-H04 Desktop extension flow (Phantom, Solflare)
-- [ ] QA-H05 Deep link from mobile browser into wallet preserves the checkout URL
-- [ ] QA-H06 Native share on mobile; clipboard fallback on desktop
-- [ ] QA-H07 Numeric keypad for amounts on mobile
-- [ ] QA-H08 No action lost at narrow widths
-
-## I. Behavioural consistency
-
-- [ ] QA-I01 Copy behaves identically everywhere (IC-05/IC-16)
-- [ ] QA-I02 Status wording identical on checkout, receipt, ledger
-- [ ] QA-I03 Same error code → same message everywhere
-- [ ] QA-I04 Explorer links always network-correct
-- [ ] QA-I05 Blink, QR and web checkout produce the same quote for the same token and moment
-- [ ] QA-I06 Back button never resubmits or recreates
-
-## J. Security
-
-- [ ] QA-J01 Keys only on backend; frontend bundle grep clean (no Helius URL with `api-key`; RPC only via the proxy)
-- [ ] QA-J02 Public endpoints throttled; preview tighter
-- [ ] QA-J03 Destination rejects mints and program IDs
-- [ ] QA-J04 Vendor resources scoped by owner (404 on mismatch)
-- [ ] QA-J05 `next` redirect validated as internal path
-- [ ] QA-J06 Actions CORS only on action routes
-- [ ] QA-J07 SIWS message binds domain and purpose
-- [ ] QA-J08 Receipt signing key separate from JWT keys (G5)
-- [ ] QA-J09 Logs contain no keys, no full signatures of messages
-
-## K. Scalability & operations
-
-- [ ] QA-K01 Verification lock prevents double processing across instances
-- [ ] QA-K02 Vercel Schedules sweep catches payments missed by polling
-- [ ] QA-K03 Metrics: external call duration/outcome per service
-- [ ] QA-K04 Request ID flows frontend → backend → logs
-- [ ] QA-K05 Readiness checks DB and Redis
-- [ ] QA-K06 Indexes on intent status, vendor+createdAt, payment status
-- [ ] QA-K07 10k invoices/day load estimate within CoinGecko RPM (documented)
-
-## L. Frontend readiness & developer experience
-
-- [ ] QA-L01 `pnpm type-check`, `pnpm lint`, `pnpm contract:check` pass (frontend)
-- [ ] QA-L02 Backend gate (type-check, lint, test, e2e, integration, openapi:check) passes
-- [ ] QA-L03 No `Endpoint<unknown>` in the contract for AnyPay endpoints
-- [ ] QA-L04 No inline routes, durations, enums or repeated copy (constants only)
-- [ ] QA-L05 `lib/` contains no JSX
-- [ ] QA-L06 No new dependency without stackcraft record and approval
-- [ ] QA-L07 Each invariant has a named test
-
-## M. SEO (public pages)
-
-- [ ] QA-M01 `/` and `/verify` indexable with accurate title/description
-- [ ] QA-M02 `/pay`, `/receipt`, `/l` are `noindex`
-- [ ] QA-M03 Share previews for checkout and pay links read clearly in chat unfurls
-
-## N. Cross-browser
-
-- [ ] QA-N01 Chrome, Safari, Firefox, Edge (latest) desktop
-- [ ] QA-N02 Safari iOS, Chrome Android
-- [ ] QA-N03 Wallet in-app browsers (Phantom, Solflare)
-- [ ] QA-N04 BigInt support confirmed in all targets (no polyfill needed for listed targets)
-
-## O. Maintainability
-
-- [ ] QA-O01 Files ≤ ~150 lines (backend rule) and one job each
-- [ ] QA-O02 Feature folders own only their sections; shared moved to `common/`
-- [ ] QA-O03 Design OS IDs referenced where a rule is enforced
-- [ ] QA-O04 Phase 8 statuses updated as features land
+Part A is the design-time review of this OS: it was run on 2026-12-12 and its results are recorded. Part B is the checklist each build runs (`Q-xxx` items).
 
 ---
 
-**Count:** 155 items (A 18 · B 10 · C 30 · D 10 · E 8 · F 11 · G 20 · H 8 · I 6 · J 9 · K 7 · L 7 · M 3 · N 4 · O 4).
+## Table of contents
+
+Part A — System review (run 2026-12-12)
+
+1. Contract coverage
+2. State coverage
+3. Error handling coverage
+4. Scope and rule audit
+
+Part B — Build checklist
+
+5. Accessibility (WCAG 2.2 AA)
+6. Behavioural consistency
+7. Responsiveness
+8. Scalability
+9. Performance
+10. Loading behavior
+11. Data integrity and money
+12. Security and privacy
+13. Frontend readiness
+14. Developer experience
+15. SEO readiness
+16. Maintainability
+17. Cross-browser and wallet compatibility
+18. End-to-end scenarios
+19. Pre-submission
+
+---
+
+# Part A — System review
+
+## 1. Contract coverage
+
+Every endpoint in the Backend Contract is used by a flow, or named as unused with a reason.
+
+| Endpoint | Used by | Page / section |
+| --- | --- | --- |
+| `POST /api/invoices` | F1 | P01-S3 |
+| `GET /api/invoices/limits` | F1, S3 | P01-S4 |
+| `GET /api/fx` | F1, S3, F5 | P01-S4, P04-S4 |
+| `GET /api/pay/{id}/links` | F2 | P01-S5, P02-S9 |
+| `GET /api/pay/{id}` | F3, F6 | P02-S1, P03 (destination, note) |
+| `GET /api/pay/{id}/status` | F3, F4 | P02-S2 |
+| `POST /api/pay/{id}/scan` | F3 | P02-S4 |
+| `GET /api/tokens/{mint}/safety` | S2, F5 | P02-S5, P04-S3 |
+| `GET /api/tokens/{mint}/cost` | S2 | P02-S5 |
+| `POST /api/pay/{id}/quotes` | F3 | P02-S7 |
+| `POST /api/pay/{id}/payments` | F3, F4 | P02-S8 |
+| `POST /api/pay/{id}/plan` | F4 | P02-S6 |
+| `POST /api/pay/{id}/quotes/batch` | F4 | P02-S6, P02-S7 |
+| `POST /api/rpc/{network}` | S1 | Wallet provider (P02) |
+| `POST /api/preview/scan` | F5 | P04-S2 |
+| `POST /api/preview/plan` | F5 | P04-S4 |
+| `GET /api/receipts/{id}` | F6 | P03 |
+| `GET /api/actions/pay/{id}` | F2 | P02-S9 (Blink rendered on the checkout) |
+| `POST /api/actions/pay/{id}` | **Unused by the frontend** | Called by wallets and Blink clients when the Blink is used; the frontend renders the Blink's choices and hands off to the wallet via `actionUrl` |
+| `GET /actions.json` | **Unused by the frontend** | Read by Blink clients at the serving domain's root |
+| `GET /api/actions/icon.svg` | **Unused by the frontend** | Referenced by the action response for Blink clients |
+| `GET /api/solana-pay/{id}`, `POST /api/solana-pay/{id}` | **Unused by the frontend directly** | Called by the wallet that scans `solanaPayUrl` (P01-S5, P02-S9) |
+| `POST /api/auth/register` | S4 | P06 via R2 |
+| `POST /api/auth/login` | S5 | P05 via R1 |
+| `GET /api/users/me` | S6 | P08 |
+| `PATCH /api/users/{id}` | S6, S7 | P08-S1, P10-S2 |
+| `GET /api/users` | S7 | P09-S1 |
+| `POST /api/users` | S7 | P09-S2 |
+| `GET /api/users/{id}` | S7 | P10-S1 |
+| `DELETE /api/users/{id}` | S7 | P10-S3 |
+| `GET /api/stats/users/total` | S7 | P11-S2 |
+| `GET /api/stats/users/series` | S7 | P11-S3 |
+| `GET /api/health` | S8 | P01-S2, P02-S1 |
+| Cron sweep, settlement, routing, verification | **Not a frontend surface** | Server-side only (Backend Contract) |
+
+**Result:** every published endpoint is accounted for. ✅
+
+**Every "Required data" item resolves to an endpoint** (Phase 4), except the needs listed as **No endpoint**:
+
+| Need | Waits on | Phase 8 status |
+| --- | --- | --- |
+| A1 Merchant invoice history | Invoice ownership + list endpoint | Specified |
+| A2 Notifications | Notification endpoint | Specified |
+| A3 Messages | Not planned | Specified |
+| A4 Change password with current password | `POST /api/users/me/password` | Specified |
+| A5 Invoice and payment KPIs | Stats endpoints for intents and payments | Specified |
+| A6 Cancel an invoice | Cancel endpoint | Specified |
+| IA-A3 User search, filters, total | Query params and `total` on `GET /api/users` | Specified |
+
+**Result:** ✅ every No-endpoint need is listed with the backend change it waits on.
+
+## 2. State coverage
+
+| Value set | Values | Defined in |
+| --- | --- | --- |
+| `IntentStatus` | `OPEN`, `PARTIAL`, `PAID`, `UNMATCHED`, `EXPIRED`, `CANCELLED` | Phase 2 §5; Phase 4 P02 and P03 status tables; Phase 5 P02-S2, P03-S1, P03-S5; Phase 6 Status label rules (`INVOICE_STATUS_MARKS`) |
+| `PaymentStatus` | `PENDING`, `CONFIRMED`, `SHORT`, `UNMATCHED`, `DUPLICATE`, `FAILED` | Phase 2 §5; Phase 4 P03; Phase 5 P02-S2, P03-S3; Phase 6 (`LEG_STATUS_MARKS`) |
+| `SafetyLevel` | `SAFE`, `CAUTION`, `RISKY`, `UNKNOWN` | Phase 2 S2; Phase 5 P02-S4, P02-S5, P04-S3; Phase 6 C14–C16 (`SAFETY_LABEL`) |
+| Safety reason codes | `HONEYPOT`, `MINT_AUTHORITY`, `FREEZE_AUTHORITY`, `TOP_HOLDERS`, `LOW_SCORE`, `LOW_LIQUIDITY`, `VOLATILE`, `NO_DATA` | Phase 2 S2; Phase 5 P02-S5 |
+| Excluded reasons | `NO_PRICE`, `NO_ROUTE`, `NOT_ON_NETWORK`, `NEEDS_SOL_FOR_FEES` | Phase 5 P02-S4, P04-S2 |
+| Dust leg states | waiting, submitting, submitted, landed, failed (`LEG_STATUS`) | Phase 2 F4; Phase 6 C21 |
+| `UserRole` | `ADMIN`, `USER` | Phase 3 §5; Phase 6 C43 |
+| `UserAccountStatus` | `ACTIVE`, `PENDING`, `SUSPENDED` | Phase 2 S5; Phase 6 C43 |
+| `Period` | `day`, `month`, `year` | Phase 6 C49 |
+| `Network` | `DEVNET`, `MAINNET` | Every flow states its networks (Phase 2) |
+
+**Result:** ✅ every value has a defined state; none is merged or renamed (labels map one to one). The Phase 5 coverage matrix is the section-level proof.
+
+## 3. Error handling coverage
+
+| Code | Recovery path (Phase 2) | Message rule (Phase 6) | Copy constant |
+| --- | --- | --- | --- |
+| `VALIDATION` | E-VALIDATION | ✅ | `PAY_ERROR_COPY.VALIDATION` + `FIELD_ERROR_COPY` |
+| `NOT_FOUND` | E-NOT_FOUND | ✅ | `PAY_ERROR_COPY.NOT_FOUND`, `BILL_NOT_FOUND` |
+| `INVOICE_NOT_PAYABLE` | E-INVOICE_NOT_PAYABLE | ✅ | `PAY_ERROR_COPY.INVOICE_NOT_PAYABLE` |
+| `QUOTE_EXPIRED` | E-QUOTE_EXPIRED | ✅ | `PAY_ERROR_COPY.QUOTE_EXPIRED` |
+| `PRICE_UNAVAILABLE` | E-PRICE_UNAVAILABLE | ✅ | `PAY_ERROR_COPY.PRICE_UNAVAILABLE` |
+| `ROUTE_UNAVAILABLE` | E-ROUTE_UNAVAILABLE | ✅ | `PAY_ERROR_COPY.ROUTE_UNAVAILABLE` |
+| `ROUTING_UNAVAILABLE` | E-ROUTING_UNAVAILABLE | ✅ | `PAY_ERROR_COPY.ROUTING_UNAVAILABLE` |
+| `RPC_UNAVAILABLE` | E-RPC_UNAVAILABLE | ✅ | `PAY_ERROR_COPY.RPC_UNAVAILABLE` |
+| `RATE_LIMITED` | E-RATE_LIMITED | ✅ | `PAY_ERROR_COPY.RATE_LIMITED` + `retryAfter` |
+| `INSUFFICIENT_BALANCE` | E-INSUFFICIENT_BALANCE | ✅ | `PAY_ERROR_COPY.INSUFFICIENT_BALANCE` |
+| `SIMULATION_FAILED` | E-SIMULATION_FAILED | ✅ | `PAY_ERROR_COPY.SIMULATION_FAILED` |
+| `AMOUNT_TOO_SMALL` | E-AMOUNT_TOO_SMALL | ✅ | `PAY_ERROR_COPY.AMOUNT_TOO_SMALL` |
+| `SPONSOR_UNAVAILABLE` | E-SPONSOR_UNAVAILABLE | ✅ | `PAY_ERROR_COPY.SPONSOR_UNAVAILABLE` |
+
+**Result:** ✅ all 13 `PayErrorCode` values, all 5 `FieldErrorReason` values and wallet errors E-W1–E-W5 have a recovery path and a message rule.
+
+## 4. Scope and rule audit
+
+| Check | Result |
+| --- | --- |
+| No visual prescription in Phases 1–5, 8 (positions, containers, ranking, inventories) | ✅ grep audit run on every phase file; hits rewritten (see the manifest's **Changed**) |
+| Phase 6 names element types only; Phase 7 names files only | ✅ |
+| No data assumed that no endpoint returns | ✅ (P03 destination and note read from `GET /api/pay/{id}`, PB-A1) |
+| No status, role or error code the backend does not define | ✅ |
+| The frontend never computes price, ranking, safety or "paid" | ✅ (`V-BR1`; the receipt's remaining amount is a display subtraction of two backend values, SB-A4) |
+| Every specified feature carries a Phase 8 status; none removed | ✅ |
+
+---
+
+# Part B — Build checklist
+
+Each page runs the items that apply to it before moving to **Verified**. Items name the page (P), section (S), contract (C) or rule they prove. 160 items.
+
+## 5. Accessibility (WCAG 2.2 AA)
+
+- [ ] Q001 axe-core injected into the headless page reports no violations at 390, 768 and 1440, light and dark (each remaining violation is named with a reason).
+- [ ] Q002 Every page has one `<main>` and a skip link to it (C47); a page inside the shell never adds a second `<main>`.
+- [ ] Q003 Every page has a unique, descriptive `<title>` (Phase 3 §12).
+- [ ] Q004 Heading levels are sequential on every page.
+- [ ] Q005 Every form control has a programmatic label; hints and errors are linked with `aria-describedby`.
+- [ ] Q006 Field errors are announced and focus moves to the first invalid field on submit.
+- [ ] Q007 Input is never lost after an error (3.3.7 Redundant entry).
+- [ ] Q008 Sign-in supports password managers and paste (3.3.8 Accessible authentication); no cognitive test.
+- [ ] Q009 Focus is always visible and never obscured by sticky content (2.4.11).
+- [ ] Q010 Target size at least 24×24 CSS px (2.5.8); at least 44 px on touch (pagecraft Responsive).
+- [ ] Q011 No status, safety level or error conveyed by colour alone (1.4.1).
+- [ ] Q012 Text contrast ≥ 4.5:1, large text and UI components ≥ 3:1, in both themes.
+- [ ] Q013 Content reflows at 320 CSS px with no two-dimensional scrolling except data tables (1.4.10).
+- [ ] Q014 Text spacing overrides do not clip content (1.4.12).
+- [ ] Q015 The price-hold countdown announces at 30 s and 10 s only, never every second (C19, `COUNTDOWN_ANNOUNCE_SECONDS`).
+- [ ] Q016 Users can learn the remaining hold time on demand; time pressure is never hidden (Phase 1 principle 6).
+- [ ] Q017 Quote expiry is announced, and signing is blocked with the reason stated.
+- [ ] Q018 Flow step changes on P02 are announced politely; payment failures assertively (C45).
+- [ ] Q019 The risky-token confirmation traps focus, has an accessible name and description, and returns focus to the token on close (C16).
+- [ ] Q020 The delete-user confirmation starts focus on cancel (C44).
+- [ ] Q021 Token choice is operable with arrow keys as one group (C14).
+- [ ] Q022 Safety detail disclosure has `aria-expanded` and controls the detail it reveals (C15).
+- [ ] Q023 Leg progress exposes each leg's state as text (C21).
+- [ ] Q024 The QR code has a text alternative and the same request is available as a link (C08).
+- [ ] Q025 Copy actions announce success and failure (C09).
+- [ ] Q026 External links say they open in a new tab (C10, `NEW_TAB_HINT`).
+- [ ] Q027 Reduced motion is respected everywhere; nothing essential depends on motion.
+- [ ] Q028 Data tables (holdings, payments, users, stats series) have captions and header associations.
+- [ ] Q029 The stats trend is available as a data table (P11-S3).
+- [ ] Q030 Offline and back-online notices are announced (C46).
+- [ ] Q031 Language of the page is set (`lang`).
+- [ ] Q032 Screen-reader pass on P02 with VoiceOver (Safari, iOS) and NVDA or VoiceOver (Chrome) covering F3 end to end.
+
+## 6. Behavioural consistency
+
+- [ ] Q033 The same status maps to the same label everywhere (`INVOICE_STATUS_MARKS`, `LEG_STATUS_MARKS`, `SAFETY_LABEL`).
+- [ ] Q034 Every `PayErrorCode` shows the same copy and offers the same action wherever it arises (`PAY_ERROR_COPY`, `PAY_ERROR_ACTION`).
+- [ ] Q035 Copy to clipboard behaves the same on P01, P02, P03 (C09).
+- [ ] Q036 Addresses are shortened the same way everywhere and copyable in full.
+- [ ] Q037 Money is formatted by one formatter per kind (fiat, USDC, token) from `lib/money.ts`.
+- [ ] Q038 Network is named with `NETWORK_LABELS` everywhere.
+- [ ] Q039 Retry-after countdowns behave the same on every throttled request (C27).
+- [ ] Q040 Every submit ignores repeat activation while busy.
+- [ ] Q041 "Bill" on buyer surfaces and "invoice" on merchant surfaces, never "intent" (Phase 3 §7).
+- [ ] Q042 No jargon appears in copy (swap, route, slippage, lamports, ATA, base units).
+- [ ] Q043 Attribution appears with every price, FX rate, wallet value and safety result (X-S1, `V-BR17`).
+
+## 7. Responsiveness
+
+- [ ] Q044 390 px and 1440 px are separate compositions, each reviewed with the owner (pagecraft).
+- [ ] Q045 Dropping a column never drops an action (P09, P03-S3, P04-S2).
+- [ ] Q046 Hover-only affordances have a touch fallback.
+- [ ] Q047 P02 works inside the Phantom and Solflare in-app browsers on iOS and Android.
+- [ ] Q048 P02 opened in a mobile browser without a wallet offers "open in wallet app" (C25).
+- [ ] Q049 The amount entry brings up a numeric keyboard on phones (C02).
+- [ ] Q050 Orientation is not locked.
+- [ ] Q051 The price hold stays perceivable after returning from the wallet app.
+
+## 8. Scalability
+
+- [ ] Q052 Status polling stops at a terminal status or after `LANDING_TIMEOUT_MS`; it never runs on hidden tabs faster than 2 s.
+- [ ] Q053 Scan and plan requests are never fired automatically more than once per user action.
+- [ ] Q054 The plan throttle (4/min) is respected: the frontend never retries a `429` before `retryAfter`.
+- [ ] Q055 Preview safety checks run two at a time and ten automatically (`PREVIEW_SAFETY_*`).
+- [ ] Q056 FX and limits are cached per `QUERY_DEFAULTS` and shared between P01 and P04.
+- [ ] Q057 Users list requests stay within `MAX_PAGE_SIZE` (100).
+- [ ] Q058 A wallet with hundreds of tokens renders the preview without blocking input (long lists are virtualised or paged, decided at build time).
+
+## 9. Performance
+
+- [ ] Q059 LCP < 2.5 s on P01, P02, P03, P04 (headless, throttled mobile profile).
+- [ ] Q060 CLS < 0.1 on every page, including when scan results arrive.
+- [ ] Q061 INP < 200 ms on token choice, countdown and form entry.
+- [ ] Q062 The wallet adapter and QR code bundle load only on routes that need them (Phase 7 §16).
+- [ ] Q063 P02's bill and P03's receipt are server-rendered; no client waterfall before the bill is visible.
+- [ ] Q064 Token logos use `next/image` with known `remotePatterns` and explicit sizes.
+- [ ] Q065 No unused dependency is shipped (bundle check against `docs/stack.md`).
+- [ ] Q066 Fonts are self-hosted with no layout shift.
+
+## 10. Loading behavior
+
+- [ ] Q067 Every async action has a busy state that names what is happening (Phase 4 loading tables).
+- [ ] Q068 Stale results are never shown as current while a new scan runs.
+- [ ] Q069 The previous page or period stays visible until the next arrives (P09, P11).
+- [ ] Q070 Segment `loading.tsx` states name what is loading.
+- [ ] Q071 The checkout link is available immediately after create, before share targets load (P01).
+- [ ] Q072 Reconnecting a wallet says so instead of showing "connect".
+
+## 11. Data integrity and money
+
+- [ ] Q073 All amounts travel and are compared as integer strings or `BigInt`; no floating-point money (`V-BR2`).
+- [ ] Q074 The USDC equivalent on P01 is labelled as an indication; the invoice's `usdcTargetMinor` comes from the server.
+- [ ] Q075 The frontend never re-sorts or filters scan options; `suggestedIndex` is the default choice.
+- [ ] Q076 A payment is shown as paid only when `GET /api/pay/{id}/status` returns `PAID`.
+- [ ] Q077 `PARTIAL` shows `remainingMinor` from the server and never issues a paid receipt.
+- [ ] Q078 `UNMATCHED` is never described as paid.
+- [ ] Q079 Overpay shows on the receipt from `overpayMinor` only.
+- [ ] Q080 Every invoice create sends an `Idempotency-Key`, reused on retry of the same attempt.
+- [ ] Q081 Submitting the same quote twice returns the original payment and shows one payment.
+- [ ] Q082 A `DUPLICATE` payment is shown as paid twice and is not double-counted.
+- [ ] Q083 An expired quote cannot be signed; `QUOTE_EXPIRED` on submit leads to a new price.
+- [ ] Q084 The countdown uses the server clock, not the device clock (`lib/server-clock.ts`).
+- [ ] Q085 Fee cover shows the reimbursement as its own amount, from `reimbursementUsdcMinor`.
+- [ ] Q086 One-time account setup shows from `createsAccounts` and `rentLamports` only.
+- [ ] Q087 A dust plan offers payment only when `payable` is true.
+- [ ] Q088 Later legs are never submitted before the previous leg lands.
+- [ ] Q089 With fee cover on devnet, SOL is left out with `PLAN_SPONSORED_SOL_TEXT`.
+- [ ] Q090 FX or CoinGecko down never falls back to cached or invented prices (`V-BR19`).
+- [ ] Q091 Limits come from `GET /api/fx` or `GET /api/invoices/limits`, never constants (`V-BR3`).
+- [ ] Q092 The note is limited to 140 characters on the client and the server's answer wins.
+- [ ] Q093 Mainnet is offered on P01 only while `liveEnabled` is true.
+- [ ] Q094 The preview never requests a signature or connects a wallet.
+
+## 12. Security and privacy
+
+- [ ] Q095 The bearer token is only in an httpOnly cookie; never in client JavaScript or `localStorage`.
+- [ ] Q096 `next` redirects accept internal paths only (`lib/utils/safe-next.ts`).
+- [ ] Q097 Admin routes return 404 to non-admins and to signed-out users after redirect (Phase 3 §5).
+- [ ] Q098 Server Actions re-check the session and validate input with a contract-derived schema.
+- [ ] Q099 No API key or secret in any `NEXT_PUBLIC_*` variable or in the client bundle.
+- [ ] Q100 P02, P03, P05–P11 are `noindex`; `robots.txt` disallows them.
+- [ ] Q101 The wallet adapter talks only to `POST /api/rpc/{network}`.
+- [ ] Q102 The signed transaction's fee payer is checked before submit with fee cover (`FEE_PAYER_CHANGED`).
+- [ ] Q103 Error digests are logged, never shown.
+- [ ] Q104 External links use `rel="noopener noreferrer"`.
+- [ ] Q105 The delete action is withheld for the admin's own account.
+
+## 13. Frontend readiness
+
+- [ ] Q106 Every page's route exists at its Phase 7 path and route group.
+- [ ] Q107 Every page uses the providers its layout mounts and no others.
+- [ ] Q108 Every hook marked "to add" in Phase 7 exists and is tested.
+- [ ] Q109 Every Phase 5 state of the page is reachable and was checked.
+- [ ] Q110 Every Phase 6 contract the page uses meets its Keyboard, ARIA and Error rows.
+- [ ] Q111 Empty routes redirect per Phase 3 §13.
+- [ ] Q112 Fallback routes resolve per Phase 3 §14.
+- [ ] Q113 `SITE_NAME` and `SITE_DESCRIPTION` are AnyPay's, not the starter's.
+- [ ] Q114 The visual concept for the page was approved by the owner and logged in `docs/owner-decisions.md`.
+
+## 14. Developer experience
+
+- [ ] Q115 `pnpm type-check` passes.
+- [ ] Q116 `pnpm eslint <touched files>` passes; no rule disabled inline without a reason.
+- [ ] Q117 `pnpm vitest related <touched files> --run` passes.
+- [ ] Q118 New lib logic has a colocated `.test.ts`.
+- [ ] Q119 New copy and constants used twice live in `lib/<feature>/constants.ts`.
+- [ ] Q120 New dependencies have a `docs/stack.md` row and owner approval.
+- [ ] Q121 `pnpm contract:check` passes after any backend change.
+
+## 15. SEO readiness
+
+- [ ] Q122 P01 and P04 have a title, description and Open Graph metadata.
+- [ ] Q123 P02 has Open Graph metadata (amount, network) for link unfurls and is `noindex`.
+- [ ] Q124 The sitemap lists P01 and P04 only.
+- [ ] Q125 Canonical URLs use `SITE_URL`.
+- [ ] Q126 P12 returns status 404; P13 returns 500.
+
+## 16. Maintainability
+
+- [ ] Q127 Pages compose `lib/` logic and add no state transitions of their own.
+- [ ] Q128 No hardcoded route, duration, enum or repeated copy in a page.
+- [ ] Q129 A pattern used twice lives in `components/common` or a feature folder, not in a page.
+- [ ] Q130 Every UI element sits in a pagecraft layer and meets its Baseline.
+- [ ] Q131 Request and response types come from `@/lib/contract`; `lib/contract/` is unedited.
+- [ ] Q132 No Radix or React Aria import (lint).
+- [ ] Q133 Phase 8 statuses are updated for every item the change touched.
+
+## 17. Cross-browser and wallet compatibility
+
+- [ ] Q134 Chrome, Safari, Firefox and Edge (current versions) on desktop.
+- [ ] Q135 Safari on iOS and Chrome on Android.
+- [ ] Q136 Phantom extension and app; Solflare extension and app.
+- [ ] Q137 A wallet on the wrong cluster gets a clear network message (S1).
+- [ ] Q138 Clipboard fallback works where the Clipboard API is refused (`COPY_FAILED`).
+- [ ] Q139 Print of P03 is legible in Chrome and Safari and includes the attribution.
+
+## 18. End-to-end scenarios
+
+- [ ] Q140 Devnet: create ₦25,000 → pay with devnet SOL → `PAID` → receipt with a Solscan link.
+- [ ] Q141 Devnet: pay with devnet USDC with fee cover on; reimbursement line shown.
+- [ ] Q142 Devnet: dust plan with two legs → both land → `PAID`.
+- [ ] Q143 Devnet: let the quote expire, then get a new price and pay.
+- [ ] Q144 Devnet: decline in the wallet, then approve while the price still holds.
+- [ ] Q145 Devnet: underpay to reach `PARTIAL`, then pay the rest.
+- [ ] Q146 Preview: sample wallet → 10 safety results → check next 10 → plan trial for ₦25,000.
+- [ ] Q147 Preview: invalid address rejected before any request.
+- [ ] Q148 Open an `EXPIRED`, a `CANCELLED` and a `PAID` invoice on P02; each states why it can't be paid.
+- [ ] Q149 Open an unknown invoice id → P12 with bill-not-found copy.
+- [ ] Q150 Throttle a plan request → retry-after countdown → retry succeeds.
+- [ ] Q151 Register → profile → edit → sign out → sign in with `next`.
+- [ ] Q152 Admin: list → open user → change status → delete another user; own delete withheld.
+- [ ] Q153 Admin: stats day, month, year.
+- [ ] Q154 Non-admin opening `/dashboard/users` → P12.
+- [ ] Q155 Go offline mid-flow on P02 → told; back online → notice; no automatic payment retry.
+- [ ] Q156 Mainnet (when `liveEnabled`): one swap payment with a non-USDC token reaches `PAID`.
+
+## 19. Pre-submission
+
+- [ ] Q157 Fresh-browser Definition of Done run on the live URLs (`TEAM_BRIEFING.md` §12).
+- [ ] Q158 README has 2–4 screenshots from the live backend; no mocked data in any frame.
+- [ ] Q159 Attribution with the Brand Kit logo and link on P01, P02, P03, P04.
+- [ ] Q160 Every headless browser and dev server started for QA is closed (`pgrep -f -- --headless=new` prints nothing).

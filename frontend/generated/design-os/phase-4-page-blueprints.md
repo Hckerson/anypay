@@ -1,188 +1,618 @@
 # Phase 4 — Page Blueprints
 
-*AnyPay Design OS · v1.0 · 5 Dec 2026 · Prev: [Phase 3](phase-3-information-architecture.md) · Next: [Phase 5](phase-5-section-blueprints.md)*
+AnyPay Design OS · Version 1.0 · Generated 2026-12-12
 
-One functional blueprint per page in the [Phase 3](phase-3-information-architecture.md) sitemap. States describe what happens and what the user is told, never where it appears. Endpoint names refer to [Phase 7b](phase-7b-backend-architecture.md).
+Previous: [Phase 3 — Information Architecture](phase-3-information-architecture.md) · Next: [Phase 5 — Section Blueprints](phase-5-section-blueprints.md)
+
+One functional blueprint per page in the Phase 3 registry (P01–P13). Each page serves at least one Backend Contract endpoint group, except the error pages. States describe what happens and what the user is told, never where anything appears.
+
+Every page's **Dependencies** names its sections by ID; [Phase 5](phase-5-section-blueprints.md) defines each one. Cross-cutting sections (`X-S1`–`X-S3`) apply to several pages.
 
 ---
 
-## P-01 — Invoice creator `/` (G1)
+## Table of contents
 
-- **Purpose:** turn a fiat amount and a receiving wallet into a shareable, payable invoice.
-- **Business objective:** first moment of value for vendors and the starting point of the judge's Definition of Done (BG-1, BG-3).
-- **User objective:** "I want my customer to pay me ₦25,000 right now."
-- **Primary tasks:** say how much and in which currency; say where the money goes; add a note for the buyer; get something to send.
-- **Required data:** supported currencies (enum); live FX for the indicative USDC amount; network mode; (G3) vendor default currency and wallet.
-- **Permissions:** anyone (G1); with a session, the invoice is linked to the vendor (G3).
-- **Device needs:** mobile: create and share without leaving the phone, share via the OS share sheet; desktop: copy link, show the QR for a phone to scan.
-- **Loading states:** FX loading → indicative USDC amount pending, creation still allowed (server converts at creation); creation in flight → further submits ignored.
-- **Empty states:** n/a (a form).
-- **Error states:** invalid wallet → "That doesn't look like a Solana wallet address"; amount out of range → the allowed range; FX down → creation refused with "We can't get today's rate — try again in a minute"; network error → retry keeps the same idempotency key.
-- **Success states:** invoice created; link, QR and Blink are ready to share; the vendor is told the buyer will pay any token and the vendor receives USDC.
-- **Dependencies:** IC-01, IC-02, IC-03, IC-04, IC-05, IC-31; `POST /api/invoices`; `GET /api/fx`.
-- **Implementation notes:** form validated by a schema composed over the generated contract (`.extend`); submission via a Server Action in `lib/actions/` only once vendor sessions exist (G3), until then a client mutation against the public endpoint; idempotency key generated per form instance.
+- P01 Invoice creation
+- P02 Checkout
+- P03 Receipt
+- P04 Wallet preview
+- P05 Sign in
+- P06 Register
+- P07 Dashboard entry
+- P08 Profile and settings
+- P09 Users
+- P10 User detail
+- P11 Sign-up stats
+- P12 Not found (404)
+- P13 Server error (500)
+- Cross-cutting sections
+- Omitted generic pages
+- Assumptions
 
-## P-02 — Checkout `/pay/[id]` (G1, G2)
+---
 
-- **Purpose:** let a buyer pay an invoice with any token they hold, at a locked price, with one signature.
-- **Business objective:** the North Star happens here (verified payments); CoinGecko data is most visible here (BG-2).
-- **User objective:** "Pay this bill with what I have, without getting burnt."
-- **Primary tasks:** understand what I'm paying and to whom; connect my wallet; see which of my tokens can pay and what each costs; lock a price; pay; know it worked. Judges additionally: see real mainnet long-tail data.
-- **Required data:** public invoice projection (label, note, fiat amount, USDC target, network, status); wallet connection state; ranked token list with safety and (G2) premium; quote (base units, expiry); payment status.
-- **Permissions:** anyone with the invoice ID.
-- **Device needs:** mobile: wallet deep-link (Phantom/Solflare in-app browsers), one-handed flow; desktop: browser extension wallets, QR to pay from phone.
-- **Loading states:** invoice loading; scanning wallet ("Checking which of your tokens can pay…"); safety and cost arriving progressively for lower-ranked tokens; quote locking; confirming on Solana with elapsed time.
-- **Empty states:** wallet holds nothing that covers the bill → closest balances and (G2) the top-up option; devnet wallet empty → faucet guidance (F-06).
-- **Error states:** invoice not found → P-13; invoice already paid → redirect P-03; cancelled/expired invoice → say so, no payment possible; token unpriceable/unroutable → excluded with reason; quote expired → signing blocked, refresh offered; signature rejected → back to the locked quote; transaction failed → reason in plain words and retry; data provider down → F-19 message, no stale data.
-- **Success states:** payment verified → P-03; PARTIAL → remaining amount and top-up path (G2).
-- **Dependencies:** S-02.1…S-02.8; IC-06…IC-15; `GET /api/pay/{id}`, `POST /api/pay/{id}/scan`, `POST /api/pay/{id}/quotes`, `POST /api/pay/{id}/payments`, `GET /api/pay/{id}/status`, `POST /api/preview/scan`.
-- **Implementation notes:** invoice read in a Server Component; wallet interaction and quote lifecycle are client islands; status via TanStack Query polling (2 s, backoff to 10 s, stops on terminal status); server owns expiry; `noindex`.
+## P01 — Invoice creation
 
-## P-03 — Receipt `/receipt/[id]` (G1, G4, G5)
+| Field | Definition |
+| --- | --- |
+| Route | `/` · `(public)` |
+| Purpose | Let a merchant create a fiat-priced invoice and share it |
+| Business objective | Start the demo story (`V-G2`); lead with fiat-priced invoices (`V-P1`) |
+| User objective | "Ask my customer for ₦25,000 and get a link." |
+| Flows | F1, F2, H1, S3, S8 |
+| Permissions | Public |
+| Networks | Devnet always; mainnet when `liveEnabled` (`V-BR15`) |
 
-- **Purpose:** permanent, shareable proof that an invoice was paid, verified on-chain.
-- **Business objective:** closes JTBD-4; the vendor's trust anchor; the demo's payoff.
-- **User objective:** buyer: "Proof I paid." Vendor: "Proof I got paid, and how much."
-- **Primary tasks:** confirm it's paid; see what was paid and received; open the transaction on the explorer; (G4) see refunds; (G5) verify or share portable proof.
-- **Required data:** receipt public projection: fiat amount + currency, FX at invoice creation, token paid + amount, USDC received, overpay, status, payment signatures, network, verified-at time, (G4) refunds and split summary, (G5) signed receipt token.
-- **Permissions:** anyone with the ID; payer addresses shortened in the public projection.
-- **Device needs:** mobile: share the receipt link; desktop: print-friendly.
-- **Loading states:** receipt loading; receipt not yet written (verification in progress) → "Confirming on Solana" with live status.
-- **Empty states:** n/a.
-- **Error states:** not found → P-13; UNMATCHED → explains the mismatch with the transaction link; RPC down → shows stored proof (already verified) and notes live re-check unavailable.
-- **Success states:** verified receipt with explorer link and attribution.
-- **Dependencies:** S-03.*; IC-16, IC-17, IC-18; `GET /api/receipts/{id}`.
-- **Implementation notes:** Server Component; immutable once PAID except refunds (G4) — cache with revalidation on refund events; `noindex`; Solscan link built from network + signature via a constant URL builder.
+**Primary tasks**
 
-## P-04 — Pay link `/l/[slug]` (G3)
+1. Understand what AnyPay will do with my money.
+2. Request an exact amount in my currency.
+3. Be paid into my own wallet.
+4. Send the request to my customer.
+5. See AnyPay work on a real wallet before trusting it (to P04).
 
-- **Purpose:** resolve a reusable link into a fresh invoice for this payer.
-- **Business objective:** repeat payments without vendor effort (JTBD-6).
-- **User objective:** "Pay this seller for this item" / "pay this seller an amount I agreed."
-- **Primary tasks:** see who I'm paying and for what; (open amount) say how much; continue to pay.
-- **Required data:** link public projection (vendor display name, label, fixed amount or open, currency, state).
-- **Permissions:** anyone, active links only.
-- **Device needs:** same as P-02.
-- **Loading states:** resolving link; creating intent.
-- **Empty states:** n/a.
-- **Error states:** paused/archived → "This link isn't taking payments right now"; unknown slug → P-13; invalid open amount → allowed range.
-- **Success states:** redirect to P-02 for the new intent.
-- **Dependencies:** IC-02, IC-19; `GET /api/links/{slug}`, `POST /api/links/{slug}/invoices`.
-- **Implementation notes:** per-visitor idempotency key in `sessionStorage` so refresh reuses the intent.
+**Required data**
 
-## P-05 — Receipt verifier `/verify` (G5)
+| Data | Endpoint |
+| --- | --- |
+| FX rates, per-currency min and max, `quotedAt`, `source` | `GET /api/fx` |
+| Per-currency limits (when FX is down) | `GET /api/invoices/limits` |
+| Which networks are open | `GET /api/health` |
+| The created invoice (`id`, `checkoutPath`, `receiptPath`, `usdcTargetMinor`) | `POST /api/invoices` (header `Idempotency-Key`) |
+| Share targets | `GET /api/pay/{id}/links` |
 
-- **Purpose:** let anyone check a portable receipt without trusting AnyPay's database.
-- **Business objective:** proof that outlives the product (INV-12).
-- **User objective:** "Is this receipt real?"
-- **Primary tasks:** provide a receipt token or link; learn whether the signature is valid and the chain agrees.
-- **Required data:** AnyPay public receipt key (E-06); RPC read access.
-- **Permissions:** anyone.
-- **Device needs:** paste on any device.
-- **Loading states:** checking signature; checking chain.
-- **Empty states:** nothing provided yet → explain what can be verified.
-- **Error states:** malformed token; signature invalid; transaction not found; amounts disagree — each stated separately.
-- **Success states:** valid on both counts, with the facts the receipt attests.
-- **Dependencies:** IC-20; E-06.
-- **Implementation notes:** verification runs client-side (signature) plus a public RPC-backed backend check, so the result does not depend on the receipt existing in AnyPay's DB.
+**Device needs**
 
-## P-06 — Vendor sign-in `/signin` (G3)
+- Phone: the merchant is often standing with the customer; creating and showing a scannable request must work one-handed, with the numeric keyboard for the amount and paste for the wallet address.
+- Desktop: copy the link into a chat or email; paste an address from a wallet extension.
 
-- **Purpose:** prove control of a wallet to get a vendor session.
-- **Business objective:** enable ledger, links and settlement (G3–G4) without accounts.
-- **User objective:** "Let me see my payments."
-- **Primary tasks:** connect my wallet; approve a sign-in message; continue where I was going.
-- **Required data:** nonce + message (domain, purpose, issued-at, expiry); `next` target.
-- **Permissions:** anyone; signed-in vendors are redirected.
-- **Device needs:** mobile wallets that support message signing; desktop extensions.
-- **Loading states:** requesting message; awaiting signature; verifying.
-- **Empty states:** n/a.
-- **Error states:** wallet lacks message signing; rejection; expired message → fresh one offered.
-- **Success states:** session established → `next` or P-07.
-- **Dependencies:** IC-06, IC-21; `POST /api/vendor-auth/nonce`, `POST /api/vendor-auth/verify`.
-- **Implementation notes:** session cookie set by a Server Action (`lib/actions/`), verified with the existing JWT public-key flow; `next` validated as an internal path.
+**Loading states**
 
-## P-07 — Ledger `/ledger` (G3)
+- FX and limits loading: the form is usable; the USDC equivalent and range say they are loading.
+- Creating: the submit is busy and repeat submits are ignored (the idempotency key makes a retry safe anyway).
+- Links loading after create: the checkout link (from `checkoutPath`) is available immediately; the QR and Blink follow.
 
-- **Purpose:** the vendor's home: every invoice and its state.
-- **Business objective:** retention; the vendor's daily tool (BG-4).
-- **User objective:** "What's paid, what's pending, what needs me?"
-- **Primary tasks:** see what needs attention (partly paid, didn't match); find an invoice; create a new invoice or link; follow live status changes.
-- **Required data:** paginated vendor intents with status, fiat, USDC received, created/paid times, link; counts by status.
-- **Permissions:** owning vendor.
-- **Device needs:** mobile: quick status check; desktop: filter and review many.
-- **Loading states:** first page loading; live update connection establishing (silent unless it fails).
-- **Empty states:** see Phase 3 §11.
-- **Error states:** session expired → P-06 with `next`; live updates unavailable → falls back to polling and says updates may lag.
-- **Success states:** status changes arrive without reload.
-- **Dependencies:** S-07.*; IC-22, IC-23; `GET /api/vendor/invoices`, `GET /api/vendor/events` (SSE).
-- **Implementation notes:** Server Component for first page; TanStack Query for pagination and filters (URL params); SSE invalidates queries.
+**Empty states**
 
-## P-08 — Invoice detail `/ledger/[id]` (G3, G4)
+- Before any input: the amount has no equivalent yet; nothing is shown as an error.
 
-- **Purpose:** everything about one invoice for its owner.
-- **User objective:** "What exactly happened with this order?"
-- **Primary tasks:** see every payment toward it and the receipt; (G4) refund; cancel an unpaid invoice; re-share it.
-- **Required data:** vendor projection: payments (signature, token, amount, delta, status), quote history, receipt, splits, refunds, full payer addresses.
-- **Permissions:** owning vendor; others → P-13.
-- **Device needs:** both: copy/share, open explorer.
-- **Loading states:** detail loading; refund transaction preparing; refund confirming.
-- **Empty states:** no payments yet → waiting, with share options.
-- **Error states:** refund exceeds refundable; vendor USDC insufficient; cancel on a paid invoice refused.
-- **Success states:** refund verified and recorded; cancellation confirmed.
-- **Dependencies:** IC-24, IC-25; `GET /api/vendor/invoices/{id}`, `POST /api/vendor/invoices/{id}/cancel`, `POST /api/vendor/receipts/{id}/refunds`.
-- **Implementation notes:** refund is vendor-signed client-side; status via the same verifier.
+**Error states**
 
-## P-09 — Pay links `/links` (G3)
+| Condition | Told |
+| --- | --- |
+| Field errors (`BELOW_MIN`, `ABOVE_MAX`, `INVALID_ADDRESS`, `NETWORK_DISABLED`, `INVALID`) | Per field, in `FIELD_ERROR_COPY` words, input kept |
+| FX `503` / `429` | "We couldn't get a live rate" with retry; the equivalent is withheld, never estimated |
+| Health unreachable | Mainnet is unavailable; devnet works |
+| Create `503` / `429` | E-PRICE_UNAVAILABLE / E-RATE_LIMITED with `retryAfter` |
+| Offline | X-S2 |
 
-- **Purpose:** create and manage reusable links and their Blinks.
-- **User objective:** "One link per product I sell."
-- **Primary tasks:** create a link (fixed or open amount); share it; pause, resume or archive it; see how many times it was paid.
-- **Required data:** vendor's links with state, amount mode, uses, paid count.
-- **Permissions:** owning vendor.
-- **Device needs:** mobile share sheet; desktop copy.
-- **Loading / empty / error / success:** list loading; empty per Phase 3 §11; slug taken → suggestion; state change confirmed.
-- **Dependencies:** IC-26, IC-27; `/api/vendor/links` CRUD.
-- **Implementation notes:** mutations via Server Actions; slug generated server-side by default, vendor may edit.
+**Success states**
 
-## P-10 — Settlement settings `/settings/settlement` (G4)
+- Invoice created: the merchant is told it's ready, the amount and the USDC target are confirmed, and the three share targets are available (F2). Focus moves to the confirmation and it is announced.
 
-- **Purpose:** decide who receives what share of future payments.
-- **User objective:** "Send 10 % of each sale to my supplier automatically."
-- **Primary tasks:** add, change or remove recipients; know the shares add up; know which invoices it applies to.
-- **Required data:** current rule; recipient cap; validation result.
-- **Permissions:** owning vendor.
-- **Loading / error / success:** saving; shares ≠ 100 % or too many recipients → reason; saved → applies to invoices created from now.
-- **Dependencies:** IC-28; `GET/PUT /api/vendor/settlement-rule`.
-- **Implementation notes:** basis points as integers; the vendor's own wallet always holds the remainder.
+**Dependencies:** Sections P01-S1 Product promise, P01-S2 Network availability, P01-S3 Invoice details, P01-S4 Live rate and limits, P01-S5 Share targets; X-S1, X-S2, X-S3.
 
-## P-11 — Statements `/statements` (G4)
+**Implementation notes**
 
-- **Purpose:** period accounting in the vendor's currency.
-- **Primary tasks:** pick a period; see totals; download CSV.
-- **Required data:** totals by currency and status; CSV stream.
-- **Loading / empty / error / success:** generating; no receipts in period; generation failed → retry; file downloaded.
-- **Dependencies:** IC-23, IC-29; `GET /api/vendor/statements`.
+- Server Component shell; the form is a client island using `lib/money.ts` to convert the typed decimal to minor units (`V-BR2`). Validation schema composes the generated `CreateInvoiceDto` schema with live limits.
+- The idempotency key is generated with `crypto.randomUUID()` once per form attempt and kept across retries of that attempt.
+- After success the URL does not change; the checkout link is the shareable artifact. Reload returns to an empty form by design (no invoice history, Phase 1 A1).
 
-## P-12 — Cash out `/cash-out` (G4)
+---
 
-- **Purpose:** move USDC toward naira through a provider.
-- **Primary tasks:** see an indicative naira amount; start a cash-out; follow its status.
-- **Required data:** provider availability and quote; vendor USDC balance; order status.
-- **Error states:** provider unavailable → say so plainly; below provider minimum.
-- **Dependencies:** IC-30; `OfframpProvider` (Phase 7b).
-- **Implementation notes:** provider unselected (Phase 1 A4); page specifies behaviour only.
+## P02 — Checkout
 
-## P-13 — 404
+| Field | Definition |
+| --- | --- |
+| Route | `/pay/[id]` (`?mint=<mint>` or `?mint=plan`) · `(public)` |
+| Purpose | Let a buyer pay an invoice with any token they hold, and let the merchant watch it |
+| Business objective | Prove "pay with any token, settle in USDC" (`V-P2`) with CoinGecko data at work (`V-G3`) |
+| User objective | "Pay this bill with something I hold, safely, without surprises." |
+| Flows | F2 (watch, share, Blink), F3, F4, H2, S1, S2 |
+| Permissions | Public |
+| Networks | The invoice's network. Devnet: direct transfer. Mainnet: swap to USDC; payable only while `liveEnabled` |
 
-- **Purpose:** honest dead end with a way forward.
-- **Behaviour:** says the link may be mistyped, expired or removed; offers home; never reveals whether a vendor resource exists.
+**Primary tasks**
 
-## P-14 — 500 / error boundary
+1. Know who I'm paying, how much, and that it's genuine.
+2. Connect my wallet.
+3. Choose a token I'm willing to spend, knowing whether it's safe.
+4. Combine small balances when no single token is enough.
+5. See exactly what I'll spend before I sign.
+6. Approve once and know when it's done.
+7. Pay the rest when only part landed.
+8. (Merchant) share the bill and watch it get paid.
 
-- **Purpose:** recover from unexpected failure.
-- **Behaviour:** plain apology, retry, link home, error ID (request ID from the backend) for support; never shows stack traces.
+**Required data**
+
+| Data | Endpoint |
+| --- | --- |
+| Invoice: amount, currency, USDC target and received, destination, note, network, status, `reference`, paths | `GET /api/pay/{id}` (server-rendered) |
+| Live status, remaining, payments | `GET /api/pay/{id}/status` (polled every 2 s while a payment is in flight) |
+| Wallet's payable options, excluded tokens, suggestion, remaining | `POST /api/pay/{id}/scan` |
+| Safety detail for one token | `GET /api/tokens/{mint}/safety` |
+| Routed cost for one token | `GET /api/tokens/{mint}/cost?intentId=&owner=` |
+| Locked quote | `POST /api/pay/{id}/quotes` |
+| Dust plan | `POST /api/pay/{id}/plan` |
+| Locked quotes for each leg | `POST /api/pay/{id}/quotes/batch` |
+| Payment submission | `POST /api/pay/{id}/payments` |
+| Share targets | `GET /api/pay/{id}/links` |
+| Blink rendering | `GET /api/actions/pay/{id}` (via `actionUrl`) |
+| Wallet RPC | `POST /api/rpc/{network}` (wallet adapter only) |
+| Server time for the countdown | `Date` header of API responses (`lib/server-clock.ts`) |
+
+**Device needs**
+
+- Phone (most buyers): the bill is opened from a chat or a scan, often outside a wallet's browser; the buyer must be able to hand off to their wallet app (browse deep link) and come back without losing the bill. Signing happens in the wallet app.
+- Desktop: a wallet extension signs in place; the buyer can read safety reasons at leisure.
+- Both: the countdown must stay perceivable while the wallet is in front.
+
+**Loading states**
+
+| Moment | Behaviour |
+| --- | --- |
+| Bill | Server-rendered; no client loading for the bill itself |
+| Reconnecting wallet | Says it is reconnecting (`WALLET_COPY.reconnecting`) |
+| Scanning | Says it is finding tokens that can pay; previous results are not shown as current |
+| Safety detail | Per token, independent of the list |
+| Planning | "Working out which tokens to use" (`PAY_COPY.planning`) |
+| Quoting | "Locking your price" |
+| Approving | "Approve in your wallet" |
+| Submitting | "Sending your payment" |
+| Confirming | "Waiting for the network to confirm"; each dust leg has its own state |
+
+**Empty states**
+
+| Condition | Told |
+| --- | --- |
+| Wallet not connected | "Connect a wallet to see your price." |
+| Nothing in the wallet can pay | Why each held token was left out (`reasonText`); on devnet, where to get test money (faucets); a dust plan is offered if two or more holdings exist |
+| Plan not payable | "These tokens can't cover the bill together." with the shortfall |
+| No payments yet (merchant watching) | The bill is waiting for payment |
+
+**Error states**
+
+Every `PayErrorCode` that can reach this page (E-VALIDATION, E-INVOICE_NOT_PAYABLE, E-QUOTE_EXPIRED, E-PRICE_UNAVAILABLE, E-ROUTE_UNAVAILABLE, E-ROUTING_UNAVAILABLE, E-RPC_UNAVAILABLE, E-RATE_LIMITED, E-INSUFFICIENT_BALANCE, E-SIMULATION_FAILED, E-AMOUNT_TOO_SMALL, E-SPONSOR_UNAVAILABLE) and every wallet error (E-W1–E-W5) produces its Phase 2 recovery action. E-NOT_FOUND renders P12 with `BILL_NOT_FOUND`. A failure to load the bill otherwise renders `BILL_ERROR` with retry.
+
+**Invoice status states**
+
+| `IntentStatus` | Behaviour |
+| --- | --- |
+| `OPEN` | Payable; full flow available |
+| `PARTIAL` | Payable; received and remaining stated; "Pay the rest" restarts from scan against `remainingUsdcMinor` |
+| `PAID` | Not payable; told it's paid; receipt route offered; a buyer who just paid is taken there automatically |
+| `UNMATCHED` | Not payable; told the payment could not be verified and the vendor will need to review; never "paid" |
+| `EXPIRED` | Not payable; told the bill expired and to ask the vendor for a new one |
+| `CANCELLED` | Not payable; told the bill was cancelled |
+
+**Success states**
+
+- `PAID` after this buyer's payment: "Paid. Opening your receipt" announced, then P03.
+- Quote locked: amount out, vendor receives, any fee cover and reimbursement, any one-time account setup, and the time held are all known before signing.
+
+**Dependencies:** Sections P02-S1 Bill, P02-S2 Payment progress, P02-S3 Wallet connection, P02-S4 Token choice, P02-S5 Safety detail, P02-S6 Dust plan, P02-S7 Price hold, P02-S8 Approve and send, P02-S9 Share and Blink, P02-S10 Test money help, P04-S1–P04-S3 (preview job, reused); X-S1, X-S2, X-S3. Hooks: `use-invoice`, `use-payment-status`, `use-wallet-connect`, `use-scan`, `use-token-safety`, `use-quote`, `use-plan`, `use-quote-batch`, `use-pay-flow`, `use-pay-batch`, `use-submit`, `use-countdown`.
+
+**Implementation notes**
+
+- The bill is fetched in the Server Component (`lib/pay/server.ts`), which also decides `notFound()` and the Open Graph metadata; the flow is a client island fed the invoice as initial data.
+- The flow's state machine already exists in `lib/pay/flow.ts` (single token) and `lib/pay/pay-batch.ts` (legs); the page renders its states and never adds new transitions.
+- `?mint=` preselects the token after scan when it's among `options`; `?mint=plan` opens the dust plan. An unknown mint is ignored, never an error.
+- Wallet provider and TanStack Query provider are mounted for this route group only, so the bundle cost stays off P05–P11.
+- `robots: noindex`. Open Graph: amount and network for link unfurls.
+
+---
+
+## P03 — Receipt
+
+| Field | Definition |
+| --- | --- |
+| Route | `/receipt/[id]` · `(public)` |
+| Purpose | Prove an invoice was paid, verified on-chain by the server |
+| Business objective | Show server-side verification (`V-P3`), the judges' "proof" moment |
+| User objective | "Show me — and let me show others — that it's paid." |
+| Flows | F6 |
+| Permissions | Public |
+| Networks | Both; explorer links use the invoice's cluster |
+
+**Primary tasks**
+
+1. Confirm the bill is paid and verified.
+2. See what was paid, with what, and what the vendor received.
+3. Check each transaction independently.
+4. Keep or share the proof.
+
+**Required data**
+
+| Data | Endpoint |
+| --- | --- |
+| Status, network, fiat amount and currency, FX rate and scale, USDC target and received, overpay, `verifiedAt`, payments (mint, symbol, decimals, amount in, USDC delta, signature, status) | `GET /api/receipts/{id}` (server-rendered) |
+| Destination and note (not on the receipt response) | `GET /api/pay/{id}` (same id) |
+
+**Device needs**
+
+- Phone: show the merchant the proof; share the link.
+- Desktop: print or save; open each transaction in the explorer.
+
+**Loading states:** server-rendered; a segment loading state names that the receipt is loading.
+
+**Empty states:** a paid receipt always has payments; a receipt with none is treated as not paid.
+
+**Error states**
+
+| Condition | Told |
+| --- | --- |
+| `404` | P12 |
+| Backend unreachable | P13 with retry |
+| Copy refused | `RECEIPT_COPY.copyFailed` |
+
+**Status states**
+
+| `IntentStatus` | Behaviour |
+| --- | --- |
+| `PAID` | Full verified receipt |
+| `OPEN` | Not paid yet; link back to P02 to pay |
+| `PARTIAL` | Part paid; received and remaining (`lib/receipt/remaining.ts`); link back to P02 to pay the rest |
+| `UNMATCHED` | Verification failed; not a receipt of payment |
+| `EXPIRED`, `CANCELLED` | No receipt; the bill can't be paid |
+
+Each payment carries its `PaymentStatus` label (`LEG_STATUS_MARKS`): `PENDING` Confirming, `CONFIRMED` Confirmed, `SHORT` Short, `UNMATCHED` Not matched, `DUPLICATE` Paid twice, `FAILED` Failed.
+
+**Success states:** link copied (announced, `RECEIPT_COPY.linkCopied`); print produces a legible record including the attribution.
+
+**Dependencies:** Sections P03-S1 Verification outcome, P03-S2 Amounts, P03-S3 Payments, P03-S4 Keep and share, P03-S5 Not-yet-paid routing; X-S1, X-S3.
+
+**Implementation notes:** `lib/receipt/server.ts` fetches; times formatted in UTC with `RECEIPT_TIME_FORMAT`; `RECEIPT_METADATA` (noindex). A buyer arriving from P02 lands on a fully rendered page (no client fetch), so the proof is visible even with scripts disabled.
+
+---
+
+## P04 — Wallet preview
+
+| Field | Definition |
+| --- | --- |
+| Route | `/preview` · `(public)` |
+| Purpose | Show CoinGecko pricing and safety on any real mainnet wallet, read-only |
+| Business objective | Make the long-tail data visible to judges whose devnet wallets can't show it (`V-G3`) |
+| User objective | "Show me what this wallet holds and which tokens are safe to spend." |
+| Flows | F5, H3, S2 |
+| Permissions | Public |
+| Networks | Mainnet only, read-only (`V-BR16`) |
+
+**Primary tasks**
+
+1. Look at a real wallet without connecting or signing anything.
+2. See each token's value and whether it's safe to spend.
+3. Understand why a token was flagged or left out.
+4. See how that wallet would pay a bill of a given amount.
+
+**Required data**
+
+| Data | Endpoint |
+| --- | --- |
+| Tokens (priced, with safety level), excluded, total value, `scannedAt`, `source` | `POST /api/preview/scan` |
+| Safety detail per token | `GET /api/tokens/{mint}/safety` |
+| Plan for a given fiat amount | `POST /api/preview/plan` |
+| Currencies for the plan amount | `GET /api/fx` |
+
+**Device needs:** desktop is the main judging device (long lists, reading reasons); on phone, pasting an address and reading results must work without horizontal scrolling of data.
+
+**Loading states:** scanning (the address being read is stated); per-token safety checks progress ("Checked N tokens"); planning.
+
+**Empty states:** no address yet (sample wallet offered); wallet holds no priced tokens (`PREVIEW_COPY.empty`); unpriced tokens counted and left out (`unpricedCount`).
+
+**Error states:** invalid address (`PREVIEW_COPY.invalid`, client check before any request); read failure (`PREVIEW_COPY.error`, retry); E-RATE_LIMITED with countdown; a single token's safety check failing (that token offers retry; the rest are unaffected).
+
+**Success states:** priced list with total value and safety results; a plan result stating payable or short.
+
+**Dependencies:** Sections P04-S1 Address entry, P04-S2 Holdings, P04-S3 Safety checks, P04-S4 Plan trial; P02-S5 (safety detail, reused); X-S1, X-S2, X-S3. Hooks: `use-preview-scan`, `use-preview-safety`, `use-token-safety`, `use-plan` (preview variant).
+
+**Implementation notes:** the address lives in the URL (`?address=`) so a preview is shareable and survives reload; the sample is `PREVIEW_SAMPLE_ADDRESS`. Safety auto-checks the 10 most valuable tokens, two at a time (`lib/pay/safety-queue.ts`). No wallet provider is needed on this route.
+
+---
+
+## P05 — Sign in
+
+| Field | Definition |
+| --- | --- |
+| Route | `/auth/login?next=` · `(auth)` |
+| Purpose | Authenticate an account holder or admin |
+| Business objective | Gate profile and admin pages |
+| User objective | "Get into my account." |
+| Flows | S5 |
+| Permissions | Public; a signed-in visitor is redirected to their role home |
+| Networks | — |
+
+**Primary tasks:** sign in with email and password; get back to where I was going; reach registration if I have no account.
+
+**Required data:** `POST /api/auth/login` via R1 `POST /api/session`.
+
+**Device needs:** password managers and autofill work (`autoComplete` `username`, `current-password`); the keyboard submits.
+
+**Loading states:** signing in; repeat submits ignored.
+
+**Empty states:** none.
+
+**Error states:** `401` → `INVALID_CREDENTIALS` (never says which field); validation (`EMAIL_REQUIRED`, `PASSWORD_REQUIRED`); throttled (`Retry-After`); network failure.
+
+**Success states:** redirect to `next` when it is internal (`lib/utils/safe-next.ts`), otherwise the role home (P07).
+
+**Dependencies:** Section P05-S1 Sign-in; X-S3. Action `lib/actions/sign-in.ts`; hook `use-login`.
+
+**Implementation notes:** the session cookie is httpOnly and set only by R1; the bearer token never reaches client JavaScript.
+
+---
+
+## P06 — Register
+
+| Field | Definition |
+| --- | --- |
+| Route | `/auth/register` · `(auth)` |
+| Purpose | Create an account |
+| Business objective | Grow registered users (KPI) |
+| User objective | "Make an account." |
+| Flows | S4 |
+| Permissions | Public; signed-in visitors redirected |
+| Networks | — |
+
+**Primary tasks:** create an account with name, email and password (phone optional); be signed in straight away.
+
+**Required data:** `POST /api/auth/register` via R2 `POST /api/register`.
+
+**Device needs:** autofill for new passwords; phone keyboard for phone number.
+
+**Loading states:** creating.
+
+**Empty states:** none.
+
+**Error states:** `409` → account exists, offer sign-in; password outside 8–72 (`V-BR21`); `SESSION_UNAVAILABLE` → created, sign in manually.
+
+**Success states:** signed in and taken to P08.
+
+**Dependencies:** Section P06-S1 Registration; X-S3. Hook `use-register`.
+
+**Implementation notes:** schema composes the generated `RegisterDto` schema.
+
+---
+
+## P07 — Dashboard entry
+
+| Field | Definition |
+| --- | --- |
+| Route | `/dashboard` · `(dashboard)` |
+| Purpose | Route a signed-in user to their role home (empty route, Phase 3 §13) |
+| Business objective | One entry for every account role |
+| User objective | "Take me to my stuff." |
+| Flows | H4, H5 |
+| Permissions | Bearer |
+| Networks | — |
+
+**Primary tasks:** none; the page redirects.
+
+**Required data:** session role (from the verified session token; falls back to `GET /api/users/me`).
+
+**Device needs:** none.
+
+**Loading, empty, success states:** none; server redirect.
+
+**Error states:** no session → P05 with `next=/dashboard`; backend unreachable → P13.
+
+**Dependencies:** none.
+
+**Implementation notes:** `redirect()` in a Server Component; never renders.
+
+---
+
+## P08 — Profile and settings
+
+| Field | Definition |
+| --- | --- |
+| Route | `/dashboard/settings` · `(dashboard)` |
+| Purpose | Let an account holder see and change their profile and preferences |
+| Business objective | Keep account data current |
+| User objective | "Keep my details right." |
+| Flows | H4, S6 |
+| Permissions | Bearer; own profile only |
+| Networks | — |
+
+**Primary tasks:** review my details; change name, email, phone or bio; change my password; choose light, dark or device theme; sign out.
+
+**Required data**
+
+| Data | Endpoint |
+| --- | --- |
+| Profile | `GET /api/users/me` (Server Component) |
+| Save profile | `PATCH /api/users/{id}` (own id) via `lib/actions/update-profile.ts` |
+| Change password | **No endpoint** — `POST /api/users/me/password` (Phase 1 A4) via `lib/actions/change-password.ts` |
+| Theme preference | Local only (`lib/theme`), no endpoint needed |
+
+**Device needs:** autofill; editing on phone without losing unsaved changes.
+
+**Loading states:** profile server-rendered; saving per form.
+
+**Empty states:** optional fields (phone, bio) unset are stated as not set, not as errors.
+
+**Error states:** `409` email taken; `403` (`OWN_PROFILE_ONLY`); session expired → P05 with `next`; password change → `PASSWORD_UNAVAILABLE` until the endpoint exists.
+
+**Success states:** saved, announced; unsaved changes are never silently discarded on navigation.
+
+**Dependencies:** Sections P08-S1 Profile details, P08-S2 Password, P08-S3 Appearance, P08-S4 Session; X-S3. Hooks `use-update-profile`, `use-change-password`, `use-logout`.
+
+**Implementation notes:** copy exists in `lib/settings/constants.ts`. Mutations are Server Actions (project rule: authenticated mutations wrap `lib/actions/`).
+
+---
+
+## P09 — Users
+
+| Field | Definition |
+| --- | --- |
+| Route | `/dashboard/users?offset=&limit=` · `(dashboard)` |
+| Purpose | Let an admin see and manage users |
+| Business objective | Operate the service (`V-R5`) |
+| User objective | "Find a user and act on them." |
+| Flows | H5, S7 |
+| Permissions | Admin only |
+| Networks | — |
+
+**Primary tasks:** see users page by page; open one; create a user; (when the endpoint exists) find a user by name or email and narrow by role or status.
+
+**Required data:** `GET /api/users?limit=&offset=` (Server Component); `POST /api/users` via `lib/actions/create-user.ts`. Search, filters and total count: **No endpoint** (Phase 3 IA-A3).
+
+**Device needs:** desktop is the main device; on phone every user remains reachable and every action stays available (dropping a column never drops an action).
+
+**Loading states:** list server-rendered; page change keeps the previous page until the next arrives.
+
+**Empty states:** no users on this page (past the end) → back to the start; no users at all (impossible while an admin exists, handled anyway).
+
+**Error states:** `403` → P12; `409` on create (email exists); validation on create.
+
+**Success states:** user created, announced, list refreshed.
+
+**Dependencies:** Sections P09-S1 User list, P09-S2 Create user, P09-S3 Find and narrow (No endpoint, specified); X-S3. Hook `use-create-user`.
+
+**Implementation notes:** "Next page" is offered while a page returns `limit` rows; with no total, the last page is detected by a short page.
+
+---
+
+## P10 — User detail
+
+| Field | Definition |
+| --- | --- |
+| Route | `/dashboard/users/[id]` · `(dashboard)` |
+| Purpose | Let an admin read one user and change their role, status or existence |
+| Business objective | Operate the service |
+| User objective | "Fix this user's account." |
+| Flows | S7 |
+| Permissions | Admin only |
+| Networks | — |
+
+**Primary tasks:** read the user's record; change their role; change their status; delete them (not myself).
+
+**Required data:** `GET /api/users/{id}`; `PATCH /api/users/{id}` (role, status); `DELETE /api/users/{id}`.
+
+**Device needs:** destructive actions are deliberate on touch and keyboard alike.
+
+**Loading states:** server-rendered; per-action busy states.
+
+**Empty states:** optional fields unset stated as not set.
+
+**Error states:** `404` → P12; `CANNOT_REMOVE_SELF` (the action is withheld for self, the message covers a race); `403` → P12.
+
+**Success states:** change saved and announced; after delete, back to P09 with the deletion announced.
+
+**Dependencies:** Sections P10-S1 User record, P10-S2 Role and status, P10-S3 Delete user; X-S3.
+
+**Implementation notes:** delete requires a confirmation step naming the user; role and status changes are Server Actions that revalidate P09 and P10.
+
+---
+
+## P11 — Sign-up stats
+
+| Field | Definition |
+| --- | --- |
+| Route | `/dashboard/stats?period=day|month|year` · `(dashboard)` |
+| Purpose | Let an admin read sign-up totals and trend |
+| Business objective | Track the registered-users KPI |
+| User objective | "Are people signing up?" |
+| Flows | H5, S7 |
+| Permissions | Admin only |
+| Networks | — |
+
+**Primary tasks:** see the total for the current period; see how it changed over the last 7 days, 12 months or 5 years; switch period.
+
+**Required data:** `GET /api/stats/users/total?period=&date=`; `GET /api/stats/users/series?period=`.
+
+**Device needs:** the trend is readable as numbers on any device, not only as a picture.
+
+**Loading states:** server-rendered per period; switching period keeps the previous data until the next arrives.
+
+**Empty states:** zero sign-ups in the period is a real value (0), not an empty state; a series of all zeros is stated in words.
+
+**Error states:** `403` → P12; backend unreachable → P13.
+
+**Success states:** totals and series for the chosen period.
+
+**Dependencies:** Sections P11-S1 Period, P11-S2 Period total, P11-S3 Trend; X-S3.
+
+**Implementation notes:** any chart library is chosen through `stackcraft` at build time (`recharts` was removed with the UI restart, `docs/stack.md`); the series is always available as a data table equivalent.
+
+---
+
+## P12 — Not found (404)
+
+| Field | Definition |
+| --- | --- |
+| Route | `app/not-found.tsx`; `notFound()` from P02, P03, P10 and admin gates |
+| Purpose | Recover from an address that leads nowhere |
+| Business objective | No dead ends |
+| User objective | "Get me somewhere useful." |
+| Flows | S9 |
+| Permissions | Public |
+| Networks | — |
+
+**Primary tasks:** understand nothing is here; get home.
+
+**Required data:** none.
+
+**Device needs:** none specific.
+
+**Loading, empty states:** none.
+
+**Error states:** none.
+
+**Success states:** the user leaves to P01.
+
+**Dependencies:** Section P12-S1 Not-found recovery.
+
+**Implementation notes:** an unknown bill uses `BILL_NOT_FOUND` copy rather than the generic `NOT_FOUND_TITLE`; status code 404 is returned.
+
+---
+
+## P13 — Server error (500)
+
+| Field | Definition |
+| --- | --- |
+| Route | `app/error.tsx` per segment; `app/global-error.tsx` |
+| Purpose | Recover from a render or backend failure |
+| Business objective | No dead ends; no invented data (`V-BR19`) |
+| User objective | "Try again or get out." |
+| Flows | S9 |
+| Permissions | Public |
+| Networks | — |
+
+**Primary tasks:** understand something broke; retry; get home.
+
+**Required data:** none (`GET /api/health` is not called from an error boundary).
+
+**Device needs:** none specific.
+
+**Loading, empty states:** none.
+
+**Error states:** the retry itself fails → the same page, announced.
+
+**Success states:** retry renders the segment.
+
+**Dependencies:** Section P13-S1 Error recovery.
+
+**Implementation notes:** `ERROR_TITLE`, `ERROR_BODY`, `RETRY_LABEL`; the error digest is logged, never shown.
+
+---
+
+## Cross-cutting sections
+
+| ID | Section | Pages |
+| --- | --- | --- |
+| X-S1 | Data attribution | P01, P02, P03, P04 (wherever a price, FX rate, wallet value or safety result appears, `V-BR17`) |
+| X-S2 | Connection status (offline/online) | P01, P02, P04 |
+| X-S3 | Live announcements | All pages with state changes |
+
+## Omitted generic pages
+
+From the seed's generic list, kept: Home (P01), Details (P02/P03 per invoice), Profile (P08), Role homes (H1–H5), Domain tool (P04 and the safety detail), Submission (P01), Authentication (P05, P06), Domain transaction (P02), Payment (P02), 404 (P12), 500 (P13). Omitted, with reasons, in Phase 3 IA-A5: Search, Browse, Saved, Compare, Messages, Notifications, Help Center.
 
 ## Assumptions
 
-- Omitted examples: Search, Browse, Saved, Compare, Messages, Notifications, Help Center, Profile, Submission (see [Phase 3](phase-3-information-architecture.md) Assumptions). The `{{DOMAIN_TOOL}}` (mainnet wallet preview) is a section of P-02, not a page, per the brief.
+| ID | Assumption | Type |
+| --- | --- | --- |
+| PB-A1 | P03 reads destination and note from `GET /api/pay/{id}` because `ReceiptResponseDto` doesn't carry them | Design decision |
+| PB-A2 | Change password is **No endpoint** (Phase 1 A4) | **No endpoint** |
+| PB-A3 | User search, filters and total are **No endpoint** (Phase 3 IA-A3) | **No endpoint** |
+| PB-A4 | The session token carries the role, so P07 and the admin gate read it without a backend call (confirmed in Phase 7 FA-A3) | Resolved |

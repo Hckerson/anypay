@@ -18,11 +18,14 @@ import {
 import { PayErrorCode } from '../../../common/enums/pay';
 import { ApiErrors } from '../../../common/decorators/api-errors.decorator';
 import {
+    ActivityRequestDto,
     PreviewRequestDto,
     PreviewResponseDto,
     ScanRequestDto,
     ScanResponseDto,
+    WalletActivityResponseDto,
 } from './dto';
+import { WalletActivityService } from './activity.service';
 import { PreviewService } from './preview.service';
 import { ScanService } from './scan.service';
 
@@ -32,6 +35,7 @@ export class ScanController {
     constructor(
         private readonly scanService: ScanService,
         private readonly previewService: PreviewService,
+        private readonly activityService: WalletActivityService,
     ) {}
 
     @Post('pay/:id/scan')
@@ -74,5 +78,24 @@ export class ScanController {
     )
     preview(@Body() dto: PreviewRequestDto) {
         return this.previewService.scan(dto);
+    }
+
+    @Post('preview/activity')
+    @HttpCode(HttpStatus.OK)
+    @Throttle({
+        default: { ttl: THROTTLE_TTL_MS, limit: PREVIEW_THROTTLE_LIMIT },
+    })
+    @ApiOperation({
+        summary:
+            "Read-only: any mainnet wallet's most recent transactions and its own balance changes",
+    })
+    @ApiEnvelope(WalletActivityResponseDto)
+    @ApiErrors(
+        PayErrorCode.VALIDATION,
+        PayErrorCode.RPC_UNAVAILABLE,
+        PayErrorCode.RATE_LIMITED,
+    )
+    activity(@Body() dto: ActivityRequestDto) {
+        return this.activityService.recent(dto);
     }
 }

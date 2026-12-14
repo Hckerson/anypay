@@ -46,6 +46,7 @@ __pycache__/
 /.playwright-mcp/
 
 /.claude/
+/.agents/
 
 # generated output (design OS and other generators)
 /generated/*

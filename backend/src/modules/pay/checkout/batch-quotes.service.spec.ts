@@ -20,12 +20,17 @@ const SPONSOR = {
     relayer: Keypair.generate().publicKey,
     solPriceUsdScaled: 150n * 10n ** 12n,
 };
+/** The joint check's rent per leg: leg 0 pays the shared vendor USDC account. */
+const RENTS = [2_039_280n, 0n];
 
 /** A prepared leg: `needs` stands in for the built payment; `book` answers its quote. */
 const prepared = (mint: PublicKey, out: bigint) => ({
     mint,
     needs: { inBaseUnits: out, feeLamports: 5_000n },
-    book: jest.fn((intentId: string) =>
+    book: jest.fn<
+        Promise<{ quoteId: string }>,
+        [intentId: string, rentLamports?: bigint | null]
+    >((intentId) =>
         Promise.resolve({ quoteId: `${intentId}:${mint.toBase58()}` }),
     ),
 });
@@ -39,8 +44,8 @@ interface SetupOptions {
 
 const setup = ({
     network = Network.MAINNET,
-    jointFunding = jest.fn().mockResolvedValue(undefined),
-    devnetJoint = jest.fn().mockResolvedValue(undefined),
+    jointFunding = jest.fn().mockResolvedValue(RENTS),
+    devnetJoint = jest.fn().mockResolvedValue(RENTS),
 }: SetupOptions = {}) => {
     const legs: Prepared[] = [];
     const prepare = jest.fn(
@@ -143,6 +148,11 @@ describe('BatchQuotesService.create', () => {
             { quoteId: `${INTENT_ID}:${BONK}` },
             { quoteId: `${INTENT_ID}:${USDC}` },
         ]);
+        // A shared account's rent is stated once, on the leg the joint check gives it to.
+        expect(legs.map((l) => l.book.mock.calls[0])).toEqual([
+            [INTENT_ID, RENTS[0]],
+            [INTENT_ID, RENTS[1]],
+        ]);
     });
 
     it('books nothing when the legs together need more SOL than the buyer holds', async () => {
@@ -180,7 +190,7 @@ describe('BatchQuotesService.create', () => {
     });
 
     it('sponsored: gates the relayer once for every leg and skips the joint SOL check', async () => {
-        const { service, quotes, prepare, jointFunding } = setup();
+        const { service, quotes, prepare, jointFunding, legs } = setup();
 
         await batch(
             service,
@@ -202,14 +212,17 @@ describe('BatchQuotesService.create', () => {
             { ...SPONSOR, sharedRentCovered: true },
         ]);
         expect(jointFunding).not.toHaveBeenCalled();
+        for (const leg of legs)
+            expect(leg.book).toHaveBeenCalledWith(INTENT_ID);
     });
 
-    it('a single unsponsored leg needs no joint check', async () => {
-        const { service, jointFunding } = setup();
+    it('a single unsponsored leg needs no joint check and keeps its own rent', async () => {
+        const { service, jointFunding, legs } = setup();
 
         await batch(service, [[BONK, 10_000_000n]]);
 
         expect(jointFunding).not.toHaveBeenCalled();
+        expect(legs[0].book).toHaveBeenCalledWith(INTENT_ID);
     });
 
     it('devnet: prepares each leg on devnet (no exact-share flag) and checks their SOL jointly', async () => {
@@ -239,6 +252,7 @@ describe('BatchQuotesService.create', () => {
             new PublicKey(DESTINATION),
             legs.map((l) => ({ mint: l.mint, amount: l.needs.inBaseUnits })),
         );
+        expect(legs.map((l) => l.book.mock.calls[0][1])).toEqual(RENTS);
     });
 
     it('devnet: books nothing when the legs together need more SOL than the buyer holds', async () => {

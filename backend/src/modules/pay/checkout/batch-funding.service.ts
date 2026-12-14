@@ -11,7 +11,11 @@ import {
     SYSTEM_ACCOUNT_SPACE,
 } from '../../../common/enums/checkout';
 import { Network } from '../../../../generated/prisma/enums';
-import { type BatchLeg, batchShortfall } from '../../../lib/batch-funding';
+import {
+    type BatchLeg,
+    batchShortfall,
+    legRents,
+} from '../../../lib/batch-funding';
 import type { MainnetPayment } from '../settlement/mainnet-payment';
 import { ChainReader } from '../settlement/chain-reader.service';
 import { MainnetFundingService } from './mainnet-funding.service';
@@ -33,14 +37,16 @@ export interface DevnetBatchLeg {
 
 const native = (mint: PublicKey) => mint.equals(NATIVE_MINT);
 
+/** Refuses an unfundable batch, else resolves to the rent each leg pays (a shared account once). */
 const refuse = (
     lamports: bigint,
     rentExempt: bigint,
     tokens: Record<string, bigint>,
     legs: BatchLeg[],
-): void => {
+): bigint[] => {
     const shortfall = batchShortfall({ lamports, rentExempt, tokens, legs });
     if (shortfall) throw new PayError(shortfall);
+    return legRents(legs);
 };
 
 /**
@@ -58,7 +64,7 @@ export class BatchFundingService {
     async assertMainnetBatchFundable(
         owner: PublicKey,
         legs: readonly MainnetBatchLeg[],
-    ): Promise<void> {
+    ): Promise<bigint[]> {
         const atas = new Map(
             legs
                 .flatMap((l) => l.payment.createdAtas)
@@ -73,7 +79,7 @@ export class BatchFundingService {
             ),
         ]);
         const rentOf = new Map([...atas.keys()].map((k, i) => [k, rents[i]]));
-        refuse(
+        return refuse(
             lamports,
             rentExempt,
             tokens,
@@ -97,7 +103,7 @@ export class BatchFundingService {
         owner: PublicKey,
         destination: PublicKey,
         legs: readonly DevnetBatchLeg[],
-    ): Promise<void> {
+    ): Promise<bigint[]> {
         const { chain } = this;
         const [lamports, rentExempt, ataRent, tokens, vendorHas] =
             await Promise.all([
@@ -111,7 +117,7 @@ export class BatchFundingService {
                     ),
                 ),
             ]);
-        refuse(
+        return refuse(
             lamports,
             rentExempt,
             tokens,

@@ -25,7 +25,7 @@ const sourceText = () =>
         .join("\n");
 
 const isConsumed = (text: string, token: string) =>
-    new RegExp(`\\(\\s*${token}\\s*[,)]`).test(text);
+    new RegExp(`\\(\\s*(?:[a-z-]+:)?${token}\\s*[,)]`).test(text);
 
 describe("design tokens", () => {
     it("gives every token that has a value at least one consumer", () => {

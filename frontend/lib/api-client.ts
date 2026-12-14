@@ -3,7 +3,9 @@ import {
     AUTH_ROUTE_PREFIX,
     LOGIN_ROUTE,
     REQUEST_FAILED,
+    RETRY_AFTER_HEADER,
 } from "@/lib/constants";
+import { recordServerTime } from "@/lib/server-clock";
 import type { ApiResponse, Endpoint } from "@/lib/types/api";
 
 type Method = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
@@ -14,6 +16,7 @@ export class HttpError extends Error {
     constructor(
         readonly status: number,
         readonly body: unknown,
+        readonly retryAfter: number | null = null,
     ) {
         super(REQUEST_FAILED);
     }
@@ -21,7 +24,26 @@ export class HttpError extends Error {
 
 const JSON_HEADERS = { "Content-Type": "application/json" };
 
-const leaveOnUnauthorized = (status: number) => {
+const MS_PER_SECOND = 1000;
+
+export const parseRetryAfter = (
+    header: string | null,
+    now: number = Date.now(),
+): number | null => {
+    if (!header?.trim()) return null;
+    const seconds = Number(header);
+    if (Number.isFinite(seconds)) return Math.max(0, Math.ceil(seconds));
+    const at = Date.parse(header);
+    if (Number.isNaN(at)) return null;
+    return Math.max(0, Math.ceil((at - now) / MS_PER_SECOND));
+};
+
+const timestampOf = (data: unknown): unknown =>
+    typeof data === "object" && data !== null && "timestamp" in data
+        ? data.timestamp
+        : undefined;
+
+const leaveOnUnauthorized =(status: number) => {
     if (status !== 401 || typeof window === "undefined") return;
     if (!window.location.pathname.startsWith(AUTH_ROUTE_PREFIX)) {
         window.location.href = LOGIN_ROUTE;
@@ -35,17 +57,24 @@ const send = async <T>(
     options: RequestOptions = {},
     guarded = false,
 ): Promise<T> => {
+    const sentAt = Date.now();
     const response = await fetch(url, {
         ...options,
         method,
         headers: { ...JSON_HEADERS, ...options.headers },
         body: body === undefined ? undefined : JSON.stringify(body),
     });
+    const receivedAt = Date.now();
     const data: unknown = await response.json().catch(() => null);
+    if (guarded) recordServerTime(timestampOf(data), sentAt, receivedAt);
 
     if (!response.ok) {
         if (guarded) leaveOnUnauthorized(response.status);
-        throw new HttpError(response.status, data);
+        throw new HttpError(
+            response.status,
+            data,
+            parseRetryAfter(response.headers.get(RETRY_AFTER_HEADER)),
+        );
     }
 
     return data as T;
@@ -68,6 +97,7 @@ export const apiClient = {
 };
 
 export const local = {
+    get: <T>(url: string) => send<T>(url, "GET"),
     post: <T>(url: string, body: unknown) => send<T>(url, "POST", body),
     delete: <T>(url: string) => send<T>(url, "DELETE"),
 };

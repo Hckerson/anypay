@@ -120,7 +120,7 @@ const payment = (
 
 describe('MainnetFundingService.assertMainnetFundable, native SOL input', () => {
     it.each([0, 1, 3])(
-        'needs input + fee + rent for %i missing ATA(s), staying rent-exempt, to the lamport',
+        'needs input + fee + rent for %i missing ATA(s), staying rent-exempt, to the lamport; resolves to that rent',
         async (missing) => {
             const atas = Array.from({ length: missing }, () => ata());
             const needed =
@@ -131,7 +131,7 @@ describe('MainnetFundingService.assertMainnetFundable, native SOL input', () => 
                     NATIVE_MINT,
                     payment(atas),
                 ),
-            ).resolves.toBeUndefined();
+            ).resolves.toBe(BigInt(missing) * CLASSIC_ATA_RENT);
             await expect(
                 mainnet({
                     lamports: needed - 1n,
@@ -146,7 +146,7 @@ describe('MainnetFundingService.assertMainnetFundable, native SOL input', () => 
         },
     );
 
-    it('charges no rent for listed ATAs that already exist', async () => {
+    it('charges, and resolves to, no rent for listed ATAs that already exist', async () => {
         const { funding } = mainnet({
             lamports: IN + FEE + PAYER_RENT,
             exists: [true, true],
@@ -157,7 +157,7 @@ describe('MainnetFundingService.assertMainnetFundable, native SOL input', () => 
                 NATIVE_MINT,
                 payment([ata(), ata()]),
             ),
-        ).resolves.toBeUndefined();
+        ).resolves.toBe(0n);
     });
 
     it('prices a Token-2022 ATA by its mint extensions, above the classic size', async () => {
@@ -179,7 +179,7 @@ describe('MainnetFundingService.assertMainnetFundable, native SOL input', () => 
                 NATIVE_MINT,
                 payment(atas),
             ),
-        ).resolves.toBeUndefined();
+        ).resolves.toBe(rentFor(TOKEN_2022_ACCOUNT_LEN));
     });
 
     it('counts the tip, and refuses before simulating', async () => {
@@ -209,7 +209,7 @@ describe('MainnetFundingService.assertMainnetFundable, native SOL input', () => 
                 ...payment(),
                 inBaseUnits: 1n,
             }),
-        ).resolves.toBeUndefined();
+        ).resolves.toBe(0n);
         expect(settlement.balanceOf).toHaveBeenCalledTimes(1);
     });
 });
@@ -219,7 +219,7 @@ describe('MainnetFundingService.assertMainnetFundable, SPL input', () => {
         const { funding } = mainnet({ tokens: IN, lamports: FEE + PAYER_RENT });
         await expect(
             funding.assertMainnetFundable(owner, BONK, payment()),
-        ).resolves.toBeUndefined();
+        ).resolves.toBe(0n);
     });
 
     it.each<[string, MainnetCase]>([

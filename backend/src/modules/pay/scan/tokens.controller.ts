@@ -9,8 +9,11 @@ import { ApiErrors } from '../../../common/decorators/api-errors.decorator';
 import {
     TokenCostQueryDto,
     TokenCostResponseDto,
+    TokenHistoryQueryDto,
+    TokenHistoryResponseDto,
     TokenSafetyResponseDto,
 } from './dto';
+import { HistoryService } from './history.service';
 import { TokensService } from './tokens.service';
 
 @ApiTags('tokens')
@@ -20,7 +23,10 @@ import { TokensService } from './tokens.service';
 @ApiParam({ name: 'mint', description: 'Base58 token mint' })
 @Controller('tokens/:mint')
 export class TokensController {
-    constructor(private readonly tokensService: TokensService) {}
+    constructor(
+        private readonly tokensService: TokensService,
+        private readonly historyService: HistoryService,
+    ) {}
 
     @Get('safety')
     @ApiOperation({
@@ -49,5 +55,20 @@ export class TokensController {
     )
     cost(@Param('mint') mint: string, @Query() query: TokenCostQueryDto) {
         return this.tokensService.costOf(mint, query);
+    }
+
+    @Get('history')
+    @ApiOperation({
+        summary:
+            "One token's USD price candles for a range, with its live price and 24 h move",
+    })
+    @ApiEnvelope(TokenHistoryResponseDto)
+    @ApiErrors(
+        PayErrorCode.VALIDATION,
+        PayErrorCode.PRICE_UNAVAILABLE,
+        PayErrorCode.RATE_LIMITED,
+    )
+    history(@Param('mint') mint: string, @Query() query: TokenHistoryQueryDto) {
+        return this.historyService.historyOf(mint, query.range);
     }
 }

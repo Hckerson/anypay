@@ -1,202 +1,375 @@
 # Phase 7 — Frontend Architecture
 
-*AnyPay Design OS · v1.0 · 5 Dec 2026 · Prev: [Phase 6](phase-6-interaction-contracts.md) · Next: [Phase 7b — Backend](phase-7b-backend-architecture.md) · then [Phase 8](phase-8-implementation-roadmap.md)*
+AnyPay Design OS · Version 1.0 · Generated 2026-12-12
 
-Code organisation for `frontend/`, reconciled with `frontend/.claude/CLAUDE.md` (which wins on conflict). Styling organisation follows the host repo and is not specified here. Every path below traces to pages (`P-*`), sections (`S-*`) and contracts (`IC-*`).
+Previous: [Phase 6 — Interaction Contracts](phase-6-interaction-contracts.md) · Next: [Phase 8 — Implementation Roadmap](phase-8-implementation-roadmap.md)
+
+This phase organises the code that delivers Phases 3–6. It is grounded in the repo as it stands on 2026-12-12: `app/` holds only the root layout after the UI restart, `components/` does not exist yet, and `lib/` (contract, hooks, actions, pay logic, constants) is intact. It names files and folders; it never says how or where anything appears. Styling organisation follows `.claude/CLAUDE.md` and the `pagecraft` skill, not this document.
+
+Rules cited here are enforced by `eslint.config.ts` and the custom rules in `tools/eslint/rules/`:
+
+| Rule | Governs |
+| --- | --- |
+| `starter/api-access-boundary` | `@/lib/api-client` transport calls only inside a `use*` function in `lib/hooks/` |
+| `starter/page-composes-only` | `app/**/page.tsx` composes sections; no inline components, no inline seed data (data goes to `lib/data/`) |
+| `starter/one-component-per-file` | One component per kebab-case file under `components/`; compound components allowed in `components/ui` and `components/patterns` |
+| `starter/domain-types-in-lib` | View files never export shared types; they live in `lib/types/<domain>.ts` |
+| `starter/no-comments` | No comments in source |
+| `no-restricted-imports` | No `@/lib/api-client` in views; `lib/` never imports `@/components`; `@/` alias over deep-relative paths; Base UI only (Radix, React Aria banned); Hugeicons Free only; `cn` only (no `clsx`); `crypto.randomUUID()` only for IDs |
+| `max-lines` | 150 lines per source file |
 
 ---
 
-## 1. Host Conventions Applied
+## Table of contents
 
-| Host rule | Consequence here |
-|---|---|
-| One source of truth: `lib/constants.ts` or `lib/<feature>/constants.ts` | Pay constants in `lib/pay/constants.ts`; money rules in `lib/money/constants.ts`; routes in `lib/constants.ts` |
-| Reuse `components/ui` (Base UI via shadcn CLI, `base`) and `components/common` first | Primitives added with the shadcn CLI as needed; none hand-rolled |
-| TanStack Query for server state | Scan, quote, status, ledger |
-| Authenticated mutations = Server Action in `lib/actions/`; authenticated reads = Server Component or GET route | Vendor (G3+) writes via actions; public checkout mutations are unauthenticated client calls to public endpoints |
-| `lib/` has no JSX | Hooks, schemas, money, URL builders live in `lib/`; all JSX in `app/` and `components/` |
-| Contract layer generated, never edited | Import endpoints and schemas from `@/lib/contract`; `lib/api-routes.ts` only for endpoints the backend doesn't publish (none planned) |
-| `pagecraft` owns UI layers; `stagecraft` owns the stage | Look of every page decided at build time through those skills |
+1. Folder structure
+2. Route structure
+3. Layouts
+4. Providers
+5. Feature folders
+6. Hooks
+7. Utilities
+8. Constants
+9. Contexts
+10. Stores
+11. API organization
+12. Component organization
+13. Shared libraries
+14. Asset organization
+15. Naming conventions
+16. Code splitting strategy
+17. Lazy loading
+18. Performance strategy
+19. Assumptions
 
-## 2. Folder Structure
+---
 
-```
+## 1. Folder structure
+
+Status per entry: **exists** (in the repo today) or **to add**.
+
+```text
 frontend/
-├── app/
-│   ├── layout.tsx                        root layout (exists): QueryProvider, theme
-│   ├── not-found.tsx                     P-13
-│   ├── error.tsx                         P-14
-│   ├── global-error.tsx                  P-14 (root fallback)
-│   ├── actions.json/route.ts             E-01 (only if Blinks are served from the frontend domain)
-│   ├── api/actions/pay/[id]/route.ts     E-02 (same condition; proxies to backend)
-│   ├── api/actions/l/[slug]/route.ts     E-03 (G3, same condition)
-│   ├── (public)/
-│   │   ├── layout.tsx                    WalletProvider
-│   │   ├── page.tsx                      P-01
-│   │   ├── pay/[id]/page.tsx             P-02
-│   │   ├── receipt/[id]/page.tsx         P-03
-│   │   ├── l/[slug]/page.tsx             P-04  (G3)
-│   │   ├── verify/page.tsx               P-05  (G5)
-│   │   └── signin/page.tsx               P-06  (G3)
-│   └── (vendor)/
-│       ├── layout.tsx                    session gate + WalletProvider + vendor events
-│       ├── ledger/page.tsx               P-07  (G3)
-│       ├── ledger/[id]/page.tsx          P-08  (G3, G4)
-│       ├── links/page.tsx                P-09  (G3)
-│       ├── statements/page.tsx           P-11  (G4)
-│       ├── cash-out/page.tsx             P-12  (G4)
-│       └── settings/settlement/page.tsx  P-10  (G4)
-├── components/
-│   ├── ui/                               Base UI primitives (shadcn CLI, base)
-│   ├── common/                           cross-feature: attribution S-X.1, network S-X.2, outage S-X.3, copy IC-16, explorer link IC-17
-│   ├── providers/
-│   │   ├── query-provider.tsx
-│   │   ├── wallet-provider.tsx           ConnectionProvider + WalletProvider + modal
-│   │   └── vendor-events-provider.tsx    G3 SSE → query invalidation
-│   ├── invoice/                          S-01.*  (IC-01…05, IC-31)
-│   ├── pay/                              S-02.*  (IC-06…15)
-│   ├── receipt/                          S-03.*  (IC-16…18)
-│   ├── links/                            S-04.1, S-09.*  (IC-19, 26, 27)
-│   ├── ledger/                           S-07.*, S-08.*  (IC-22…25)
-│   ├── settlement/                       S-10.1, S-11.*, S-12.1  (IC-28…30)
-│   └── verify/                           S-05.1  (IC-20)
-└── lib/
-    ├── constants.ts                      ROUTES, query keys root, durations shared app-wide
-    ├── contract/                         generated (pnpm contract) — never edit
-    ├── api-client.ts / api-server.ts     existing fetch wrappers (envelope unwrap, errors)
-    ├── actions/                          Server Actions (G3+): sign-in-wallet, sign-out, links, settlement, cancel-invoice
-    ├── hooks/                            use-*.ts (see §6)
-    ├── money/                            parse.ts, format.ts, constants.ts (+ *.test.ts) — integer only
-    ├── pay/                              constants.ts (safety copy, error-code messages, faucet URLs, sample address, poll intervals), urls.ts (checkout, receipt, blink, solscan), quote-clock.ts
-    ├── solana/                           connection.ts (network → backend RPC proxy `/api/rpc/{network}`; never a keyed RPC URL, BR-10), wallet.ts (deep links)
-    ├── validations/                      Zod composed over contract schemas: invoice.ts, pay-link.ts, split-rule.ts, refund.ts
-    └── types/                            only types not derivable from the contract
+├── app/                         routes only (to add, except layout.tsx)
+│   ├── layout.tsx               root layout (exists)
+│   ├── not-found.tsx            P12
+│   ├── error.tsx                P13 (segment)
+│   ├── global-error.tsx         P13 (root)
+│   ├── robots.ts, sitemap.ts    Phase 3 §11
+│   ├── (public)/                P01–P04
+│   ├── (auth)/                  P05–P06
+│   ├── (dashboard)/             P07–P11
+│   └── api/                     R1–R2 route handlers
+├── components/                  views by layer (to add, §12)
+├── lib/                         no JSX
+│   ├── contract/                generated by `pnpm contract`; never edited (exists)
+│   ├── actions/                 Server Actions for authenticated mutations (exists)
+│   ├── hooks/                   use-<resource> hooks; the only callers of the transport (exists)
+│   ├── pay/ bill/ receipt/ wallet/ settings/ auth/ dashboard/ site/ theme/   feature logic and constants (exist)
+│   ├── invoice/ users/ stats/   feature logic and constants (to add)
+│   ├── data/                    seed data, if any page ever needs it (to add only on demand)
+│   ├── types/ utils/ validations/   (exist)
+│   ├── api-client.ts api-server.ts api-routes.ts constants.ts money.ts
+│   └── server-clock.ts explorer.ts announce.ts network.ts   (exist)
+├── proxy.ts                     request gate (exists; Next.js 16 name for middleware)
+├── public/brand/                attribution logos (exist)
+├── styles/tokens.css globals.css   (exist)
+└── tools/                       lint rules, codemods, contract generator; not app code (exist)
 ```
 
-## 3. Route Structure
+## 2. Route structure
 
-| Route | Rendering | Data on server | Client islands |
-|---|---|---|---|
-| `/` | Server shell | — | invoice form, wallet fill, share |
-| `/pay/[id]` | Server Component + islands | `GET /api/pay/{id}` (no cache) | wallet, token options, quote, status, preview, funding |
-| `/receipt/[id]` | Server Component | `GET /api/receipts/{id}` (revalidate on tag `receipt:{id}`) | copy, confirming state if not yet verified |
-| `/l/[slug]` | Server + island | `GET /api/links/{slug}` | open-amount form |
-| `/verify` | Server shell | `GET /.well-known/anypay-receipt-key` (cached) | verifier |
-| `/signin` | Server shell | — | wallet + sign message |
-| `(vendor)/*` | Server Components | vendor reads with session cookie | filters, events, refund signing, editors |
+Every page and handler from the Phase 3 registry, mapped to its file.
 
-All dynamic public pages: `export const metadata` with `robots: { index: false }` except `/` and `/verify`.
+| ID | Route | File | Rendering |
+| --- | --- | --- | --- |
+| P01 | `/` | `app/(public)/page.tsx` | Server Component shell; client island for the form (P01-S3) |
+| P02 | `/pay/[id]` | `app/(public)/pay/[id]/page.tsx` | Server Component reads the bill (`lib/pay/server.ts`), calls `notFound()` on 404/422, exports `generateMetadata` (noindex + Open Graph); client island for the flow |
+| P02 | `/pay` | `app/(public)/pay/page.tsx` | `redirect("/")` (Phase 3 §13) |
+| P03 | `/receipt/[id]` | `app/(public)/receipt/[id]/page.tsx` | Server Component (`lib/receipt/server.ts` + `lib/pay/server.ts` for destination and note, PB-A1); `RECEIPT_METADATA` |
+| P03 | `/receipt` | `app/(public)/receipt/page.tsx` | `redirect("/")` |
+| P04 | `/preview` | `app/(public)/preview/page.tsx` | Server Component reads `searchParams.address`; client island for scan, safety and plan |
+| P05 | `/auth/login` | `app/(auth)/auth/login/page.tsx` | Server Component; client form |
+| P06 | `/auth/register` | `app/(auth)/auth/register/page.tsx` | Same |
+| — | `/auth` | `app/(auth)/auth/page.tsx` | `redirect(LOGIN_ROUTE)` |
+| P07 | `/dashboard` | `app/(dashboard)/dashboard/page.tsx` | `redirect()` by session role |
+| P08 | `/dashboard/settings` | `app/(dashboard)/dashboard/settings/page.tsx` | Server Component reads `GET /api/users/me`; client forms call Server Actions |
+| P09 | `/dashboard/users` | `app/(dashboard)/dashboard/(admin)/users/page.tsx` | Server Component reads `GET /api/users?limit=&offset=` |
+| P10 | `/dashboard/users/[id]` | `app/(dashboard)/dashboard/(admin)/users/[id]/page.tsx` | Server Component reads `GET /api/users/{id}`; `notFound()` on 404 |
+| P11 | `/dashboard/stats` | `app/(dashboard)/dashboard/(admin)/stats/page.tsx` | Server Component reads both stats endpoints for `searchParams.period` |
+| P12 | any unmatched | `app/not-found.tsx` | Static; HTTP 404 |
+| P13 | segment / root error | `app/error.tsx`, `app/global-error.tsx`, and `error.tsx` per route group | Client error boundaries (required by Next.js) |
+| R1 | `POST`, `DELETE /api/session` | `app/api/session/route.ts` | Calls `POST /api/auth/login`, sets or clears the httpOnly cookie (`lib/utils/session.ts` `startSession`) |
+| R2 | `POST /api/register` | `app/api/register/route.ts` | Calls `POST /api/auth/register`, then `startSession` |
 
-## 4. Layouts
+Segment `loading.tsx` files: `app/(public)/pay/[id]/loading.tsx`, `app/(public)/receipt/[id]/loading.tsx`, `app/(dashboard)/dashboard/loading.tsx` (Phase 4 loading states for server-rendered pages).
 
-| Layout | Responsibility (behavioural) |
-|---|---|
-| `app/layout.tsx` | Root providers (query, theme); request-ID-aware error reporting |
-| `(public)/layout.tsx` | Wallet context for public flows; network is per-intent, so the RPC endpoint is chosen inside the provider from the page's intent |
-| `(vendor)/layout.tsx` | Verifies session server-side (existing `verify-session-token`), redirects to `/signin?next=`; wallet context; vendor event stream |
+Route groups do not appear in URLs. Each group exists to scope a layout (§3) and the providers it mounts (§4), so the wallet adapter never loads on `(auth)` or `(dashboard)` routes.
 
-## 5. Providers & Contexts
+## 3. Layouts
 
-| Provider | Scope | Why |
-|---|---|---|
-| `QueryProvider` | root | Server state (host rule) |
-| `WalletProvider` | `(public)`, `(vendor)` | Wallet Standard auto-detect; `autoConnect` only for previously approved wallets |
-| `NetworkContext` | inside `WalletProvider` | The intent's network chooses the `Connection` endpoint; a context because the wallet button, quote and status all need it |
-| `VendorEventsProvider` (G3) | `(vendor)` | One SSE connection per tab; invalidates query keys |
+What each layout provides functionally. What any layout shows is decided at build time (pagecraft layers 12–14).
 
-No global store. Quote lifecycle is local state in the checkout island (`useReducer`): `idle → scanning → choosing → locking → locked → signing → submitted → confirming → terminal`.
+| Layout | File | Provides |
+| --- | --- | --- |
+| Root | `app/layout.tsx` (exists) | `<html lang="en">`, global styles, the theme script before paint (`lib/theme/script.ts`), root `metadata` with `TITLE_TEMPLATE`, the skip-link target id (`MAIN_CONTENT_ID`), the live announcer region (X-S3), the connection-status listener (X-S2) |
+| Public | `app/(public)/layout.tsx` | `QueryProvider` (§4). Pages with wallet needs add `WalletProvider` through a nested layout (below) |
+| Pay | `app/(public)/pay/[id]/layout.tsx` | `WalletProvider` bound to the invoice's network (`lib/wallet/config.ts` `rpcEndpoint`). P01 does not need it: creating an invoice requires no wallet (F1) |
+| Auth | `app/(auth)/layout.tsx` | `QueryProvider` (for `use-login`, `use-register` mutations); `robots: noindex` |
+| Dashboard | `app/(dashboard)/layout.tsx` | Session read (`getSession()`); `QueryProvider`; `robots: noindex`. The signed-in check is already done by `proxy.ts` |
+| Admin gate | `app/(dashboard)/dashboard/(admin)/layout.tsx` wrapping `users/` and `stats/` | `role !== "ADMIN"` → `notFound()` (Phase 3 §5, IA-A2). The URL stays `/dashboard/users`; `(admin)` is a route group |
 
-## 6. Hooks (`lib/hooks/`)
+P09–P11 sit under the `(admin)` route group (§2), so the gate wraps them without changing their URLs.
 
-| Hook | Contract(s) | Notes |
-|---|---|---|
-| `use-fx.ts` | IC-01 | `GET /api/fx`, staleTime 30 s |
-| `use-create-invoice.ts` | IC-04 | mutation with idempotency key |
-| `use-wallet-scan.ts` | IC-07 | mutation keyed by `[intentId, owner]` |
-| `use-token-safety.ts` / `use-token-cost.ts` | IC-09, IC-07 (G2) | on-demand, staleTime 10 min / 15 s |
-| `use-quote.ts` | IC-10…12 | create/refresh; exposes `remainingMs` from `quote-clock` |
-| `use-pay.ts` | IC-11 | `signTransaction` → submit the signed transaction to the backend (which checks expiry and broadcasts); guards double activation |
-| `use-payment-status.ts` | IC-13 | polling with backoff from constants; stops on terminal |
-| `use-preview-scan.ts` | IC-15 | read-only scan |
-| `use-wallet-sign-in.ts` | IC-21 | nonce → signMessage → action |
-| `use-ledger.ts` | IC-22, 23 | infinite query, URL-param filters |
-| `use-refund.ts` | IC-24 | build → sign → verify |
-| `use-copy.ts` | IC-05, 16 | clipboard with fallback |
+## 4. Providers
 
-Hooks are extracted with the repo's `codemod:extract-hooks` conventions.
+| Provider | File | Scope | Notes |
+| --- | --- | --- | --- |
+| `QueryProvider` | `components/providers/query-provider.tsx` (to add) | `(public)`, `(auth)`, `(dashboard)` layouts | One `QueryClient` per browser session, created in `useState`, configured with `QUERY_DEFAULTS` (`retry: false`, `refetchOnWindowFocus: false`, `staleTime: 15 s`). `docs/stack.md` records that no provider is mounted yet |
+| `WalletProvider` | `components/providers/wallet-provider.tsx` (to add) | P02 only (pay layout) | Wallet adapter `ConnectionProvider` + `WalletProvider` with Wallet Standard autodetect, `CONNECTION_CONFIG`, endpoint from `rpcEndpoint(network)` → `POST /api/rpc/{network}` (V-C9). Pinned web3.js v1 (V-C2) |
+| Theme | No provider | Root | Preference in `localStorage`, read with `useSyncExternalStore` (`lib/utils/local-storage.ts`); the pre-paint script in `lib/theme/script.ts` avoids a flash. Used by P08-S3 |
+
+Providers are client components in their own files (`one-component-per-file`); layouts stay Server Components and compose them.
+
+## 5. Feature folders
+
+Each feature keeps its logic in `lib/<feature>/` and its views in `components/<feature>/`.
+
+| Feature | `lib/` | `components/` | Pages |
+| --- | --- | --- | --- |
+| Invoice | `lib/invoice/` (to add: `constants.ts` for P01 copy, `schema.ts` composing `createInvoiceDtoSchema` with live limits) + `lib/money.ts` | `components/invoice/` | P01 |
+| Pay | `lib/pay/` (exists: flow, batch, signing, picker, countdown, errors, safety queue, server fetch) | `components/pay/` | P02, P04 |
+| Bill | `lib/bill/` (exists: status marks, copy) | `components/bill/` | P02, P03 |
+| Receipt | `lib/receipt/` (exists) | `components/receipt/` | P03 |
+| Wallet | `lib/wallet/` (exists: config, links, errors, faucets) | `components/wallet/` | P02 |
+| Preview | `lib/pay/picker-constants.ts` (`PREVIEW_COPY` exists) | `components/preview/` | P04 |
+| Auth | `lib/auth/`, `lib/validations/auth.ts`, `lib/actions/sign-in.ts`, `sign-out.ts` (exist) | `components/auth/` | P05, P06 |
+| Account | `lib/settings/`, `lib/validations/profile.ts`, `password.ts`, `lib/actions/update-profile.ts`, `change-password.ts` (exist) | `components/settings/` | P08 |
+| Users (admin) | `lib/users/` (to add: `server.ts`, `constants.ts`), `lib/actions/create-user.ts` (exists), `update-user.ts`, `delete-user.ts` (to add) | `components/users/` | P09, P10 |
+| Stats (admin) | `lib/stats/` (to add: `server.ts`, `constants.ts`) | `components/stats/` | P11 |
+| Site | `lib/site/` (exists) | `components/site/` | P12, P13 |
+
+## 6. Hooks
+
+The transport (`@/lib/api-client`) is called only from these hooks (`api-access-boundary`). Authenticated reads never use a hook; they are Server Component fetches (§11).
+
+| Hook | Status | Transport | Serves |
+| --- | --- | --- | --- |
+| `use-invoice` | exists | `GET` `routes.invoicesFindPublic` | P02-S1 (client refresh of server data) |
+| `use-payment-status` | exists | `GET` `routes.checkoutStatus` (2 s poll) | P02-S2, P02-S8 |
+| `use-wallet-connect` | exists | `useSyncExternalStore` over the adapter | P02-S3 |
+| `use-scan` | exists | `POST` `routes.scanScan` | P02-S4 |
+| `use-token-safety` | exists | `GET` `routes.tokensSafety` | P02-S5, P04-S3 |
+| `use-quote` | exists | `POST` `routes.checkoutQuote` | P02-S7 |
+| `use-countdown` | exists | none (server clock) | P02-S7 |
+| `use-plan` | exists | `POST` `routes.planPlan` | P02-S6 |
+| `use-quote-batch` | exists | `POST` `routes.checkoutQuoteBatch` | P02-S6, P02-S8 |
+| `use-pay-flow` | exists | composes the above (`lib/pay/flow.ts`) | P02-S7, P02-S8 |
+| `use-pay-batch` | exists | `POST` `routes.checkoutSubmit` per leg, status | P02-S8 (dust legs) |
+| `use-submit` | exists | `POST` `routes.checkoutSubmit` | P02-S8 |
+| `use-preview-scan` | exists | `POST` `routes.scanPreview` | P04-S2 |
+| `use-preview-safety` | exists | queue over `use-token-safety` | P04-S3 |
+| `use-login` | exists | `local.post` `apiRoutes.session` (R1) | P05-S1 |
+| `use-register` | exists | `local.post` `apiRoutes.register` (R2) | P06-S1 |
+| `use-logout` | exists | Server Action `sign-out` | P08-S4 |
+| `use-update-profile` | exists | Server Action `update-profile` | P08-S1 |
+| `use-change-password` | exists | Server Action `change-password` (**No endpoint**, A4) | P08-S2 |
+| `use-create-user` | exists | Server Action `create-user` | P09-S2 |
+| `use-debounced-search` | exists | none | P09-S3 (dormant until the search endpoint, IA-A3) |
+| `use-fx` | **to add** | `GET` `routes.fxTable` | P01-S4, P04-S4 |
+| `use-invoice-limits` | **to add** | `GET` `routes.invoicesLimits` | P01-S4 (fallback when FX is down) |
+| `use-health` | **to add** | `GET` `routes.healthCheck` | P01-S2, P02-S1 (mainnet open) |
+| `use-create-invoice` | **to add** | `POST` `routes.invoicesCreate` with `Idempotency-Key` | P01-S3 |
+| `use-share-links` | **to add** | `GET` `routes.shareLinks` | P01-S5, P02-S9 |
+| `use-blink-action` | **to add** | `GET` `routes.actionsPay` | P02-S9 |
+| `use-token-cost` | **to add** | `GET` `routes.tokensCost` (`intentId`, `owner`) | P02-S5 |
+| `use-preview-plan` | **to add** | `POST` `routes.planPreview` | P04-S4 |
+| `use-online` | **to add** | `useSyncExternalStore` over `lib/network.ts` | X-S2 |
+| `use-theme` | **to add** | `useSyncExternalStore` over `localStorage` | P08-S3 |
+| `use-update-user` | **to add** | Server Action `update-user` (to add) | P10-S2 |
+| `use-delete-user` | **to add** | Server Action `delete-user` (to add) | P10-S3 |
+
+Hook rules: one resource per hook; query keys from `lib/pay/query-keys.ts` (extend it for new resources); every hook returns the backend's `PayErrorCode` untouched so sections map it through `PAY_ERROR_ACTION` and `PAY_ERROR_COPY`.
 
 ## 7. Utilities
 
-- `lib/money/parse.ts` — fiat string → minor-unit `bigint`; rejects excess decimals.
-- `lib/money/format.ts` — minor units + decimals → localized string via `Intl.NumberFormat` on a `bigint`-safe path (string formatting, never `Number` for token base units).
-- `lib/pay/quote-clock.ts` — server clock offset from the response `Date` header; `remainingMs(expiresAt)`.
-- `lib/pay/urls.ts` — `checkoutUrl`, `receiptUrl`, `blinkUrl`, `solanaPayUrl`, `solscanTxUrl(network, sig)`.
-- `lib/solana/wallet.ts` — Phantom/Solflare deep-link builders.
+| Utility | Location | Job |
+| --- | --- | --- |
+| Money | `lib/money.ts` (exists) | Decimal string ↔ `BigInt` minor units; formatting by currency and decimals. Never prices (V-BR1) |
+| Server clock | `lib/server-clock.ts` (exists) | Offset from the API envelope `timestamp`; the countdown never trusts the device clock |
+| Explorer | `lib/explorer.ts` (exists) | Solscan URL per signature and cluster |
+| Announce | `lib/announce.ts` (exists) | Polite and assertive live-region messages (X-S3) |
+| Network | `lib/network.ts` (exists) | Online/offline subscription (X-S2) |
+| Session | `lib/utils/session.ts`, `verify-session-token.ts`, `safe-next.ts` (exist) | Cookie session, JWT verification, internal `next` only |
+| Action results | `lib/utils/action-result.ts`, `action-error.ts`, `field-errors.ts` (exist) | Uniform `ActionResult`; `fields[]` → per-field messages |
+| Query strings | `lib/utils/query-string.ts`, `internal-path.ts` (exist) | URL state for `?mint=`, `?address=`, `?period=`, `?offset=` |
+| Addresses | `lib/pay/address.ts` (exists) | base58 check and shortening (`ADDRESS_VISIBLE_CHARS`) |
+| Dates | `lib/utils/date-formatter.ts`, `date-parser.ts` (exist) | `Intl.DateTimeFormat` only (`date-fns` rejected, `docs/stack.md`) |
+| Class names | `lib/utils/cn.ts` (exists) | `tailwind-merge` alone |
+| IDs | none | `crypto.randomUUID()` (lint-enforced), including the invoice `Idempotency-Key` |
 
 ## 8. Constants
 
+One source of truth per concern (project rule 1).
+
 | File | Holds |
-|---|---|
-| `lib/constants.ts` | `ROUTES` (all P-* paths), `QUERY_KEYS` root |
-| `lib/money/constants.ts` | per-currency minor units and min/max amounts (mirrors backend config, read from FX endpoint metadata when available) |
-| `lib/pay/constants.ts` | `QUOTE_SAFETY_MARGIN_MS = 3000`, poll intervals, countdown announcement points, safety-level copy, error-code → message map, faucet URLs, sample mainnet address, attribution wording + URL, copy-feedback duration |
+| --- | --- |
+| `lib/constants.ts` | Routes (`HOME_ROUTE`, `LOGIN_ROUTE`, `REGISTER_ROUTE`, `DASHBOARD_ROUTE`, `PROTECTED_ROUTE_PREFIXES`), API base, session, query defaults, motion durations, network labels, attribution text, URLs and logo paths, default currency. **To add:** `PAY_ROUTE`, `RECEIPT_ROUTE`, `PREVIEW_ROUTE`, `USERS_ROUTE`, `STATS_ROUTE` and the `?mint=`, `?address=`, `?period=` param names |
+| `lib/pay/constants.ts` | `INVOICE_STATUS`, `PAYMENT_STATUS` (from the contract), terminal sets, poll and landing timings, `PAY_ACTION`, `PAY_ERROR_ACTION`, `PAY_ERROR_COPY`, `FIELD_ERROR_COPY`, wallet-signing errors |
+| `lib/pay/pay-copy.ts` | Flow copy, action labels, leg copy, countdown thresholds |
+| `lib/pay/picker-constants.ts` | Safety labels, picker copy, risky confirmation, `PREVIEW_COPY`, preview sample and queue sizes |
+| `lib/bill/constants.ts` | `INVOICE_STATUS_MARKS`, `BILL_COPY` |
+| `lib/receipt/constants.ts` | `LEG_STATUS_MARKS`, receipt time format, `RECEIPT_METADATA`, `RECEIPT_COPY` |
+| `lib/wallet/constants.ts` | Preferred wallets, download and browse links, `WALLET_COPY`, `DEVNET_FAUCETS` |
+| `lib/auth/constants.ts` | Sign-in copy and fields, `NEXT_PARAM` |
+| `lib/settings/constants.ts` | Settings sections, profile and password fields, `PASSWORD_UNAVAILABLE` |
+| `lib/dashboard/constants.ts` | Dashboard route, nav entries, sign-out copy. **To add:** admin destinations |
+| `lib/site/constants.ts` | `SITE_NAME`, description, title template, 404/500 copy. **`SITE_NAME` is still the starter's "App" and `SITE_DESCRIPTION` the starter's text; both become AnyPay values at build time (Phase 8)** |
+| `lib/theme/constants.ts` | Theme names and storage key |
+| `lib/invoice/constants.ts` (to add) | P01 copy, note length mirror of `INVOICE_NOTE_MAX_LENGTH` read from the contract schema where possible |
+| `lib/users/constants.ts`, `lib/stats/constants.ts` (to add) | Admin copy, page size (`DEFAULT_PAGE_SIZE` 20), period labels |
 
-## 9. Contexts & Stores
+Backend-owned values (limits, FX, TTL, statuses, error codes) come from the contract or live endpoints, never re-declared here (V-BR3).
 
-Contexts: `NetworkContext` only (G1), plus the provider contexts above. Stores: none (stated reason required by host rule; none exists).
+## 9. Contexts
 
-## 10. API Organisation
+| Context | Source | Why it's a context |
+| --- | --- | --- |
+| Query client | TanStack Query | Library-provided |
+| Wallet connection | Wallet adapter | Library-provided; scoped to P02 |
 
-- Every request and response shape imported from `@/lib/contract` (generated from `backend/openapi.json`).
-- Server reads: `lib/api-server.ts` (existing) with session cookie forwarding for `(vendor)`.
-- Client calls: `lib/api-client.ts` (existing) unwraps the envelope and throws typed errors carrying `code`, `retryAfter`, `requestId`.
-- Blink route handlers (if frontend-hosted) proxy to backend and add Actions CORS headers from `@solana/actions`.
-- Precondition: each backend controller uses `@ApiEnvelope(Dto)` so responses are typed, not `Endpoint<unknown>` ([Phase 7b §6](phase-7b-backend-architecture.md)).
+No application-defined React context is needed. The invoice is passed as props from the P02 Server Component and cached by `use-invoice`; session data is read on the server.
 
-## 11. Component Organisation
+## 10. Stores
 
-Feature folders under `components/` own the sections of one feature; anything used by two features moves to `components/common/`. Pages compose feature components and pass server-fetched data down; feature components never fetch on the server.
+**No global store.** Every kind of state has a narrower home:
 
-## 12. Shared Libraries (already installed; reuse first)
+| State | Home |
+| --- | --- |
+| Server data (bill, status, scan, quotes, plan, preview, FX, health) | TanStack Query cache |
+| The pay flow's step and the dust legs' progress | Reducers inside `use-pay-flow` / `use-pay-batch` (`lib/pay/flow.ts`, `lib/pay/pay-batch.ts`) |
+| Selected token, plan choice, preview address, stats period, users offset | URL params (shareable, survive reload) |
+| Form state | Local component state with schema validation |
+| Theme preference | `localStorage` via `useSyncExternalStore` |
+| Session | httpOnly cookie, read on the server |
+| Online status | `useSyncExternalStore` over `navigator.onLine` |
 
-`@base-ui/react`, `@tanstack/react-query`, `@solana/web3.js@1`, `@solana/wallet-adapter-{base,react,react-ui}`, `qrcode.react`, `zod`, `jose`, `@tabler/icons-react`, `motion`. No new dependency is specified by this OS; any proposal goes through `stackcraft`.
+A store would need a stated reason (`.claude/CLAUDE.md`, State); none exists.
 
-## 13. Asset Organisation
+## 11. API organization
 
-- CoinGecko brand-kit mark in `public/brand/coingecko/` (official files only).
-- Token logos come from CoinGecko responses (remote) via `next/image` with `images.remotePatterns` for the CoinGecko/GeckoTerminal image hosts; missing logo → symbol initials (existing `initials` util).
-- Wallet logos come from the wallet adapter.
+As the master prompt sets it:
 
-## 14. Naming Conventions
+- **Endpoints and request shapes are imported from `@/lib/contract`.** `routes.<key>` gives typed `Endpoint<T>` paths (`invoicesCreate`, `checkoutQuote`, `scanPreview`, `usersFindAll`, `statsUsersSeries`, …); `schemas.ts` gives Zod schemas. Hand-written Zod composes over them (`.extend`, `.pick`). `lib/contract/` is never edited; `pnpm contract` regenerates it.
+- **`lib/api-routes.ts` is only for endpoints the backend does not publish:** `session()` (R1), `register()` (R2) and `changePassword()` → `/api/users/me/password` (**No endpoint**, Phase 1 A4; the action maps its 404 to `PASSWORD_UNAVAILABLE`).
+- **Authenticated reads go through Server Components or GET route handlers:** P07 (session role), P08 (`usersGetMe`), P09 (`usersFindAll`), P10 (`usersFindOne`), P11 (`statsUsersTotal`, `statsUsersSeries`), using `backendFetch` from `lib/api-server.ts`, which attaches the bearer token from the cookie and sets `cache: "no-store"`. Server fetchers live in `lib/users/server.ts`, `lib/stats/server.ts` (to add) beside the existing `lib/pay/server.ts` and `lib/receipt/server.ts`.
+- **Authenticated mutations wrap Server Actions in `lib/actions/`:** `update-profile`, `change-password`, `create-user`, `sign-out` (exist); `update-user`, `delete-user` (to add). Each checks `getSession()`, validates with a contract-derived schema, calls `backendFetch`, and returns `ActionResult` via `toActionResult`. Client code calls them through `use-*` mutation hooks.
+- **Public checkout reads and writes go through TanStack Query hooks in `lib/hooks/`:** every public endpoint in §6. The browser calls the backend directly (`API_BASE_URL`); no bearer token is involved.
 
-- Files kebab-case; components PascalCase exports; hooks `use-*.ts` exporting `useX`.
-- IDs from this OS appear in a comment only where a non-obvious rule is enforced (e.g. `// INV-2`).
-- Money variables carry their unit: `amountMinor`, `usdcMinor`, `inBaseUnits`.
+Error flow: the backend's `ApiErrorDto` (`code`, `fields`, `retryAfter`) arrives on `HttpError.body` and `HttpError.retryAfter` (`lib/api-client.ts`); `lib/pay/errors.ts` turns it into a `PayErrorCode` + `PayAction`; a `401` on a guarded request sends the user to sign-in.
 
-## 15. Code Splitting & Lazy Loading
+Public server reads: P02 and P03 fetch on the server with plain `fetch` (no session) so the bill and receipt render without client JavaScript.
 
-- Wallet adapter UI and QR generator load only on routes that use them (`next/dynamic`, `ssr: false` for wallet modal).
-- Preview (S-02.7) and funding (S-02.8) load on demand.
-- `(vendor)` bundle never ships to buyers.
-- Stage (`lib/stage/`, three/gsap) loads only where `stagecraft` places it; never on checkout.
+## 12. Component organization
 
-## 16. Performance Strategy
+Components are placed by the `pagecraft` layer they belong to. The layer decides the folder, its upstream layers and its Baseline; how each looks is decided when it is built.
 
-| Target | Budget |
-|---|---|
-| Checkout LCP (mobile, 4G) | ≤ 2.5 s |
-| Checkout JS (first load) | ≤ 180 kB gzip excluding wallet adapter chunk |
-| Scan → first options | ≤ 2 s p75 (one CoinGecko call, cached) |
-| Quote lock | ≤ 1.5 s p75 (Jupiter `/order` + `/build`) |
-| Signature → receipt (devnet) | ≤ 15 s p75 |
+| Layer (pagecraft) | Folder | Contents |
+| --- | --- | --- |
+| 1 Token, 2 Scale class | `styles/tokens.css`, `styles/globals.css` | Roles only |
+| 3 Primitive | `components/ui/` | Base UI primitives added with the shadcn CLI on the `base` base; compound files allowed |
+| 4 Brand | `components/brand/` | Attribution marks for CoinGecko and GeckoTerminal (X-S1) |
+| 5 Pattern | `components/patterns/` | Repeated interaction patterns (e.g. copy-to-clipboard, countdown, retry-after notice); compound files allowed |
+| 6 Mark | `components/common/` | Status, safety and network marks driven by `INVOICE_STATUS_MARKS`, `LEG_STATUS_MARKS`, `SAFETY_LABEL`, `NETWORK_LABELS` |
+| 7 Row, 8 List or modal | `components/<feature>/` | e.g. a token option row and the token list in `components/pay/` |
+| 9 Section | `components/<feature>/` | One file per Phase 5 section, named after it (e.g. `components/pay/token-choice.tsx` for P02-S4) |
+| 10 Console | `components/<feature>/` | Multi-section working areas (the P02 flow island) |
+| 11 Page | `app/**/page.tsx` | Composes sections only (`page-composes-only`) |
+| 12 Chrome | `components/chrome/` | Site-wide navigation, skip link, account entry |
+| 13 Portal layout | `app/(group)/layout.tsx` | §3 |
+| 14 Root layout | `app/layout.tsx` | §3 |
+| — Providers | `components/providers/` | §4 |
 
-Techniques: Server Components for reads; progressive per-token detail; no client re-ranking; query `staleTime` aligned to backend cache TTLs; polling backoff.
+Rules: reuse `components/ui` and `components/common` first; a pattern used twice leaves the page that birthed it; views consume hooks and never import the transport; views never export shared types.
 
-## 17. Environment (frontend keys, listed in the root README)
+## 13. Shared libraries
 
-| Key | Exposure | Purpose |
-|---|---|---|
-| `NEXT_PUBLIC_API_URL` | public | Backend base URL (exists) |
-| `JWT_PUBLIC_KEY` | server only | Verify vendor sessions (exists; G3) |
+Installed and recorded in `docs/stack.md`; nothing new is assumed (Library Selection Policy).
 
-No RPC URL, CoinGecko key or Jupiter key ever appears in frontend env (BR-10). Wallet-adapter reads go through the backend RPC proxy ([Phase 7b §4](phase-7b-backend-architecture.md)); signed transactions are broadcast by the backend. There is no `frontend/.env.example` (owner decision, 5 Dec); the root README lists these two keys for judges (QA-B04).
+| Need | Library | Status |
+| --- | --- | --- |
+| Primitives | `@base-ui/react` | chosen |
+| Server state | `@tanstack/react-query` | chosen |
+| Validation | `zod` | chosen |
+| Session JWT | `jose` | chosen |
+| Wallet | `@solana/wallet-adapter-base`, `-react`, `-react-ui`, `@solana/web3.js` v1 | installed, pinned on purpose (V-C2) |
+| QR code | `qrcode.react` | installed |
+| Icons | `@hugeicons/react`, `@hugeicons/core-free-icons` | chosen |
+| Motion | `motion` | chosen; used only where a page's build decides it |
+| Variants and classes | `class-variance-authority`, `tailwind-merge` | chosen |
+| Unit tests | `vitest`, `fast-check` | installed |
+
+**To choose via `stackcraft` when the work that needs it starts:** a chart library for P11-S3 (`recharts` was removed with the UI restart), an end-to-end runner, an accessibility test engine for automated checks (the build verify step injects axe-core into a headless page without installing it), and component test tooling if unit tests of views are wanted. Nothing installs before the owner approves.
+
+## 14. Asset organization
+
+| Asset | Location |
+| --- | --- |
+| Attribution logos (light and dark variants) | `public/brand/coingecko-api-on-{light,dark}.svg`, `public/brand/geckoterminal-on-{light,dark}.svg` (exist), referenced through `ATTRIBUTION_LOGOS` |
+| Blink icon | Served by the backend (`GET /api/actions/icon.svg`); not duplicated |
+| Token logos | Remote `logoUrl` from scan responses, through `next/image` with `remotePatterns` declared in `next.config.ts` for the hosts CoinGecko returns |
+| Favicon, Open Graph images | `app/icon.*`, `app/opengraph-image.*` (file conventions), to add at build time |
+| Fonts | Chosen at build time (pagecraft layer 1) |
+
+## 15. Naming conventions
+
+- Files: kebab-case, one component per file, file named after the component (`token-choice.tsx` → `TokenChoice`).
+- Hooks: `use-<resource>.ts` exporting `use<Resource>`.
+- Server Actions: `lib/actions/<verb>-<noun>.ts`.
+- Server fetchers: `lib/<feature>/server.ts`, `import "server-only"`.
+- Constants: `SCREAMING_SNAKE_CASE`; copy objects `<FEATURE>_COPY`.
+- Types: `lib/types/<domain>.ts`, re-exported from `lib/types/index.ts`; contract types come from `@/lib/contract/schemas`.
+- Tests: colocated `<file>.test.ts`.
+- IDs in DOM: from constants (e.g. `PICKER_ROW_ID_PREFIX`, `PICKER_TITLE_ID`) or `useId`.
+
+## 16. Code splitting strategy
+
+| Chunk | Loaded by | Why |
+| --- | --- | --- |
+| Wallet adapter + web3.js | P02 only (pay layout) | Largest dependency; P01, P03, P04 and all account routes never need it |
+| QR code | P01-S5 and P02-S9 only | Shown after an invoice exists |
+| TanStack Query | Group layouts, not root | P12, P13 stay dependency-light |
+| Chart library (to choose) | P11 only | Admin only |
+| P02 flow island | P02 | The bill renders server-side before the island hydrates |
+
+Route groups give Next.js natural per-route chunks; no manual chunk configuration.
+
+## 17. Lazy loading
+
+- `next/dynamic` with `ssr: false` for the wallet selection UI and QR code, mounted on demand.
+- Safety detail (P02-S5) fetches on request, not with the list; preview safety auto-checks only the 10 most valuable tokens (`PREVIEW_SAFETY_AUTO_COUNT`).
+- Dust plan (P02-S6) requests only when chosen (rate-limited at 4 per minute, V-C5).
+- Token logos load lazily through `next/image`.
+- Admin user detail is a separate route, not preloaded with the list.
+
+## 18. Performance strategy
+
+**Budgets** (checked per page in the build's verify step, pagecraft Workflow step 5): LCP < 2.5 s, CLS < 0.1, INP < 200 ms.
+
+- **Server-render what proves value.** P02's bill and P03's receipt are Server Component output, so the amount and the proof are the largest content painted without waiting for hydration.
+- **Keep heavy libraries off routes that don't need them** (§16): the wallet adapter only on P02; the QR code only on P01 and P02.
+- **No layout shift from async data:** loading states reserve their result's space; countdown and status updates replace text in place.
+- **Polling discipline:** status polls every 2 s only while a payment is in flight and stops on a terminal status or 90 s (`STATUS_POLL_MS`, `LANDING_TIMEOUT_MS`); hidden tabs pause polling.
+- **Cache what the backend allows:** FX and limits 15 s stale time; safety detail cached per mint for the session; nothing payment-related is cached past its quote.
+- **Interaction latency:** signing and submitting run outside render; heavy list rendering (preview tokens, up to `per_page` 100) avoids re-rendering unchanged rows.
+- **Fonts and images:** `next/font` and `next/image` only.
+
+## 19. Assumptions
+
+| ID | Assumption | Type |
+| --- | --- | --- |
+| FA-A1 | Next.js 16 names the request gate `proxy.ts` with an exported `proxy` function; the repo already does this. The bundled docs under `node_modules/next/dist/docs/` were not readable in this run (access denied), so `loading`, `error`, `global-error`, route groups and metadata conventions are stated per the existing repo and the standard App Router conventions, to verify at build time | To verify |
+| FA-A2 | `proxy.ts` currently redirects a signed-in visitor on `/auth/*` to `/` rather than the role home; Phase 3 §5 asks for the role home (P07). Changing the redirect target to `DASHBOARD_ROUTE` is a one-line build task | Build task |
+| FA-A3 | The session JWT carries `role` (`sessionPayloadSchema` in `lib/utils/verify-session-token.ts`), so P07 and the admin gate need no extra request. Resolves Phase 4 PB-A4 | Verified |
+| FA-A4 | The admin gate uses a nested `(admin)` route group under `/dashboard`; URLs are unchanged | Design decision |
+| FA-A5 | Token logo hosts for `remotePatterns` are read from live scan responses at build time | To verify |

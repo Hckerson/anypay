@@ -70,11 +70,11 @@ describe('BatchFundingService.assertMainnetBatchFundable', () => {
     // 3 fees + the vendor account once + 3 own accounts + the payer's rent.
     const exact = 3n * FEE + 4n * ATA_RENT + RENT;
 
-    it('passes 3 legs with exactly enough SOL, pricing the shared account once', async () => {
+    it('passes 3 legs with exactly enough SOL, pricing the shared account once, on leg 0', async () => {
         const { service, mainnet } = setup(exact);
         await expect(
             service.assertMainnetBatchFundable(owner, legs),
-        ).resolves.toBeUndefined();
+        ).resolves.toEqual([2n * ATA_RENT, ATA_RENT, ATA_RENT]);
         expect(mainnet.missingAtaRent).toHaveBeenCalledTimes(4);
     });
 
@@ -95,7 +95,7 @@ describe('BatchFundingService.assertMainnetBatchFundable', () => {
         }));
         await expect(
             service.assertMainnetBatchFundable(owner, sponsored),
-        ).resolves.toBeUndefined();
+        ).resolves.toEqual([0n, 0n, 0n]);
     });
 });
 
@@ -108,20 +108,30 @@ describe('BatchFundingService.assertDevnetBatchFundable', () => {
     // SOL input + 2 × headroom + the vendor's USDC account + the payer's rent.
     const exact = 5_000_000n + 2n * HEADROOM + ATA_RENT + RENT;
 
-    it.each<[string, bigint, boolean, PayErrorCode | null]>([
-        ['exactly enough, new vendor account', exact, false, null],
+    it.each<[string, bigint, boolean, PayErrorCode | bigint[]]>([
+        [
+            'exactly enough, new vendor account (the USDC leg pays its rent)',
+            exact,
+            false,
+            [ATA_RENT, 0n],
+        ],
         [
             '1 lamport short, new vendor account',
             exact - 1n,
             false,
             PayErrorCode.INSUFFICIENT_BALANCE,
         ],
-        ['vendor account exists: no rent for it', exact - ATA_RENT, true, null],
-    ])('%s', async (_, lamports, vendorHasAta, code) => {
+        [
+            'vendor account exists: no rent for it',
+            exact - ATA_RENT,
+            true,
+            [0n, 0n],
+        ],
+    ])('%s', async (_, lamports, vendorHasAta, outcome) => {
         const { service } = setup(lamports, vendorHasAta);
         const run = service.assertDevnetBatchFundable(owner, vendor, legs);
-        await (code === null
-            ? expect(run).resolves.toBeUndefined()
-            : expect(run).rejects.toMatchObject({ code }));
+        await (Array.isArray(outcome)
+            ? expect(run).resolves.toEqual(outcome)
+            : expect(run).rejects.toMatchObject({ code: outcome }));
     });
 });

@@ -3,7 +3,7 @@ import type { UserResponseDto } from "@/lib/contract/schemas";
 import { routes } from "@/lib/contract/routes";
 import { API_BASE_URL } from "@/lib/constants";
 import type { ApiResponse } from "@/lib/types/api";
-import { HttpError, query } from "./api-client";
+import { HttpError, parseRetryAfter, query } from "./api-client";
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -37,6 +37,29 @@ describe("browser transport", () => {
         await expect(query.get(routes.usersFindAll())).rejects.toMatchObject(
             new HttpError(409, { message: "Conflict" }),
         );
+    });
+
+    it("keeps the Retry-After header on a 429 as retryAfter", async () => {
+        fetchMock.mockResolvedValue(
+            new Response(JSON.stringify({ code: "RATE_LIMITED" }), {
+                status: 429,
+                headers: { "Retry-After": "9" },
+            }),
+        );
+
+        await expect(query.get(routes.usersFindAll())).rejects.toMatchObject({
+            status: 429,
+            retryAfter: 9,
+        });
+    });
+
+    it("reads Retry-After as seconds or an HTTP date, else null", () => {
+        const now = Date.parse("2026-12-10T00:00:00Z");
+
+        expect(parseRetryAfter("12", now)).toBe(12);
+        expect(parseRetryAfter("Thu, 10 Dec 2026 00:00:30 GMT", now)).toBe(30);
+        expect(parseRetryAfter("soon", now)).toBeNull();
+        expect(parseRetryAfter(null, now)).toBeNull();
     });
 
     it("returns the envelope the backend actually sent", async () => {

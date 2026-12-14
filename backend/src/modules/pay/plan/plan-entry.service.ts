@@ -20,6 +20,7 @@ import type {
     PlanResponseDto,
     PreviewPlanRequestDto,
 } from './dto';
+import { DevnetPlanService } from './devnet-plan.service';
 import { PlanService } from './plan.service';
 
 /** Turns a preview's fiat amount or an invoice's remaining balance into a plan request. */
@@ -29,6 +30,7 @@ export class PlanEntryService {
         private readonly invoiceRepo: InvoiceRepo,
         @Inject(MARKET_DATA_SERVICE) private readonly market: MarketDataService,
         private readonly plans: PlanService,
+        private readonly devnetPlans: DevnetPlanService,
     ) {}
 
     /** Any mainnet wallet and a bill in fiat, at the live rate (IC-15's preview, for plans). */
@@ -56,7 +58,7 @@ export class PlanEntryService {
         });
     }
 
-    /** The invoice's remaining USDC; dust plans swap on mainnet, so devnet invoices are refused. */
+    /** The invoice's remaining USDC, planned on the invoice's network (devnet: USDC and SOL only). */
     async forInvoice(
         intentId: string,
         dto: PlanRequestDto,
@@ -79,14 +81,14 @@ export class PlanEntryService {
         ) {
             throw new PayError(PayErrorCode.INVOICE_NOT_PAYABLE);
         }
-        if (intent.network !== Network.MAINNET) {
-            throw new PayError(PayErrorCode.VALIDATION);
-        }
-        return this.plans.plan({
+        const req = {
             owner: toPublicKey(dto.owner),
             targetUsdcMinor: remaining,
             vendor: toPublicKey(intent.destination),
             sponsored: dto.sponsored === true,
-        });
+        };
+        return intent.network === Network.MAINNET
+            ? this.plans.plan(req)
+            : this.devnetPlans.plan(req);
     }
 }

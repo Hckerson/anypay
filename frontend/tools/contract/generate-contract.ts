@@ -119,6 +119,12 @@ export const routesFile = (paths: OpenApiDocument["paths"]): string => {
             );
             usesQuery ||= query.length > 0;
 
+            for (const { schema } of query) {
+                for (const name of schema ? referencedSchemas(schema) : []) {
+                    referenced.add(name);
+                }
+            }
+
             return [
                 `${routeKey(operation.operationId)}: ${routeBuilder(path, response, query)},`,
             ];

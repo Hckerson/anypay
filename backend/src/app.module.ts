@@ -6,6 +6,7 @@ import { ClientIpThrottlerGuard } from './common/guards/client-ip-throttler.guar
 import { AuthModule } from './modules/core/auth/auth.module';
 import { UsersModule } from './modules/core/users/users.module';
 import { StatsModule } from './modules/core/stats/stats.module';
+import { NotificationsModule } from './modules/core/notifications/notifications.module';
 import { HealthModule } from './modules/core/health/health.module';
 import { InvoicesModule } from './modules/pay/invoices/invoices.module';
 import { RoutingModule } from './modules/pay/routing/routing.module';
@@ -56,6 +57,7 @@ import { validateEnv } from './common/config/env.validation';
         UsersModule,
         HealthModule,
         StatsModule,
+        NotificationsModule,
         InvoicesModule,
         RoutingModule,
         RpcModule,

@@ -1,6 +1,13 @@
 import { UsersService } from './users.service';
 import { UserRole } from '../../../../generated/prisma/enums';
-import { CreateUserDto, UpdateUserDto, UserResponseDto } from './dto';
+import {
+    CreateUserDto,
+    UpdateUserDto,
+    UserCountResponseDto,
+    UserFilterDto,
+    UserQueryDto,
+    UserResponseDto,
+} from './dto';
 import {
     CurrentUser,
     JwtAuthGuard,
@@ -9,12 +16,12 @@ import {
     type AuthUser,
 } from '../../../common/security';
 import { ApiEnvelope } from '../../../common/decorators/api-envelope.decorator';
-import { PageQueryDto } from '../../../common/dto';
 import { uuidPipe } from '../../../common/pipes/uuid.pipe';
 import {
     ADMIN_ONLY_FIELDS,
     OWN_PROFILE_ONLY,
     USER_EXISTS,
+    CANNOT_REMOVE_SELF,
     USER_NOT_FOUND,
 } from '../../../common/enums/auth';
 import {
@@ -56,10 +63,24 @@ export class UsersController {
     @Get()
     @Roles(UserRole.ADMIN)
     @UseGuards(JwtAuthGuard, RolesGuard)
-    @ApiOperation({ summary: 'Get all users (Admin only)' })
+    @ApiOperation({
+        summary: 'Get users, optionally searched and filtered (Admin only)',
+    })
     @ApiEnvelope(UserResponseDto, { isArray: true })
-    findAll(@Query() page: PageQueryDto) {
-        return this.usersService.findAll(page);
+    findAll(@Query() query: UserQueryDto) {
+        return this.usersService.findAll(query);
+    }
+
+    @Get('count')
+    @Roles(UserRole.ADMIN)
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiOperation({
+        summary:
+            'Count users matching the same search and filters (Admin only)',
+    })
+    @ApiEnvelope(UserCountResponseDto)
+    count(@Query() filter: UserFilterDto) {
+        return this.usersService.count(filter);
     }
 
     @Get('me')
@@ -106,8 +127,9 @@ export class UsersController {
     @ApiOperation({ summary: 'Delete user (Admin only)' })
     @ApiParam({ name: 'id', format: 'uuid' })
     @ApiEnvelope(UserResponseDto)
+    @ApiResponse({ status: 403, description: CANNOT_REMOVE_SELF })
     @ApiResponse({ status: 404, description: USER_NOT_FOUND })
-    remove(@Param('id', uuidPipe) id: string) {
-        return this.usersService.remove(id);
+    remove(@CurrentUser() user: AuthUser, @Param('id', uuidPipe) id: string) {
+        return this.usersService.remove(user, id);
     }
 }

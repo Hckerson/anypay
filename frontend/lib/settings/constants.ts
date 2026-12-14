@@ -116,3 +116,29 @@ export const THEME_ROW = {
 } as const;
 
 export const BIO_MAX = 160;
+
+export const SETTINGS_TAB_LABELS = {
+    profile: PROFILE_SECTION.title,
+    contact: "Contact",
+    region: "Language and region",
+    password: SECURITY_SECTION.title,
+    appearance: APPEARANCE_SECTION.title,
+    session: "Session",
+} as const;
+
+export const SAVED_HOLD_MS = 1100;
+
+export const DRAFT_DEBOUNCE_MS = 400;
+
+export const LOCAL_PREFS_KEY = "anypay.settings.prefs";
+
+export const PROFILE_DRAFT_KEY = "anypay.settings.draft";
+
+export const SESSION_SECTION = {
+    title: "Session",
+    description: "You are signed in on this device.",
+    rowLabel: "This device",
+    rowLine: "Ends your session here and takes you to the home page.",
+    pending: "Logging out…",
+    failed: "We couldn't reach the server. Close this tab to end the session.",
+} as const;

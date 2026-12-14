@@ -31,18 +31,30 @@ export interface BatchFunding {
     legs: readonly BatchLeg[];
 }
 
+/**
+ * The new-account rent each leg pays. Every leg creates its accounts idempotently, so whichever
+ * lands first pays a shared one; it is counted on the first leg in request order, once.
+ */
+export const legRents = (
+    legs: readonly Pick<BatchLeg, 'newAccounts'>[],
+): bigint[] => {
+    const paid = new Set<string>();
+    return legs.map(({ newAccounts }) => {
+        const fresh = newAccounts.filter(({ address }) => !paid.has(address));
+        for (const { address } of fresh) paid.add(address);
+        return fresh.reduce((t, { rent }) => t + rent, 0n);
+    });
+};
+
 /** Σ spent + each new account's rent once + the payer's rent; 0 when no lamports move (sponsored). */
 export const batchLamportsNeeded = ({
     rentExempt,
     legs,
 }: Pick<BatchFunding, 'rentExempt' | 'legs'>): bigint => {
-    const rent = new Map<string, bigint>();
-    for (const { address, rent: r } of legs.flatMap((l) => l.newAccounts)) {
-        rent.set(address, r);
-    }
-    const spent =
-        legs.reduce((t, l) => t + l.lamportsSpent, 0n) +
-        [...rent.values()].reduce((t, r) => t + r, 0n);
+    const spent = [
+        ...legs.map((l) => l.lamportsSpent),
+        ...legRents(legs),
+    ].reduce((t, l) => t + l, 0n);
     return spent === 0n ? 0n : spent + rentExempt;
 };
 

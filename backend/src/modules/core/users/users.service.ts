@@ -8,9 +8,9 @@ import { UserRepo } from '../../../common/repos/user.repo';
 import { CacheService } from '../../../common/cache/cache.service';
 import { STATS_CACHE_VERSION_KEY } from '../../../common/enums/cache';
 import { RepoError } from '../../../common/errors/repo.error';
-import { PageQueryDto } from '../../../common/dto';
 import {
     ADMIN_ONLY_FIELDS,
+    CANNOT_REMOVE_SELF,
     OWN_PROFILE_ONLY,
     USER_EXISTS,
     USER_NOT_FOUND,
@@ -19,11 +19,55 @@ import {
     RECORD_NOT_FOUND,
     UNIQUE_VIOLATION,
 } from '../../../common/enums/prisma';
-import { User } from '../../../../generated/prisma/client';
+import { Prisma, User } from '../../../../generated/prisma/client';
 import { UserRole } from '../../../../generated/prisma/enums';
 import type { AuthUser } from '../../../common/security';
 import { PasswordUtil } from '../../../lib/password';
-import { CreateUserDto, UpdateUserDto, UserResponse, userSelect } from './dto';
+import {
+    DEFAULT_SORT_ORDER,
+    DEFAULT_USER_SORT,
+    UserSort,
+} from '../../../common/enums/users';
+import {
+    CreateUserDto,
+    UpdateUserDto,
+    UserCountResponseDto,
+    UserFilterDto,
+    UserQueryDto,
+    UserResponse,
+    UserSortDto,
+    userSelect,
+} from './dto';
+
+const filterWhere = ({
+    q,
+    role,
+    status,
+}: UserFilterDto): Prisma.UserWhereInput => ({
+    ...(role && { role }),
+    ...(status && { status }),
+    ...(q && {
+        OR: [
+            { fullName: { contains: q, mode: 'insensitive' } },
+            { email: { contains: q, mode: 'insensitive' } },
+        ],
+    }),
+});
+
+const sortWith = ({
+    sort = DEFAULT_USER_SORT,
+    order = DEFAULT_SORT_ORDER,
+}: UserSortDto): Prisma.UserOrderByWithRelationInput[] => {
+    const tieBreak = { id: order };
+    switch (sort) {
+        case UserSort.NAME:
+            return [{ fullName: order }, tieBreak];
+        case UserSort.LAST_ACTIVE:
+            return [{ lastActive: { sort: order, nulls: 'last' } }, tieBreak];
+        case UserSort.CREATED_AT:
+            return [{ createdAt: order }, tieBreak];
+    }
+};
 
 const translateRepoError = (error: unknown): never => {
     if (error instanceof RepoError && error.hasPrismaCode(UNIQUE_VIOLATION)) {
@@ -52,13 +96,21 @@ export class UsersService {
         return created;
     }
 
-    async findAll(page: PageQueryDto): Promise<UserResponse[]> {
+    async findAll(query: UserQueryDto): Promise<UserResponse[]> {
+        const { limit, offset, sort, order, ...filter } = query;
         return this.userRepo.findMany({
+            where: filterWhere(filter),
             select: userSelect,
-            orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-            take: page.limit,
-            skip: page.offset,
+            orderBy: sortWith({ sort, order }),
+            take: limit,
+            skip: offset,
         });
+    }
+
+    async count(filter: UserFilterDto): Promise<UserCountResponseDto> {
+        return {
+            total: await this.userRepo.count({ where: filterWhere(filter) }),
+        };
     }
 
     async findById(id: string): Promise<UserResponse | null> {
@@ -94,7 +146,8 @@ export class UsersService {
             .catch(translateRepoError);
     }
 
-    async remove(id: string): Promise<UserResponse> {
+    async remove(caller: AuthUser, id: string): Promise<UserResponse> {
+        if (caller.id === id) throw new ForbiddenException(CANNOT_REMOVE_SELF);
         const deleted = await this.userRepo
             .delete({ where: { id }, select: userSelect })
             .catch(translateRepoError);

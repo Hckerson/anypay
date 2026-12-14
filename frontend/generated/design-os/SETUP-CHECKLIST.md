@@ -1,257 +1,253 @@
-# AnyPay Design OS — Setup Checklist
+# SETUP-CHECKLIST — Getting ready to build AnyPay
 
-*v1.0 · 5 Dec 2026 · Read with [Phase 7](phase-7-frontend-architecture.md), [Phase 7b](phase-7b-backend-architecture.md) and [Phase 8](phase-8-implementation-roadmap.md) · Index: [ARTIFACT_INDEX](ARTIFACT_INDEX.md)*
+AnyPay Design OS · Version 1.0 · 2026-12-12
 
-AnyPay is **not greenfield**. The `Hckerson/anypay` pnpm monorepo already has `frontend/` (Next.js starter) and `backend/` (NestJS starter). This checklist **verifies** that setup and prepares it for the build. Nothing here creates a project or installs a package without approval.
+Start: [START_HERE.md](START_HERE.md) · Overview: [README.md](README.md) · Index: [DESIGN-OS-COMPLETE.md](DESIGN-OS-COMPLETE.md) · Build guide: [IMPLEMENTATION_PROMPT.md](IMPLEMENTATION_PROMPT.md)
 
----
+A step-by-step walkthrough to get a build session ready. AnyPay is a **host repo**, not a greenfield project: nothing here creates a new app. Every step verifies or completes the setup that already exists in `frontend/`, against [Phase 7 — Frontend Architecture](phase-7-frontend-architecture.md).
 
-## Table of Contents
-
-1. [Ground Rules](#1-ground-rules)
-2. [Pre-Implementation Reading](#2-pre-implementation-reading)
-3. [Concepts to Understand](#3-concepts-to-understand)
-4. [Toolchain](#4-toolchain)
-5. [Repository Layout Check](#5-repository-layout-check)
-6. [Accounts and Keys](#6-accounts-and-keys)
-7. [Backend Environment](#7-backend-environment)
-8. [Frontend Environment](#8-frontend-environment)
-9. [Data Services (Neon + Upstash)](#9-data-services-neon--upstash)
-10. [Contract Sync](#10-contract-sync)
-11. [Folder Structure Preparation](#11-folder-structure-preparation)
-12. [Dependencies](#12-dependencies)
-13. [Testing Setup](#13-testing-setup)
-14. [Developer Workflow and Gates](#14-developer-workflow-and-gates)
-15. [Live Preflight](#15-live-preflight)
-16. [Verification Checklist](#16-verification-checklist)
+Tick each box in order. If a check fails, stop and fix it before moving on.
 
 ---
 
-## 1. Ground Rules
+## Table of contents
 
-- [ ] **Host rules win.** `frontend/.claude/CLAUDE.md` and `backend/.claude/CLAUDE.md` override this design OS on any conflict.
-- [ ] **No installs without approval.** Never run `pnpm add` or hand-edit `package.json` until the owner approves. A proposed dependency goes through the `stackcraft` skill first ([Phase 7 §12](phase-7-frontend-architecture.md)).
-- [ ] **Heavy jobs one at a time.** `tsc --noEmit`, Jest/Vitest, `next build`, whole-project ESLint, Playwright, `docker compose up` and dev servers are heavy. Before starting one:
-  - [ ] Check nothing heavy is already running: `pgrep -fl 'tsc --noEmit|vitest|jest|next build|eslint|playwright|docker.compose (up|build)'`
-  - [ ] Check headroom: `uptime; memory_pressure | tail -1` (wait if load > 32 or free memory < 20 %)
-  - [ ] Scope narrowly: one package, one test file
-  - [ ] Stop any dev server or headless browser you started
-- [ ] **No keys in git.** `.env*` files stay untracked; only `.env.example` is committed (BR-10).
-- [ ] **Never edit `frontend/lib/contract/`.** It is generated.
+1. Pre-implementation prerequisites
+2. Environment setup
+3. Project initialization (verify the existing setup)
+4. Backend and contract
+5. Folder structure
+6. Dependencies
+7. Testing setup
+8. Developer workflow setup
+9. Machine etiquette (heavy jobs)
+10. Verification checklist
 
-## 2. Pre-Implementation Reading
+---
 
-Read in this order before writing code:
+## 1. Pre-implementation prerequisites
 
-- [ ] [Phase 1 — Product Vision](phase-1-product-vision.md): generations, business rules, invariants
-- [ ] [Phase 3 — Information Architecture](phase-3-information-architecture.md): routes, permissions, taxonomy
-- [ ] [Phase 7 — Frontend Architecture](phase-7-frontend-architecture.md) (frontend engineers)
-- [ ] [Phase 7b — Backend Architecture](phase-7b-backend-architecture.md) (backend engineers)
-- [ ] [Phase 8 — Roadmap](phase-8-implementation-roadmap.md): today's sprint row
-- [ ] `docs/TEAM_BRIEFING.md`: hackathon rules (wins on rule conflicts)
+### 1.1 Read these phases first
 
-## 3. Concepts to Understand
+- [ ] [Phase 1 — Product Vision](phase-1-product-vision.md): personas (`V-R1`–`V-R5`), business rules (`V-BR1`–`V-BR21`), principles, non-goals, and the **No endpoint** assumptions (A1–A8).
+- [ ] [Phase 3 — Information Architecture](phase-3-information-architecture.md): the page registry (P01–P13, R1–R2), permissions, empty and fallback routes.
+- [ ] [Phase 7 — Frontend Architecture](phase-7-frontend-architecture.md): folders, routes, layouts, providers, hooks, API organization.
 
-- [ ] **Personas:** vendor PER-V, buyer PER-B, judge PER-J, machine PER-M, operator PER-O
-- [ ] **Generations:** G1 price · G2 route · G3 vendor · G4 settlement · G5 counterparty; D1 builds G1 + G2 routed premium
-- [ ] **Invariants:** INV-1…INV-12; status is decided by the server from chain data only
-- [ ] **Money:** integer minor units end to end; one decimal → `BigInt` boundary in `backend/src/lib/money.ts`
-- [ ] **Navigation:** `(public)` and `(vendor)` route groups
-- [ ] **Interaction contracts:** IC-01…IC-32 define behaviour; look is decided per page at build time (`pagecraft`)
-- [ ] **Networks:** devnet is the judge default; mainnet uses Jupiter; CoinGecko prices are always live mainnet data
+Then, before building any one page, read its entries in:
 
-## 4. Toolchain
+- [ ] [Phase 2 — Experience Maps](phase-2-experience-maps.md) (the flows it serves, F/H/S IDs, and the error catalogue E-xxx)
+- [ ] [Phase 4 — Page Blueprints](phase-4-page-blueprints.md) (the page)
+- [ ] [Phase 5 — Section Blueprints](phase-5-section-blueprints.md) (its sections)
+- [ ] [Phase 6 — Interaction Contracts](phase-6-interaction-contracts.md) (its contracts C01–C50)
+- [ ] [Phase 8 — Implementation Roadmap](phase-8-implementation-roadmap.md) (its sprint and status)
+- [ ] [Phase 9 — QA Checklist](phase-9-qa-checklist.md) (the Q-items it must pass)
 
-| Tool | Expected | Check |
-|---|---|---|
-| Node | 22.x (machine has v22.19.0) | `node -v` |
-| pnpm | version pinned in root `packageManager` (`pnpm@12.16.1`) | `pnpm -v` |
-| Git | any recent | `git --version` |
-| Docker | only for backend integration tests (Testcontainers) | `docker info` (do not start compose unless needed) |
-| Editor | open `anypay.code-workspace` | — |
+### 1.2 Understand these concepts
 
-- [ ] Node matches
-- [ ] pnpm matches the root `packageManager`
-- [ ] `pnpm install` has been run at the root (workspace install; also runs `prisma generate` via backend `postinstall`)
+- [ ] **Personas.** Merchant and buyer need no account; the evaluator previews a real mainnet wallet read-only; account holder and admin sign in.
+- [ ] **The backend decides money and status.** The frontend never prices, ranks, decides safety or decides "paid" (`V-BR1`).
+- [ ] **Money is integer minor units** (`V-BR2`), formatted by `lib/money.ts` only.
+- [ ] **Navigation is structure, not chrome.** Phase 3 says which pages exist and who reaches them; what any navigation shows is decided at build time.
+- [ ] **Interaction contracts are behaviour.** States, keyboard, ARIA, validation, errors and copy rules. They never say how anything looks.
+- [ ] **No visual prescription.** This design OS defines what each page does. The look is decided per page with the owner (see [IMPLEMENTATION_PROMPT.md](IMPLEMENTATION_PROMPT.md), Visual Design Hand-off).
+- [ ] **Scope preservation.** A feature that isn't built is a Phase 8 status, never a deletion.
 
-## 5. Repository Layout Check
+### 1.3 Read the house rules
 
-- [ ] Root has `pnpm-workspace.yaml`, `package.json`, `anypay.code-workspace`
-- [ ] Root scripts present: `dev:backend`, `dev:frontend`, `build:*`, `type-check`, `lint`, `test:backend`, `test:frontend`, `openapi:check`, `contract:check`
-- [ ] `frontend/` scripts present: `dev`, `build`, `type-check`, `test` (Vitest), `lint`, `contract`, `contract:check`, `codemod:extract-hooks`
-- [ ] `backend/` scripts present: `start:dev`, `build`, `type-check`, `lint`, `test`, `test:e2e`, `test:integration`, `openapi`, `openapi:check`, `keys:generate`, `preflight`, `db:seed`
-- [ ] `frontend/app/` currently holds only `layout.tsx` (expected; pages come from Phase 8)
-- [ ] `frontend/.gitignore` ignores `/generated/*` except `design-os/`, which is tracked so the team shares the spec
-- [ ] Backend starter modules present and untouched: `core/auth`, `core/users`, `core/stats`, `core/health`
+- [ ] `frontend/.claude/CLAUDE.md` (project rules, patterns, contract layer, before-commit).
+- [ ] The `pagecraft` skill (`.claude/skills/pagecraft/SKILL.md`): layers, "Who does the work", "Owner questions are recorded".
+- [ ] The `stackcraft` skill (`.claude/skills/stackcraft/SKILL.md`): how any dependency is chosen.
+- [ ] `docs/TEAM_BRIEFING.md`: product intent, deadline, attribution and the Definition of Done (§12).
+- [ ] `docs/stack.md`: what is installed and why.
 
-## 6. Accounts and Keys
+---
 
-Each owner obtains their own; nothing is shared in chat or git.
+## 2. Environment setup
 
-| Item | Owner | Where | Notes |
-|---|---|---|---|
-| CoinGecko hackathon key (Analyst) | Each teammate claims their own; deployed backend uses the team lead's | Claim form in the brief, closes **12 Dec 23:59 UTC** | Personal; never share or publish |
-| Helius RPC (devnet + mainnet) | Emmanuel | Helius dashboard | Never rely on public RPC while judges test |
-| Jupiter API key | Emmanuel | developers.jup.ag/portal | Mainnet only |
-| Vercel project(s) | Emmanuel (team lead) | Vercel | Frontend + backend |
-| Neon Postgres | Emmanuel | Vercel Marketplace (`vercel install neon`) | Injects credentials |
-| Upstash Redis | Emmanuel | Vercel Marketplace (`vercel install upstash`) | Needs `rediss://` TCP URL for ioredis |
-| Devnet wallet with SOL/USDC | Every tester | Phantom or Solflare + faucets | For F-06 |
-| Small funded mainnet wallet | Emmanuel | — | For milestone M4 only |
+### 2.1 Node and pnpm
 
-- [ ] Every row has an owner and status
+`package.json` declares no `engines` field and the repo has no `.nvmrc`. The versions in use on the team machine on 2026-12-12:
 
-## 7. Backend Environment
+| Tool | Version in use | Check |
+| --- | --- | --- |
+| Node.js | 22.24.0 | `node -v` |
+| pnpm | 12.16.1 | `pnpm -v` |
 
-Copy `backend/.env.example` to `backend/.env` (untracked) and fill every key. Key names in the example today:
+- [ ] `node -v` prints 22.x or later.
+- [ ] `pnpm -v` prints a version that can read `pnpm-lock.yaml` without rewriting it.
 
-| Key | Purpose | Source |
-|---|---|---|
-| `NODE_ENV` | runtime mode | — |
-| `DATABASE_URL` | Postgres | Neon |
-| `REDIS_URL` | Redis (`rediss://`) | Upstash |
-| `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY` | RS256 session keys, base64 PEM | `pnpm --filter anypay-backend keys:generate` |
-| `PORT`, `ADMIN_PORT` | API and admin/metrics ports | — |
-| `FRONTEND_URL` | CORS origin | deploy URL |
-| `THROTTLE_LIMIT` | public rate limit | — |
-| `OTEL_SERVICE_NAME` | `anypay-api` | brief §9 |
-| `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` | traces | optional |
-| `COINGECKO_API_BASE_URL`, `COINGECKO_API_KEY` | CoinGecko Pro API | §6 |
-| `SOLANA_DEVNET_RPC_URL`, `SOLANA_MAINNET_RPC_URL` | Helius | §6 |
-| `JUPITER_API_BASE_URL`, `JUPITER_API_KEY` | Jupiter Swap V2 | §6 |
+### 2.2 Editor
 
-Keys [Phase 7b §1](phase-7b-backend-architecture.md) adds as features land (add to `env.validation.ts` and `.env.example` in the same change):
+- [ ] Open the workspace `anypay.code-workspace` so `frontend/` and `backend/` are both available.
+- [ ] Use the workspace TypeScript version.
+- [ ] Prettier formats on save (`prettier` and `prettier-plugin-tailwindcss` are installed; `pnpm format` runs it across the repo).
+- [ ] ESLint runs in the editor with the flat config `eslint.config.ts`, including the custom rules in `tools/eslint/rules/`.
 
-- [ ] `LIVE_ENABLED` (mainnet invoices allowed on this deploy)
-- [ ] `QUOTE_TTL_MS` (60 000)
-- [ ] `SLIPPAGE_BPS` (50–100)
-- [ ] `SAFETY_*` thresholds (BR-7)
-- [ ] `VERIFY_WINDOW_MS`
-- [ ] `RECEIPT_SIGNING_KEY` (G5, Deferred)
+### 2.3 Platform notes
 
-Checks:
-- [ ] `backend/.env` exists and is git-ignored
-- [ ] Every key in `.env.example` has a value in `.env`
-- [ ] Env validation passes at boot (Zod in `common/config/env.validation.ts`)
+- [ ] On the Mac (Intel, macOS Sequoia, zsh): BSD userland, so `sed -i ''`, no GNU flags.
+- [ ] On Windows: PowerShell is the main shell; Git Bash takes POSIX syntax.
 
-## 8. Frontend Environment
+---
 
-Current key names in `frontend/.env.local`:
+## 3. Project initialization (verify the existing setup)
 
-| Key | Purpose |
-|---|---|
-| `NEXT_PUBLIC_API_URL` | Backend base URL |
-| `JWT_PUBLIC_KEY` | Verify sessions server-side (G3) |
+Nothing is scaffolded. Verify each item instead.
 
-- [ ] Both set; `JWT_PUBLIC_KEY` matches the backend pair
-- [ ] No secret key ever has a `NEXT_PUBLIC_` prefix
-- [ ] No `frontend/.env.example` by design (owner decision, 5 Dec); confirm the root README lists `NEXT_PUBLIC_API_URL` and `JWT_PUBLIC_KEY` (QA-B04)
-- [ ] Wallet `Connection` uses the backend RPC proxy `/api/rpc/{network}`; no RPC URL in frontend env (resolved, see §16 note)
+- [ ] `pnpm install` from `frontend/` completes without changing `pnpm-lock.yaml`. Report any blocked build script or peer-range warning rather than silencing it.
+- [ ] `next.config.ts` exists. Token logo hosts for `remotePatterns` are added when P02/P04 are built (Phase 7 FA-A5).
+- [ ] `proxy.ts` exists (the Next.js 16 name for middleware) and gates `PROTECTED_ROUTE_PREFIXES`. Its redirect for signed-in visitors on `/auth/*` still goes to `/`; Phase 3 wants the role home (Phase 7 FA-A2), which is a build task in SP5.
+- [ ] `app/layout.tsx` is the only file in `app/` (the UI restart on 2026-12-12). Every other route is **to add**.
+- [ ] `tsconfig.json` has the `@/*` path alias that `@/lib/contract` and the other imports use.
+- [ ] `styles/tokens.css` and `styles/globals.css` exist. Their values are filled by the shared-setup session (pagecraft "Setup before the first component"), not here.
 
-## 9. Data Services (Neon + Upstash)
+### 3.1 Environment variables
 
-- [ ] Neon database created; `DATABASE_URL` points to it (pooled URL for the app)
-- [ ] Upstash database created; `REDIS_URL` uses the TCP `rediss://` form
-- [ ] Prisma migrations applied once the Phase 7b models exist (backend owner runs; not part of this checklist's read-only verification)
-- [ ] Readiness endpoint reports DB and Redis healthy on staging
+Create or check `frontend/.env.local` (it is git-ignored; there is no `frontend/.env.example`, the README lists the two keys):
 
-## 10. Contract Sync
+| Variable | Purpose | Local value |
+| --- | --- | --- |
+| `NEXT_PUBLIC_API_URL` | Backend base URL (`API_BASE_URL`) | `http://localhost:5000` |
+| `NEXT_PUBLIC_SITE_URL` | This site's URL (`SITE_URL`), for metadata, canonical URLs and share links | `http://localhost:3000` |
 
-The frontend's typed client is generated from the backend's OpenAPI document.
+- [ ] Both set.
+- [ ] No secret in any `NEXT_PUBLIC_*` variable. API keys live only in `backend/.env` (`TEAM_BRIEFING.md` §2).
+- [ ] `JWT_PUBLIC_KEY` (server-only, read by `lib/utils/verify-session-token.ts`) is the public half of the key pair the backend signs session tokens with. Without it, P07–P11 can't verify a session.
 
-```
-backend:  pnpm openapi          # nest build + emit backend/openapi.json   (heavy: build)
-frontend: pnpm contract         # regenerate frontend/lib/contract from ../backend/openapi.json
-check:    pnpm openapi:check    # backend document current
-          pnpm contract:check   # frontend contract matches the document
-```
+---
 
-- [ ] Run the backend step before the frontend step, never in parallel
-- [ ] Every AnyPay controller method carries `@ApiEnvelope(Dto)` so responses are typed (QA-L03)
-- [ ] `BigInt` fields documented as strings (`format: int64`)
-- [ ] Regenerate after **every** DTO or route change
+## 4. Backend and contract
 
-## 11. Folder Structure Preparation
+The frontend is written against the backend; it never invents what the backend does not serve.
 
-Create folders only as the first file lands in them (no empty scaffolding). Target paths:
+- [ ] `../backend` exists and `backend/.env` is set up from `backend/.env.example` (CoinGecko, Helius RPCs, Jupiter, Postgres, Redis).
+- [ ] Ask before starting the backend dev server (`pnpm start:dev` in `backend/`). It is a heavy job (section 9). If it is down when you need it, tell the owner and wait.
+- [ ] `GET /api/health` answers with `status: ok`, `network` and `liveEnabled`.
+- [ ] `pnpm contract` regenerates `lib/contract/` from `../backend/openapi.json`. Never edit `lib/contract/` by hand.
+- [ ] `pnpm contract:check` passes, so `lib/contract/` matches the backend's `openapi.json`.
+- [ ] After any backend DTO change: in `backend/`, `pnpm openapi`; then in `frontend/`, `pnpm contract`.
+- [ ] The route keys the build needs exist in `lib/contract/routes.ts`: `invoicesCreate`, `invoicesLimits`, `fxTable`, `healthCheck`, `shareLinks`, `invoicesFindPublic`, `checkoutStatus`, `scanScan`, `tokensSafety`, `tokensCost`, `checkoutQuote`, `checkoutQuoteBatch`, `checkoutSubmit`, `planPlan`, `planPreview`, `scanPreview`, `receiptsFindOne`, `actionsPay`, `rpcForward`, `authLogin`, `authRegister`, `usersGetMe`, `usersUpdate`, `usersFindAll`, `usersFindOne`, `usersCreate`, `usersRemove`, `statsUsersTotal`, `statsUsersSeries`.
 
-**Frontend** ([Phase 7 §2](phase-7-frontend-architecture.md))
-- [ ] `app/(public)/`, `app/(vendor)/` route groups
-- [ ] `components/ui/` via the shadcn CLI on the `base` base (Base UI)
-- [ ] `components/common/`, `components/providers/`, feature folders (`invoice/`, `pay/`, `receipt/`, …)
-- [ ] `lib/money/`, `lib/pay/`, `lib/solana/`, `lib/validations/`
+---
 
-**Backend** ([Phase 7b §1](phase-7b-backend-architecture.md))
-- [ ] `src/modules/pay/<module>/` per module
-- [ ] `src/common/repos/<domain>.repo.ts` per model
-- [ ] `src/common/enums/money.ts`, `pay.ts`, `external.ts`
-- [ ] `src/lib/money.ts`, `safety.ts`, `ranking.ts`
+## 5. Folder structure
 
-## 12. Dependencies
+Match [Phase 7 §1](phase-7-frontend-architecture.md). Create folders only when the work that needs them starts, never as empty placeholders.
 
-Already installed and to be reused:
+### 5.1 Exists today
 
-- [ ] Frontend: `@base-ui/react`, `@tanstack/react-query`, `@solana/web3.js` (v1), `@solana/wallet-adapter-base`, `-react`, `-react-ui`, `qrcode.react`, `zod`, `jose`, `@tabler/icons-react`, `motion`
-- [ ] Backend: `@solana/web3.js` (v1), `@solana/spl-token`, `@solana/pay` (0.2), `@solana/actions`, `@prisma/client`, `ioredis`, `@nestjs/throttler`, `nestjs-pino`, OpenTelemetry, `prom-client`, `zod`
-- [ ] Pins respected: **do not upgrade** `@solana/web3.js` to 3.x or `@solana/pay` to 1.x during the hackathon
-- [ ] No other dependency is specified by this OS. Anything new is proposed through `stackcraft`, recorded, then installed only after owner approval
+- [ ] `app/layout.tsx`
+- [ ] `lib/contract/`, `lib/actions/`, `lib/hooks/`
+- [ ] `lib/pay/`, `lib/bill/`, `lib/receipt/`, `lib/wallet/`, `lib/settings/`, `lib/auth/`, `lib/dashboard/`, `lib/site/`, `lib/theme/`
+- [ ] `lib/types/`, `lib/utils/`, `lib/validations/`
+- [ ] `lib/api-client.ts`, `lib/api-server.ts`, `lib/api-routes.ts`, `lib/constants.ts`, `lib/money.ts`, `lib/server-clock.ts`, `lib/explorer.ts`, `lib/announce.ts`, `lib/network.ts`
+- [ ] `proxy.ts`, `public/brand/` (attribution logos), `styles/`, `tools/`
 
-## 13. Testing Setup
+### 5.2 To add (by sprint, Phase 8)
 
-| Layer | Tool (existing) | Command | Scope tip |
-|---|---|---|---|
-| Frontend unit/component | Vitest | `pnpm --filter anypay-frontend test -- <file>` | one file at a time |
-| Backend unit | Jest | `pnpm --filter anypay-backend test -- <path>` | one spec |
-| Backend HTTP E2E | Jest + Supertest | `pnpm --filter anypay-backend test:e2e` | zero Docker |
-| Backend integration | Jest + Testcontainers | `pnpm --filter anypay-backend test:integration` | needs Docker; heavy |
-| Browser E2E | none installed | — | propose via stackcraft before adding |
+| Path | For | Sprint |
+| --- | --- | --- |
+| `app/not-found.tsx`, `app/error.tsx`, `app/global-error.tsx` | P12, P13 | SP1 |
+| `app/(public)/layout.tsx`, `app/(auth)/layout.tsx`, `app/(dashboard)/layout.tsx` | Route-group layouts | SP1 |
+| `components/providers/query-provider.tsx` | `QueryProvider` | SP1 |
+| `components/ui/`, `components/brand/`, `components/patterns/`, `components/common/`, `components/chrome/` | Shared pagecraft layers | SP1 |
+| `app/(public)/page.tsx`, `lib/invoice/`, `components/invoice/` | P01 | SP2 |
+| `app/(public)/pay/[id]/layout.tsx`, `page.tsx`, `loading.tsx`, `app/(public)/pay/page.tsx` | P02 | SP3 |
+| `components/providers/wallet-provider.tsx`, `components/pay/`, `components/bill/`, `components/wallet/` | P02 | SP3 |
+| `app/(public)/receipt/[id]/page.tsx`, `loading.tsx`, `app/(public)/receipt/page.tsx`, `components/receipt/` | P03 | SP4 |
+| `app/(public)/preview/page.tsx`, `components/preview/` | P04 | SP4 |
+| `app/(auth)/auth/login/page.tsx`, `register/page.tsx`, `auth/page.tsx`, `components/auth/` | P05, P06 | SP5 |
+| `app/api/session/route.ts`, `app/api/register/route.ts` | R1, R2 | SP5 |
+| `app/(dashboard)/dashboard/page.tsx`, `settings/page.tsx`, `loading.tsx`, `components/settings/` | P07, P08 | SP5 |
+| `app/(dashboard)/dashboard/(admin)/layout.tsx`, `users/page.tsx`, `users/[id]/page.tsx`, `stats/page.tsx` | P09–P11 | SP6 |
+| `lib/users/`, `lib/stats/`, `components/users/`, `components/stats/` | P09–P11 | SP6 |
+| `lib/actions/update-user.ts`, `lib/actions/delete-user.ts` | P10 | SP6 |
+| `app/robots.ts`, `app/sitemap.ts` | Phase 3 §11 | SP5 |
 
-- [ ] Fixtures come from recorded real API responses only (BR-8)
-- [ ] Each invariant gets a named test before its feature is Verified (QA-L07)
+---
 
-## 14. Developer Workflow and Gates
+## 6. Dependencies
 
-No git hooks run in either app. Gate manually before every merge, one command at a time:
+### 6.1 Installed (no action)
 
-**Frontend**
-- [ ] `pnpm type-check`
-- [ ] `pnpm lint`
-- [ ] `pnpm contract:check`
+`next` 16.5, `react`/`react-dom` 19.2, `@base-ui/react`, `@tanstack/react-query`, `zod`, `jose`, the Solana wallet adapter packages, `@solana/web3.js` v1 (pinned on purpose, `V-C2`), `qrcode.react`, `@hugeicons/react` and `@hugeicons/core-free-icons`, `motion`, `class-variance-authority`, `tailwind-merge`, `colorjs.io`, `server-only`. Dev: `vitest`, `fast-check`, `eslint` and `typescript-eslint`, `prettier`, `tailwindcss` 4, `ts-morph`.
 
-**Backend**
-- [ ] `pnpm type-check`
-- [ ] `pnpm lint`
-- [ ] `pnpm test`
-- [ ] `pnpm test:e2e -- --detectOpenHandles`
-- [ ] `pnpm test:integration` (when Docker is running)
-- [ ] `pnpm openapi:check` → if changed, `pnpm openapi`, then `pnpm contract` in frontend
+- [ ] Each one has a row in `docs/stack.md` (`tools/stack/stack-record.test.ts` fails otherwise).
 
-**Conventions**
-- [ ] Prettier via `pnpm format` in each package
-- [ ] New ESLint rules only in `frontend/tools/eslint/rules/` with a colocated test
-- [ ] Phase 8 statuses updated when a feature lands
+### 6.2 Not installed: choose before the work that needs it
 
-## 15. Live Preflight
+Follow the Library Selection Policy: reuse first, otherwise rank on merit through the `stackcraft` skill, record in `docs/stack.md`, and **install only after the owner approves**. Never hand-edit `package.json`, and never run `pnpm add` for a package that hasn't been approved.
 
-- [ ] `pnpm --filter anypay-backend preflight` passes: CoinGecko, both Helius RPCs and Jupiter reachable with the keys in `backend/.env` (read-only)
-- [ ] Run it at the start of each build day and before recording the demo
+| Need | Used by | When |
+| --- | --- | --- |
+| Chart library (or none: the data table alone) | P11-S3 | SP6 |
+| End-to-end runner | Phase 9 §18 scenarios | SP5 |
+| Component test tooling (DOM testing library) | Section behaviour tests | When the first view test is written |
+| Accessibility engine for automated tests | Phase 9 Q001 in CI | Optional; the build verify step injects axe-core into a headless page without installing it |
 
-## 16. Verification Checklist
+- [ ] None of these is installed before its stackcraft ranking is approved.
 
-- [ ] Toolchain matches (§4)
-- [ ] Workspace installed; Prisma client generated
-- [ ] Every account and key has an owner (§6)
-- [ ] `backend/.env` complete; env validation passes (§7)
-- [ ] `frontend/.env.local` complete; no secrets public (§8)
-- [ ] Neon and Upstash reachable from staging (§9)
-- [ ] `pnpm openapi:check` and `pnpm contract:check` both pass (§10)
-- [ ] Dependency pins intact; no unapproved packages (§12)
-- [ ] Gates pass on the unchanged starter (§14), run one at a time
-- [ ] Preflight green (§15)
-- [ ] Team has read today's row in [Phase 8](phase-8-implementation-roadmap.md)
+---
 
-**Resolved (5 Dec):** the browser never holds an RPC URL. Wallet-adapter reads go through the backend RPC proxy (`POST /api/rpc/{network}`, method allow-list), and signed transactions are broadcast by the backend ([Phase 7 §17](phase-7-frontend-architecture.md), [Phase 7b §4](phase-7b-backend-architecture.md)).
+## 7. Testing setup
 
-Next: [IMPLEMENTATION_PROMPT](IMPLEMENTATION_PROMPT.md) · Overview: [README](README.md) · Start: [START_HERE](START_HERE.md)
+- [ ] `vitest` is configured (`pnpm test` runs `vitest run`; existing tests live beside their files, e.g. `lib/pay/flow.test.ts`).
+- [ ] Path aliases resolve in tests (`@/lib/...`).
+- [ ] Modules with `import "server-only"` are tested through their pure parts, or with the runner's handling for `server-only`.
+- [ ] New `lib/` logic gets a colocated `.test.ts` (Phase 9 Q118).
+- [ ] New ESLint rules go in `tools/eslint/rules/` with a colocated `.test.ts` and are registered in `eslint.config.ts`.
+- [ ] Headless browser checks use `node ~/.claude/tools/headless.mjs <url> [--shot out.png] [--eval "js"] [--size WxH] [--wait ms]`. Never a visible browser window, and no MCP browser server.
+- [ ] The shot folder is created before any screenshot (`/tmp` is wiped on restart).
+- [ ] End-to-end and component testing wait on section 6.2.
 
-*Version v1.0 · 5 Dec 2026.*
+---
+
+## 8. Developer workflow setup
+
+- [ ] **No git hooks run** (`prepare` unsets `core.hooksPath`). Checks are run by hand.
+- [ ] **While working, scope every check to the files you touched:**
+  - `pnpm type-check` (it can't be split by file)
+  - `pnpm eslint <files>`
+  - `pnpm vitest related <files> --run`
+- [ ] **Only the session doing the batch commit runs the full gate:** `pnpm type-check`, `pnpm lint`, `pnpm test`, `pnpm contract:check`. Every other session stops at the scoped checks and says so in its report.
+- [ ] Git is handled by the owner. Don't commit or push unless asked; if asked while on the default branch, branch first.
+- [ ] UI questions put to the owner are logged in `docs/owner-decisions.md` (pagecraft "Owner questions are recorded"). The file doesn't exist yet; the first UI question creates it.
+- [ ] Phase 8 statuses are updated when a page, section or contract changes state.
+
+---
+
+## 9. Machine etiquette (heavy jobs)
+
+Several agent sessions share this machine. Heavy jobs: `tsc --noEmit`, `vitest`/`jest`/end-to-end runs, `next build`, a whole-project `eslint`, Playwright/Puppeteer/headless Chrome, `docker compose up`/`build`, and starting a dev server.
+
+Before starting one:
+
+- [ ] Check for running heavy jobs:
+  `pgrep -fl 'tsc --noEmit|vitest|jest|next build|eslint|Blender --background|playwright|puppeteer|headless|shoot\.mjs|docker.compose (up|build)' | grep -vE 'pgrep|Code Helper|copilot|@playwright/mcp'`
+- [ ] Check headroom: `uptime; memory_pressure | tail -1`.
+- [ ] If a heavy job is running, the 1-minute load is above 32, or memory free is below 20%: don't start. Say what is running and which session owns it, then wait (a Monitor or an `until` loop) and check again.
+- [ ] Run heavy jobs one at a time, never in parallel.
+- [ ] Ask before starting a dev server. Stop every dev server and close every headless browser you started; afterwards `pgrep -f -- --headless=new` prints nothing.
+
+---
+
+## 10. Verification checklist
+
+Everything ready when every box is ticked:
+
+- [ ] Node and pnpm versions confirmed (2.1).
+- [ ] `pnpm install` clean; lockfile unchanged (3).
+- [ ] `.env.local` has `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_SITE_URL`; no secrets in public variables (3.1).
+- [ ] Backend reachable; `GET /api/health` answers (4).
+- [ ] `pnpm contract:check` passes (4).
+- [ ] Existing folders confirmed; "to add" folders known by sprint (5).
+- [ ] Every installed package has a `docs/stack.md` row; nothing unapproved queued for install (6).
+- [ ] `pnpm vitest related lib/money.ts --run` passes as a smoke test, after the heavy-job check (7, 9).
+- [ ] `pnpm type-check` passes on the current tree, after the heavy-job check.
+- [ ] You know your role: the coordinating session builds shared layers; a worker builds one page (pagecraft "Who does the work").
+- [ ] You have read Phases 1, 3 and 7, and the page you're about to build in Phases 2, 4, 5, 6, 8 and 9.
+- [ ] Next: open [IMPLEMENTATION_PROMPT.md](IMPLEMENTATION_PROMPT.md).
+
+---
+
+Related: [START_HERE.md](START_HERE.md) · [README.md](README.md) · [DESIGN-OS-COMPLETE.md](DESIGN-OS-COMPLETE.md) · [ARTIFACT_INDEX.md](ARTIFACT_INDEX.md) · Phases [1](phase-1-product-vision.md) · [2](phase-2-experience-maps.md) · [3](phase-3-information-architecture.md) · [4](phase-4-page-blueprints.md) · [5](phase-5-section-blueprints.md) · [6](phase-6-interaction-contracts.md) · [7](phase-7-frontend-architecture.md) · [8](phase-8-implementation-roadmap.md) · [9](phase-9-qa-checklist.md)

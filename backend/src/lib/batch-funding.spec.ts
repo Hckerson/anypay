@@ -4,6 +4,7 @@ import {
     type BatchLeg,
     batchLamportsNeeded,
     batchShortfall,
+    legRents,
 } from './batch-funding';
 import { mainnetShortfall } from './funding';
 
@@ -119,5 +120,23 @@ describe('batchShortfall', () => {
                 }),
             );
         }
+    });
+});
+
+describe('legRents', () => {
+    it('counts a shared account once, on the first leg that creates it', () => {
+        expect(legRents(THREE)).toEqual([2n * ATA_RENT, ATA_RENT, ATA_RENT]);
+    });
+
+    it('sums to the rent the batch pays', () => {
+        const total = legRents(THREE).reduce((t, r) => t + r, 0n);
+        expect(total).toBe(EXACT - 3n * FEE - RENT);
+    });
+
+    it('is 0 for a leg that creates nothing', () => {
+        expect(legRents([{ newAccounts: [] }, THREE[0]])).toEqual([
+            0n,
+            2n * ATA_RENT,
+        ]);
     });
 });

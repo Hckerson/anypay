@@ -1,133 +1,177 @@
-# AnyPay Design OS — README
+# AnyPay Design OS
 
-*v1.0 · 5 Dec 2026 · 16 files · Fifth-generation spec*
+Version 1.0 · 2026-12-12
+
+Entry: [START_HERE.md](START_HERE.md) · Index: [DESIGN-OS-COMPLETE.md](DESIGN-OS-COMPLETE.md) · Deep index: [ARTIFACT_INDEX.md](ARTIFACT_INDEX.md) · Setup: [SETUP-CHECKLIST.md](SETUP-CHECKLIST.md) · Build: [IMPLEMENTATION_PROMPT.md](IMPLEMENTATION_PROMPT.md)
+
+---
 
 ## What this is (30 seconds)
 
-A Design Operating System for **AnyPay**, a consumer payments product on Solana built for the CoinGecko × Solana *Long Tail* hackathon (Consumer Apps track).
+AnyPay turns a fiat-priced invoice (NGN, USD, EUR or GBP) into a checkout that accepts any priced Solana token and settles in USDC. The server verifies each payment on-chain and issues a receipt.
 
-A vendor names a price in naira (or USD, EUR, GBP). A buyer pays with any token in their wallet. The vendor receives at least the invoiced amount in USDC, and a receipt is issued only after the server confirms the payment on-chain.
+This design OS is AnyPay's complete frontend specification, in nine phases. It runs from product vision to the QA checklist and is written against the real backend contract.
 
-The OS turns that idea into an unambiguous specification across nine phases plus a backend phase. It defines **what the product does** — users, journeys, pages, sections, interactions, data, architecture, roadmap and QA. It deliberately **does not define how anything looks**: colour, type, layout and motion are decided when each page is built, with the owner.
+**It defines what the product does, not how it looks.** It covers users, flows, information, data, behaviour and architecture. Colour, type, layout, placement, imagery and motion are left to the build: each page gets a visual concept, the owner approves it, and only then is the page built.
 
 ## Quick start
 
-- New here? Read [START_HERE.md](START_HERE.md).
-- Building? Paste [IMPLEMENTATION_PROMPT.md](IMPLEMENTATION_PROMPT.md) into a coding session and follow [Phase 8](phase-8-implementation-roadmap.md).
-- Checking? Use [Phase 9](phase-9-qa-checklist.md).
+- **New here:** read [START_HERE.md](START_HERE.md).
+- **Building a page:** copy [IMPLEMENTATION_PROMPT.md](IMPLEMENTATION_PROMPT.md) into a new session and follow [SETUP-CHECKLIST.md](SETUP-CHECKLIST.md).
+- **Checking progress:** open [Phase 8 §10](phase-8-implementation-roadmap.md) for the build status of every flow, page, section and contract.
 
----
+## Files
 
-## Complete file listing
+### Phases 1–9
 
-### Core phases (10 files)
+| File | What it holds |
+| --- | --- |
+| [phase-1-product-vision.md](phase-1-product-vision.md) | Vision, purpose, goals, personas (Merchant, Buyer, Evaluator, Account holder, Admin), jobs to be done, 21 business rules, metrics, North Star, governance, constraints, principles, non-goals, assumptions |
+| [phase-2-experience-maps.md](phase-2-experience-maps.md) | Flows F1–F6, role homes H1–H5, supporting flows S1–S9, the error recovery catalogue for every `PayErrorCode`, `FieldErrorReason` and wallet error, and the status lifecycle |
+| [phase-3-information-architecture.md](phase-3-information-architecture.md) | Page registry P01–P13, route handlers R1–R2, sitemap, navigation tiers, permissions, taxonomy, labels, cross-links, search, filters, SEO, wayfinding, empty and fallback routes, future expansion |
+| [phase-4-page-blueprints.md](phase-4-page-blueprints.md) | One blueprint per page: purpose, objectives, tasks, required data by endpoint, permissions, networks, device needs, loading, empty, error and success states |
+| [phase-5-section-blueprints.md](phase-5-section-blueprints.md) | 44 sections, each with one job: responsibilities, data, interaction model, accessibility, states, reuse, plus a state coverage matrix |
+| [phase-6-interaction-contracts.md](phase-6-interaction-contracts.md) | 50 contracts (C01–C50) covering inputs, states, keyboard, ARIA, validation, errors and content rules, plus message rules and status label rules |
+| [phase-7-frontend-architecture.md](phase-7-frontend-architecture.md) | Folder and route structure, layouts, providers, feature folders, hooks (existing or still to add), constants, API organisation, components by layer, splitting and performance |
+| [phase-8-implementation-roadmap.md](phase-8-implementation-roadmap.md) | Development phases D0–D7, priority order, sprints SP1–SP6, milestones, dependencies, risks, testing, deployment readiness, per-feature build status |
+| [phase-9-qa-checklist.md](phase-9-qa-checklist.md) | System review (contract, state, error and scope coverage) and 160 build checks (Q001–Q160) |
 
-| File | Purpose |
-|---|---|
-| [phase-1-product-vision.md](phase-1-product-vision.md) | Vision, problem in computational frames, goals, personas, jobs, five generations, business rules, invariants, metrics, constraints, principles, non-goals |
-| [phase-2-experience-maps.md](phase-2-experience-maps.md) | 19 flows (F-01…F-19) and role homes, each with intent, journey, failures, recovery and system behaviour |
-| [phase-3-information-architecture.md](phase-3-information-architecture.md) | Sitemap (P-01…P-14), external endpoints (E-01…E-06), permissions, taxonomy, labelling, filtering, SEO, fallbacks |
-| [phase-4-page-blueprints.md](phase-4-page-blueprints.md) | Functional blueprint for each of 14 pages, including every state |
-| [phase-5-section-blueprints.md](phase-5-section-blueprints.md) | 34 sections, one job each, behaviour only |
-| [phase-6-interaction-contracts.md](phase-6-interaction-contracts.md) | 32 interaction contracts (IC-01…IC-32) |
-| [phase-7-frontend-architecture.md](phase-7-frontend-architecture.md) | Folders, routes, layouts, providers, hooks, constants, API organisation, performance |
-| [phase-7b-backend-architecture.md](phase-7b-backend-architecture.md) | Modules, Prisma model, money boundary, endpoint catalogue, pipelines, external clients, security, tests, deployment |
-| [phase-8-implementation-roadmap.md](phase-8-implementation-roadmap.md) | Dev phases, daily sprint, milestones, risks, testing, readiness, build status of every feature |
-| [phase-9-qa-checklist.md](phase-9-qa-checklist.md) | 155 functional QA items in 15 categories |
+### Supporting files
 
-**Why 7b:** the master prompt covers only frontend architecture. AnyPay's invariants live on the server, and the host repos' `CLAUDE.md` files override the master prompt, so the backend has its own phase.
-
-### Navigation documents (6 files)
-
-| File | Purpose |
-|---|---|
-| [START_HERE.md](START_HERE.md) | Friendly entry point and quick reference |
+| File | What it holds |
+| --- | --- |
+| [START_HERE.md](START_HERE.md) | Entry point and quick reference |
 | [README.md](README.md) | This overview |
-| [DESIGN-OS-COMPLETE.md](DESIGN-OS-COMPLETE.md) | Master index: every deliverable, cross-references, what is and isn't included |
-| [ARTIFACT_INDEX.md](ARTIFACT_INDEX.md) | Deep index per phase: who needs it, when, keywords, build-status roll-up |
-| [SETUP-CHECKLIST.md](SETUP-CHECKLIST.md) | Environment and repo verification before building |
-| [IMPLEMENTATION_PROMPT.md](IMPLEMENTATION_PROMPT.md) | Self-contained prompt synthesizing all phases into engineering actions |
+| [DESIGN-OS-COMPLETE.md](DESIGN-OS-COMPLETE.md) | Master index and summary of every deliverable |
+| [ARTIFACT_INDEX.md](ARTIFACT_INDEX.md) | Deep descriptions, reading orders, search keywords, build status roll-up |
+| [SETUP-CHECKLIST.md](SETUP-CHECKLIST.md) | Prerequisites, environment, dependencies, testing and workflow setup |
+| [IMPLEMENTATION_PROMPT.md](IMPLEMENTATION_PROMPT.md) | The nine phases turned into one self-contained build prompt |
 
----
-
-## How to use it, by role
+## How to use it by role
 
 ### Product
-Start with [Phase 1](phase-1-product-vision.md). The five generations (§9), business rules (§10) and invariants (§11) are the contract with everyone else. Change scope only by naming the feature; record progress only in [Phase 8](phase-8-implementation-roadmap.md).
 
-### Design
-Read [Phase 2](phase-2-experience-maps.md) for journeys and emotional state, [Phase 3](phase-3-information-architecture.md) for terminology, and [Phase 4](phase-4-page-blueprints.md)–[Phase 6](phase-6-interaction-contracts.md) for what each page, section and element must do. The visual design is yours to decide at build time, per page, through the repo's `pagecraft` skill, with owner approval.
+- Product scope is set in [Phase 1](phase-1-product-vision.md): goals, business rules and non-goals.
+- Check that journeys match intent in [Phase 2](phase-2-experience-maps.md).
+- Phase 8 §10.5 tracks the needs that wait on the backend. Each one is a decision for the backend owner.
+- Removing a specified feature needs an explicit instruction that names it.
 
-### Engineering
-Frontend: [Phase 7](phase-7-frontend-architecture.md). Backend: [Phase 7b](phase-7b-backend-architecture.md). Then [IMPLEMENTATION_PROMPT.md](IMPLEMENTATION_PROMPT.md). The money boundary ([7b §3](phase-7b-backend-architecture.md)) and the verification pipeline ([7b §5](phase-7b-backend-architecture.md)) are the highest-risk code.
+### Designers
+
+- Each page's job and states are in [Phase 4](phase-4-page-blueprints.md) and [Phase 5](phase-5-section-blueprints.md). The visual concept is yours, made at build time and approved by the owner.
+- [Phase 6](phase-6-interaction-contracts.md) sets the behaviour the look must support: keyboard, focus, announcements and error recovery.
+- Every UI question put to the owner is logged in `docs/owner-decisions.md`.
+
+### Engineers
+
+- Start with [Phase 7](phase-7-frontend-architecture.md) for where code goes, then the page's Phase 4 blueprint and the Phase 6 contracts it cites.
+- Data comes only from `@/lib/contract`, and the backend owns every price, ranking, safety level and status.
+- Follow [IMPLEMENTATION_PROMPT.md](IMPLEMENTATION_PROMPT.md) and the sprint order in [Phase 8](phase-8-implementation-roadmap.md).
 
 ### QA
-[Phase 9](phase-9-qa-checklist.md). Section A (invariants) and Section B (hackathon compliance) are the items that can lose the competition.
 
----
+- [Phase 9](phase-9-qa-checklist.md) Part A records the coverage review already run on the spec. Part B is the checklist each page passes before it counts as Verified.
+- The end-to-end scenarios (Q140–Q156) cover the Definition of Done path on devnet.
 
 ## Key statistics
 
-| Measure | Value |
-|---|---|
-| Phases | 9 + Phase 7b |
-| Generations specified | 5 (G1–G5) |
-| Flows | 19 + role homes |
-| Pages | 14 |
-| Sections | 34 |
-| Interaction contracts | 32 |
-| Business rules | 16 |
-| Invariants | 12 |
-| QA items | 155 |
-| Hackathon build window (D1) | 1 week, 5–11 Dec 2026 |
-| Hard deadline | 15 Dec 2026, 23:59:59 UTC |
+These are counts of what the spec defines. They are outputs, not targets.
 
----
-
-## The five generations
-
-| Gen | Shift | Build status (D1) |
-|---|---|---|
-| G1 — knows the price | Invoice → quote → settle → verify → receipt | Scheduled |
-| G2 — knows the route | Routed-cost ranking; multi-token top-up | Ranking Scheduled; top-up Deferred |
-| G3 — knows the vendor | Wallet sign-in, ledger, pay links | Deferred (Blink already in G1) |
-| G4 — knows the settlement | Splits, refunds, statements, cash-out | Deferred |
-| G5 — knows the counterparty | Machine payments, portable receipts | Deferred |
-
-Details: [Phase 1 §9](phase-1-product-vision.md), [Phase 8 §10](phase-8-implementation-roadmap.md).
-
----
+| Item | Count |
+| --- | --- |
+| Phases | 9 |
+| Personas | 5 |
+| Business rules | 21 |
+| Primary flows / role homes / supporting flows | 6 / 5 / 9 |
+| Pages | 13 (P01–P13), plus 2 frontend route handlers |
+| Sections | 44 |
+| Interaction contracts | 50 |
+| `PayErrorCode` recovery paths | 13 |
+| QA items | 160 |
+| No-endpoint needs | 7 |
+| Timeline | under one week: 6 half-day sprints, hard deadline 15 Dec 2026 23:59:59 UTC |
 
 ## Getting started (5 minutes)
 
-1. **Minute 1:** [Phase 1 §3](phase-1-product-vision.md) — the problem as symptom, diagnosis, fix, result.
-2. **Minute 2:** [Phase 1 §10–§11](phase-1-product-vision.md) — rules and invariants.
-3. **Minute 3:** [Phase 3 §1](phase-3-information-architecture.md) — the sitemap.
-4. **Minute 4:** [Phase 8 §3–§4](phase-8-implementation-roadmap.md) — this week's plan and milestones.
-5. **Minute 5:** [SETUP-CHECKLIST.md](SETUP-CHECKLIST.md) — confirm your environment.
+1. **Minute 1:** read [Phase 1 §1–2](phase-1-product-vision.md): the vision and the four capabilities AnyPay leads with.
+2. **Minute 2:** scan the [Phase 3 page registry](phase-3-information-architecture.md): 13 pages, their routes and who reaches them.
+3. **Minute 3:** read [Phase 2 F3](phase-2-experience-maps.md), paying with one token. It is the heart of the product.
+4. **Minute 4:** open [Phase 8 §3](phase-8-implementation-roadmap.md) for the sprint plan and [§10](phase-8-implementation-roadmap.md) for what is already in progress.
+5. **Minute 5:** open [IMPLEMENTATION_PROMPT.md](IMPLEMENTATION_PROMPT.md). That is the hand-off into building.
 
----
+## Philosophy
 
-## Design OS philosophy
+- **No ambiguity.** Every page names the endpoints it reads and writes. Every status, error code and role comes verbatim from the backend. Every state has a defined behaviour.
+- **No reinvention.** The spec reuses what the repo already has: the pay flow state machines, money and wallet logic, hooks, Server Actions and copy constants in `lib/`. Phase 7 marks each piece as existing or still to add.
+- **Production-ready.** Every item is traceable from a business rule to a flow, page, section and contract, then to a sprint and a QA check.
+- **Scope is preserved.** Status lives in Phase 8. An item that isn't built yet is Specified or Scheduled; it is never deleted.
+- **The look is decided at build time.** Nothing here prescribes colour, type, layout, placement, imagery or motion.
 
-- **No ambiguity.** Every page, section and contract has an ID, and every later phase traces to an earlier one.
-- **No reinvention.** Host conventions win: Base UI primitives, TanStack Query, generated contracts, layered NestJS, constants in one place.
-- **Production-ready.** States, failures and recovery are specified, not left to improvisation.
-- **Behaviour, not appearance.** The OS never prescribes colour, type, layout, placement, imagery or motion.
-- **Scope preservation.** Unbuilt is a status, not a deletion. Features leave the spec only on an explicit instruction naming them.
-- **Prove, don't promise.** The product's own first principle shapes the spec: nothing is paid until the chain says so.
+## Source and regeneration
 
----
+- Seed prompt: [`design-os/MASTER_PROMPT_COMPLETE.md`](../../design-os/MASTER_PROMPT_COMPLETE.md).
+- Sources of truth, in order: `../backend/openapi.json`, `lib/contract/`, the Prisma schema and backend enums, then `docs/TEAM_BRIEFING.md`.
+- Regenerating merges into this folder. Every page, section, contract, flow and state survives, carrying its Phase 8 status.
+- The folder is tracked in git through the `!/generated/design-os/` exception in `.gitignore`.
 
-## Sources of truth
+## Decisions this spec made
 
-| Topic | Authority |
-|---|---|
-| Hackathon rules | `docs/TEAM_BRIEFING.md` |
-| Product behaviour | This design OS |
-| Code conventions | `frontend/.claude/CLAUDE.md`, `backend/.claude/CLAUDE.md` |
-| Look and feel | Decided per page at build time |
+Each of these is explained where it is defined.
 
-## Version
+| Decision | Why | Where |
+| --- | --- | --- |
+| No account is needed to invoice or to pay | `POST /api/invoices` is public and invoices aren't owned by a user | Phase 1 §6 |
+| The wallet preview is its own page and is also reachable from the checkout | Judges need a home for it; the preview plan takes a fiat amount, not an invoice | Phase 3 §1 |
+| Admin pages return not-found to non-admins | Doesn't reveal that the route exists | Phase 3 §5 |
+| Buyer-facing copy says "bill", merchant-facing copy says "invoice" | Matches each persona's language; never "intent" | Phase 3 §7 |
+| The countdown follows the server clock | A device clock that is off would make the price hold wrong | Phase 2 F3 |
+| The countdown is announced at 30 s and 10 s only | Time pressure stays perceivable without flooding screen readers | Phase 6 C19 |
+| Dust plan legs are sent in turn, never in parallel | A later leg must never land if an earlier one failed | Phase 2 F4 |
+| The wallet adapter loads only where payment happens | Keeps the bundle off account and admin pages | Phase 7 |
+| No global store | Server state lives in TanStack Query, and the rest lives in local state and URL params | Phase 7 §10 |
+| Admin and account pages come after the submission-critical work | No judging criterion depends on them; they stay Scheduled, not deferred | Phase 8 §2 |
 
-v1.0 — 5 Dec 2026 — first full generation of the set, from the approved fifth-generation spec. Lives in `frontend/generated/design-os/`, tracked in git so the whole team can read it (owner decision, 5 Dec). Regeneration merges; nothing specified is removed without instruction.
+## Glossary
+
+| Term | Meaning |
+| --- | --- |
+| Bill / invoice | One `PaymentIntent`: a fiat amount, a USDC target and a destination wallet |
+| Quote | A price locked for one wallet and one token for 60 s |
+| Price hold | The user-facing name for the quote's lock and countdown |
+| Dust plan | Up to three tokens (two on devnet) paying one bill together |
+| Leg | One token's part of a dust plan |
+| Fee cover | AnyPay pays the network fee and the buyer repays it in USDC in the same transaction |
+| Safety level | `SAFE`, `CAUTION`, `RISKY` or `UNKNOWN`, decided by the backend from CoinGecko data |
+| Preview | A read-only look at any mainnet wallet; nothing is signed |
+| Blink | A shareable Solana Action that pays the bill from a post or a chat |
+| No endpoint | A need the backend can't serve yet, kept as Specified with what it waits on |
+
+## How the phases connect
+
+```text
+Phase 1  vision, rules ─────────┐
+Phase 2  journeys, recovery ────┤ what the product does
+Phase 3  pages, access ─────────┘
+Phase 4  page blueprints ───────┐
+Phase 5  section blueprints ────┤ how each part behaves
+Phase 6  interaction contracts ─┘
+Phase 7  code organisation ─────┐
+Phase 8  plan and status ───────┤ how it gets built and proven
+Phase 9  QA ────────────────────┘
+```
+
+Every phase cites the ones before it by ID. Any item can be traced from a business rule to its flow, page, section and contract, then to its sprint and QA check.
+
+## What is deliberately not here
+
+- No look: colour, type, spacing, layout, placement, imagery or motion.
+- No screen inventories, component lists or wireframes.
+- No new library picks. Charts, the end-to-end runner and the DOM testing library are chosen through the `stackcraft` skill when the work needs them.
+- No backend design. Needs without an endpoint are listed for the backend owner.
+
+## Keeping it current
+
+- **A backend DTO changes:** run `pnpm contract`, then correct the phases that cite the changed shape.
+- **A page is built or verified:** update its row in [Phase 8 §10](phase-8-implementation-roadmap.md) and nowhere else.
+- **A No-endpoint need gets its endpoint:** move it from Phase 8 §10.5 into the flow, page and contract that use it, and schedule it.
+- **Regenerating from the seed:** the run merges into this folder. Every existing item survives with its status, and its manifest lists what was Retained, Added, Changed and Removed. Removed stays empty unless the owner named the item.

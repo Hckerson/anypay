@@ -1,89 +1,85 @@
-# IMPLEMENTATION PROMPT — AnyPay
+# IMPLEMENTATION_PROMPT — Build AnyPay from the Design OS
 
-*AnyPay Design OS · v1.0 · 5 Dec 2026 · Fifth-generation spec, first build window 5–11 Dec 2026*
+AnyPay Design OS · Version 1.0 · 2026-12-12
 
-Self-contained guide for building AnyPay from this design OS. Copy it into a new session as the opening prompt, or read it top to bottom before writing code. It synthesises [Phases 1–9](DESIGN-OS-COMPLETE.md) into engineering action items; it adds no features. When this prompt and a phase file disagree, the phase file wins; when a phase file and a host `CLAUDE.md` disagree, the host `CLAUDE.md` wins.
+Start: [START_HERE.md](START_HERE.md) · Overview: [README.md](README.md) · Index: [DESIGN-OS-COMPLETE.md](DESIGN-OS-COMPLETE.md) · Detail index: [ARTIFACT_INDEX.md](ARTIFACT_INDEX.md) · Setup: [SETUP-CHECKLIST.md](SETUP-CHECKLIST.md)
 
-Related: [START_HERE](START_HERE.md) · [README](README.md) · [DESIGN-OS-COMPLETE](DESIGN-OS-COMPLETE.md) · [ARTIFACT_INDEX](ARTIFACT_INDEX.md) · [SETUP-CHECKLIST](SETUP-CHECKLIST.md)
+This is a self-contained prompt for the sessions that build the AnyPay frontend. Paste it at the start of a build session, or point the session at this file. It turns Phases 1–9 into engineering action items. Where it summarises a phase, the phase file is the authority. Where a phase and the backend disagree, the backend wins and the phase is corrected.
 
 ---
 
-## Table of Contents
+## Table of contents
 
-1. [Overview](#1-overview)
-2. [Required Reading (Phases 1–6)](#2-required-reading-phases-16)
-3. [Visual Design Hand-off](#3-visual-design-hand-off)
-4. [Non-Negotiables](#4-non-negotiables)
-5. [Phase 7 Implementation — Frontend](#5-phase-7-implementation--frontend)
-6. [Phase 7b Implementation — Backend](#6-phase-7b-implementation--backend)
-7. [Contract Workflow (Backend → Frontend)](#7-contract-workflow-backend--frontend)
-8. [Phase 8 Implementation — Sprint Breakdown](#8-phase-8-implementation--sprint-breakdown)
-9. [Phase 9 Implementation — QA Checklist](#9-phase-9-implementation--qa-checklist)
-10. [Code Patterns and Standards](#10-code-patterns-and-standards)
-11. [Testing Strategy](#11-testing-strategy)
-12. [Pre-Merge Checklist](#12-pre-merge-checklist)
-13. [Deployment Readiness](#13-deployment-readiness)
-14. [Deferred Generations (G2 top-up, G3–G5)](#14-deferred-generations-g2-top-up-g3g5)
-15. [Lookup Table: Where to Find What](#15-lookup-table-where-to-find-what)
+1. Overview
+2. Required reading (Phases 1–6)
+3. Visual Design Hand-off
+4. Roles, skills and session rules
+5. Phase 7 implementation: architecture
+6. Phase 8 implementation: sprints
+7. Phase 9 implementation: QA checklist
+8. Code patterns and standards
+9. Testing strategy
+10. Pre-merge checklist
+11. Deployment readiness
+12. Scope preservation and status updates
+13. Where to look
 
 ---
 
 ## 1. Overview
 
-### What this prompt does
+### 1.1 What this prompt does
 
-It turns the AnyPay design OS into an ordered build: what to create, in which file, in which order, against which acceptance criteria. It covers both apps in the monorepo:
+It tells a build session what to build, in what order, against which contract, and how to prove each piece is done. It does **not** say how anything looks. The look of every page is decided when that page is built, with the owner (section 3).
 
-- `frontend/` — Next.js 16 App Router, React 19, Tailwind v4, Base UI, TanStack Query, Solana wallet adapter.
-- `backend/` — NestJS 11, Prisma 7, Postgres, Redis, `@solana/web3.js@1`, `@solana/pay@0.2`, `@solana/actions`.
+### 1.2 What you are building
 
-### What AnyPay is (one paragraph)
+AnyPay turns a fiat-priced invoice (NGN, USD, EUR, GBP) into a checkout that accepts any priced Solana token and settles in USDC. The server verifies the payment on-chain and issues a permanent receipt. It is a consumer product judged in the Long Tail hackathon's Consumer Apps track, so the test is: could someone new to crypto use it without help? ([Phase 1](phase-1-product-vision.md) §1–§2.)
 
-A vendor names a price in NGN, USD, EUR or GBP and gets a link, a Solana Pay QR and a Blink. A buyer opens it, connects a wallet, sees which of their tokens can cover the bill, how safe each is, and (G2) what each really costs; locks a 60-second quote; signs once. The vendor receives at least the invoiced USDC, and the server proves it on-chain before anyone is told it is paid. Source: [Phase 1 §1–§3](phase-1-product-vision.md).
+| Scope | Count | Source |
+| --- | --- | --- |
+| Pages | 13 (P01–P13) plus 2 frontend route handlers (R1, R2) | [Phase 3](phase-3-information-architecture.md) §1 |
+| Flows | F1–F6 primary, H1–H5 role homes, S1–S9 supporting | [Phase 2](phase-2-experience-maps.md) |
+| Sections | 44 | [Phase 5](phase-5-section-blueprints.md) |
+| Interaction contracts | 50 (C01–C50) | [Phase 6](phase-6-interaction-contracts.md) |
+| QA items | 160 (Q001–Q160) | [Phase 9](phase-9-qa-checklist.md) |
+| Sprints | 6 half-day sprints, SP1–SP6 | [Phase 8](phase-8-implementation-roadmap.md) §3 |
+| Hard deadline | 15 Dec 2026, 23:59:59 UTC | `docs/TEAM_BRIEFING.md` §1 |
 
-### How to use this prompt
+### 1.3 Starting state (2026-12-12)
 
-1. Read [§2](#2-required-reading-phases-16) and the phases it lists.
-2. Set up per [SETUP-CHECKLIST](SETUP-CHECKLIST.md).
-3. Build in the order of [§8](#8-phase-8-implementation--sprint-breakdown); each day names pages (`P-*`), sections (`S-*`), contracts (`IC-*`) and flows (`F-*`).
-4. Before marking anything **Built**, run the QA items in [§9](#9-phase-9-implementation--qa-checklist) that apply to it; before **Verified**, all of them.
-5. Update statuses in [Phase 8 §10](phase-8-implementation-roadmap.md) — and only there.
+- `app/` holds only `app/layout.tsx` after the UI restart. Every page is unbuilt.
+- `lib/` is intact: the pay-flow state machines (`lib/pay/flow.ts`, `lib/pay/pay-batch.ts`), money, wallet, receipt and session logic, 21 hooks in `lib/hooks/`, and 5 Server Actions in `lib/actions/`, all with tests.
+- `components/` does not exist yet.
+- Logic first, views second: pages compose what `lib/` already does.
 
-### Scope of the first build window
+### 1.4 How to use this prompt
 
-| In the build (Scheduled) | Specified but Deferred |
-|---|---|
-| All of G1 (invoice, checkout, quote, settle, verify, receipt, Blink, QR, preview, devnet funding, outage handling) | G2 multi-token top-up (F-08, S-02.6, IC-14) |
-| G2 routed-cost ranking (premium on token options) | All of G3 (vendor sign-in, ledger, pay links, events) |
-| P-13 / P-14 error pages | All of G4 (splits, refunds, statements, cash-out) |
-| | All of G5 (portable receipts, verifier, machine payments) |
-
-Deferred is a status, not a deletion. Never remove a Deferred feature from any phase file. See [Phase 8 §10](phase-8-implementation-roadmap.md) for reasons and revisit triggers.
+1. Finish [SETUP-CHECKLIST.md](SETUP-CHECKLIST.md).
+2. Find your role in section 4: coordinating session or page worker.
+3. Take the next item in section 6 that your role owns.
+4. For that item, read its entries in Phases 2, 4, 5 and 6 (section 13 has the lookup table).
+5. Run the visual concept, then get approval (section 3).
+6. Build to the patterns in section 8.
+7. Pass the scoped checks and the page's Phase 9 items (section 7).
+8. Update Phase 8 statuses (section 12) and report.
 
 ---
 
-## 2. Required Reading (Phases 1–6)
+## 2. Required reading (Phases 1–6)
 
-Read in order. Each builds on the last.
+Read these before writing code. They are the specification; this prompt only points into them.
 
-| Phase | Read for | Key IDs |
-|---|---|---|
-| [Phase 1 — Product Vision](phase-1-product-vision.md) | Personas, jobs, the five generations, business rules, invariants | `PER-*`, `JTBD-*`, `G1–G5`, `BR-1…BR-16`, `INV-1…INV-12` |
-| [Phase 2 — Experience Maps](phase-2-experience-maps.md) | Every flow's journey, failure and recovery paths, system behaviour | `F-01…F-19`, `RH-*` |
-| [Phase 3 — Information Architecture](phase-3-information-architecture.md) | Sitemap, route groups, permissions, taxonomy, labeling, fallback routes | `P-01…P-14`, `E-01…E-06` |
-| [Phase 4 — Page Blueprints](phase-4-page-blueprints.md) | Per-page purpose, tasks, required data, all states | `P-*` |
-| [Phase 5 — Section Blueprints](phase-5-section-blueprints.md) | Per-section responsibilities, data, interaction model, states | `S-X.*`, `S-01.1…S-12.1` |
-| [Phase 6 — Interaction Contracts](phase-6-interaction-contracts.md) | Behaviour, keyboard, ARIA, validation, errors for every interactive element | `IC-01…IC-32` |
+| Phase | Read for | Must know before coding |
+| --- | --- | --- |
+| [Phase 1 — Product Vision](phase-1-product-vision.md) | Personas, business rules, principles, non-goals, No-endpoint assumptions | `V-BR1`: the backend decides price, ranking, safety and "paid". `V-BR2`: money is integer minor units. `V-BR17`: attribution with every market datum. `V-BR19`: no silent fallback to stale or mock data. Principles 1–10. A1–A8 |
+| [Phase 2 — Experience Maps](phase-2-experience-maps.md) | Every journey, its failures and recoveries, the error catalogue | F3 (one token) end to end; the E-xxx catalogue (§4); the status lifecycle (§5) |
+| [Phase 3 — Information Architecture](phase-3-information-architecture.md) | Page registry, permissions, labels, cross-links, empty and fallback routes | §1 registry, §5 permissions, §7 labelling ("bill" for buyers, "invoice" for merchants, no jargon), §13–§14 |
+| [Phase 4 — Page Blueprints](phase-4-page-blueprints.md) | Per page: tasks, required data with endpoints, states, dependencies | The page you're building, plus its loading, empty, error and success states |
+| [Phase 5 — Section Blueprints](phase-5-section-blueprints.md) | Per section: responsibilities, data, interaction model, accessibility, states | Each section of your page; the state-coverage matrix at the end |
+| [Phase 6 — Interaction Contracts](phase-6-interaction-contracts.md) | Per interactive element: states, keyboard, ARIA, validation, errors, copy rules; message rules; status label rules | Every contract your sections use |
 
-Then read [Phase 7](phase-7-frontend-architecture.md) and [Phase 7b](phase-7b-backend-architecture.md) for code organisation; this prompt's [§5](#5-phase-7-implementation--frontend) and [§6](#6-phase-7b-implementation--backend) summarise them.
-
-### Minimum reading per role
-
-| Role | Must read |
-|---|---|
-| Backend engineer | Phase 1 §10–§11, Phase 2 F-01…F-07 + F-19, Phase 7b |
-| Frontend engineer | Phase 1 §10–§11, Phase 3, Phase 4 P-01…P-03 + P-13/14, Phase 5 S-X.*, S-01.*, S-02.*, S-03.1–3, Phase 6, Phase 7 |
-| Demo / README owner | Phase 1, Phase 2 F-01…F-06, Phase 8 §4, Phase 9 §B |
+Phases 7–9 are implemented in sections 5–7 of this prompt.
 
 ---
 
@@ -91,770 +87,644 @@ Then read [Phase 7](phase-7-frontend-architecture.md) and [Phase 7b](phase-7b-ba
 
 This design OS defines what each page must do, not how it looks. The look of each page is decided when it is built: before coding a page, run a visual concept for it with the repo's UI skills, present it to the owner, and build only after approval. Review the rendered page before marking it Built.
 
-In this repo the UI skills are `pagecraft` (all UI layers) and `stagecraft` (the stage, if any page uses one). Nothing in this prompt decides colour, type, layout, placement, imagery or motion.
+How that works in this repo:
+
+- **The `pagecraft` skill** (`.claude/skills/pagecraft/SKILL.md`) owns every UI layer: token, scale class, primitive, brand, pattern, mark, row, list or modal, section, console, page, chrome, portal layout and root layout. Every piece of UI lands in one layer and meets that layer's Baseline. Follow its Workflow: classify, load the layer files, research through the `ui-sources` agent, present the dossier to the owner, build, verify, report.
+- **No look is decided in advance**, and the owner is never asked for design inputs. Look values are sourced at build time (pagecraft "Look values").
+- **Owner questions are recorded.** Every UI question put to the owner goes in `docs/owner-decisions.md`, one append-only row per question: date, session, the question as asked, the options (recommended marked), the answer in the owner's words, and where it was applied. Write the row when the answer arrives, before acting on it. The file is created by the first UI question.
+- **Review the rendered page.** Screenshots at 390, 768 and 1440, light and dark, with reduced motion on, taken headless (`node ~/.claude/tools/headless.mjs`). The owner reviews before the page moves to **Built**.
+
+Nothing in Phases 1–9 or in this prompt is a layout, a component list or a screen inventory. If you find yourself reading one as such, the phase is wrong. Flag it instead of building it.
 
 ---
 
-## 4. Non-Negotiables
+## 4. Roles, skills and session rules
 
-These hold across both apps. Each has a source and at least one QA item.
+### 4.1 Who does the work (pagecraft)
 
-### 4.1 Business rules that shape code
+| Role | Owns | Does not own |
+| --- | --- | --- |
+| **Coordinating session** (and its subagents) | Everything more than one page uses: the brief, tokens and scale classes, globals, root and route-group layouts, providers, primitives, brand, shared patterns and marks, chrome, the verify harness, every `ui-sources` and `stackcraft` research run behind them. Also D7: QA, README screenshots, demo, deploy | Page-specific rows, lists, sections, page files |
+| **Page worker** (a conversation the owner opens) | One page: its rows, lists, sections, page file and data hooks, built on the shared layers once they land | Shared layers. A worker that finds a shared need reports it to the coordinator instead of building it |
 
-| Rule | Code consequence | Source |
-|---|---|---|
-| Integer money only | `bigint` / Prisma `BigInt` for every fiat minor unit, USDC minor unit and token base unit; one decimal→integer boundary in `backend/src/lib/money.ts` | BR-2 |
-| 60 s quote lock | Server stores `expiresAt`; server rejects late payments; client countdown is advisory | BR-3, INV-2 |
-| Server decides status | No public endpoint accepts a status; verification reads chain data | BR-4, INV-4 |
-| Mainnet swap vs devnet transfer | Jupiter `/order` ExactOut → `/build` ExactIn on mainnet; direct SOL/USDC transfer on devnet | BR-5 |
-| Hide unpriceable/unroutable tokens with reason | Scan returns `excluded[]` with reasons; selector never offers them | BR-6, INV-3 |
-| Safety rules stated to users | `lib/safety.ts` returns `{ level, reasons[] }`; UI renders reasons in words | BR-7 |
-| No mock data | Outage → error code, never stale or invented values; test fixtures recorded from real responses | BR-8 |
-| Attribution | Every CoinGecko-derived surface renders S-X.1 | BR-9 |
-| Keys backend-only | Frontend never calls CoinGecko or Jupiter directly | BR-10 |
-| Idempotency | `Idempotency-Key` on invoice creation; unique receipt per intent | BR-11, INV-5 |
-| Plain words | Copy from constants; statuses per Phase 3 §5 taxonomy | BR-12 |
+### 4.2 Skills
 
-### 4.2 Invariants that need named tests (G1 + G2 build)
+| Skill | Use it for | Never |
+| --- | --- | --- |
+| `pagecraft` | All UI: layers, Baselines, workflow, verify, report | Copying a look from a reference product |
+| `stackcraft` | Any library, tool, service or provider: rank two to four candidates on merit with sources, list paid beside free, record in `docs/stack.md` | Installing before the owner approves |
+| `auditcraft` | Page-by-page audit, **only when the owner asks for one** and once the build is complete | Running it unasked |
 
-| ID | Test must prove |
-|---|---|
-| INV-1 | PAID only when Σ vendor USDC delta ≥ target |
-| INV-2 | Payment signed after `expiresAt` is rejected |
-| INV-3 | Every offered token is priced, routable and has a safety level |
-| INV-4 | Every receipt has an on-chain transaction found by reference; no client call changes status |
-| INV-5 | At most one PAID transition per intent; later payments are DUPLICATE |
-| INV-6 | Every offered token has a premium before selection (G2 ranking) |
+### 4.3 Session rules
 
-INV-7…INV-12 belong to Deferred features; write their tests when those features are scheduled.
-
-### 4.3 Host repo rules
-
-- Frontend: `frontend/.claude/CLAUDE.md` — no hardcoding (constants files), match existing architecture, minimise LOC, never delete unbuilt features, Base UI only, TanStack Query for server state, Server Actions only for authenticated mutations, `lib/` has no JSX, contract layer generated and never edited.
-- Backend: `backend/.claude/CLAUDE.md` — one job per file, Prisma only in `common/repos/`, Controller → Service → Repository, services return domain objects, constants in `common/enums/`, config via `ConfigService`, no `console.*`, **relative imports in `src/`** (since commit 4a4d91e; the CLAUDE.md rule 10 text still says absolute and is out of date).
-- Dependencies: none is specified by this OS. Any new package goes through the `stackcraft` skill and owner approval before `pnpm add`.
+- Follow `frontend/.claude/CLAUDE.md`: no hardcoding, one source of truth (`lib/constants.ts`, `lib/<feature>/constants.ts`); match the existing architecture and say why before deviating; never delete a feature because it isn't built.
+- Heavy jobs one at a time across all sessions. Check `pgrep` and headroom first (SETUP-CHECKLIST §9). Ask before starting any dev server.
+- Git is the owner's. Don't commit or push unless asked.
+- Status answers are one table: item, state (✅/❌), who it waits on, link.
 
 ---
 
-## 5. Phase 7 Implementation — Frontend
+## 5. Phase 7 implementation: architecture
 
-Source: [Phase 7](phase-7-frontend-architecture.md). Paths are exact.
+Authority: [Phase 7 — Frontend Architecture](phase-7-frontend-architecture.md).
 
-### 5.1 Folder structure to create
+### 5.1 Folder structure (exact paths)
 
-```
+```text
 frontend/
 ├── app/
-│   ├── layout.tsx                        exists — add QueryProvider
-│   ├── not-found.tsx                     P-13
-│   ├── error.tsx                         P-14
-│   ├── global-error.tsx                  P-14 root fallback
-│   ├── actions.json/route.ts             E-01 — only if Blinks are frontend-hosted
-│   ├── api/actions/pay/[id]/route.ts     E-02 — same condition
-│   ├── api/actions/l/[slug]/route.ts     E-03 — G3, Deferred
-│   ├── (public)/
-│   │   ├── layout.tsx                    WalletProvider
-│   │   ├── page.tsx                      P-01
-│   │   ├── pay/[id]/page.tsx             P-02
-│   │   ├── receipt/[id]/page.tsx         P-03
-│   │   ├── l/[slug]/page.tsx             P-04 — Deferred (G3)
-│   │   ├── verify/page.tsx               P-05 — Deferred (G5)
-│   │   └── signin/page.tsx               P-06 — Deferred (G3)
-│   └── (vendor)/                         all Deferred (G3/G4)
-│       ├── layout.tsx
-│       ├── ledger/page.tsx               P-07
-│       ├── ledger/[id]/page.tsx          P-08
-│       ├── links/page.tsx                P-09
-│       ├── statements/page.tsx           P-11
-│       ├── cash-out/page.tsx             P-12
-│       └── settings/settlement/page.tsx  P-10
+│   ├── layout.tsx                         root layout (exists)
+│   ├── not-found.tsx                      P12
+│   ├── error.tsx  global-error.tsx        P13
+│   ├── robots.ts  sitemap.ts              Phase 3 §11
+│   ├── (public)/                          P01–P04
+│   ├── (auth)/                            P05–P06
+│   ├── (dashboard)/                       P07–P11
+│   └── api/session/  api/register/        R1, R2
 ├── components/
-│   ├── ui/            Base UI primitives via shadcn CLI (base)
-│   ├── common/        S-X.1, S-X.2, S-X.3, IC-16, IC-17
-│   ├── providers/     query-provider.tsx, wallet-provider.tsx, vendor-events-provider.tsx (G3)
-│   ├── invoice/       S-01.*
-│   ├── pay/           S-02.*
-│   ├── receipt/       S-03.*
-│   ├── links/         S-04.1, S-09.* (G3)
-│   ├── ledger/        S-07.*, S-08.* (G3/G4)
-│   ├── settlement/    S-10.1, S-11.*, S-12.1 (G4)
-│   └── verify/        S-05.1 (G5)
-└── lib/
-    ├── constants.ts   ROUTES, QUERY_KEYS root
-    ├── contract/      generated — never edit
-    ├── api-client.ts  exists
-    ├── api-server.ts  exists
-    ├── actions/       Server Actions (G3+)
-    ├── hooks/         use-*.ts (§5.5)
-    ├── money/         parse.ts, format.ts, constants.ts (+ tests)
-    ├── pay/           constants.ts, urls.ts, quote-clock.ts
-    ├── solana/        connection.ts, wallet.ts
-    ├── validations/   invoice.ts, pay-link.ts, split-rule.ts, refund.ts
-    └── types/         only types not derivable from the contract
+│   ├── ui/          layer 3 primitives (Base UI via the shadcn CLI, base "base")
+│   ├── brand/       layer 4 (attribution marks)
+│   ├── patterns/    layer 5
+│   ├── common/      layer 6 marks (status, safety, network)
+│   ├── chrome/      layer 12
+│   ├── providers/   query-provider.tsx, wallet-provider.tsx
+│   └── invoice/ pay/ bill/ receipt/ wallet/ preview/ auth/ settings/ users/ stats/ site/
+├── lib/
+│   ├── contract/    generated; never edited
+│   ├── actions/ hooks/
+│   ├── pay/ bill/ receipt/ wallet/ settings/ auth/ dashboard/ site/ theme/   (exist)
+│   ├── invoice/ users/ stats/                                                (to add)
+│   └── types/ utils/ validations/ + api-client.ts api-server.ts api-routes.ts constants.ts money.ts server-clock.ts explorer.ts announce.ts network.ts
+├── proxy.ts         request gate (Next.js 16 name for middleware)
+├── public/brand/    attribution logos
+└── styles/          tokens.css, globals.css
 ```
 
-Create Deferred folders only when their generation is scheduled; until then they exist in the spec, not the tree.
+`lib/` holds no JSX. `tools/` is not app code.
 
-### 5.2 Route structure
+### 5.2 Route structure (exact routes)
 
-| Route | Page | Rendering | Server data | Client islands | Indexed |
-|---|---|---|---|---|---|
-| `/` | P-01 | Server shell | — | invoice form, wallet fill, share | yes |
-| `/pay/[id]` | P-02 | Server + islands | `GET /api/pay/{id}`, no cache | wallet, token options, quote, status, preview, funding | no |
-| `/receipt/[id]` | P-03 | Server | `GET /api/receipts/{id}`, revalidate on tag `receipt:{id}` | copy; confirming state if not verified | no |
-| `/l/[slug]` | P-04 (G3) | Server + island | `GET /api/links/{slug}` | open-amount form | no |
-| `/verify` | P-05 (G5) | Server shell | receipt key (cached) | verifier | yes |
-| `/signin` | P-06 (G3) | Server shell | — | wallet + sign message | no |
-| `(vendor)/*` | P-07…P-12 | Server | vendor reads with session cookie | filters, events, editors, refund signing | no |
+| ID | URL | File |
+| --- | --- | --- |
+| P01 | `/` | `app/(public)/page.tsx` |
+| P02 | `/pay/[id]` (`?mint=<mint>` or `?mint=plan`) | `app/(public)/pay/[id]/page.tsx` + `layout.tsx` (wallet provider) + `loading.tsx` |
+| — | `/pay` | `app/(public)/pay/page.tsx` → `redirect("/")` |
+| P03 | `/receipt/[id]` | `app/(public)/receipt/[id]/page.tsx` + `loading.tsx` |
+| — | `/receipt` | `app/(public)/receipt/page.tsx` → `redirect("/")` |
+| P04 | `/preview` (`?address=`) | `app/(public)/preview/page.tsx` |
+| P05 | `/auth/login` (`?next=`) | `app/(auth)/auth/login/page.tsx` |
+| P06 | `/auth/register` | `app/(auth)/auth/register/page.tsx` |
+| — | `/auth` | `app/(auth)/auth/page.tsx` → `redirect(LOGIN_ROUTE)` |
+| P07 | `/dashboard` | `app/(dashboard)/dashboard/page.tsx` → redirect by session role |
+| P08 | `/dashboard/settings` | `app/(dashboard)/dashboard/settings/page.tsx` |
+| P09 | `/dashboard/users` (`?offset=&limit=`) | `app/(dashboard)/dashboard/(admin)/users/page.tsx` |
+| P10 | `/dashboard/users/[id]` | `app/(dashboard)/dashboard/(admin)/users/[id]/page.tsx` |
+| P11 | `/dashboard/stats` (`?period=day|month|year`) | `app/(dashboard)/dashboard/(admin)/stats/page.tsx` |
+| P12 | any unmatched | `app/not-found.tsx` |
+| P13 | render error | `app/error.tsx`, `app/global-error.tsx`, `error.tsx` per route group |
+| R1 | `POST`, `DELETE /api/session` | `app/api/session/route.ts` |
+| R2 | `POST /api/register` | `app/api/register/route.ts` |
 
-Fallbacks ([Phase 3 §12](phase-3-information-architecture.md)): unknown IDs → P-13; another vendor's resource → P-13; `(vendor)` without session → `/signin?next=` (validated internal path); paid invoice at `/pay/[id]` → redirect `/receipt/[id]`.
+The `(admin)` route group adds `app/(dashboard)/dashboard/(admin)/layout.tsx`, which calls `notFound()` unless the session role is `ADMIN` (Phase 3 §5, Phase 7 FA-A4). URLs are unchanged.
 
-### 5.3 Layouts
+Route constants to add to `lib/constants.ts`: `PAY_ROUTE`, `RECEIPT_ROUTE`, `PREVIEW_ROUTE`, `USERS_ROUTE`, `STATS_ROUTE`, and the param names for `?mint=`, `?address=`, `?period=`. `TOKEN_PARAM` and `PLAN_CHOICE` already exist in `lib/pay/constants.ts`; `NEXT_PARAM` in `lib/auth/constants.ts`.
 
-| Layout | Behaviour |
-|---|---|
-| `app/layout.tsx` | Query and theme providers; request-ID-aware error reporting |
-| `(public)/layout.tsx` | Wallet context; the `Connection` points at the backend RPC proxy for the intent's network, never a keyed RPC URL (BR-10) |
-| `(vendor)/layout.tsx` (G3) | Server-side session check via existing `verify-session-token`; redirect to `/signin?next=`; wallet context; vendor events |
+### 5.3 Layouts (what each provides, never what it shows)
+
+| Layout | Provides |
+| --- | --- |
+| `app/layout.tsx` | `lang`, global styles, pre-paint theme script (`lib/theme/script.ts`), root metadata with `TITLE_TEMPLATE`, skip-link target (`MAIN_CONTENT_ID`), live announcer region (X-S3), connection-status listener (X-S2) |
+| `app/(public)/layout.tsx` | `QueryProvider` |
+| `app/(public)/pay/[id]/layout.tsx` | `WalletProvider` bound to the invoice's network |
+| `app/(auth)/layout.tsx` | `QueryProvider`; `robots: noindex` |
+| `app/(dashboard)/layout.tsx` | Session read (`getSession()`); `QueryProvider`; `robots: noindex` |
+| `app/(dashboard)/dashboard/(admin)/layout.tsx` | Admin gate → `notFound()` |
 
 ### 5.4 Providers and contexts
 
-| Provider | Scope | Reason |
-|---|---|---|
-| `QueryProvider` | root | Server state (host rule) |
-| `WalletProvider` | `(public)`, `(vendor)` | Wallet Standard auto-detect (Phantom, Solflare); `autoConnect` only for previously approved wallets |
-| `NetworkContext` | inside `WalletProvider` | Intent network selects the `Connection` endpoint for wallet, quote and status |
-| `VendorEventsProvider` | `(vendor)`, G3 | One SSE connection per tab; invalidates query keys |
+| Provider | File | Scope |
+| --- | --- | --- |
+| `QueryProvider` | `components/providers/query-provider.tsx` (to add) | Route-group layouts. One `QueryClient` per browser session, created in `useState`, configured with `QUERY_DEFAULTS` |
+| `WalletProvider` | `components/providers/wallet-provider.tsx` (to add) | P02 only. Endpoint `rpcEndpoint(network)` from `lib/wallet/config.ts`, which goes through `POST /api/rpc/{network}` (`V-C9`) |
+| Theme | none | `localStorage` + `useSyncExternalStore`; pre-paint script |
 
-No global store. The checkout's quote lifecycle is a `useReducer` local to the checkout island:
+No application-defined React context and **no global store** (Phase 7 §9–§10). The invoice reaches P02's client island as props from the Server Component.
 
-```
-idle → scanning → choosing → locking → locked → signing → submitted → confirming → terminal
-                                ↑                    |
-                                └──── refresh ←──────┘ (expired / rejected / blockhash expired)
-```
+### 5.5 Hooks organization
 
-### 5.5 Hooks (`lib/hooks/`)
+The transport (`@/lib/api-client`) is called **only** from hooks in `lib/hooks/` (`api-access-boundary` lint rule). One resource per hook. Query keys come from `lib/pay/query-keys.ts` (`payKeys`); extend it for new resources.
 
-| Hook | Contracts | Behaviour |
-|---|---|---|
-| `use-fx.ts` | IC-01 | `GET /api/fx`, `staleTime` 30 s |
-| `use-create-invoice.ts` | IC-04 | mutation; sends `Idempotency-Key` from form instance |
-| `use-wallet-scan.ts` | IC-07 | mutation keyed `[intentId, owner]` |
-| `use-token-safety.ts` | IC-09 | on-demand, `staleTime` 10 min |
-| `use-token-cost.ts` | IC-07 (G2) | on-demand, `staleTime` 15 s |
-| `use-quote.ts` | IC-10, IC-11, IC-12 | create/refresh; exposes `remainingMs` from `quote-clock` |
-| `use-pay.ts` | IC-11 | `signTransaction` → submit the signed transaction to the backend (which checks expiry and broadcasts); guards double activation |
-| `use-payment-status.ts` | IC-13 | poll 2 s → backoff 10 s; stops on terminal |
-| `use-preview-scan.ts` | IC-15 | read-only scan |
-| `use-wallet-sign-in.ts` | IC-21 (G3) | nonce → `signMessage` → Server Action |
-| `use-ledger.ts` | IC-22, IC-23 (G3) | infinite query; URL-param filters |
-| `use-refund.ts` | IC-24 (G4) | build → sign → verify |
-| `use-copy.ts` | IC-05, IC-16 | clipboard with fallback |
+Existing hooks (21): `use-invoice`, `use-payment-status`, `use-wallet-connect`, `use-scan`, `use-token-safety`, `use-quote`, `use-countdown`, `use-plan`, `use-quote-batch`, `use-pay-flow`, `use-pay-batch`, `use-submit`, `use-preview-scan`, `use-preview-safety`, `use-login`, `use-register`, `use-logout`, `use-update-profile`, `use-change-password`, `use-create-user`, `use-debounced-search`.
 
-Follow the repo's `codemod:extract-hooks` conventions.
+Hooks to add (12):
 
-### 5.6 Component organisation
+| Hook | Transport | Serves | Sprint |
+| --- | --- | --- | --- |
+| `use-fx` | `GET routes.fxTable` | P01-S4, P04-S4 | SP2 |
+| `use-invoice-limits` | `GET routes.invoicesLimits` | P01-S4 | SP2 |
+| `use-health` | `GET routes.healthCheck` | P01-S2, P02-S1 | SP2 |
+| `use-create-invoice` | `POST routes.invoicesCreate` + `Idempotency-Key` | P01-S3 | SP2 |
+| `use-share-links` | `GET routes.shareLinks` | P01-S5, P02-S9 | SP2 |
+| `use-blink-action` | `GET routes.actionsPay` | P02-S9 | SP3 |
+| `use-token-cost` | `GET routes.tokensCost` (`intentId`, `owner`) | P02-S5 | SP3 |
+| `use-preview-plan` | `POST routes.planPreview` | P04-S4 | SP4 |
+| `use-online` | `useSyncExternalStore` over `lib/network.ts` | X-S2 | SP1 |
+| `use-theme` | `useSyncExternalStore` over `localStorage` | P08-S3 | SP5 |
+| `use-update-user` | Server Action `update-user` (to add) | P10-S2 | SP6 |
+| `use-delete-user` | Server Action `delete-user` (to add) | P10-S3 | SP6 |
 
-- Feature folders under `components/` own the sections of one feature.
-- Anything used by two features moves to `components/common/`.
-- Pages compose feature components and pass server-fetched data down; feature components do not fetch on the server.
-- Primitives come from `components/ui` (Base UI). Radix and React Aria are banned by lint.
+Server Actions to add: `lib/actions/update-user.ts`, `lib/actions/delete-user.ts`.
 
-### 5.7 Constants
+### 5.6 Component organization
 
-| File | Holds |
-|---|---|
-| `lib/constants.ts` | `ROUTES` (every P-* path), `QUERY_KEYS` root |
-| `lib/money/constants.ts` | Per-currency minor units, min/max amounts (mirrors backend config) |
-| `lib/pay/constants.ts` | `QUOTE_SAFETY_MARGIN_MS = 3000`, poll intervals, countdown announcement points (30 s, 10 s, 0), safety-level copy, error-code → message map, faucet URLs, sample mainnet address, attribution wording + URL, copy-feedback duration (2 s) |
+Placed by pagecraft layer (Phase 7 §12):
 
-### 5.8 Utilities
+| Layer | Folder |
+| --- | --- |
+| 1–2 Token, scale class | `styles/tokens.css`, `styles/globals.css` |
+| 3 Primitive | `components/ui/` |
+| 4 Brand | `components/brand/` |
+| 5 Pattern | `components/patterns/` |
+| 6 Mark | `components/common/` |
+| 7–10 Row, list or modal, section, console | `components/<feature>/` (one file per Phase 5 section, named after it) |
+| 11 Page | `app/**/page.tsx`, composes sections only (`page-composes-only`) |
+| 12 Chrome | `components/chrome/` |
+| 13–14 Portal and root layouts | `app/(group)/layout.tsx`, `app/layout.tsx` |
 
-| File | Function | Rule |
-|---|---|---|
-| `lib/money/parse.ts` | fiat string → minor-unit `bigint` | Rejects excess decimals; never `parseFloat` |
-| `lib/money/format.ts` | minor units + decimals → localised string | String path for `bigint`; never `Number` on base units |
-| `lib/pay/quote-clock.ts` | server clock offset from response `Date`; `remainingMs(expiresAt)` | Never extends time locally |
-| `lib/pay/urls.ts` | `checkoutUrl`, `receiptUrl`, `blinkUrl`, `solanaPayUrl`, `solscanTxUrl(network, sig)` | The only URL builders |
-| `lib/solana/wallet.ts` | Phantom/Solflare deep links | Preserve current checkout URL |
-| `lib/solana/connection.ts` | network → backend RPC proxy `/api/rpc/{network}`; never a keyed RPC URL (BR-10) | |
-
-### 5.9 Code splitting and performance
-
-| Item | Rule |
-|---|---|
-| Wallet modal, QR | `next/dynamic`, `ssr: false` for wallet modal |
-| Preview (S-02.7), funding (S-02.8) | Loaded on demand |
-| `(vendor)` bundle | Never shipped to buyers |
-| Stage code | Never on checkout |
-
-| Budget | Target |
-|---|---|
-| Checkout LCP (mobile 4G) | ≤ 2.5 s |
-| Checkout first-load JS (excl. wallet chunk) | ≤ 180 kB gzip |
-| Scan → first options | ≤ 2 s p75 |
-| Quote lock (mainnet) | ≤ 1.5 s p75 |
-| Signature → receipt (devnet) | ≤ 15 s p75 |
-
-### 5.10 Assets
-
-- CoinGecko brand-kit mark in `public/brand/coingecko/` — official files only.
-- Token logos from CoinGecko responses through `next/image` with `images.remotePatterns` for CoinGecko/GeckoTerminal image hosts; missing logo → symbol initials via existing `initials` util.
-- Wallet logos from the wallet adapter.
+Rules: reuse `components/ui` and `components/common` first; a pattern used twice leaves the page that made it; views consume hooks and never import the transport; Base UI only (Radix and React Aria are banned by lint).
 
 ---
 
-## 6. Phase 7b Implementation — Backend
+## 6. Phase 8 implementation: sprints
 
-Source: [Phase 7b](phase-7b-backend-architecture.md). Follows `backend/.claude/CLAUDE.md`.
+Authority: [Phase 8 — Implementation Roadmap](phase-8-implementation-roadmap.md).
 
-### 6.1 Module map
+### 6.1 Priority order
 
-```
-backend/src/
-├── common/
-│   ├── enums/   + money.ts, pay.ts, external.ts; cache.ts gains TTL keys
-│   ├── repos/   + invoice.repo.ts, quote.repo.ts, payment.repo.ts, receipt.repo.ts
-│   │              (G3) vendor.repo.ts, pay-link.repo.ts
-│   │              (G4) settlement.repo.ts, refund.repo.ts, offramp.repo.ts
-│   ├── config/  env.validation.ts += LIVE_ENABLED, QUOTE_TTL_MS, SLIPPAGE_BPS, SAFETY_*,
-│   │              VERIFY_WINDOW_MS, (G5) RECEIPT_SIGNING_KEY
-│   └── security/ (G3) @CurrentVendor(), reuse JwtAuthGuard
-├── lib/         money.ts, safety.ts, ranking.ts, (G5) receipt-proof.ts — pure, no Nest
-└── modules/
-    ├── core/    starter: auth, users, stats, health — untouched
-    └── pay/
-        ├── market/        CoinGeckoClient + MarketService
-        ├── routing/       JupiterClient + RoutingService
-        ├── invoices/
-        ├── checkout/
-        ├── settlement/
-        ├── verification/  VerifierService + VerificationWorker
-        ├── receipts/
-        ├── actions/
-        ├── preview/
-        ├── vendor-auth/   G3
-        ├── vendor/        G3 (+ G4 settlement rule, refunds, statements)
-        ├── offramp/       G4 — interface only until provider research
-        └── machine/       G5 — interface only until x402 research
-```
+1. D0 Shared setup
+2. D1 Merchant path (P01)
+3. D2 Buyer path, one token (P02)
+4. D3 Proof (P03, P12, P13)
+5. D4 Dust plan and preview (P02-S6, P04)
+6. D7 Quality and submission (the submission never waits for D5/D6)
+7. D5 Accounts (P05–P08)
+8. D6 Admin (P09–P11)
 
-Each module: `dto/`, `<x>.controller.ts` (if HTTP), `<x>.service.ts`, `<x>.module.ts`. Split files above ~150 lines.
+### 6.2 Sprint breakdown (sized to the deadline)
 
-### 6.2 Data model build order
+| Sprint | Window (UTC) | Owner | Build | Flows | Depends on | Exit check |
+| --- | --- | --- | --- | --- | --- | --- |
+| SP1 | 12 Dec | Coordinator | Route-group layouts, `QueryProvider`, `use-online`, X-S1–X-S3, P12, P13, primitives the P01/P02 concepts need, `SITE_NAME`/`SITE_DESCRIPTION` set to AnyPay's, route constants | S9 | — | Type-check and scoped lint pass; root layout renders P12 |
+| SP2 | 13 Dec AM | Worker | P01 (P01-S1–S5); `use-fx`, `use-invoice-limits`, `use-health`, `use-create-invoice`, `use-share-links`; `lib/invoice/` | F1, F2, H1, S3, S8 | SP1 | Devnet invoice created from the live backend; share targets work |
+| SP3 | 13 Dec PM | Worker | P02 one token (P02-S1–S5, S7–S10); `WalletProvider`; `use-token-cost`, `use-blink-action` | F3, H2, S1, S2 | SP1, SP2 (an invoice to pay) | Devnet payment from Phantom and Solflare reaches `PAID` |
+| SP4 | 14 Dec AM | Worker | P03 (P03-S1–S5); P02-S6 dust plan; P04 (P04-S1–S4); `use-preview-plan` | F4, F5, F6, H3 | SP3 | Receipt server-rendered; sample-wallet preview shows safety for the 10 most valuable tokens |
+| SP5 | 14 Dec PM | Coordinator + worker | Phase 9 critical items, README screenshots; P05–P08, R1, R2, `use-theme`, `proxy.ts` redirect to role home, `robots.ts`, `sitemap.ts` | S4, S5, S6, H4 | SP4 | Fresh-browser Definition of Done run passes |
+| SP6 | 15 Dec | Worker + coordinator | P09–P11, `(admin)` gate, `update-user`, `delete-user` and their hooks; chart decision via stackcraft; demo video, deploy, submit | S7, H5 | SP5 | Submitted once, before 23:59:59 UTC |
 
-Build the G1 models first; add later-generation models in their own migrations when scheduled.
+### 6.3 Milestones
 
-| Order | Model / enum | Gen |
-|---|---|---|
-| 1 | `Network`, `FiatCurrency`, `IntentStatus`, `PaymentStatus`, `SafetyLevel` | G1 |
-| 2 | `PaymentIntent` (incl. `idempotencyKey` unique, `reference` unique, `fxRateScaled`, `usdcTargetMinor`, `usdcReceivedMinor`) | G1 |
-| 3 | `QuoteSnapshot` (incl. per-quote `reference` unique, `expiresAt`, `premiumBps?`) | G1/G2 |
-| 4 | `Payment` (incl. `quoteId` unique, `signature` unique) | G1 |
-| 5 | `Receipt` (`intentId` unique — enforces INV-5) | G1 |
-| 6 | `Vendor`, `PayLink`, `PayLinkState` | G3 |
-| 7 | `SettlementRule`, `Refund`, `RefundStatus`, `OfframpOrder` | G4 |
+| ID | Milestone | Target | Evidence |
+| --- | --- | --- | --- |
+| M1 | Shared layers landed | 12 Dec | pagecraft layer report table |
+| M2 | First real invoice | 13 Dec AM | Devnet `PaymentIntent` from P01 |
+| M3 | First verified payment | 13 Dec PM | `PAID` via P02, receipt id |
+| M4 | Definition of Done | 14 Dec PM | Fresh-browser run on the live URLs |
+| M5 | Submitted | 15 Dec | Superteam Earn confirmation |
 
-Full schema: [Phase 7b §2](phase-7b-backend-architecture.md). Optional `vendorId`, `payLinkId`, `settlementRuleId` columns on `PaymentIntent` may be added with their generation's migration. All money columns are `BigInt`; DTOs expose them as strings (`@ApiProperty({ type: String, format: 'int64' })`). SIWS nonces live in Redis.
+### 6.4 External dependencies to watch
 
-### 6.3 The money boundary
+| Item | Waits on |
+| --- | --- |
+| P01 mainnet option | `liveEnabled` from `GET /api/health` |
+| P02-S9 Blink | Which domain serves `/api/actions` and `actions.json` (Phase 3 IA-A4) |
+| P02 fee cover | Backend `SPONSOR_ENABLED` and relayer funds |
+| P04 | The backend's CoinGecko Analyst key (wallet balances are Analyst+ only) |
+| P08-S2, C39 | `POST /api/users/me/password` (**No endpoint**, A4): stays Specified |
+| P09-S3 | Search, filters and total on `GET /api/users` (**No endpoint**, IA-A3): stays Specified |
+| P11-S3 | Chart library through stackcraft, or the data table alone |
+| Token logos | `remotePatterns` hosts from live scan responses (Phase 7 FA-A5) |
 
-`backend/src/lib/money.ts` is the only place a decimal becomes a `bigint`:
+### 6.5 Risks to manage while building
 
-```
-decimalToScaled(value, scale): bigint            // string parsing, never float maths
-fiatToUsdcMinor(fiatMinor, fiatDecimals, fxScaled): bigint   // ceil, vendor's favour
-usdcToTokenBaseUnits(usdcMinor, priceUsdScaled, decimals): bigint   // ceil (devnet)
-premiumBps(costUsdMinor, targetUsdMinor): number
-```
+R1 schedule (build in priority order), R2 concept approvals (one round per page, shared layers first), R3 rate limits (`RATE_LIMITED` is a designed state; never poll faster than 2 s), R4 wallet differences (test Phantom and Solflare on desktop and phone in SP3), R6 D5/D6 slipping (they stay Scheduled; deferral needs the owner's instruction), R8 never copy the Builder Kit wallet recipe, R9 never mock a price. Full table: Phase 8 §6.
 
-The CoinGecko client parses raw response bodies with a reviver that keeps price fields as strings until they reach `decimalToScaled`. Property-test rounding direction and boundary decimals 0, 6 and 9.
+### 6.6 Per-page build cards
 
-### 6.4 Endpoints for the build window
+One card per page: what to read, what to wire, what proves it. Sections are in Phase 5, contracts in Phase 6, Q-items in Phase 9. Cross-cutting X-S1–X-S3 and C45–C48 apply wherever the page shows market data or changes state.
 
-All under `/api`, wrapped by `ResponseInterceptor`, each controller method with `@ApiEnvelope(Dto)`.
+**P01 — Invoice creation** · SP2 · worker
 
-| Method & path | Purpose | Contracts |
-|---|---|---|
-| `GET /fx` | FX table per USDC + amount limits | IC-01 |
-| `POST /invoices` + `Idempotency-Key` | Create intent | IC-04 |
-| `GET /pay/{id}` | Public intent projection | S-02.1 |
-| `POST /pay/{id}/scan` `{ owner }` | Ranked coverable tokens + excluded | IC-07 |
-| `GET /tokens/{mint}/safety` | Safety level + reasons | IC-09 |
-| `GET /tokens/{mint}/cost?intentId=` | Routed premium (G2) | IC-07 |
-| `POST /pay/{id}/quotes` `{ owner, mint }` | Quote + unsigned transaction | IC-10…12 |
-| `POST /pay/{id}/payments` `{ quoteId, signedTransaction }` | Reject if quote expired (INV-2), broadcast, record signature | IC-11 |
-| `POST /rpc/{network}` | Allow-listed RPC proxy for the wallet adapter | BR-10 |
-| `GET /pay/{id}/status` | Status, remaining, payments | IC-13 |
-| `GET /receipts/{id}` | Receipt projection | P-03 |
-| `POST /preview/scan` `{ address }` | Read-only mainnet scan (tighter throttle) | IC-15 |
-| `GET/POST/OPTIONS /actions/pay/{id}` | Blink (Actions CORS) | E-02 |
-| `GET /actions.json` | Action rules; excluded from the `/api` prefix so it is served at the domain root | E-01 |
-| `GET/POST /solana-pay/{id}` | Solana Pay transaction request | E-04 |
+| Item | Detail |
+| --- | --- |
+| Flows | F1, F2, H1, S3, S8 |
+| Sections | P01-S1 Product promise, P01-S2 Network availability, P01-S3 Invoice details, P01-S4 Live rate and limits, P01-S5 Share targets; X-S1, X-S2, X-S3 |
+| Contracts | C01–C08, C09, C10, C11, C48 |
+| Hooks | `use-fx`, `use-invoice-limits`, `use-health`, `use-create-invoice`, `use-share-links` (all to add) |
+| Endpoints | `GET /api/fx`, `GET /api/invoices/limits`, `GET /api/health`, `POST /api/invoices`, `GET /api/pay/{id}/links` |
+| Rules | `V-BR2`, `V-BR3`, `V-BR4`, `V-BR10`, `V-BR15`, `V-BR17`, `V-BR19` |
+| Prove with | Q040, Q049, Q071, Q073, Q074, Q080, Q090–Q093, Q122 |
 
-Deferred endpoints (G3–G5) are listed in [Phase 7b §4](phase-7b-backend-architecture.md); do not implement them in the build window.
+**P02 — Checkout** · SP3 (one token), SP4 (dust plan) · worker
 
-Error envelope codes (`common/enums/pay.ts`): `VALIDATION`, `NOT_FOUND`, `INVOICE_NOT_PAYABLE`, `QUOTE_EXPIRED`, `PRICE_UNAVAILABLE`, `ROUTE_UNAVAILABLE`, `RPC_UNAVAILABLE`, `RATE_LIMITED` (+ `retryAfter`), `INSUFFICIENT_BALANCE`, `REFUND_EXCEEDS`, `SPLIT_INVALID`.
+| Item | Detail |
+| --- | --- |
+| Flows | F2, F3, F4, H2, S1, S2 |
+| Sections | P02-S1 Bill, P02-S2 Payment progress, P02-S3 Wallet connection, P02-S4 Token choice, P02-S5 Safety detail, P02-S6 Dust plan, P02-S7 Price hold, P02-S8 Approve and send, P02-S9 Share and Blink, P02-S10 Test money help; P04-S1–P04-S3 reused; X-S1–X-S3 |
+| Contracts | C09–C28, C45–C48 |
+| Hooks | Existing: `use-invoice`, `use-payment-status`, `use-wallet-connect`, `use-scan`, `use-token-safety`, `use-quote`, `use-countdown`, `use-plan`, `use-quote-batch`, `use-pay-flow`, `use-pay-batch`, `use-submit`. To add: `use-token-cost`, `use-blink-action`, `use-share-links`, `use-health` |
+| Endpoints | `GET /api/pay/{id}`, `GET /api/pay/{id}/status`, `POST /api/pay/{id}/scan`, `GET /api/tokens/{mint}/safety`, `GET /api/tokens/{mint}/cost`, `POST /api/pay/{id}/quotes`, `POST /api/pay/{id}/plan`, `POST /api/pay/{id}/quotes/batch`, `POST /api/pay/{id}/payments`, `GET /api/pay/{id}/links`, `GET /api/actions/pay/{id}`, `POST /api/rpc/{network}` |
+| Rules | `V-BR1`, `V-BR5`–`V-BR14`, `V-BR17`, `V-BR19` |
+| Prove with | Q015–Q024, Q047, Q048, Q051, Q052–Q054, Q062, Q063, Q075–Q089, Q101, Q102, Q123, Q140–Q145, Q148–Q150, Q155, Q156 |
 
-### 6.5 Pipelines
+**P03 — Receipt** · SP4 · worker
 
-**Scan (G1, G2)**
+| Item | Detail |
+| --- | --- |
+| Flows | F6 |
+| Sections | P03-S1 Verification outcome, P03-S2 Amounts, P03-S3 Payments, P03-S4 Keep and share, P03-S5 Not-yet-paid routing; X-S1, X-S3 |
+| Contracts | C09, C10, C34, C35, C48 |
+| Data | `lib/receipt/server.ts` (`GET /api/receipts/{id}`), `lib/pay/server.ts` (`GET /api/pay/{id}`) for destination and note (PB-A1) |
+| Rules | `V-BR8`, `V-BR9`, `V-BR18` |
+| Prove with | Q028, Q063, Q076–Q079, Q082, Q100, Q139, Q140 |
 
-```
-owner, intent → network
-  MAINNET: CoinGecko /onchain/wallets/{owner}/balances?networks=solana   (1 call, per_page 100)
-  DEVNET:  RPC getParsedTokenAccountsByOwner + getBalance; mainnet prices for SOL/USDC
-→ coverable = value ≥ usdcTarget
-→ excluded  = price null ("Can't price") | not routable ("Can't swap")
-→ top 8 by value: safety = lib/safety(tokenInfo(mint))        // 10 min cache
-→ G2 top 8: premium = order(mint→USDC, ExactOut, target).inAmount × price
-→ rank = lib/ranking (safety, premium, value)
-```
+**P04 — Wallet preview** · SP4 · worker
 
-**Quote (G1)**
+| Item | Detail |
+| --- | --- |
+| Flows | F5, H3, S2 |
+| Sections | P04-S1 Address entry, P04-S2 Holdings, P04-S3 Safety checks, P04-S4 Plan trial; P02-S5 reused; X-S1–X-S3 |
+| Contracts | C15, C27, C29–C33, C48 |
+| Hooks | `use-preview-scan`, `use-preview-safety`, `use-token-safety` (exist); `use-preview-plan`, `use-fx` (to add) |
+| Endpoints | `POST /api/preview/scan`, `POST /api/preview/plan`, `GET /api/tokens/{mint}/safety`, `GET /api/fx` |
+| Rules | `V-BR16`, `V-BR17` |
+| Prove with | Q028, Q055, Q058, Q094, Q122, Q146, Q147 |
 
-```
-re-price mint (token price + 24h + reserve)
-MAINNET: order = /swap/v2/order?swapMode=ExactOut&amount=target   → inBaseUnits
-         build = /swap/v2/build ExactIn, amount = ceil(inBaseUnits × (1 + SLIPPAGE_BPS)),
-                 destinationTokenAccount = vendor USDC ATA, taker = owner
-         tx = v0: [create vendor ATA if missing] + build.instructions + 0-lamport self-transfer carrying the reference (read-only key; Memo rejects non-signer accounts)
-DEVNET:  inBaseUnits = usdcToTokenBaseUnits(...) for SOL, or target for USDC
-         tx = transfer + reference key
-store lastValidBlockHeight; persist QuoteSnapshot { expiresAt = now + QUOTE_TTL_MS }
-return { quoteId, inBaseUnits, outUsdcMinor, premiumBps, expiresAt, transaction (base64) }
-```
+**P05 — Sign in** and **P06 — Register** · SP5 · worker
 
-Add the `reference` on an appended instruction; never edit Jupiter's swap instruction.
+| Item | Detail |
+| --- | --- |
+| Flows | S4, S5 |
+| Sections | P05-S1 Sign-in, P06-S1 Registration; X-S3 |
+| Contracts | C36, C37 |
+| Hooks and actions | `use-login`, `use-register`, `lib/actions/sign-in.ts` (exist); handlers R1 `app/api/session/route.ts`, R2 `app/api/register/route.ts` (to add) |
+| Endpoints | `POST /api/auth/login`, `POST /api/auth/register` (through R1, R2) |
+| Rules | `V-BR21` |
+| Prove with | Q005–Q008, Q095, Q096, Q151 |
 
-**Verification (G1)**
+**P07 — Dashboard entry** and **P08 — Profile and settings** · SP5 · worker
 
-```
-for each PENDING payment, until VERIFY_WINDOW_MS:
-  sig = signature ?? findReference(quote.reference, 'confirmed')
-  tx  = getTransaction(sig, { maxSupportedTransactionVersion: 0 })
-  (INV-2 enforced at submission; blockhash lastValidBlockHeight bounds late landing; no grace window)
-  MAINNET: delta = post − pre USDC on vendor ATA   (never validateTransfer on swaps)
-  DEVNET:  same BigInt delta helper on getTransaction meta: reference in account keys, meta.err null, destination SOL (lamports) or USDC (owner + mint) post − pre ≥ quote.inBaseUnits. No validateTransfer: it needs bignumber.js (not a direct dependency) and decimal amounts; one helper serves both networks (decided 5 Dec)
-  payment → CONFIRMED | SHORT | UNMATCHED
-  intent: Σ confirmed deltas vs target → PAID | PARTIAL; first PAID writes Receipt (unique)
-  later payments on PAID intent → DUPLICATE
-```
+| Item | Detail |
+| --- | --- |
+| Flows | H4, S6 |
+| Sections | P08-S1 Profile details, P08-S2 Password (Specified, No endpoint), P08-S3 Appearance, P08-S4 Session; X-S3 |
+| Contracts | C38, C39 (Specified), C40, C50 |
+| Hooks and actions | `use-update-profile`, `use-change-password`, `use-logout`, `update-profile.ts`, `change-password.ts`, `sign-out.ts` (exist); `use-theme` (to add) |
+| Endpoints | `GET /api/users/me`, `PATCH /api/users/{id}`; password: **No endpoint** (A4) |
+| Rules | `V-BR20`, `V-BR21` |
+| Prove with | Q007, Q095, Q098, Q111, Q151 |
 
-Runs in-process with a Redis lock per payment. On Vercel, `VerifierService.verifyPending()` is also triggered by the status endpoint and by a Vercel Schedules sweep every minute (`schedules` in vercel.json; Cron Jobs are legacy).
+**P09 — Users**, **P10 — User detail**, **P11 — Sign-up stats** · SP6 · worker
 
-### 6.6 External clients
+| Item | Detail |
+| --- | --- |
+| Flows | H5, S7 |
+| Sections | P09-S1 User list, P09-S2 Create user, P09-S3 Find and narrow (Specified, No endpoint), P10-S1 User record, P10-S2 Role and status, P10-S3 Delete user, P11-S1 Period, P11-S2 Period total, P11-S3 Trend; X-S3 |
+| Contracts | C41–C44, C49 |
+| Data and actions | `lib/users/server.ts`, `lib/stats/server.ts`, `update-user.ts`, `delete-user.ts`, `use-update-user`, `use-delete-user` (to add); `create-user.ts`, `use-create-user` (exist) |
+| Endpoints | `GET`, `POST /api/users`; `GET`, `PATCH`, `DELETE /api/users/{id}`; `GET /api/stats/users/total`; `GET /api/stats/users/series` |
+| Rules | `V-BR20` |
+| Prove with | Q029, Q057, Q069, Q097, Q105, Q152–Q154 |
 
-| Client | Env | Cache | Limits |
-|---|---|---|---|
-| CoinGecko | `COINGECKO_API_BASE_URL`, `COINGECKO_API_KEY` (`x-cg-pro-api-key`) | prices 20 s, FX 30 s, token info 10 min, balances 15 s | 500 RPM; honour `Retry-After` on 429; ≤ 12 credits per checkout |
-| Jupiter | `JUPITER_API_BASE_URL`, `JUPITER_API_KEY` | order 10 s keyed (mint, target) | backoff on 429 |
-| Solana RPC | `SOLANA_DEVNET_RPC_URL`, `SOLANA_MAINNET_RPC_URL` (Helius) | none | retry with jitter |
+**P12 — Not found** and **P13 — Server error** · SP1 · coordinator
 
-Each call: Prometheus `external_call_duration_seconds{service,op}`, outcome counter, OTel span, log line with request ID. External paths live only in `common/enums/external.ts`.
-
-### 6.7 Security
-
-- Keys only in validated env; never logged.
-- `@nestjs/throttler` with Redis storage on public endpoints; `/preview/scan` tighter.
-- Destination validation rejects token mints and program IDs.
-- Actions CORS headers only on action routes.
-- (G3) SIWS nonce single-use, 5 min TTL, message binds domain + purpose; session = existing RS256 JWT with `sub = vendorId`, `wallet`; vendor queries scoped by `vendorId`, 404 on mismatch.
-- (G5) receipt signing key separate from JWT keys; public half at `/.well-known/anypay-receipt-key`.
+| Item | Detail |
+| --- | --- |
+| Flows | S9 |
+| Sections | P12-S1 Not-found recovery, P13-S1 Error recovery |
+| Copy | `NOT_FOUND_TITLE`, `NOT_FOUND_BODY`, `HOME_LABEL`, `ERROR_TITLE`, `ERROR_BODY`, `RETRY_LABEL`; `BILL_NOT_FOUND` for unknown bills |
+| Prove with | Q103, Q112, Q126, Q149 |
 
 ---
 
-## 7. Contract Workflow (Backend → Frontend)
+## 7. Phase 9 implementation: QA checklist
 
-1. Backend: add or change a DTO; annotate the controller method with `@ApiEnvelope(Dto)`.
-2. Backend: `pnpm openapi` → commit `openapi.json` (owner commits; this prompt never commits).
-3. Frontend: `pnpm contract` → regenerates `lib/contract/`.
-4. Frontend: import endpoints and schemas from `@/lib/contract`; compose hand-written Zod with `.extend` / `.pick` in `lib/validations/`.
-5. Gate: `pnpm openapi:check` (backend) and `pnpm contract:check` (frontend) must pass.
+Authority: [Phase 9 — QA Checklist](phase-9-qa-checklist.md). Part A (system review) has already passed. Part B is the 160-item build checklist. Each page runs the items that apply before moving from **Built** to **Verified**.
 
-A response without `@ApiEnvelope` reaches the frontend as `Endpoint<unknown>`; treat that as a blocking defect (QA-L03).
+### 7.1 Checklist by category
 
-Until a backend endpoint exists (the backend has no stub controllers, rule 8), the frontend builds UI and behaviour against the shapes in [Phase 7b §4](phase-7b-backend-architecture.md) and wires data only once the endpoint lands in `openapi.json`; code never declares a parallel type. Endpoints land in the order the frontend needs them (`docs/TEAM_BRIEFING.md` §4).
+| Category | Items | What it proves, in short |
+| --- | --- | --- |
+| Accessibility (WCAG 2.2 AA) | Q001–Q032 | axe clean at three widths, both themes; one `<main>` and a skip link; unique titles; labelled controls with linked errors; redundant entry and accessible authentication; focus visible and not obscured; target size 24 px (44 px on touch); nothing by colour alone; contrast; reflow at 320 px; countdown announced at 30 s and 10 s only; flow steps announced; confirmations trap and return focus; arrow-key token choice; disclosures with `aria-expanded`; leg states as text; QR with a link alternative; copy feedback announced; new-tab hints; reduced motion; data tables with captions; stats as a table; offline announced; `lang`; screen-reader pass of F3 |
+| Behavioural consistency | Q033–Q043 | Same label per status everywhere; same copy and action per error code; one copy behaviour; one address and money format; `NETWORK_LABELS`; one retry-after behaviour; busy submits ignore repeats; "bill" and "invoice" wording; no jargon; attribution with every market datum |
+| Responsiveness | Q044–Q051 | 390 and 1440 as separate compositions; no action lost with a column; touch fallbacks; in-wallet browsers on iOS and Android; open-in-wallet hand-off; numeric keyboard; no orientation lock; hold time perceivable after the wallet app |
+| Scalability | Q052–Q058 | Polling stops at terminal status or 90 s; no automatic repeat scans or plans; plan throttle respected; preview safety two at a time, ten automatic; FX cached and shared; users within `MAX_PAGE_SIZE`; large wallets don't block input |
+| Performance | Q059–Q066 | LCP < 2.5 s, CLS < 0.1, INP < 200 ms; wallet and QR code only where needed; bill and receipt server-rendered; `next/image` for logos; no unused dependency; self-hosted fonts |
+| Loading behavior | Q067–Q072 | Every busy state names what it's doing; stale never shown as current; previous page or period kept while loading; segment loading states; checkout link before share targets; "reconnecting" not "connect" |
+| Data integrity and money | Q073–Q094 | Integer money; indicative USDC on P01; server ranking untouched; paid only on `PAID`; `PARTIAL`, `UNMATCHED`, overpay from the server; idempotency key; duplicate submit returns the original; `DUPLICATE` not double-counted; expired quotes unsignable; server clock; fee cover and account setup lines from quote fields; plan payable gate; legs in order; SOL left out with fee cover on devnet; no fallback prices; live limits; note length; mainnet only while live; preview never signs |
+| Security and privacy | Q095–Q105 | Token in an httpOnly cookie only; internal `next` only; admin routes 404 to others; Server Actions re-check session and validate; no secrets client-side; `noindex` and `robots.txt`; RPC through the proxy; fee payer checked; error digests hidden; `noopener noreferrer`; no self-delete |
+| Frontend readiness | Q106–Q114 | Route at its Phase 7 path; right providers; "to add" hooks exist and are tested; every Phase 5 state reachable; Phase 6 keyboard, ARIA and error rows met; empty and fallback routes; AnyPay site name; owner-approved concept logged |
+| Developer experience | Q115–Q121 | Type-check; scoped lint; scoped tests; colocated tests for new logic; constants in feature files; `docs/stack.md` rows; `contract:check` |
+| SEO readiness | Q122–Q126 | P01/P04 metadata; P02 Open Graph + `noindex`; sitemap lists P01, P04; canonical URLs; real 404 and 500 statuses |
+| Maintainability | Q127–Q133 | Pages add no state transitions; nothing hardcoded; shared patterns lifted; every element in a pagecraft layer; contract types only; no Radix or React Aria; Phase 8 statuses updated |
+| Cross-browser and wallet | Q134–Q139 | Current Chrome, Safari, Firefox, Edge; iOS Safari, Android Chrome; Phantom and Solflare extension and app; wrong-cluster message; clipboard fallback; receipt print |
+| End-to-end scenarios | Q140–Q156 | Devnet SOL payment to receipt; USDC with fee cover; two-leg dust plan; quote expiry then re-price; decline then approve; underpay then pay the rest; preview sample wallet with plan trial; invalid address; non-payable statuses; unknown invoice; throttled plan; register, edit, sign out, sign in with `next`; admin user actions; stats periods; non-admin 404; offline mid-flow; mainnet swap when live |
+| Pre-submission | Q157–Q160 | Fresh-browser Definition of Done; README screenshots from the live backend; attribution on P01–P04; all headless browsers and dev servers closed |
 
----
+### 7.2 Accessibility verification
 
-## 8. Phase 8 Implementation — Sprint Breakdown
+Per page, inside the pagecraft verify step: inject axe-core into the headless page (not installed), at 390, 768 and 1440, light and dark. Fix every violation or name it with a reason. Then do a keyboard-only pass of every Phase 6 contract the page uses. For P02, also do a screen-reader pass of F3 (Q032).
 
-Timeline: **1 week**, 5–11 Dec 2026. Who builds each row (from 7 Dec, two people: Emmanuel owns all of `backend/`, including CoinGecko `market/`, safety, ranking, scan, preview, Blinks and the Solana Pay request; cage4d owns all of `frontend/` plus QA and the video) is set in `docs/TEAM_BRIEFING.md` §4 and §11; the "Backend" rows below are Emmanuel's and the "Frontend" rows are cage4d's. Submit 11 Dec; hard deadline 15 Dec 23:59 UTC (16 Dec 00:59 WAT). Source: [Phase 8 §3](phase-8-implementation-roadmap.md).
+### 7.3 Performance targets
 
-### Priority order
+Read Core Web Vitals from the headless page with `PerformanceObserver`: LCP under 2.5 s, CLS under 0.1, and INP under 200 ms from a scripted interaction (token choice on P02, amount entry on P01). Trace each miss to its layer.
 
-1. Money boundary, Prisma G1 models, FX, create invoice
-2. Market client, safety rules, scan
-3. Devnet quote → transfer → verification → receipt
-4. Checkout and receipt UI, attribution, network disclosure
-5. Mainnet preview
-6. Mainnet Jupiter path and delta verifier
-7. G2 routed premium
-8. Blink, `actions.json`, Solana Pay transaction request
-9. Error states and outage handling
-10. Deploy, fresh-browser E2E, README, video
+### 7.4 Browser and wallet compatibility
 
-### Fri 5 Dec — M1 "Invoice exists"
+Q134–Q139. The wallet matrix is Phantom and Solflare, each as extension and as in-app browser on iOS and Android. A wallet on the wrong cluster gets the S1 network message.
 
-| Side | Build | IDs |
-|---|---|---|
-| Backend | Vercel staging; Neon + Upstash; G1 Prisma models; `lib/money`; CoinGecko client + cache; `GET /fx`; `POST /invoices`; `@ApiEnvelope` everywhere | F-01, BR-2, BR-11 |
-| Frontend | `pnpm contract`; `components/ui` primitives P-01 needs; `lib/money`; P-01; wallet provider | P-01, S-01.1, S-01.2, S-01.3 (QR later), S-02.2, IC-01…IC-06, IC-16, IC-31 |
+### 7.5 Responsive behaviour verification
 
-Exit: `POST /invoices` returns link + reference; P-01 shares it.
+Q044–Q051, plus pagecraft "Responsive": 390 px and 1440 px are two compositions, not one layout squeezed.
 
-### Sat 6 Dec — M2 "Long tail visible"
+### 7.6 Interaction contract completeness
 
-| Side | Build | IDs |
-|---|---|---|
-| Backend | Scan (balances + safety + ranking); `GET /tokens/{mint}/safety`; devnet quote engine; `POST /preview/scan` | F-02, F-05, BR-6, BR-7 |
-| Frontend | P-02 summary, token options, preview; attribution; network disclosure | S-02.1, S-02.2, S-02.3, S-02.7, S-X.1, S-X.2, IC-07, IC-08, IC-09, IC-15 |
-
-Exit: preview of a real mainnet wallet shows ranked, badged tokens with attribution.
-
-### Sun 7 Dec — M3 "Devnet paid"
-
-| Side | Build | IDs |
-|---|---|---|
-| Backend | Devnet transaction + verification worker + receipts | F-03, F-07, INV-1, INV-2, INV-4, INV-5 |
-| Frontend | Locked quote + countdown; payment progress; devnet funding; QR | S-02.4, S-02.5, S-02.8, S-01.3 (QR), IC-10…IC-13 |
-
-Exit: a devnet payment reaches PAID by server verification; receipt with Solscan link.
-
-### Mon 8 Dec — M4 "Mainnet path proven"
-
-| Side | Build | IDs |
-|---|---|---|
-| Backend | Jupiter `/order` + `/build` + reference self-transfer + delta verifier; `GET /tokens/{mint}/cost` | BR-5, INV-6 |
-| Frontend | P-03 receipt; error states; G2 premium copy | P-03, S-03.1, S-03.2, S-03.3, S-X.3, IC-17, IC-32, F-19 |
-
-Exit: one small real mainnet payment from a team wallet verified by delta.
-
-### Tue 9 Dec — M5 "Every surface"
-
-| Side | Build | IDs |
-|---|---|---|
-| Backend | Blink actions + `actions.json` + Solana Pay transaction request; deploy backend | F-04, E-01, E-02, E-04 |
-| Frontend | Deploy frontend; Blink panel test; P-13, P-14 | P-13, P-14 |
-
-Exit: Blink and QR both pay an invoice. Depends on the 6 Dec domain decision for E-01/E-02 hosting.
-
-### Wed 10 Dec — M6 "Judge-ready"
-
-| Side | Build |
-|---|---|
-| Backend | Fresh-browser E2E on live URLs; fixes |
-| Frontend | README (setup, endpoints, screenshots); record demo |
-
-Exit: the Definition of Done passes from the README on a fresh browser.
-
-### Thu 11 Dec — M7 "Submitted"
-
-| Side | Build |
-|---|---|
-| Backend | Submit (team lead, once) |
-| Frontend | Final video, credits |
-
-### Dependencies and sequencing
-
-- Frontend typed calls depend on backend `@ApiEnvelope` + `pnpm openapi` + `pnpm contract`.
-- Blink hosting depends on the 6 Dec domain decision.
-- M4 needs a funded team wallet and the Jupiter key.
-- G3 depends on SIWS; G4 refunds depend on G3 ownership; G4 cash-out depends on provider research; G5 machine payments depend on x402 research.
-
-### Risks to watch daily
-
-| Risk | Mitigation |
-|---|---|
-| CoinGecko 429 during judging | Caching, credit cap per checkout, backoff, throttled preview |
-| Jupiter `/build` behaviour change | Preflight before demo; devnet path independent of Jupiter |
-| Serverless worker not kept alive | Verification on status poll + Vercel Schedules sweep |
-| Float creeping into money | Single boundary, property tests, review |
-| Read as a re-skinned Wallet recipe | Lead with invoice → settle → verify; never copy recipe code |
-| Judge's wallet on wrong network | Network disclosure, wallet hints, faucet guidance |
-| Blink not unfurling on X | Render the Blink on our checkout page (dial.to is paused) |
-| Scope creep from G3–G5 | Phase 8 statuses; build only G1 + G2 cost |
+For every contract a page uses, check each row of the contract: States (all reachable), Keyboard support, ARIA, Validation rules, Loading behavior, Error behavior, Content rules, Do and Don't. A contract is only **Verified** when every row holds.
 
 ---
 
-## 9. Phase 9 Implementation — QA Checklist
+## 8. Code patterns and standards
 
-Source: [Phase 9](phase-9-qa-checklist.md) — **155 items**. An item applies when its feature is Scheduled or later; Deferred items stay listed. A feature is **Verified** when every applicable item passes.
+Snippets show TypeScript logic only. How any view looks is decided at build time.
 
-| Category | Items | Scope | Gate for |
-|---|---|---|---|
-| A. Invariants (money correctness) | 18 | QA-A01…A18 | Every payment feature |
-| B. Hackathon compliance | 10 | QA-B01…B10 | Submission |
-| C. Flow completeness | 30 | QA-C01…C30 | Each flow F-* |
-| D. State coverage | 10 | QA-D01…D10 | Each page and section |
-| E. Error handling | 8 | QA-E01…E08 | Every external call |
-| F. Loading & performance | 11 | QA-F01…F11 | Checkout, receipt |
-| G. Accessibility (WCAG 2.2 AA) | 20 | QA-G01…G20 | Every page |
-| H. Responsiveness & devices | 8 | QA-H01…H08 | P-01 → P-03 |
-| I. Behavioural consistency | 6 | QA-I01…I06 | Cross-surface |
-| J. Security | 9 | QA-J01…J09 | Both apps |
-| K. Scalability & operations | 7 | QA-K01…K07 | Backend |
-| L. Frontend readiness & DX | 7 | QA-L01…L07 | Every merge |
-| M. SEO | 3 | QA-M01…M03 | Public pages |
-| N. Cross-browser | 4 | QA-N01…N04 | Launch |
-| O. Maintainability | 4 | QA-O01…O04 | Every merge |
+### 8.1 Page and component file conventions
 
-### Build-window priorities
+- Kebab-case files, one component per file, file named after the component.
+- A page file composes sections only. It fetches on the server, decides `notFound()` or `redirect()`, exports `metadata` or `generateMetadata`, and passes data down.
+- A section file is named after its Phase 5 section (e.g. the P02-S4 Token choice section) and lives in `components/<feature>/`.
+- Client islands are as small as the interaction allows; the bill (P02-S1) and the receipt (P03) render on the server.
+- A page inside a layout never adds a second `<main>`.
+- Copy used twice goes in `lib/<feature>/constants.ts`. Seed data, if any, goes in `lib/data/`, never in a page.
+- DOM ids come from constants (e.g. `PICKER_ROW_ID_PREFIX`) or `useId`.
+- Follow the pagecraft layer files for each layer's Baseline. This prompt defines no visual template.
 
-Run these before calling the hackathon build done:
+### 8.2 Hook patterns (public checkout)
 
-- **Money:** QA-A01–A06, A13–A18.
-- **Compliance:** all of QA-B.
-- **Flows:** QA-C01–C19, C29, C30 (C20–C28 belong to Deferred flows).
-- **States:** all of QA-D except D07 (G3).
-- **Accessibility:** QA-G01–G11, G16–G20 on P-01 → P-03.
-- **Devices:** QA-H01–H07.
-- **Security:** QA-J01–J06, J09.
-
-### Accessibility verification
-
-- Keyboard-only pass through P-01 → P-02 → P-03 (create, connect, choose, sign, receipt).
-- Screen-reader pass with VoiceOver iOS and NVDA (QA-G20).
-- Announcements: countdown at 30 s, 10 s, expiry only (QA-G04); status transitions with focus moved to the outcome (QA-G06).
-- Safety and premium conveyed in words (QA-G03); disabled sign control exposes its reason (QA-G05).
-- WCAG 2.2 additions: target size (2.5.8), focus not obscured (2.4.11), no dragging (2.5.7), consistent help (3.2.6), redundant entry (3.3.7), accessible authentication (3.3.8).
-
-### Performance targets
-
-Per [§5.9](#59-code-splitting-and-performance) and QA-F01…F11. Measure on a mid-range mobile profile over 4G.
-
-### Browser compatibility
-
-Chrome, Safari, Firefox, Edge (latest desktop); Safari iOS; Chrome Android; Phantom and Solflare in-app browsers. Confirm `BigInt` support in all (QA-N04).
-
-### Responsive behaviour verification
-
-P-01 → P-03 complete at 390 px and 1440 px with no action lost (QA-H01, QA-H08); mobile wallet deep links preserve the checkout URL (QA-H05).
-
-### Interaction contract completeness
-
-For each Scheduled IC (Phase 8 §10): every state listed in Phase 6 reachable; keyboard support as specified; ARIA as specified; validation and error copy from constants.
-
----
-
-## 10. Code Patterns and Standards
-
-### 10.1 Page and component conventions
-
-- Pages are Server Components that read data and pass it to feature components; client islands are the smallest component that needs interactivity.
-- Feature components live in the feature folder ([§5.6](#56-component-organisation)); shared ones move to `components/common/`.
-- No visual templates are defined here; each page's look comes from the pagecraft hand-off ([§3](#3-visual-design-hand-off)).
-- Every dynamic public page exports metadata with `robots: { index: false }` except `/` and `/verify`.
-
-### 10.2 Hook patterns
+Public reads and writes go through TanStack Query hooks in `lib/hooks/`. The pattern, from the existing `use-scan`:
 
 ```ts
-// lib/hooks/use-payment-status.ts — pattern, not final code
-export function usePaymentStatus(intentId: string) {
-  return useQuery({
-    queryKey: [...QUERY_KEYS.pay, intentId, 'status'],
-    queryFn: () => apiClient(endpoints.payStatus, { params: { id: intentId } }),
-    refetchInterval: (q) => (isTerminal(q.state.data?.status) ? false : nextInterval(q)),
-  });
-}
+// lib/hooks/use-scan.ts (exists)
+export const useScan = (id: string, owner: string | null) =>
+    useQuery({
+        queryKey: payKeys.scan(id, owner ?? ""),
+        queryFn: owner
+            ? async () => {
+                  const body: ScanRequestDto = { owner };
+                  return (await query.post(routes.scanScan(id), body)).data;
+              }
+            : skipToken,
+        retry: shouldRetry,
+    });
 ```
 
-- Query keys from `QUERY_KEYS`; intervals from `lib/pay/constants.ts`.
-- `staleTime` matches the backend cache TTL for the same data.
-- Mutations that must not double-fire (create invoice, pay) guard with an in-flight flag and an idempotency key.
-
-### 10.3 API integration patterns
-
-- Endpoints and schemas from `@/lib/contract`; never a hand-written parallel type.
-- Server reads through `lib/api-server.ts` (session cookie forwarding for `(vendor)`).
-- Client calls through `lib/api-client.ts`, which unwraps the envelope and throws a typed error carrying `code`, `retryAfter`, `requestId`.
-- Backend controllers return domain objects; `ResponseInterceptor` wraps them. Never build `{ status, data, message }` by hand.
-- Backend services accept DTOs and throw `HttpException`s with codes from `common/enums/pay.ts`; repositories wrap Prisma calls and rethrow `RepoError`.
+A new read hook follows it exactly (sketch for `use-fx`, to add):
 
 ```ts
-// backend pattern — controller (HTTP only)
-@Post(':id/quotes')
-@ApiEnvelope(QuoteDto)
-create(@Param('id', uuidPipe) id: string, @Body() dto: CreateQuoteDto) {
-  return this.checkout.createQuote(id, dto);
-}
+// lib/hooks/use-fx.ts (to add) — extend payKeys with fx() first
+export const useFx = () =>
+    useQuery({
+        queryKey: payKeys.fx(),
+        queryFn: async () => (await query.get(routes.fxTable())).data,
+        retry: shouldRetry,
+    });
 ```
 
-### 10.4 Error handling
+Rules:
 
-| Layer | Rule |
-|---|---|
-| External client | Map 429 → `RATE_LIMITED` with `retryAfter`; 5xx/timeouts → `PRICE_UNAVAILABLE` / `ROUTE_UNAVAILABLE` / `RPC_UNAVAILABLE` |
-| Service | Business violations → `INVOICE_NOT_PAYABLE`, `QUOTE_EXPIRED`, `INSUFFICIENT_BALANCE`, `VALIDATION` |
-| Filter | `HttpExceptionFilter` sanitises 5xx and logs with request ID |
-| Frontend | Error code → plain message from `lib/pay/constants.ts` via S-X.3; retry honours `retryAfter` (IC-32) |
-| Boundary | `app/error.tsx` and `global-error.tsx` show request ID, never stack traces |
+- Keys come from `payKeys` (`lib/pay/query-keys.ts`). `invoiceLimits()` and `health()` already exist there; add `fx()`, `links(id)`, `cost(mint, id, owner)` and `blink(id)` as you need them.
+- `retry: shouldRetry` (`lib/pay/errors.ts`) retries only 5xx, at most `QUERY_RETRY_LIMIT` times, and never a fee-cover refusal.
+- Hooks return the backend error untouched. Sections map it (8.5).
+- Invoice create sends an `Idempotency-Key` from `crypto.randomUUID()`, generated once per form attempt and reused on retry of that attempt (`V-BR10`, Q080).
+- The pay flow's transitions live in `lib/pay/flow.ts` and `lib/pay/pay-batch.ts`, exposed by `use-pay-flow` and `use-pay-batch`. A page never adds a transition. A new one goes into `lib/` with a test.
 
-Never substitute stale or invented values when a source fails (BR-8).
+### 8.3 API integration patterns
 
-### 10.5 Loading states
+| Kind | Pattern | Where |
+| --- | --- | --- |
+| Endpoint paths and request/response types | `routes.<key>` and schemas from `@/lib/contract` | Everywhere; `lib/contract/` is never edited |
+| Endpoints the backend doesn't publish | `apiRoutes` in `lib/api-routes.ts`: `session()` (R1), `register()` (R2), `changePassword()` (**No endpoint**, A4) | Nothing else goes there |
+| Public server read (bill, receipt) | Plain `fetch` with `cache: "no-store"` in `lib/<feature>/server.ts` with `import "server-only"`; 404/422 → `null` → `notFound()` | `lib/pay/server.ts` (`findPublicInvoice`), `lib/receipt/server.ts` (exist) |
+| Authenticated read | Server Component calling `backendFetch` from `lib/api-server.ts` (bearer from the cookie, `no-store`) | `lib/users/server.ts`, `lib/stats/server.ts` (to add); P08 reads `routes.usersGetMe` |
+| Authenticated mutation | Server Action in `lib/actions/` returning `ActionResult` | Section 8.4 |
+| Public read or write from the browser | TanStack Query hook | Section 8.2 |
+| Wallet RPC | Wallet adapter endpoint from `rpcEndpoint(network)` | `lib/wallet/config.ts` |
 
-- Each state named in Phase 4/5 is implemented as behaviour: what the user is told and what is disabled.
-- Token options load progressively: options first, per-item safety and premium resolve with per-item busy state.
-- Payment progress shows elapsed time while confirming.
-- No loading state blocks an action that does not depend on the loading data (e.g., invoice creation proceeds while the indicative USDC amount loads).
+Authenticated reads **never** use a Server Action: actions run serially and are never cached.
 
-### 10.6 Empty states
+Hand-written Zod composes over generated schemas, for example the P01 schema composing `createInvoiceDtoSchema` with live limits from `GET /api/fx`:
 
-| Where | Behaviour |
-|---|---|
-| Token options | Nothing covers the bill → closest balances (G2 top-up Deferred) |
-| Devnet wallet | No funds → faucet guidance and re-scan on focus (S-02.8) |
-| Preview | Wallet holds no SPL tokens → say so, offer the sample |
-| Ledger, links, statements (G3/G4) | Per Phase 3 §11 |
+```ts
+// lib/invoice/schema.ts (to add) — limits come from the live FX response, never constants (V-BR3)
+export const invoiceFormSchema = (limit: { minMinor: string; maxMinor: string }) =>
+    createInvoiceDtoSchema.superRefine((value, ctx) => {
+        const minor = BigInt(value.fiatMinor);
+        if (minor < BigInt(limit.minMinor))
+            ctx.addIssue({ code: "custom", path: ["fiatMinor"], message: FIELD_ERROR_COPY.BELOW_MIN });
+        if (minor > BigInt(limit.maxMinor))
+            ctx.addIssue({ code: "custom", path: ["fiatMinor"], message: FIELD_ERROR_COPY.ABOVE_MAX });
+    });
+```
 
-### 10.7 Copy rules
+The server's answer always wins. Client validation only saves a round trip.
 
-- Money always with currency; each amount labelled with what it represents ("the bill", "you pay", "the seller receives").
-- Status words per Phase 3 §5; never enum names.
-- Network disclosed on every payment surface.
-- Shortened addresses: first 4 + last 4, full value copyable.
-- All repeated strings live in constants.
+### 8.4 Server Action pattern
 
----
+Every authenticated mutation follows `lib/actions/update-profile.ts`:
 
-## 11. Testing Strategy
+```ts
+"use server";
+export const updateUser = async (
+    id: string,
+    input: UpdateUserInput,
+): Promise<ActionResult<UserResponseDto>> => {
+    const session = await getSession();
+    if (!session) return { ok: false, status: 401, message: SIGNED_OUT_MESSAGE };
 
-### 11.1 Unit test coverage targets
+    const parsed = updateUserSchema.safeParse(input);
+    if (!parsed.success) return { ok: false, status: 400, message: INVALID_REQUEST };
 
-| Area | Target | Tool |
-|---|---|---|
-| `backend/src/lib/money.ts` | 100 % branches + property tests | Jest |
-| `backend/src/lib/safety.ts`, `ranking.ts` | 100 % rules | Jest |
-| Intent/payment state machine | Every transition | Jest |
-| `frontend/lib/money/*` | 100 % branches | Vitest |
-| `frontend/lib/pay/urls.ts`, `quote-clock.ts`, error mapping | All branches | Vitest |
+    const upstream = await backendFetch(routes.usersUpdate(id), {
+        method: "PATCH",
+        body: JSON.stringify(parsed.data),
+    });
+    return toActionResult(upstream, userResponseDtoSchema);
+};
+```
 
-### 11.2 Integration test priorities
+- `ActionResult<T>` is `{ ok: true; data: T } | { ok: false; status: number; message: string }` (`lib/types/api.ts`).
+- Re-check the session in every action (Q098). Validate with a schema derived from the contract. Revalidate the affected routes on success (P09/P10 after role, status or delete).
+- Backend refusals (`OWN_PROFILE_ONLY`, `ADMIN_ONLY_FIELDS`, `CANNOT_REMOVE_SELF`, `USER_EXISTS`) are passed through as plain-words messages by `toActionResult`.
+- Client code calls actions through `use-*` mutation hooks (`use-update-profile`, `use-create-user`, and `use-update-user`/`use-delete-user` to add).
 
-1. Idempotent invoice creation (same key → same intent).
-2. Unique receipt under concurrent verification (INV-5).
-3. Redis verification lock across two workers.
-4. CoinGecko and Jupiter clients against recorded real responses (never invented fixtures).
-5. Quote expiry rejection (INV-2).
+### 8.5 Error handling
 
-Backend integration uses Testcontainers (Postgres + Redis). HTTP E2E uses `test/apitest.ts` with external clients stubbed at the client boundary.
+One mapping, used everywhere (Phase 2 §4, Phase 6 Message rules):
 
-### 11.3 Component tests (frontend)
+```ts
+const error = payErrorOf(mutation.error);   // lib/pay/errors.ts
+// error.code       PayErrorCode | null (429 with no code → "RATE_LIMITED")
+// error.action     PAY_ERROR_ACTION[code]  → the one recovery action (ACTION_LABEL for its words)
+// error.message    PAY_ERROR_COPY[code]    → what happened, whether money moved
+// error.fields     FieldErrorDto[]         → fieldMessagesOf(fields) → FIELD_ERROR_COPY per field
+// error.retryAfter seconds                 → retry-after countdown (C27)
+```
 
-- Token selector radio-group semantics and keyboard (IC-07).
-- Countdown announcements at 30 s, 10 s, expiry (IC-10).
-- Sign control disabled reasons (IC-11).
-- Risky acknowledgement resets on selection change (IC-08).
+| Source | Copy | Action |
+| --- | --- | --- |
+| `PayErrorCode` (13) | `PAY_ERROR_COPY` | `PAY_ERROR_ACTION`: `requote`, `retry`, `pickAnotherToken`, `wait`, `replan`, `fixFields`, `payOwnFee`, `none` |
+| `FieldErrorReason` (5) | `FIELD_ERROR_COPY` | Fix the named field; input kept |
+| Wallet and landing (E-W1–E-W5) | `SIGNING_FAILED`, `SIGNER_UNAVAILABLE`, `FEE_PAYER_CHANGED`, `LANDING_TIMED_OUT`, `LANDING_FAILED` (`lib/pay/constants.ts`); wallet errors in `lib/wallet/errors.ts` | Phase 2 §4 |
+| Not found | `BILL_NOT_FOUND` (P02), `NOT_FOUND_TITLE`/`NOT_FOUND_BODY` (P12) | `notFound()` |
+| Render error | `ERROR_TITLE`, `ERROR_BODY`, `RETRY_LABEL` | `error.tsx` reset |
+| Sign-in | `INVALID_CREDENTIALS` (never says which field) | Try again |
 
-### 11.4 E2E scenarios
+Rules:
 
-| # | Scenario | Covers |
-|---|---|---|
-| E2E-1 | Create NGN invoice → preview a mainnet wallet → pay on devnet → receipt with Solscan link | F-01, F-05, F-02, F-03 |
-| E2E-2 | Let a quote expire → signing blocked → refresh → pay | F-07 |
-| E2E-3 | CoinGecko unavailable → plain error, no stale prices, retry after `retryAfter` | F-19 |
-| E2E-4 | Open a paid invoice's checkout → redirect to receipt | Phase 3 §12 |
-| E2E-5 | Pay via the Blink panel on the checkout page (manual, recorded) | F-04 |
+- Every message says what happened, whether money moved ("Nothing was charged" where true), and the one next step.
+- Payment failures are announced assertively; everything else politely (`lib/announce.ts`).
+- Never invent data to cover a failure: no cached price, no estimate, no "probably paid" (`V-BR19`).
+- `UNMATCHED` is never described as paid. `PARTIAL` always shows the remaining amount from the server.
+- Statuses use their mapped labels: `INVOICE_STATUS_MARKS`, `LEG_STATUS_MARKS`, `SAFETY_LABEL`. Never the raw enum, and never colour alone.
 
-Heavy jobs (E2E runs, full test suites, builds) run one at a time on the shared machine; check running jobs first.
+### 8.6 Loading states
 
-### 11.5 Accessibility testing
+Per Phase 4's loading tables and each Phase 5 section's Loading states:
 
-- Automated checks on P-01, P-02 (each state), P-03, P-13, P-14.
-- Manual keyboard and screen-reader passes per [§9](#accessibility-verification).
+- Every busy state names what is happening: "Locking your price", "Approve in your wallet", "Sending your payment", "Waiting for the network to confirm" (`PAY_COPY`), "Working out which tokens to use".
+- Repeat activation is ignored while busy.
+- Results that are about to be replaced are never shown as current (Q068).
+- Previous data stays until the next arrives: users page, stats period.
+- Server-rendered pages use segment `loading.tsx` that names what is loading.
+- Loading states reserve their result's space (CLS under 0.1); how is decided at build time.
+- The countdown uses the server clock (`lib/server-clock.ts`, `use-countdown`), announced at 30 s and 10 s (`COUNTDOWN_ANNOUNCE_SECONDS`).
 
-### 11.6 Invariant tests
+### 8.7 Empty states
 
-Each of INV-1…INV-6 has a test named after it (e.g. `INV-2 rejects payment after quote expiry`). INV-7…INV-12 tests are written when their features are scheduled (QA-L07).
+Per Phase 4's empty tables and each Phase 5 section's Empty states:
 
----
-
-## 12. Pre-Merge Checklist
-
-Frontend (`frontend/`):
-
-- [ ] `pnpm type-check`
-- [ ] `pnpm lint`
-- [ ] `pnpm contract:check`
-- [ ] Unit/component tests for touched `lib/` and components
-- [ ] No inline routes, durations, enums or repeated copy (QA-L04)
-- [ ] No JSX in `lib/` (QA-L05)
-- [ ] No new dependency without stackcraft record and approval (QA-L06)
-- [ ] Page reviewed rendered, after owner-approved visual concept ([§3](#3-visual-design-hand-off))
-
-Backend (`backend/`):
-
-- [ ] `pnpm type-check`
-- [ ] `pnpm lint`
-- [ ] `pnpm test`
-- [ ] `pnpm test:e2e -- --detectOpenHandles`
-- [ ] `pnpm test:integration` (Docker running)
-- [ ] `pnpm openapi:check`; if DTOs changed, `pnpm openapi` then frontend `pnpm contract`
-- [ ] Prisma touched only in `common/repos/`
-- [ ] Every new controller method has `@ApiEnvelope`
-
-Both:
-
-- [ ] Phase 8 §10 status updated for every feature touched
-- [ ] No feature removed from any phase file without an explicit owner instruction naming it
-
----
-
-## 13. Deployment Readiness
-
-| Item | Check |
-|---|---|
-| Env | Validated at boot on both deploys; `.env.example` complete; no keys in git history (QA-B01) |
-| Database | Neon `DATABASE_URL`; migrations applied |
-| Redis | Upstash `REDIS_URL` as `rediss://` (ioredis) |
-| RPC | Helius URLs for devnet and mainnet, never public RPC (QA-B09) |
-| Blinks | `actions.json` reachable at the chosen domain root; Actions CORS on action routes |
-| Verification | Schedules sweep active (QA-K02) |
-| Live mode | `LIVE_ENABLED` decided for the judged deployment |
-| Preflight | `pnpm --filter anypay-backend preflight` green on the day |
-| Observability | Metrics on the admin port; request ID flows frontend → backend → logs (QA-K04) |
-| Submission | README complete (QA-B04); demo ≤ 3 min (QA-B08); submitted once (QA-B10) |
+| Where | Empty | Told |
+| --- | --- | --- |
+| P02 | Wallet not connected | `PAY_COPY.connect` |
+| P02 | Nothing can pay | Each excluded token's `reasonText`; faucets on devnet (`DEVNET_FAUCETS`); dust plan offered with two or more holdings |
+| P02 | Plan not payable | `PAY_COPY.notPayable` with the shortfall |
+| P04 | No address yet | Sample wallet offered (`PREVIEW_SAMPLE_ADDRESS`) |
+| P04 | No priced tokens | `PREVIEW_COPY.empty`; unpriced counted (`PREVIEW_COPY.unpricedCount`) |
+| P08 | Optional fields unset | Stated as not set, not as errors |
+| P09 | Past the last page | Back to the start |
+| P11 | Zero sign-ups | A real 0, not an empty state |
 
 ---
 
-## 14. Deferred Generations (G2 top-up, G3–G5)
+## 9. Testing strategy
 
-Specified in full, not built in this window. When one is scheduled, change its status in [Phase 8 §10](phase-8-implementation-roadmap.md) and build from these sources:
+### 9.1 Unit test coverage targets
 
-| Generation | Features | Spec sources | Revisit trigger |
-|---|---|---|---|
-| G2 top-up | F-08, S-02.6, IC-14, INV-7 | Phase 2 F-08; Phase 5 S-02.6; Phase 7b §2 (per-quote reference) | After results, 22 Dec 2026 |
-| G3 vendor | F-09…F-12; P-04, P-06…P-09; S-04.1, S-06.1, S-07.*, S-08.1, S-08.3, S-09.*; IC-19, IC-21…IC-23, IC-25…IC-27; INV-8 | Phase 2; Phase 4; Phase 7 `(vendor)`; Phase 7b `vendor-auth/`, `vendor/` | After results, 22 Dec 2026 |
-| G4 settlement | F-13…F-16; P-10…P-12; S-03.4, S-08.2, S-10.1, S-11.*, S-12.1; IC-24, IC-28…IC-30; INV-9, INV-10 | Phase 7b `vendor/`, `offramp/` | After G3; cash-out after provider research |
-| G5 counterparty | F-17, F-18; P-05; S-03.5, S-05.1; IC-18, IC-20; INV-11, INV-12 | Phase 7b `receipts/` signing, `machine/` | Portable receipts optionally if D1 lands before 10 Dec; machine payments after x402 research |
+| Area | Target |
+| --- | --- |
+| `lib/money.ts`, `lib/pay/*`, `lib/receipt/*`, `lib/wallet/*` | Every exported function; every branch that touches money, status or error mapping. Property tests with `fast-check` for money conversions |
+| New `lib/` code (schemas, server fetchers, actions, hooks' pure parts) | A colocated `.test.ts` per file |
+| Error mapping | Every `PayErrorCode` and `FieldErrorReason` maps to copy and an action (exhaustive, typed `Record`) |
 
-Unverified as of 5 Dec 2026: NGN off-ramp providers (G4) and x402 protocol details (G5). Both are specified as interfaces and need research before implementation.
+### 9.2 Integration test priorities
+
+1. Server Actions: session missing, invalid input, backend refusal passed through, success.
+2. Server fetchers: 404/422 → `null`, 5xx → throw.
+3. Route handlers R1/R2: cookie set or cleared; bearer never in the response body.
+4. Hooks against a mocked transport: retry policy, idempotency key reuse, key shape.
+
+Component and view tests wait on the component test tooling choice (stackcraft, SETUP-CHECKLIST §6.2).
+
+### 9.3 End-to-end scenarios
+
+Phase 9 Q140–Q156, run on devnet against the live backend. They need an end-to-end runner chosen through stackcraft, otherwise they run by hand in a fresh browser in SP5. Q140 (create ₦25,000 → pay with devnet SOL → receipt with a Solscan link) is the Definition of Done path and is never skipped.
+
+### 9.4 Accessibility testing
+
+axe-core injected into the headless page per page (7.2); keyboard-only passes per contract; a screen-reader pass of F3 (Q032).
+
+### 9.5 Running tests
+
+Scoped, one heavy job at a time: `pnpm vitest related <files> --run`. The full `pnpm test` runs only in the batch-commit session.
 
 ---
 
-## 15. Lookup Table: Where to Find What
+## 10. Pre-merge checklist
+
+Before reporting a page or shared layer done:
+
+- [ ] The visual concept was approved and logged in `docs/owner-decisions.md`; the rendered page was reviewed.
+- [ ] Every Phase 4 state of the page and every Phase 5 state of its sections is reachable and was checked.
+- [ ] Every Phase 6 contract used meets every row.
+- [ ] The page's applicable Phase 9 items pass; any that can't run are named with a reason.
+- [ ] Heavy-job check done, then: `pnpm type-check`; `pnpm eslint <touched files>`; `pnpm vitest related <touched files> --run`.
+- [ ] Screenshots at 390, 768, 1440, light and dark, reduced motion on; axe run; Core Web Vitals read.
+- [ ] No hardcoded route, duration, enum or repeated copy; constants in their feature file.
+- [ ] Contract types only; `lib/contract/` untouched; `pnpm contract:check` if the backend changed.
+- [ ] No new dependency without a `docs/stack.md` row and the owner's approval.
+- [ ] Headless browsers closed (`pgrep -f -- --headless=new` prints nothing); dev servers you started are stopped.
+- [ ] Phase 8 statuses updated for every page, section, contract and flow touched (section 12).
+- [ ] The report is one table: item, state (✅/❌), who it waits on, link. It says which checks were scoped and that the full gate belongs to the batch-commit session.
+
+---
+
+## 11. Deployment readiness
+
+From Phase 8 §9 and Phase 9 §19:
+
+- [ ] The frontend deploys on Vercel from `staging`; the backend deploys separately.
+- [ ] `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_SITE_URL` are set per environment; `JWT_PUBLIC_KEY` is set server-side; no secret is in a public variable.
+- [ ] `robots.txt` disallows `/pay/`, `/receipt/`, `/dashboard/`, `/auth/`; the sitemap lists P01 and P04 only.
+- [ ] `pnpm contract:check` passes against the deployed backend's `openapi.json`.
+- [ ] The fresh-browser Definition of Done run on the live URLs passes (Q157).
+- [ ] Attribution with the Brand Kit logo and link is on P01, P02, P03, P04 (Q159).
+- [ ] No keys in git history (`TEAM_BRIEFING.md` §13).
+- [ ] Submitted once, before 15 Dec 2026 23:59:59 UTC.
+
+---
+
+## 12. Scope preservation and status updates
+
+- **Never delete a specified feature because it isn't built.** Not built is a Phase 8 status. Removal needs an explicit instruction from the owner naming the feature.
+- **No-endpoint items stay Specified.** P08-S2 and C39 (change password) wait on `POST /api/users/me/password`. P09-S3 (user search and filters) waits on query parameters and a total on `GET /api/users`. A1–A6 (invoice history, notifications, messages, KPIs, cancel) wait on their endpoints. Never stub them with invented data.
+- **Updating Phase 8 is part of finishing.** When an item changes state, update its row in [Phase 8 §10](phase-8-implementation-roadmap.md): **Scheduled** → **In progress** → **Built** (merged, rendered page reviewed) → **Verified** (its Phase 9 items pass). **Deferred** needs a reason and a revisit trigger, and only the owner can defer.
+- **Implementation never edits Phases 1–7.** If building shows a phase is wrong (the backend disagrees, a state is missing), flag it to the coordinator with the file and the line. The coordinator corrects the phase and records the change.
+- **A renamed or moved feature** carries a note of what it was and why it changed.
+
+---
+
+## 13. Where to look
 
 | I need… | Go to |
-|---|---|
-| Why a rule exists | [Phase 1 §10–§11](phase-1-product-vision.md) |
-| What happens when X fails | [Phase 2](phase-2-experience-maps.md), the flow's Failure/Recovery paths |
-| Who can reach a route | [Phase 3 §3–§4](phase-3-information-architecture.md) |
-| User-facing term for an internal concept | [Phase 3 §5](phase-3-information-architecture.md) |
-| A page's states | [Phase 4](phase-4-page-blueprints.md) |
-| A section's data and behaviour | [Phase 5](phase-5-section-blueprints.md) |
-| Keyboard/ARIA/validation for a control | [Phase 6](phase-6-interaction-contracts.md) |
-| Where a frontend file goes | [Phase 7](phase-7-frontend-architecture.md) |
-| Prisma model, endpoint, pipeline, external client | [Phase 7b](phase-7b-backend-architecture.md) |
-| Build status, sprint day, risks | [Phase 8](phase-8-implementation-roadmap.md) |
-| QA items | [Phase 9](phase-9-qa-checklist.md) |
-| Environment setup | [SETUP-CHECKLIST](SETUP-CHECKLIST.md) |
-| Overview of the whole OS | [README](README.md), [DESIGN-OS-COMPLETE](DESIGN-OS-COMPLETE.md) |
-| Phase-by-phase deep index and reading paths | [ARTIFACT_INDEX](ARTIFACT_INDEX.md) |
-| First-time orientation | [START_HERE](START_HERE.md) |
-
----
-
-*AnyPay Design OS · IMPLEMENTATION_PROMPT v1.0 · 5 Dec 2026*
+| --- | --- |
+| Who the users are and what they need | [Phase 1](phase-1-product-vision.md) §6–§8 |
+| A business rule (money, quotes, statuses, limits) | [Phase 1](phase-1-product-vision.md) §9 (`V-BR*`) |
+| What is not built because the backend lacks an endpoint | [Phase 1](phase-1-product-vision.md) §19; [Phase 8](phase-8-implementation-roadmap.md) §10.5 |
+| A journey step by step, with failures | [Phase 2](phase-2-experience-maps.md) §1–§3 |
+| What to do for an error code | [Phase 2](phase-2-experience-maps.md) §4; [Phase 6](phase-6-interaction-contracts.md) Message rules |
+| What a status means | [Phase 2](phase-2-experience-maps.md) §5; [Phase 6](phase-6-interaction-contracts.md) Status label rules |
+| Which pages exist, routes, who can reach them | [Phase 3](phase-3-information-architecture.md) §1–§5 |
+| Words to use (bill, invoice, vendor, network labels) | [Phase 3](phase-3-information-architecture.md) §7 |
+| Redirects and not-found behaviour | [Phase 3](phase-3-information-architecture.md) §13–§14 |
+| A page's tasks, data and states | [Phase 4](phase-4-page-blueprints.md) |
+| A section's responsibilities, accessibility and states | [Phase 5](phase-5-section-blueprints.md) |
+| How an interactive element behaves (keyboard, ARIA, validation) | [Phase 6](phase-6-interaction-contracts.md) |
+| File paths, providers, hooks, API organization | [Phase 7](phase-7-frontend-architecture.md); section 5 of this prompt |
+| What's next, and the status of anything | [Phase 8](phase-8-implementation-roadmap.md) |
+| How to prove a page is done | [Phase 9](phase-9-qa-checklist.md); section 7 of this prompt |
+| Getting a machine ready | [SETUP-CHECKLIST.md](SETUP-CHECKLIST.md) |
+| A map of every artifact | [DESIGN-OS-COMPLETE.md](DESIGN-OS-COMPLETE.md), [ARTIFACT_INDEX.md](ARTIFACT_INDEX.md) |
+| A quick start | [START_HERE.md](START_HERE.md), [README.md](README.md) |
+| How UI layers work | `.claude/skills/pagecraft/SKILL.md` |
+| How to choose a library | `.claude/skills/stackcraft/SKILL.md` |
+| Project rules | `frontend/.claude/CLAUDE.md` |
+| Product intent, deadline, attribution, Definition of Done | `docs/TEAM_BRIEFING.md` |
+| The seed prompt behind this OS | [`design-os/MASTER_PROMPT_COMPLETE.md`](../../design-os/MASTER_PROMPT_COMPLETE.md) |

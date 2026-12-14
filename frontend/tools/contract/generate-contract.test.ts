@@ -241,6 +241,27 @@ describe("routes", () => {
         );
     });
 
+    it("imports a schema a query parameter refers to", () => {
+        const file = routesFile({
+            "/api/users": {
+                get: {
+                    operationId: "UsersController_findAll",
+                    parameters: [
+                        {
+                            name: "sort",
+                            in: "query",
+                            required: false,
+                            schema: { $ref: "#/components/schemas/UserSort" },
+                        },
+                    ],
+                },
+            },
+        });
+
+        expect(file).toContain('import type { UserSort } from "./schemas";');
+        expect(file).toContain('"sort"?: UserSort');
+    });
+
     it("imports the Endpoint brand exactly once", () => {
         const file = routesFile({
             "/api/users": {

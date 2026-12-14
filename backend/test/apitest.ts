@@ -80,6 +80,7 @@ export class InMemoryUserRepo {
             createdAt: now,
             updatedAt: partial.updatedAt ?? now,
             lastActive: partial.lastActive ?? now,
+            notificationsSeenAt: partial.notificationsSeenAt ?? null,
         };
         this.users.set(user.id, user);
         return user;

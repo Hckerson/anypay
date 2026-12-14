@@ -102,12 +102,19 @@ export class MainnetQuotesService {
             : exactShare && !isUsdc
               ? await this.exactLeg.build(input)
               : await this.builder.buildMainnetPayment(input);
-        await this.mainnetFunding.assertMainnetFundable(owner, mint, payment);
+        const rent = await this.mainnetFunding.assertMainnetFundable(
+            owner,
+            mint,
+            payment,
+        );
 
         const costUsdMinor =
             (payment.inBaseUnits * pricing.priceUsdScaled) /
             10n ** BigInt(pricing.decimals + PRICE_USD_SCALE - USDC_DECIMALS);
-        const book = async (intentId: string) => {
+        const book = async (
+            intentId: string,
+            rentLamports = sponsor ? null : rent,
+        ) => {
             const quote = await this.quoteRepo.create({
                 data: {
                     intentId,
@@ -143,6 +150,7 @@ export class MainnetQuotesService {
                 transaction: payment.transaction.serialize(),
                 reimbursementUsdcMinor: payment.reimbursementUsdcMinor,
                 createsAccounts: payment.createsAccounts,
+                rentLamports,
             });
         };
         return { mint, needs: payment, book };

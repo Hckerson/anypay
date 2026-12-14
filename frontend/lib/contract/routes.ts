@@ -5,8 +5,10 @@ import type {
     AuthResponseDto,
     FxResponseDto,
     HealthResponseDto,
+    HistoryRange,
     InvoiceLimitsResponseDto,
     InvoiceResponseDto,
+    NotificationFeedResponseDto,
     PaymentResponseDto,
     PeriodSeriesResponseDto,
     PeriodTotalResponseDto,
@@ -17,10 +19,15 @@ import type {
     ReceiptResponseDto,
     ScanResponseDto,
     ShareLinksResponseDto,
+    SortOrder,
     StatusResponseDto,
     TokenCostResponseDto,
+    TokenHistoryResponseDto,
     TokenSafetyResponseDto,
+    UserCountResponseDto,
     UserResponseDto,
+    UserSort,
+    WalletActivityResponseDto,
 } from "./schemas";
 
 export const routes = {
@@ -51,12 +58,18 @@ export const routes = {
         `/api/pay/${id}` as Endpoint<InvoiceResponseDto>,
     invoicesLimits: () =>
         "/api/invoices/limits" as Endpoint<InvoiceLimitsResponseDto>,
+    notificationsFeed: () =>
+        "/api/notifications" as Endpoint<NotificationFeedResponseDto>,
+    notificationsMarkSeen: () =>
+        "/api/notifications/seen" as Endpoint<NotificationFeedResponseDto>,
     planPlan: (id: string) =>
         `/api/pay/${id}/plan` as Endpoint<PlanResponseDto>,
     planPreview: () => "/api/preview/plan" as Endpoint<PlanResponseDto>,
     receiptsFindOne: (id: string) =>
         `/api/receipts/${id}` as Endpoint<ReceiptResponseDto>,
     rpcForward: (network: string) => `/api/rpc/${network}` as Endpoint<unknown>,
+    scanActivity: () =>
+        "/api/preview/activity" as Endpoint<WalletActivityResponseDto>,
     scanPreview: () => "/api/preview/scan" as Endpoint<PreviewResponseDto>,
     scanScan: (id: string) =>
         `/api/pay/${id}/scan` as Endpoint<ScanResponseDto>,
@@ -71,11 +84,26 @@ export const routes = {
         `/api/stats/users/total${queryString(query)}` as Endpoint<PeriodTotalResponseDto>,
     tokensCost: (mint: string, query: { intentId: string; owner: string }) =>
         `/api/tokens/${mint}/cost${queryString(query)}` as Endpoint<TokenCostResponseDto>,
+    tokensHistory: (mint: string, query: { range: HistoryRange }) =>
+        `/api/tokens/${mint}/history${queryString(query)}` as Endpoint<TokenHistoryResponseDto>,
     tokensSafety: (mint: string) =>
         `/api/tokens/${mint}/safety` as Endpoint<TokenSafetyResponseDto>,
+    usersCount: (query?: {
+        q?: string;
+        role?: "ADMIN" | "USER";
+        status?: "ACTIVE" | "PENDING" | "SUSPENDED";
+    }) =>
+        `/api/users/count${queryString(query)}` as Endpoint<UserCountResponseDto>,
     usersCreate: () => "/api/users" as Endpoint<UserResponseDto>,
-    usersFindAll: (query?: { limit?: number; offset?: number }) =>
-        `/api/users${queryString(query)}` as Endpoint<UserResponseDto[]>,
+    usersFindAll: (query?: {
+        limit?: number;
+        offset?: number;
+        q?: string;
+        role?: "ADMIN" | "USER";
+        status?: "ACTIVE" | "PENDING" | "SUSPENDED";
+        sort?: UserSort;
+        order?: SortOrder;
+    }) => `/api/users${queryString(query)}` as Endpoint<UserResponseDto[]>,
     usersFindOne: (id: string) =>
         `/api/users/${id}` as Endpoint<UserResponseDto>,
     usersGetMe: () => "/api/users/me" as Endpoint<UserResponseDto>,

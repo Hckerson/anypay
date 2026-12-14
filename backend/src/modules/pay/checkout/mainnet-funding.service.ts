@@ -61,13 +61,13 @@ export class MainnetFundingService {
     /**
      * The rules in lib/funding.ts (native input, fee, tip, new-account rent, payer rent);
      * then a simulation catches the rest. The vendor receives USDC here, so the devnet
-     * empty-wallet rule does not apply.
+     * empty-wallet rule does not apply. Resolves to the rent the buyer pays for new accounts.
      */
     async assertMainnetFundable(
         owner: PublicKey,
         inputMint: PublicKey,
         payment: MainnetNeeds,
-    ): Promise<void> {
+    ): Promise<bigint> {
         const nativeInput = inputMint.equals(NATIVE_MINT);
         const [lamports, tokens, rent, payerRent] = await Promise.all([
             this.settlement.balanceOf(owner, NATIVE_MINT, MAINNET),
@@ -101,6 +101,7 @@ export class MainnetFundingService {
                 ),
             );
         }
+        return rent;
     }
 
     /** The input mint may be classic SPL or Token-2022; its ATA lives under the mint's owner program. */
