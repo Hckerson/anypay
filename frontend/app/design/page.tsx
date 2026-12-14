@@ -5,6 +5,7 @@ import { DesignFoundations } from "@/components/design/design-foundations";
 import { DesignIdentity } from "@/components/design/design-identity";
 import { DesignInputs } from "@/components/design/design-inputs";
 import { DesignLayers } from "@/components/design/design-layers";
+import { DesignIllustrations } from "@/components/design/design-illustrations";
 import { DesignSeam } from "@/components/design/design-seam";
 import { DesignSurfaces } from "@/components/design/design-surfaces";
 import { MainContent } from "@/components/layout/main-content";
@@ -30,6 +31,7 @@ export default function DesignPage() {
             <DesignSurfaces />
             <DesignLayers />
             <DesignSeam />
+            <DesignIllustrations />
             <DesignIdentity />
         </MainContent>
     );

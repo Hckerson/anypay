@@ -94,6 +94,16 @@
     --colors-skeleton: oklch(0.22 0.012 255 / 0.08);
 
     --colors-overlay: oklch(0.22 0.012 255 / 0.4);
+    /* Navy stage (DECISIONS Q12): the landing hero, in both themes. Ink and
+       secondary ink are checked at 4.5:1 or better on stage and stage-raised. */
+    --colors-stage: oklch(0.215 0.06 264);
+    --colors-stage-raised: oklch(0.27 0.068 264);
+    --colors-stage-ink: oklch(0.975 0.008 258);
+    --colors-stage-ink-secondary: oklch(0.82 0.045 258);
+    --colors-stage-rule: oklch(0.975 0.008 258 / 0.14);
+    --colors-stage-line: oklch(0.8 0.1 258);
+    --colors-stage-glow: oklch(0.7 0.17 256);
+    --colors-stage-action: oklch(0.545 0.19 258);
     --colors-focus: oklch(0.55 0.2 258);
 
     --fonts-display: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
@@ -497,6 +507,8 @@
     --colors-primary-edge: color-mix(in oklab, white 15%, var(--colors-primary));
     --colors-toast-ring: color-mix(in oklab, var(--colors-background-alt), var(--colors-primary) 32%);
     --colors-scrollbar: oklch(0.7 0.004 270);
+    --colors-stage: oklch(0.185 0.055 264);
+    --colors-stage-raised: oklch(0.24 0.062 264);
 
     --colors-accent: oklch(0.7 0.13 258);
     --colors-accent-dark: oklch(0.86 0.068 258);

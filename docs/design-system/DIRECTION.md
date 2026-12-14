@@ -88,7 +88,7 @@ The existing AnyPay motion tokens (120 / 200 / 320 / 480 ms, out `cubic-bezier(.
 
 | From | Take | Leave | Evidence |
 | --- | --- | --- | --- |
-| Linear | Product UI *is* the imagery. No illustrations, no photos in the product story. | Customer logos and photos. | `linear-05s-product-ui.jpg` |
+| Linear | Product UI *is* the imagery. ~~No illustrations, no photos in the product story.~~ **Superseded by DECISIONS Q12:** product UI stays the main imagery; one illustration system sits beside it (`ILLUSTRATION.md`). Still no photos. | Customer logos and photos. | `linear-05s-product-ui.jpg` |
 | Stripe | Light as material: one large gradient field behind the hero and behind product cards. | The specific ribbon shapes and fuchsia/orange colours, the "wave" particle art, the book promo. | `stripe-00.5s-hero.jpg`, `stripe-10.5s-product-cards.jpg` |
 | Stripe | Faint dotted grid texture inside the navy diagram section, used as a stage for one diagram only. | — | `stripe-33s-navy-section.jpg` |
 
@@ -255,7 +255,7 @@ Why this one and not a gradient field: a gradient is Stripe's signature, and a g
 | Token icons | Partly: `logoUrl` is in the data shape, null in samples | Token metadata from the backend. Fallback stays the hashed identity tile (owner row 49) |
 | Settle seam (hero, stepper, stamp base) | **Needed** | Owned procedural SVG/CSS, written in Phase 4 |
 | Landing product visuals | **Needed** | Live components rendered with clearly labelled example data: naira amounts marked "Example", no USDC rate or token price shown as a number (no-fake-prices rule) |
-| Empty-state illustrations | Not needed | Linear's lesson: product UI is the imagery |
+| Empty-state illustrations | ~~Not needed~~ **Superseded by DECISIONS Q12:** needed, built | ~~Linear's lesson: product UI is the imagery~~ Owned procedural SVG, `components/illustration/` (`ILLUSTRATION.md`) |
 | Photography, customer logos | Not used | — |
 | Paid assets, Higgsfield generations | Not needed | — |
 

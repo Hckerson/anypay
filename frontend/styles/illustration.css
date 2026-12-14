@@ -1,0 +1,315 @@
+@utility ill {
+    --ill-ink: var(
+        --ill-s-ink,
+        color-mix(in oklab, var(--colors-text) 84%, var(--colors-primary))
+    );
+    --ill-line: var(
+        --ill-s-line,
+        color-mix(in oklab, var(--colors-text) 26%, transparent)
+    );
+    --ill-faint: var(
+        --ill-s-faint,
+        color-mix(in oklab, var(--colors-text) 8%, transparent)
+    );
+    --ill-paper: var(--ill-s-paper, var(--colors-background-alt));
+    --ill-shade: var(--ill-s-shade, var(--colors-background-muted));
+    --ill-accent: var(--ill-s-accent, var(--colors-primary));
+    --ill-accent-soft: var(
+        --ill-s-accent-soft,
+        color-mix(
+            in oklab,
+            var(--colors-primary) 18%,
+            var(--colors-background-alt)
+        )
+    );
+    --ill-glow: var(
+        --ill-s-glow,
+        color-mix(in oklab, var(--colors-primary) 34%, transparent)
+    );
+    --ill-tone-mix: var(--ill-s-tone-mix, 16%);
+    --ill-glyph-mix: var(--ill-s-glyph-mix, 100%);
+    display: block;
+    overflow: visible;
+    fill: none;
+    stroke: var(--ill-ink);
+    stroke-width: 1.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    & :where(path, line, rect, circle, ellipse, polyline, polygon) {
+        vector-effect: non-scaling-stroke;
+    }
+
+    & text {
+        stroke: none;
+        text-rendering: geometricPrecision;
+        fill: var(--ill-ink);
+        font-family: var(--fonts-mono);
+        font-weight: 600;
+    }
+
+    & .ill-paper {
+        fill: var(--ill-paper);
+    }
+    & .ill-shade {
+        fill: var(--ill-shade);
+    }
+    & .ill-faint {
+        fill: var(--ill-faint);
+        stroke: none;
+    }
+    & .ill-line {
+        stroke: var(--ill-line);
+    }
+    & .ill-track {
+        stroke: var(--ill-line);
+        stroke-dasharray: 2 5;
+    }
+    & .ill-accent {
+        stroke: var(--ill-accent);
+    }
+    & .ill-accent-fill {
+        fill: var(--ill-accent);
+    }
+    & .ill-accent-soft {
+        fill: var(--ill-accent-soft);
+    }
+    & .ill-accent-side {
+        fill: color-mix(in oklab, var(--ill-accent) 62%, var(--ill-ink));
+    }
+    & .ill-paper-stroke {
+        stroke: var(--ill-paper);
+        stroke-width: 1.6;
+    }
+    & .ill-ink-fill {
+        fill: var(--ill-ink);
+        stroke: none;
+    }
+    & .ill-ok-text {
+        fill: var(--colors-success);
+    }
+    & .ill-label {
+        fill: var(--ill-line-text, var(--ill-ink));
+        font-family: var(--fonts-body);
+        font-weight: 500;
+        opacity: 0.8;
+    }
+    & .ill-glow {
+        stroke: var(--ill-glow);
+        stroke-width: 7;
+        opacity: 0.55;
+    }
+    & .ill-face {
+        fill: color-mix(
+            in oklab,
+            var(--tone) var(--ill-tone-mix),
+            var(--ill-paper)
+        );
+    }
+    & .ill-side {
+        fill: color-mix(
+            in oklab,
+            var(--tone) var(--ill-tone-mix),
+            var(--ill-shade)
+        );
+    }
+    & .ill-glyph {
+        fill: color-mix(
+            in oklab,
+            var(--tone) var(--ill-glyph-mix),
+            var(--colors-stage-ink)
+        );
+    }
+    & .ill-ok {
+        stroke: var(--colors-success);
+    }
+    & .ill-ok-fill {
+        fill: var(--colors-success-light);
+    }
+    & .ill-warn {
+        stroke: var(--colors-warning);
+    }
+    & .ill-warn-fill {
+        fill: var(--colors-warning-light);
+    }
+    & .ill-risk {
+        stroke: var(--colors-error);
+    }
+    & .ill-risk-fill {
+        fill: var(--colors-error-light);
+    }
+    & .ill-mark-ok {
+        fill: var(--colors-success);
+        stroke: none;
+    }
+    & .ill-mark-warn {
+        fill: var(--colors-warning);
+        stroke: none;
+    }
+    & .ill-mark-risk {
+        fill: var(--colors-error);
+        stroke: none;
+    }
+}
+
+@utility ill-stage {
+    --ill-s-ink: var(--colors-stage-line);
+    --ill-s-line: color-mix(
+        in oklab,
+        var(--colors-stage-line) 38%,
+        transparent
+    );
+    --ill-s-faint: color-mix(
+        in oklab,
+        var(--colors-stage-line) 12%,
+        transparent
+    );
+    --ill-s-paper: var(--colors-stage-raised);
+    --ill-s-shade: var(--colors-stage);
+    --ill-s-accent: var(--colors-stage-glow);
+    --ill-s-accent-soft: color-mix(
+        in oklab,
+        var(--colors-stage-glow) 30%,
+        var(--colors-stage-raised)
+    );
+    --ill-s-glow: color-mix(
+        in oklab,
+        var(--colors-stage-glow) 55%,
+        transparent
+    );
+    --ill-s-tone-mix: 30%;
+    --ill-s-glyph-mix: 45%;
+}
+
+@utility ill-grid {
+    background-image: radial-gradient(
+        circle at center,
+        color-mix(in oklab, currentColor 16%, transparent) 1px,
+        transparent 1.5px
+    );
+    background-size: 18px 18px;
+    mask-image: radial-gradient(60% 60% at 50% 50%, #000 30%, transparent 78%);
+}
+
+@utility ill-hero {
+    & :where([data-part]) {
+        transform-box: fill-box;
+        transform-origin: center;
+    }
+
+    & [data-part="piece"] {
+        animation: ill-rise var(--durations-slower) var(--timing-functions-out)
+            both;
+        animation-delay: var(--d, 0ms);
+    }
+
+    & [data-part="stream"] {
+        stroke-dasharray: 1;
+        animation: ill-draw 600ms var(--timing-functions-smooth) both;
+        animation-delay: var(--d, 0ms);
+    }
+
+    & [data-part="traveller"] {
+        animation: ill-travel 900ms var(--timing-functions-smooth) both;
+        animation-delay: var(--d, 0ms);
+    }
+
+    & [data-part="close"] {
+        stroke-dasharray: 1;
+        animation: ill-draw 420ms var(--timing-functions-out) both;
+        animation-delay: var(--d, 0ms);
+    }
+
+    & [data-part="settled"] {
+        animation: ill-pop 520ms var(--timing-functions-overshoot) both;
+        animation-delay: var(--d, 0ms);
+    }
+
+    & [data-part="tick"] {
+        stroke-dasharray: 1;
+        animation: ill-draw 300ms var(--timing-functions-out) both;
+        animation-delay: var(--d, 0ms);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        & [data-part] {
+            animation: ill-fade var(--durations-normal)
+                var(--timing-functions-out) both;
+            animation-delay: 0ms;
+        }
+
+        & [data-part="traveller"] {
+            animation: none;
+            opacity: 0;
+        }
+    }
+}
+
+@utility reveal {
+    @supports (animation-timeline: view()) {
+        @media (prefers-reduced-motion: no-preference) {
+            animation: reveal-rise linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 55%;
+        }
+    }
+}
+
+@keyframes ill-rise {
+    from {
+        opacity: 0;
+        translate: 0 6px;
+    }
+}
+
+@keyframes ill-draw {
+    from {
+        stroke-dashoffset: 1;
+    }
+}
+
+@keyframes ill-travel {
+    0% {
+        opacity: 0;
+        scale: 0.7;
+    }
+
+    12% {
+        opacity: 1;
+        scale: 1;
+    }
+
+    50% {
+        translate: var(--mx) var(--my);
+    }
+
+    86% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        scale: 0.55;
+        translate: var(--tx) var(--ty);
+    }
+}
+
+@keyframes ill-pop {
+    from {
+        opacity: 0;
+        scale: 0.9;
+    }
+}
+
+@keyframes ill-fade {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes reveal-rise {
+    from {
+        opacity: 0;
+        translate: 0 12px;
+    }
+}

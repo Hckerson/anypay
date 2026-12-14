@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./tokens.css";
+@import "./illustration.css";
 @source not "../.claude";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -91,6 +92,14 @@
     --color-muted: var(--colors-background-muted);
     --color-muted-foreground: var(--colors-text-muted);
     --color-card: var(--colors-background-alt);
+    --color-stage: var(--colors-stage);
+    --color-stage-raised: var(--colors-stage-raised);
+    --color-stage-ink: var(--colors-stage-ink);
+    --color-stage-ink-secondary: var(--colors-stage-ink-secondary);
+    --color-stage-rule: var(--colors-stage-rule);
+    --color-stage-line: var(--colors-stage-line);
+    --color-stage-glow: var(--colors-stage-glow);
+    --color-stage-action: var(--colors-stage-action);
     --color-card-foreground: var(--colors-text);
     --color-popover: var(--colors-surface-3);
     --color-surface-3: var(--colors-surface-3);
