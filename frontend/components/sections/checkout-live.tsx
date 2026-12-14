@@ -8,13 +8,14 @@ import { PaymentProgress } from "@/components/sections/payment-progress";
 import { ShareAndBlink } from "@/components/sections/share-and-blink";
 import { WalletHandoff } from "@/components/sections/wallet-handoff";
 import { Button } from "@/components/ui/button";
+import { SettleSeam } from "@/components/ui/settle-seam";
 import type { InvoiceResponseDto, ShareLinksResponseDto, StatusResponseDto } from "@/lib/contract/schemas";
 import { usePaymentStatus } from "@/lib/hooks/use-payment-status";
 import { useShareLinks } from "@/lib/hooks/use-share-links";
 import { INVOICE_STATUS, type InvoiceStatus } from "@/lib/pay/constants";
 import { checkoutUrl, HANDOFF_STORES, handoffSessionOf } from "@/lib/pay/handoff";
 import { CLOSED_BILL_COPY, PAY_COPY } from "@/lib/pay/pay-copy";
-import { CHECKOUT_AREA, CHECKOUT_GRID } from "@/lib/ui/checkout-page";
+import { CHECKOUT_AREA, CHECKOUT_GRID, CHECKOUT_STEP_OF, CHECKOUT_STEPPER, CHECKOUT_STEPS } from "@/lib/ui/checkout-page";
 import type { PaymentDetail } from "@/lib/types";
 
 const PAYABLE: ReadonlySet<InvoiceStatus> = new Set([INVOICE_STATUS.OPEN, INVOICE_STATUS.PARTIAL]);
@@ -39,6 +40,7 @@ export function CheckoutLive({ invoice, status: initialStatus, links: initialLin
     return (
         <div className={CHECKOUT_GRID}>
             <div className={CHECKOUT_AREA.bill}>
+                <SettleSeam data-moment="checkout-steps" segments={CHECKOUT_STEPS} joined={CHECKOUT_STEP_OF[current] ?? 0} className={CHECKOUT_STEPPER} />
                 <CheckoutBill bill={{ ...invoice, status: current }} />
             </div>
             <div className={CHECKOUT_AREA.pay}>

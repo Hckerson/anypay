@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CheckoutLive } from "@/components/sections/checkout-live";
-import { CHECKOUT_FRAME } from "@/lib/ui/checkout-page";
+import { CHECKOUT_BAND, CHECKOUT_FRAME } from "@/lib/ui/checkout-page";
 import { TOKEN_PARAM } from "@/lib/pay/constants";
 import { PAY_METADATA } from "@/lib/pay/pay-copy";
 import { checkoutNow, findPublicInvoice, loadPaymentDetails, loadPaymentStatus, loadShareLinks } from "@/lib/pay/server";
@@ -29,6 +29,7 @@ export default async function CheckoutPage({ params, searchParams }: CheckoutPag
     const mint = query[TOKEN_PARAM];
     return (
         <div className={CHECKOUT_FRAME}>
+            <div aria-hidden="true" className={CHECKOUT_BAND} />
             <h1 className="sr-only">{PAY_METADATA.title}</h1>
             <CheckoutLive
                 invoice={invoice}

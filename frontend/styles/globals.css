@@ -440,6 +440,14 @@
         border-radius: 9999px;
     }
 
+    & > .seam-segment:not([data-joined]) {
+        opacity: 0.32;
+    }
+
+    &[data-closed] > .seam-segment {
+        opacity: 1;
+    }
+
     & > .seam-segment[data-joined],
     &[data-closed] > .seam-segment {
         scale: 1.04 1;
