@@ -1,4 +1,3 @@
-import { cva } from "class-variance-authority";
 import { MOTION_DURATION, MOTION_EASE } from "@/lib/constants";
 
 export const NDEKO_SPRING = { type: "spring", bounce: 0, duration: 0.3 } as const;
@@ -42,50 +41,27 @@ export const NDEKO_LABEL =
 export const NDEKO_FIELD_ERROR =
     "text-error text-caption transition-[opacity,translate] duration-(--durations-normal) ease-(--timing-functions-out) data-ending-style:opacity-0 data-ending-style:duration-(--durations-fast) data-starting-style:-translate-y-0.5 data-starting-style:opacity-0";
 
-const PRIMARY =
-    "bg-primary text-primary-foreground hover:bg-primary/90 shadow-button hairline-ring ring-ndeko-primary-ring";
+export type NdekoButtonVariant = "default" | "destructive" | "outline" | "secondary" | "ghost" | "link";
 
-const DESTRUCTIVE = "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-button hairline-ring ring-ndeko-error-ring";
+export type NdekoButtonSize = "sm" | "default" | "lg" | "icon-sm" | "icon" | "icon-lg";
 
-const OUTLINE = [
-    "bg-card text-foreground shadow-xs hairline-ring ring-foreground/12",
-    "hover:bg-foreground/3 data-popup-open:bg-foreground/4 aria-expanded:bg-foreground/4",
-    "dark:bg-foreground/4 dark:ring-foreground/15 dark:hover:bg-foreground/7 dark:data-popup-open:bg-foreground/8 dark:aria-expanded:bg-foreground/8 dark:focus-visible:ring-ring",
-].join(" ");
+export const NDEKO_BUTTON_VARIANT = {
+    default: { variant: "default", shape: "round" },
+    destructive: { variant: "destructive", shape: "round" },
+    outline: { variant: "surface", shape: "round" },
+    secondary: { variant: "secondary", shape: "round" },
+    ghost: { variant: "ghost", shape: "square" },
+    link: { variant: "link", shape: "square" },
+} as const satisfies Record<NdekoButtonVariant, { variant: string; shape: "round" | "square" }>;
 
-const GHOST = "rounded-ndeko-md hover:bg-foreground/5 hover:text-foreground data-popup-open:bg-foreground/5 aria-expanded:bg-foreground/5";
-
-export const ndekoButtonVariants = cva(
-    [
-        "group/button relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium",
-        "outline-none transition-[color,background-color,box-shadow,scale] duration-(--durations-fast) ease-(--timing-functions-out)",
-        "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        "active:not-aria-[haspopup]:scale-97",
-        "disabled:pointer-events-none disabled:opacity-disabled data-disabled:pointer-events-none data-disabled:opacity-disabled",
-        "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-    ].join(" "),
-    {
-        variants: {
-            variant: {
-                default: PRIMARY,
-                destructive: DESTRUCTIVE,
-                outline: OUTLINE,
-                secondary: "bg-foreground/6 text-foreground hover:bg-foreground/9",
-                ghost: GHOST,
-                link: "rounded-ndeko-md text-primary underline-offset-4 hover:underline",
-            },
-            size: {
-                sm: "h-7 px-2.5 text-caption pointer-coarse:h-touch-min",
-                default: "h-8 px-3.5 text-sm pointer-coarse:h-touch-min",
-                lg: "h-9 px-4 text-sm pointer-coarse:h-touch-min",
-                "icon-sm": "size-7 pointer-coarse:size-touch-min",
-                icon: "size-8 pointer-coarse:size-touch-min",
-                "icon-lg": "size-9 pointer-coarse:size-touch-min",
-            },
-        },
-        defaultVariants: { variant: "default", size: "default" },
-    },
-);
+export const NDEKO_BUTTON_SIZE = {
+    sm: "dense-sm",
+    default: "dense",
+    lg: "dense-lg",
+    "icon-sm": "icon-dense-sm",
+    icon: "icon-dense",
+    "icon-lg": "icon-dense-lg",
+} as const satisfies Record<NdekoButtonSize, string>;
 
 export const NDEKO_ORB_TONE = {
     success: "var(--colors-success)",

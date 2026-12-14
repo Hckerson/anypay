@@ -17,6 +17,8 @@ export type ButtonProps = useRender.ComponentProps<"button"> & {
     morph?: boolean;
     loading?: boolean;
     selected?: boolean;
+    ripple?: boolean;
+    underlay?: ReactNode;
 };
 
 export function Button({
@@ -30,6 +32,8 @@ export function Button({
     children,
     loading = false,
     selected,
+    ripple = true,
+    underlay,
     disabled: disabledProp,
     ...props
 }: ButtonProps): ReactElement {
@@ -41,7 +45,8 @@ export function Button({
     const defaultProps = {
         children: (
             <>
-                <Ripple disabled={isDisabled} />
+                {ripple ? <Ripple disabled={isDisabled} /> : null}
+                {underlay}
                 <span className={cn("relative z-10 inline-flex items-center justify-center [gap:inherit]", loading && "invisible")}>
                     {resolvedChildren}
                 </span>

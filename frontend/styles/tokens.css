@@ -272,9 +272,9 @@
          count          slower 480ms, out (reduced: 0ms)
          hold           real time, linear
          signature      settle <= 1200ms, whole moment <= 4s (reduced: end state, <= 200ms fade) */
-    --durations-press: ;
-    --scales-press: ;
-    --durations-hover: ;
+    --durations-press: var(--durations-fast);
+    --scales-press: 0.97;
+    --durations-hover: var(--durations-fast);
     --durations-menu-enter: ;
     --durations-menu-exit: ;
     --durations-popover-enter: ;
@@ -291,8 +291,8 @@
     --timing-functions-linear: linear;
     --timing-functions-smooth: cubic-bezier(0.25, 0, 0.3, 1);
     --timing-functions-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-    --timing-functions-press: ;
-    --timing-functions-hover: ;
+    --timing-functions-press: var(--timing-functions-out);
+    --timing-functions-hover: ease;
     --timing-functions-menu: ;
     --timing-functions-popover: ;
     --timing-functions-panel-swap: ;
@@ -621,5 +621,6 @@
         --durations-slower: var(--durations-slower-reduced);
         --durations-overlay-enter: var(--durations-overlay-enter-reduced);
         --durations-overlay-exit: var(--durations-overlay-exit-reduced);
+        --scales-press: 1;
     }
 }

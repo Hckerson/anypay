@@ -1,12 +1,15 @@
 "use client";
 
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
-import type { VariantProps } from "class-variance-authority";
 import { isValidElement } from "react";
-import { ndekoButtonVariants } from "@/lib/ui/ndeko";
-import { cn } from "@/lib/utils/cn";
+import { Button } from "@/components/ui/button";
+import { NDEKO_BUTTON_SIZE, NDEKO_BUTTON_VARIANT, type NdekoButtonSize, type NdekoButtonVariant } from "@/lib/ui/ndeko";
 
-type NdekoButtonProps = Omit<ButtonPrimitive.Props, "className"> & VariantProps<typeof ndekoButtonVariants> & { className?: string };
+type NdekoButtonProps = Omit<ButtonPrimitive.Props, "className"> & {
+    variant?: NdekoButtonVariant | null;
+    size?: NdekoButtonSize | null;
+    className?: string;
+};
 
 const LINK_ROLE = { role: "link" } as const;
 
@@ -21,6 +24,28 @@ function defaultRoleOf(render: ButtonPrimitive.Props["render"]) {
     return rendersLink(render) ? LINK_ROLE : NO_ROLE;
 }
 
-export function NdekoButton({ className, variant, size, ...props }: NdekoButtonProps) {
-    return <ButtonPrimitive data-slot="button" className={cn(ndekoButtonVariants({ variant, size }), className)} {...defaultRoleOf(props.render)} {...props} />;
+export function NdekoButton({ className, variant, size, render, nativeButton, focusableWhenDisabled, disabled, ref, style, ...props }: NdekoButtonProps) {
+    const look = NDEKO_BUTTON_VARIANT[variant ?? "default"];
+    return (
+        <Button
+            variant={look.variant}
+            shape={look.shape}
+            size={NDEKO_BUTTON_SIZE[size ?? "default"]}
+            ripple={false}
+            disabled={disabled}
+            className={className}
+            render={
+                <ButtonPrimitive
+                    ref={ref}
+                    render={render}
+                    nativeButton={nativeButton}
+                    focusableWhenDisabled={focusableWhenDisabled}
+                    disabled={disabled}
+                    style={style}
+                    {...defaultRoleOf(render)}
+                />
+            }
+            {...props}
+        />
+    );
 }

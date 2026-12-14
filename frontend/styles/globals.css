@@ -359,6 +359,19 @@
     }
 }
 
+/* Press + hover presets (DIRECTION 4g). Press scales on pointer-down, hover
+   tints only; both stay off menu triggers (aria-haspopup) and disabled parts.
+   Reduced motion sets --scales-press to 1, so only the colour change remains. */
+@utility pressable {
+    transition-property: scale, background-color, border-color, color, box-shadow, border-radius;
+    transition-duration: var(--durations-press), var(--durations-hover), var(--durations-hover), var(--durations-hover), var(--durations-hover), var(--durations-normal);
+    transition-timing-function: var(--timing-functions-press), var(--timing-functions-hover), var(--timing-functions-hover), var(--timing-functions-hover), var(--timing-functions-hover), var(--timing-functions-spring);
+
+    &:active:not([aria-haspopup], [data-disabled], :disabled) {
+        scale: var(--scales-press);
+    }
+}
+
 @utility lead-pair {
     color: var(--colors-text-secondary);
 
