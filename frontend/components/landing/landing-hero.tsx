@@ -1,0 +1,71 @@
+import Link from "next/link";
+import { HeroStage } from "@/components/illustration/hero-stage";
+import { MomentSignal } from "@/components/illustration/moment-signal";
+import { PREVIEW_ROUTE } from "@/lib/constants";
+import { LANDING_HERO, LANDING_IDS } from "@/lib/landing/copy";
+import {
+    LANDING_CTA_STAGE,
+    LANDING_CTA_STAGE_GHOST,
+    LANDING_WRAP,
+} from "@/lib/ui/landing";
+import { cn } from "@/lib/utils/cn";
+
+export function LandingHero() {
+    return (
+        <section
+            aria-labelledby="landing-hero-title"
+            className="on-stage relative isolate overflow-hidden pt-16"
+        >
+            <div
+                className={cn(
+                    LANDING_WRAP,
+                    "grid items-center gap-(--margins-section-sm) py-(--margins-section-md) lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:py-(--margins-section-lg)",
+                )}
+            >
+                <div className="flex flex-col gap-(--gaps-xl)">
+                    <h1
+                        id="landing-hero-title"
+                        className="lead-pair text-display max-w-[14ch] text-balance"
+                    >
+                        <span>{LANDING_HERO.titleLead}</span>{" "}
+                        <span>{LANDING_HERO.titleRest}</span>
+                    </h1>
+                    <p className="text-text-secondary max-w-[44ch] text-lg text-pretty">
+                        {LANDING_HERO.lead}
+                    </p>
+                    <div className="flex flex-wrap gap-(--gaps-sm)">
+                        <a
+                            href={`#${LANDING_IDS.create}`}
+                            className={LANDING_CTA_STAGE}
+                        >
+                            {LANDING_HERO.create}
+                        </a>
+                        <Link
+                            href={PREVIEW_ROUTE}
+                            className={LANDING_CTA_STAGE_GHOST}
+                        >
+                            {LANDING_HERO.preview}
+                        </Link>
+                    </div>
+                    <ul className="text-text-secondary flex flex-wrap gap-x-(--gaps-lg) gap-y-(--gaps-xs) text-sm">
+                        {LANDING_HERO.facts.map((fact) => (
+                            <li key={fact} className="flex items-center gap-2">
+                                <span
+                                    aria-hidden
+                                    className="bg-stage-glow size-1.5 rounded-full"
+                                />
+                                {fact}
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+                <MomentSignal
+                    name="first-impression"
+                    className="ill-grid relative -mx-(--paddings-md) md:mx-0 lg:-me-(--paddings-xl) lg:scale-110"
+                >
+                    <HeroStage />
+                </MomentSignal>
+            </div>
+        </section>
+    );
+}

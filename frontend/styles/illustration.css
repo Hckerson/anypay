@@ -182,13 +182,23 @@
 }
 
 @utility ill-grid {
-    background-image: radial-gradient(
-        circle at center,
-        color-mix(in oklab, currentColor 16%, transparent) 1px,
-        transparent 1.5px
-    );
-    background-size: 18px 18px;
-    mask-image: radial-gradient(60% 60% at 50% 50%, #000 30%, transparent 78%);
+    position: relative;
+    isolation: isolate;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background-image: radial-gradient(
+            circle at center,
+            color-mix(in oklab, var(--ill-grid-ink, currentColor) 18%, transparent) 1px,
+            transparent 1.5px
+        );
+        background-size: 18px 18px;
+        mask-image: radial-gradient(60% 60% at 50% 50%, #000 30%, transparent 78%);
+    }
 }
 
 @utility ill-hero {
@@ -252,6 +262,31 @@
             animation-timeline: view();
             animation-range: entry 0% entry 55%;
         }
+    }
+}
+
+@utility seam-dashes {
+    background-image: repeating-linear-gradient(90deg, var(--seam-ink, var(--colors-primary)) 0 1.25rem, transparent 1.25rem 1.75rem);
+    opacity: 0.45;
+}
+
+@utility seam-join-x {
+    transform-origin: left center;
+    background-color: var(--seam-ink, var(--colors-primary));
+    filter: drop-shadow(0 0 3px color-mix(in oklab, var(--seam-ink, var(--colors-primary)) 55%, transparent));
+
+    @supports (animation-timeline: view()) {
+        @media (prefers-reduced-motion: no-preference) {
+            animation: seam-join-x linear both;
+            animation-timeline: view();
+            animation-range: entry 40% cover 45%;
+        }
+    }
+}
+
+@keyframes seam-join-x {
+    from {
+        scale: 0 1;
     }
 }
 
