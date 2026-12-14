@@ -27,12 +27,12 @@ export const STATUS_TAG_ANNOUNCE_MS = 400;
 
 export const STATUS_TAG_TINT: Record<TagTone, string> = {
     neutral: "bg-text/7 text-text-secondary dark:bg-text/10",
-    primary: "bg-primary/11 text-primary dark:bg-primary/18",
-    info: "bg-info/11 text-info dark:bg-info/18",
+    primary: "bg-primary-light text-primary-dark",
+    info: "bg-info-light text-info",
     highlight: "bg-highlight/13 text-highlight-dark dark:bg-highlight/16",
-    warning: "bg-warning/15 text-warning dark:bg-warning/16",
-    success: "bg-success/13 text-success dark:bg-success/16",
-    error: "bg-error/12 text-error dark:bg-error/16",
+    warning: "bg-warning-light text-warning",
+    success: "bg-success-light text-success",
+    error: "bg-error-light text-error",
 };
 
 export const STATUS_TAG_MOTION = {
