@@ -97,3 +97,5 @@ export const FOOTER_CATEGORIES = [
 ] as const;
 
 export const copyrightLine = (year: number) => `© ${year} ${SITE_NAME}`;
+
+export const SAMPLE_DATA_LABEL = "Sample data";

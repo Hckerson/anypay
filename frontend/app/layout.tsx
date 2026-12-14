@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Announcer } from "@/components/common/announcer";
 import { RouteFocus } from "@/components/layout/route-focus";
+import { SampleDataBadge } from "@/components/layout/sample-data-badge";
 import { SkipLink } from "@/components/layout/skip-link";
 import { SITE_URL } from "@/lib/constants";
 import {
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 {children}
                 <RouteFocus />
                 <Announcer />
+                <SampleDataBadge />
             </body>
         </html>
     );

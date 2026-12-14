@@ -592,10 +592,9 @@
     --shadows-ndeko-keycap: inset 0 0 0 var(--sizes-hairline) var(--colors-border), inset 0 1px 0 rgb(255 255 255 / 0.06);
 }
 
-/* Dashboard cards are 16px (DECISIONS Q7). The dashboard is the only layout
-   that renders a header directly before <main id="main">, so this scopes the
-   card radius without touching a component. */
-:where(header + #main) {
+/* Dashboard cards are 16px (DECISIONS Q7). The dashboard layout marks its
+   <main> with data-surface="dashboard". */
+:where([data-surface="dashboard"]) {
     --radii-card: var(--radii-2xl);
 }
 

@@ -28,7 +28,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
                 role={session.role}
                 userCount={userCount}
             />
-            <MainContent className={DASHBOARD_MAIN}>{children}</MainContent>
+            <MainContent className={DASHBOARD_MAIN} data-surface="dashboard">{children}</MainContent>
         </QueryProvider>
     );
 }
