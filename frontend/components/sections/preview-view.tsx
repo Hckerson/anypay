@@ -20,12 +20,12 @@ export function PreviewView({ initialAddress, seed, title }: PreviewViewProps) {
     const total = data ? microToNumber(data.totalValueUsdMicro) : 0;
     const day = data ? dayChange(toRows(data, () => undefined)).pl : null;
     return (
-        <div className="flex flex-col gap-(--gaps-xl)">
-            <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-(--gaps-xl) md:grid-cols-[minmax(0,1fr)_auto]">
-                <div className="flex max-w-prose flex-col gap-(--gaps-sm)">
-                    <h1 className="m-0 text-h1">{title}</h1>
-                    <p className="m-0 text-lg text-text-secondary">{PREVIEW_COPY.body}</p>
-                    <p className="m-0 text-caption font-medium tracking-wide text-text-secondary uppercase">{PREVIEW_COPY.readOnly}</p>
+        <div className="flex flex-col gap-(--margins-section-sm)">
+            <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-(--gaps-xl) md:grid-cols-[minmax(0,1fr)_auto] lg:gap-(--margins-section-md)">
+                <div className="flex max-w-prose flex-col gap-(--gaps-md)">
+                    <p className="m-0 w-fit rounded-full border border-border-dark bg-card px-2.5 py-0.5 text-caption font-medium tracking-wide text-text-secondary uppercase">{PREVIEW_COPY.readOnly}</p>
+                    <h1 className="m-0 text-display text-balance">{title}</h1>
+                    <p className="m-0 max-w-[46ch] text-lg text-pretty text-text-secondary">{PREVIEW_COPY.body}</p>
                 </div>
                 <PreviewWalletCard
                     address={view.address}

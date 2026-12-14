@@ -1,17 +1,14 @@
-const NARROW = "@max-[760px]/hb";
-const TINY = "@max-[480px]/hb";
-
-export const HB_BAL = `grid grid-cols-[minmax(0,1fr)_auto] gap-4.5 ${NARROW}:grid-cols-[minmax(0,1fr)]`;
+export const HB_BAL = `grid grid-cols-[minmax(0,1fr)_auto] gap-4.5 @max-[760px]/hb:grid-cols-[minmax(0,1fr)]`;
 
 export const HB_EYEBROW = "flex items-center gap-2 text-caption text-muted-foreground";
 
-export const HB_BIG = `mt-2 mb-1.5 text-h1 leading-none font-semibold tracking-(--letter-spacings-hb-crypto-big) whitespace-nowrap ${TINY}:text-h2`;
+export const HB_BIG = `mt-2 mb-1.5 text-h1 leading-none font-semibold tracking-(--letter-spacings-hb-crypto-big) whitespace-nowrap @max-[480px]/hb:text-h2`;
 
 export const HB_BIG_CENTS = "text-h2 tracking-heading text-muted-foreground";
 
 export const HB_BAL_ROW = "flex flex-wrap items-center gap-2 text-sm text-muted-foreground";
 
-export const HB_STATS = `mt-4.5 grid grid-cols-3 gap-px overflow-hidden rounded-cubby-lg border border-foreground/6 bg-foreground/6 ${TINY}:grid-cols-[minmax(0,1fr)]`;
+export const HB_STATS = `mt-4.5 grid grid-cols-3 gap-px overflow-hidden rounded-cubby-lg border border-foreground/6 bg-foreground/6 @max-[480px]/hb:grid-cols-[minmax(0,1fr)]`;
 
 export const HB_STAT = "min-w-0 bg-card px-3 py-2.5";
 
@@ -19,7 +16,7 @@ export const HB_STAT_LABEL = "block text-caption text-muted-foreground";
 
 export const HB_STAT_VALUE = "mt-0.75 block truncate text-base font-semibold";
 
-export const HB_ACTS = `flex flex-col gap-2 ${NARROW}:flex-row ${NARROW}:flex-wrap`;
+export const HB_ACTS = `flex flex-col gap-2 @max-[760px]/hb:flex-row @max-[760px]/hb:flex-wrap`;
 
 export const HB_ACT =
     "flex h-8.5 items-center gap-2 rounded-lg border border-foreground/8 bg-foreground/3 ps-2.5 pe-3.5 text-sm font-medium text-text-secondary transition-[border-color,background-color] duration-(--durations-fast) hover:border-foreground/18 hover:bg-foreground/6 pointer-coarse:min-h-touch-min";
@@ -59,7 +56,7 @@ export const HB_PAIR_PRICE = "flex flex-wrap items-baseline gap-x-2.5 gap-y-1";
 
 export const HB_PAIR_VALUE = "text-h4 font-semibold";
 
-export const HB_CHART = `grid grid-cols-[minmax(0,1fr)_--spacing(16)] grid-rows-[var(--sizes-hb-crypto-plot)_auto] ${TINY}:grid-cols-[minmax(0,1fr)_--spacing(13)] ${TINY}:grid-rows-[var(--sizes-hb-crypto-plot-sm)_auto]`;
+export const HB_CHART = `grid grid-cols-[minmax(0,1fr)_--spacing(16)] grid-rows-[var(--sizes-hb-crypto-plot)_auto] @max-[480px]/hb:grid-cols-[minmax(0,1fr)_--spacing(13)] @max-[480px]/hb:grid-rows-[var(--sizes-hb-crypto-plot-sm)_auto]`;
 
 export const HB_PLOT = "relative cursor-crosshair touch-pan-y";
 
