@@ -5,6 +5,7 @@ export const buttonVariants = cva(
         "pressable group relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center whitespace-nowrap border-solid font-medium outline-none",
         "focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         "disabled:pointer-events-none disabled:opacity-38 data-disabled:pointer-events-none data-disabled:opacity-38",
+        "data-loading:data-disabled:opacity-100 data-loading:data-disabled:cursor-progress data-loading:overflow-hidden",
         "[&_svg:not([class*='size-'])]:size-(--icon) [&_svg]:pointer-events-none [&_svg]:shrink-0",
         "pointer-coarse:after:-translate-1/2 pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:min-h-touch-min pointer-coarse:after:min-w-touch-min",
     ],

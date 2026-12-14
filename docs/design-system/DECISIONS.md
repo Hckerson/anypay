@@ -14,7 +14,8 @@ Rulings on the open questions in [`DIRECTION.md`](DIRECTION.md) §7. Source: the
 | Q7 | 2026-12-14 | Card radius | 16 px dashboard, 20 px public, 20 px dialogs. Auth cards follow the public value | Director ruling, **pending Hckerson sign-off** | 47 ("auth cards keep 24px") | Phase 2, `tokens.css` |
 | Q8 | 2026-12-14 | Instant menus | Approved for dashboard menus and the command palette only. Public popovers and selects keep the `popover` preset | Director ruling | Ported motion (under Q1) | Phase 2 (preset tokens), Phase 3 (wiring) |
 | Q9 | 2026-12-14 | Unlabelled sample data in dev | One small dev-only "Sample data" badge from a shared layout when `samplesOn()` is true. No change to `lib/data/` or any price logic | Director ruling, limited | — | Phase 3 |
-| Q10 | 2026-12-14 | Landing brand row | Landing only: mark plus wordmark linking home, no nav | Director ruling, **pending Hckerson sign-off** | 29 | Phase 4 |
+| Q10 | 2026-12-14 | Landing brand row | Landing only: mark plus wordmark linking home, no nav | Approved, Hckerson signed off (layout control handed to owner, 14 Dec) | 29 | Phase 4 |
+| Q11 | 2026-12-14 | Phase 4 expanded to page layouts | Page composition is restyled per `DIRECTION.md` §2 in `components/sections`, layout-shaping `components/features`, `components/layout` and their `lib/ui` strings. Composition, classes, spacing, type roles and surfaces only; behaviour, hooks, `lib/` logic, data, prices, routes, forms and `aria-*` stay as they are (aria may be added to). Every element stays on the page. One commit per page | Approved, Hckerson signed off (layout control handed to owner, 14 Dec) | Section layout (owner files) | Phase 4 |
 
 ## Standing rules from the review
 

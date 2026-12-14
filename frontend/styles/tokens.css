@@ -282,6 +282,7 @@
     --scales-popover-from: 0.97;
     --durations-panel-swap: ;
     --durations-sheet: var(--durations-slow);
+    --durations-progress: 1100ms;
     --durations-count: ;
     --durations-signature-settle: ;
 
