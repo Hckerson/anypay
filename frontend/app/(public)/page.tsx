@@ -1,4 +1,5 @@
 import { LandingClose } from "@/components/landing/landing-close";
+import { LandingConduit } from "@/components/landing/landing-conduit";
 import { LandingCreate } from "@/components/landing/landing-create";
 import { LandingFacts } from "@/components/landing/landing-facts";
 import { LandingFeatures } from "@/components/landing/landing-features";
@@ -14,6 +15,7 @@ export default async function InvoicePage() {
     const health = await getHealth();
     return (
         <div className="relative isolate">
+            <LandingConduit />
             <LandingHeader />
             <LandingHero />
             <LandingHow />

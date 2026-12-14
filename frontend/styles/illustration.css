@@ -319,9 +319,7 @@
     pointer-events: none;
 
     @media (width >= 48rem) {
-        left: max(0.75rem, calc((100% - var(--measures-page)) / 2 - 1.5rem));
-        bottom: 0;
-        height: auto;
+        display: none;
     }
 
     & > [data-rail-base] {
@@ -340,14 +338,6 @@
         inset: 0;
         transform-origin: center top;
         background-color: var(--seam-ink, var(--colors-primary));
-        filter: drop-shadow(
-            0 0 3px
-                color-mix(
-                    in oklab,
-                    var(--seam-ink, var(--colors-primary)) 55%,
-                    transparent
-                )
-        );
 
         @supports (animation-timeline: view()) {
             @media (prefers-reduced-motion: no-preference) {
@@ -360,7 +350,63 @@
 
     &[data-closed] > [data-rail-join] {
         animation: none;
-        filter: drop-shadow(0 0 8px var(--seam-ink, var(--colors-primary)));
+        filter: drop-shadow(0 0 6px var(--seam-ink, var(--colors-primary)));
+    }
+}
+
+@utility landing-conduit {
+    position: absolute;
+    top: 0;
+    left: max(0.5rem, calc((100% - var(--measures-page)) / 2 - 3rem));
+    z-index: 30;
+    display: none;
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    @media (width >= 48rem) {
+        display: block;
+    }
+
+    & > [data-track] {
+        stroke: var(--colors-stage-action);
+        stroke-width: 1.5;
+        stroke-dasharray: 2 6;
+        opacity: 0.45;
+    }
+
+    & > [data-lit-path] {
+        stroke: var(--colors-stage-action);
+        stroke-width: 2.5;
+        filter: drop-shadow(0 0 3px var(--colors-stage-glow));
+    }
+
+    & > [data-node] {
+        fill: var(--colors-background);
+        stroke: var(--colors-stage-action);
+        stroke-width: 1.5;
+        opacity: 0.6;
+        transition:
+            fill var(--durations-fast) ease,
+            opacity var(--durations-fast) ease;
+    }
+
+    & > [data-node][data-lit] {
+        fill: var(--colors-stage-glow);
+        opacity: 1;
+    }
+
+    & > [data-head] {
+        fill: var(--colors-stage-glow);
+        stroke: var(--colors-stage-ink);
+        stroke-width: 1.5;
+        filter: drop-shadow(0 0 6px var(--colors-stage-glow));
+    }
+
+    &[data-closed] > [data-lit-path] {
+        filter: drop-shadow(0 0 7px var(--colors-stage-glow));
     }
 }
 
