@@ -9,13 +9,13 @@ const textareaVariants = cva(
         "border border-transparent",
         "aria-invalid:outline-destructive aria-invalid:outline-2 aria-invalid:-outline-offset-1 aria-invalid:outline-solid",
         "flex field-sizing-content min-h-20 w-full rounded-cubby-lg px-4 py-3 text-lg transition-colors duration-(--durations-normal) outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:not-pointer-coarse:text-base",
-        "focus-visible:outline-ring outline-0 -outline-offset-1 outline-transparent transition-[outline-width,outline-color] duration-(--durations-fast) ease-out outline-solid focus-visible:outline-2 focus-visible:-outline-offset-1",
+        "focus-visible:outline-focus outline-0 -outline-offset-1 outline-transparent transition-[outline-width,outline-color] duration-(--durations-fast) ease-out outline-solid focus-visible:outline-2 focus-visible:-outline-offset-1",
     ],
     {
         variants: {
             variant: {
-                default: "bg-wash-hover",
-                outline: "bg-card border-border bg-clip-padding",
+                default: "border-border-dark bg-wash-hover",
+                outline: "border-border-dark bg-card bg-clip-padding",
             },
         },
         defaultVariants: {

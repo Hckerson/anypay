@@ -10,30 +10,13 @@ export const NDEKO_PANEL_TRANSITION = { duration: MOTION_DURATION.normal, ease: 
 
 export const NDEKO_FOCUS_RING = "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring";
 
-export const NDEKO_CONTROL = [
-    "w-full min-w-0 rounded-ndeko-md border border-transparent bg-card text-lg text-foreground",
-    "shadow-xs hairline-ring ring-foreground/12 outline-none",
-    "transition-[color,box-shadow,border-color] duration-(--durations-fast)",
-    "selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground/75 md:text-sm",
-    "dark:bg-foreground/4 dark:ring-foreground/15",
-    "focus-visible:border-foreground/30 focus-visible:ring-3 focus-visible:ring-ring dark:focus-visible:border-foreground/25 dark:focus-visible:ring-ring",
-    "aria-invalid:border-destructive/60 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40",
-    "data-invalid:border-destructive/60 data-invalid:ring-destructive/20 dark:data-invalid:ring-destructive/40",
-    "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-disabled",
-].join(" ");
-
 export const NDEKO_CONTROL_SIZES = {
-    sm: "h-7 px-2 text-caption md:text-caption pointer-coarse:h-touch-min",
-    default: "h-8 px-2.5 pointer-coarse:h-touch-min",
-    lg: "h-9 px-3 pointer-coarse:h-touch-min",
+    sm: "dense-sm",
+    default: "dense",
+    lg: "dense-lg",
 } as const;
 
 export type NdekoControlSize = keyof typeof NDEKO_CONTROL_SIZES;
-
-export const NDEKO_FILE_INPUT =
-    "file:me-2 file:inline-flex file:h-full file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground";
-
-export const NDEKO_SEARCH_INPUT = "[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none";
 
 export const NDEKO_LABEL =
     "flex select-none items-center gap-2 text-label text-foreground peer-disabled:cursor-not-allowed peer-disabled:opacity-disabled peer-data-disabled:cursor-not-allowed peer-data-disabled:opacity-disabled group-data-disabled:pointer-events-none group-data-disabled:opacity-disabled";
