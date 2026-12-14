@@ -13,9 +13,9 @@ export type EmptyStateContextValue = { titleId: string; variant: EmptyStateVaria
 export const emptyStateVariants = cva("w-full min-w-0 text-text", {
     variants: {
         variant: {
-            card: "flex flex-col items-center gap-4.5 rounded-card border border-border bg-background-alt px-7 py-8 text-center",
+            card: "flex flex-col items-center gap-4.5 rounded-card bg-card px-7 py-8 text-center shadow-depth-1",
             plain: "flex flex-col items-center gap-4.5 rounded-none bg-transparent px-5 py-7 text-center",
-            compact: "flex items-start gap-3 rounded-card border border-border bg-background-alt p-3.5 text-start",
+            compact: "flex items-start gap-3 rounded-xl bg-card p-3.5 text-start shadow-depth-1",
             page: "flex min-h-[400px] flex-wrap items-center justify-center gap-8 rounded-none bg-transparent px-8 py-12 text-start",
         },
     },

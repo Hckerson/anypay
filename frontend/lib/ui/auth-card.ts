@@ -15,7 +15,7 @@ export const AUTH_PAGE_WIDTH = {
     signUp: { card: "max-w-sign-up", split: "max-w-auth-split", compact: "max-w-auth-compact" },
 } as const satisfies Record<string, Record<AuthCardVariant, string>>;
 
-export const AUTH_CARD = "w-full rounded-card border border-border bg-card text-card-foreground";
+export const AUTH_CARD = "w-full rounded-card bg-card text-card-foreground shadow-depth-1";
 
 export const AUTH_CARD_PADDING = { card: "p-5", split: "p-6", compact: "p-3.5" } as const satisfies Record<AuthCardVariant, string>;
 
