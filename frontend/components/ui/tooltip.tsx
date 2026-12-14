@@ -25,8 +25,8 @@ const TOOLTIP_ARROW = [
 ].join(" ");
 
 const TOOLTIP_MOTION = [
-    "origin-(--transform-origin) transition-[opacity,scale,translate] duration-(--durations-overlay-enter) ease-(--timing-functions-out)",
-    "data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-ending-style:duration-(--durations-overlay-exit)",
+    "origin-(--transform-origin) transition-[opacity,scale,translate] duration-(--durations-popover-enter) ease-(--timing-functions-popover)",
+    "data-starting-style:scale-(--scales-popover-from) data-starting-style:opacity-0 data-ending-style:scale-(--scales-popover-from) data-ending-style:opacity-0 data-ending-style:duration-(--durations-popover-exit)",
     "data-[side=bottom]:data-starting-style:-translate-y-2 data-[side=top]:data-starting-style:translate-y-2",
     "data-[side=left]:data-starting-style:translate-x-2 data-[side=right]:data-starting-style:-translate-x-2",
     "data-[side=inline-start]:data-starting-style:translate-x-2 data-[side=inline-end]:data-starting-style:-translate-x-2",

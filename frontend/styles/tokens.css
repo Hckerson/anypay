@@ -275,13 +275,13 @@
     --durations-press: var(--durations-fast);
     --scales-press: 0.97;
     --durations-hover: var(--durations-fast);
-    --durations-menu-enter: ;
-    --durations-menu-exit: ;
-    --durations-popover-enter: ;
-    --durations-popover-exit: ;
-    --scales-popover-from: ;
+    --durations-menu-enter: 0ms;
+    --durations-menu-exit: var(--durations-overlay-exit);
+    --durations-popover-enter: var(--durations-overlay-enter);
+    --durations-popover-exit: var(--durations-overlay-exit);
+    --scales-popover-from: 0.97;
     --durations-panel-swap: ;
-    --durations-sheet: ;
+    --durations-sheet: var(--durations-slow);
     --durations-count: ;
     --durations-signature-settle: ;
 
@@ -293,10 +293,10 @@
     --timing-functions-drawer: cubic-bezier(0.32, 0.72, 0, 1);
     --timing-functions-press: var(--timing-functions-out);
     --timing-functions-hover: ease;
-    --timing-functions-menu: ;
-    --timing-functions-popover: ;
+    --timing-functions-menu: var(--timing-functions-out);
+    --timing-functions-popover: var(--timing-functions-out);
     --timing-functions-panel-swap: ;
-    --timing-functions-sheet: ;
+    --timing-functions-sheet: var(--timing-functions-drawer);
     --timing-functions-count: ;
     --timing-functions-hold: ;
     --timing-functions-overshoot: linear(0, 0.42 6%, 0.86 14%, 1.06 24%, 1.07 32%, 1.02 46%, 0.995 60%, 1);
@@ -622,5 +622,6 @@
         --durations-overlay-enter: var(--durations-overlay-enter-reduced);
         --durations-overlay-exit: var(--durations-overlay-exit-reduced);
         --scales-press: 1;
+        --scales-popover-from: 1;
     }
 }

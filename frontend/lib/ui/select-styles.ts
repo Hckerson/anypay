@@ -39,10 +39,9 @@ export const SELECT_POSITIONER = "z-(--z-indices-popover) select-none";
 
 export const SELECT_POPUP = [
     "relative flex flex-col overflow-clip rounded-xl text-popover-foreground",
-    "bg-popover shadow-surface-3 [--popup-surface:var(--colors-background-alt)] after:pointer-events-none after:absolute after:inset-0 after:z-2 after:rounded-[inherit] after:shadow-surface-rim-3",
+    "bg-popover shadow-depth-3 [--popup-surface:var(--colors-surface-3)]",
     "max-w-(--available-width) min-w-(--anchor-width) not-data-[side=none]:max-h-(--available-height)",
-    "origin-(--transform-origin) transition-[transform,scale,opacity] duration-(--durations-fast) ease-(--timing-functions-out)",
-    "data-ending-style:scale-97 data-ending-style:opacity-0 data-starting-style:scale-97 data-starting-style:opacity-0",
+    "popup-motion",
 ].join(" ");
 
 export const SELECT_SCROLL = "max-h-80 in-data-[side=none]:max-h-full";
@@ -52,7 +51,7 @@ export const SELECT_SCROLL_CONTENT = "in-data-[side=none]:h-full";
 export const SELECT_LIST = "rounded-xl";
 
 export const SELECT_SCROLL_ARROW =
-    "z-1 flex w-full cursor-default items-center justify-center from-(--popup-surface,var(--colors-background-alt)) from-50% to-transparent py-0.5";
+    "z-1 flex w-full cursor-default items-center justify-center from-(--popup-surface,var(--colors-surface-3)) from-50% to-transparent py-0.5";
 
 export const SELECT_SCROLL_UP = `${SELECT_SCROLL_ARROW} top-0 rounded-t-xl bg-linear-to-b`;
 
@@ -69,7 +68,7 @@ export const SELECT_ITEM = [
 ].join(" ");
 
 export const SELECT_GROUP_LABEL =
-    "bg-(--popup-surface,var(--colors-background-alt)) px-3.5 pt-2.5 pb-1.5 text-caption font-semibold text-muted-foreground";
+    "bg-(--popup-surface,var(--colors-surface-3)) px-3.5 pt-2.5 pb-1.5 text-caption font-semibold text-muted-foreground";
 
 export const SELECT_SEPARATOR = "mx-1 my-1 h-px min-h-px bg-border";
 

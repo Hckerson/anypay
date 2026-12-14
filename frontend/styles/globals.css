@@ -362,6 +362,22 @@
 /* Press + hover presets (DIRECTION 4g). Press scales on pointer-down, hover
    tints only; both stay off menu triggers (aria-haspopup) and disabled parts.
    Reduced motion sets --scales-press to 1, so only the colour change remains. */
+/* Menu preset (DECISIONS Q8): dashboard menus and the command palette open
+   instantly and fade out over the exit duration. */
+@utility menu-motion {
+    transition-property: opacity;
+    transition-duration: var(--durations-menu-exit);
+    transition-timing-function: var(--timing-functions-menu);
+
+    &[data-starting-style] {
+        transition-duration: var(--durations-menu-enter);
+    }
+
+    &[data-ending-style] {
+        opacity: 0;
+    }
+}
+
 @utility pressable {
     transition-property: scale, background-color, border-color, color, box-shadow, border-radius;
     transition-duration: var(--durations-press), var(--durations-hover), var(--durations-hover), var(--durations-hover), var(--durations-hover), var(--durations-normal);
@@ -454,17 +470,17 @@
 @utility popup-motion {
     transform-origin: var(--transform-origin);
     transition-property: opacity, scale;
-    transition-duration: var(--durations-overlay-enter);
-    transition-timing-function: var(--timing-functions-out);
+    transition-duration: var(--durations-popover-enter);
+    transition-timing-function: var(--timing-functions-popover);
 
     &[data-starting-style],
     &[data-ending-style] {
         opacity: 0;
-        scale: 0.95;
+        scale: var(--scales-popover-from);
     }
 
     &[data-ending-style] {
-        transition-duration: var(--durations-overlay-exit);
+        transition-duration: var(--durations-popover-exit);
     }
 }
 

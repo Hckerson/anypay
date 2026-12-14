@@ -49,7 +49,7 @@ export const TOAST_VIEWPORT = [
     "data-[position*=center]:inset-x-0",
 ].join(" ");
 
-export const TOAST_SURFACE = "bg-background-alt text-text shadow-toast";
+export const TOAST_SURFACE = "bg-surface-4 text-text shadow-toast";
 
 export const TOAST_ROOT = [
     "absolute z-[calc(9999-var(--toast-index))] h-(--toast-calc-height) w-full rounded-xl select-none",

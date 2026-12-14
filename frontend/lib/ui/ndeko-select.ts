@@ -1,5 +1,4 @@
-export const NDEKO_POPUP_TRANSITION =
-    "origin-(--transform-origin) transition-[opacity,scale] duration-(--durations-overlay-enter) ease-(--timing-functions-out) data-ending-style:duration-(--durations-overlay-exit) data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:data-starting-style:scale-100 motion-reduce:data-ending-style:scale-100";
+export const NDEKO_POPUP_TRANSITION = "popup-motion";
 
 export const NDEKO_MENU_POPUP = [
     "max-h-(--available-height) min-w-48 overflow-y-auto rounded-xl bg-popover p-1 text-popover-foreground shadow-popover outline-none",
