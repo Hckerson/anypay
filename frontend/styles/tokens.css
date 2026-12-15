@@ -85,8 +85,8 @@
     --colors-emphasis: oklch(0.45 0.012 255);
     --colors-emphasis-foreground: oklch(0.99 0.004 255);
 
-    --colors-border: oklch(0.912 0.004 255);
-    --colors-border-light: oklch(0.915 0.004 255);
+    --colors-border: oklch(0.2 0.02 258 / 0.08);
+    --colors-border-light: var(--colors-border);
     --colors-border-dark: oklch(0.6 0.012 255);
 
     --colors-wash-hover: oklch(0.22 0.012 255 / 0.05);
@@ -329,7 +329,7 @@
        0 page, 1 card/row, 2 raised/sticky, 3 popover/menu, 4 dialog/command/toast. */
     --depth-1-border: var(--colors-border);
     --depth-2-border: var(--colors-border);
-    --depth-3-border: color-mix(in oklab, var(--colors-text) 10%, transparent);
+    --depth-3-border: var(--colors-border);
     --depth-4-border: color-mix(in oklab, var(--colors-text) 10%, transparent);
     --depth-1-highlight: inset 0 1px 0 0 var(--colors-highlight-edge);
     --depth-2-highlight: inset 0 1px 0 0 var(--colors-highlight-edge);
@@ -430,7 +430,6 @@
     --gradients-hb-crypto: radial-gradient(900px 420px at 100% -10%, color-mix(in srgb, var(--colors-primary) 10%, transparent), transparent 60%), radial-gradient(700px 380px at -10% 110%, color-mix(in srgb, var(--colors-success) 5%, transparent), transparent 60%);
     --gradients-hb-crypto-card: linear-gradient(180deg, color-mix(in oklab, var(--colors-text) 3.5%, transparent), color-mix(in oklab, var(--colors-text) 1.2%, transparent));
     --gradients-hb-crypto-logo: conic-gradient(from 210deg, var(--colors-primary), color-mix(in srgb, var(--colors-primary) 40%, var(--colors-tile-glyph)), var(--colors-primary));
-    --gradients-hb-crypto-coin: linear-gradient(135deg, var(--hb-coin), var(--colors-background-muted));
     --shadows-hb-crypto-logo: inset 0 0 0 1px color-mix(in oklab, var(--colors-text) 12%, transparent), 0 8px 24px -8px var(--colors-primary);
     --shadows-hb-crypto-cta: inset 0 0 0 1px color-mix(in oklab, var(--colors-text) 20%, transparent), 0 6px 20px -8px var(--colors-primary);
     --shadows-hb-crypto-card: var(--depth-1-highlight); /* alias: level 1 highlight */
@@ -582,8 +581,8 @@
     /* border 0.235: 1.19:1 hairline on the page (quieter than 1.27:1 before,
        DECISIONS Q6). border-dark 0.56: control boundary >= 3:1 on every level
        up to surface-4 (3.19:1), director fix to the Phase 1 value 0.54. */
-    --colors-border: oklch(0.235 0.004 255);
-    --colors-border-light: oklch(0.235 0.004 255);
+    --colors-border: oklch(0.95 0.012 255 / 0.08);
+    --colors-border-light: var(--colors-border);
     --colors-border-dark: oklch(0.56 0.012 255);
 
     --colors-wash-hover: oklch(0.95 0.012 255 / 0.04);
@@ -595,7 +594,7 @@
 
     --depth-1-border: var(--colors-border);
     --depth-2-border: var(--colors-border);
-    --depth-3-border: oklch(1 0 0 / 0.08);
+    --depth-3-border: var(--colors-border);
     --depth-4-border: oklch(1 0 0 / 0.1);
     --depth-1-shadow: 0 0 #0000;
     --depth-2-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.4);

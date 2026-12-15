@@ -14,8 +14,8 @@ const textareaVariants = cva(
     {
         variants: {
             variant: {
-                default: "border-border-dark bg-wash-hover",
-                outline: "border-border-dark bg-card bg-clip-padding",
+                default: "border-border bg-wash-hover",
+                outline: "border-border bg-card bg-clip-padding",
             },
         },
         defaultVariants: {

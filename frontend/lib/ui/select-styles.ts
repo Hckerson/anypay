@@ -16,8 +16,8 @@ export const selectTriggerVariants = cva(
     {
         variants: {
             variant: {
-                default: "border-border-dark bg-wash-hover hover:bg-wash-active data-popup-open:bg-wash-active",
-                outline: "bg-card border-border-dark bg-clip-padding hover:bg-wash-hover data-popup-open:bg-wash-hover",
+                default: "border-border bg-wash-hover hover:bg-wash-active data-popup-open:bg-wash-active",
+                outline: "bg-card border-border bg-clip-padding hover:bg-wash-hover data-popup-open:bg-wash-hover",
                 ghost: "border-transparent bg-transparent text-muted-foreground hover:bg-wash-hover hover:text-foreground data-popup-open:bg-wash-hover data-popup-open:text-foreground group-hover/select-trigger:[&_svg:not([class*='text-'])]:text-foreground",
             },
             size: {

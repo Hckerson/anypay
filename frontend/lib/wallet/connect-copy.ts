@@ -50,3 +50,41 @@ export const WALLET_DIALOG_COPY = {
         `Only ${label} wallets are searched here, clear the search or open All`,
     addressLabel: "Address",
 } as const;
+
+export const SIGN_IN_STATE = {
+    idle: "idle",
+    pending: "pending",
+    rejected: "rejected",
+    unsupported: "unsupported",
+    expired: "expired",
+    suspended: "suspended",
+    throttled: "throttled",
+    failed: "failed",
+} as const;
+
+export type WalletSignInState = (typeof SIGN_IN_STATE)[keyof typeof SIGN_IN_STATE];
+
+export const WALLET_SIGN_IN_COPY = {
+    pageTitle: "Sign in",
+    heading: "Sign in with your wallet",
+    line: "Connect a Solana wallet, then approve one message in it. No transaction, no fee.",
+    open: "Sign in with a wallet",
+    description: (name: string) =>
+        `Approve the sign-in message in ${name}. It proves this wallet is yours and moves no funds.`,
+    action: "Sign in with this wallet",
+    retry: "Try again",
+    pending: (name: string) => `Approve in ${name}`,
+    message: {
+        idle: () => "",
+        pending: () => "",
+        rejected: (name: string) =>
+            `You didn't approve in ${name}. Try again when you're ready.`,
+        unsupported: (name: string) =>
+            `${name} can't sign messages. Switch to Phantom or Solflare to sign in.`,
+        expired: () => "That sign-in took too long. Start again.",
+        suspended: () => "This account is suspended. Contact support.",
+        throttled: () => "Too many sign-in attempts. Wait a minute, then try again.",
+        failed: () => "Sign-in didn't go through. Try again.",
+    } satisfies Record<WalletSignInState, (name: string) => string>,
+    signedIn: "Signed in",
+} as const;

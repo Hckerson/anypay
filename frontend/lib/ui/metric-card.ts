@@ -58,7 +58,7 @@ export const METRIC = {
     tipName: "text-muted-foreground",
     tipValue: "ms-auto font-medium tabular-nums",
     footer: "mt-3 flex flex-wrap items-center gap-1.5",
-    pillOff: "border-foreground/4 dark:border-foreground/3",
+    pillOff: "border-border",
     tableToggle: "ms-auto aria-pressed:bg-muted",
     note: "mt-2 text-caption text-muted-foreground",
     errorFrame: "w-full max-w-(--sizes-devl-metric-card)",

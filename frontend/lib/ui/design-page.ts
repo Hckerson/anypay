@@ -22,6 +22,6 @@ export const DESIGN_TILES = "grid grid-cols-2 gap-4 md:grid-cols-4";
 
 export const DESIGN_TILE_CAPTION = "flex flex-col gap-0.5 text-caption text-text-secondary";
 
-export const DESIGN_RADIUS_TILE = "flex h-16 items-end border border-border-dark bg-background-muted p-2 font-mono text-caption text-text-secondary";
+export const DESIGN_RADIUS_TILE = "flex h-16 items-end border border-border bg-background-muted p-2 font-mono text-caption text-text-secondary";
 
-export const DESIGN_EXAMPLE = "rounded-full border border-dashed border-border-dark px-2 py-0.5 text-micro font-medium text-text-muted";
+export const DESIGN_EXAMPLE = "rounded-full border border-dashed border-border px-2 py-0.5 text-micro font-medium text-text-muted";

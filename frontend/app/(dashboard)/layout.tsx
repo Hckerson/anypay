@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { DashboardHeader } from "@/components/layout/dashboard-header";
 import { MainContent } from "@/components/layout/main-content";
 import { QueryProvider } from "@/components/providers/query-provider";
+import { shortAddress } from "@/lib/address";
 import { HOME_ROUTE } from "@/lib/constants";
 import { getUserCount } from "@/lib/dashboard/server";
 import { DASHBOARD_MAIN } from "@/lib/ui/dashboard-shell";
@@ -19,11 +20,12 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         getCurrentUser(),
         session.role === "ADMIN" ? getUserCount() : undefined,
     ]);
+    const contact = session.email ?? (session.walletAddress ? shortAddress(session.walletAddress) : "");
     return (
         <QueryProvider>
             <DashboardHeader
-                name={me.ok ? me.data.fullName : session.email}
-                email={session.email}
+                name={me.ok ? me.data.fullName : contact}
+                email={contact}
                 role={session.role}
                 userCount={userCount}
             />

@@ -14,8 +14,8 @@ export const fieldControlVariants = cva(
     {
         variants: {
             variant: {
-                default: "border-border-dark bg-wash-hover",
-                outline: "border-border-dark bg-card bg-clip-padding",
+                default: "border-border bg-wash-hover",
+                outline: "border-border bg-card bg-clip-padding",
             },
             size: {
                 default: "h-10 px-3 py-2 sm:not-pointer-coarse:h-9",

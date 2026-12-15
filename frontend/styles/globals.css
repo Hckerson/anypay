@@ -112,7 +112,7 @@
     --color-accent-foreground: var(--colors-text);
     --color-destructive: var(--colors-error);
     --color-destructive-foreground: var(--colors-text-inverse);
-    --color-input: var(--colors-border-dark);
+    --color-input: var(--colors-border);
     --color-ring: var(--colors-focus);
     --color-emphasis: var(--colors-emphasis);
     --color-emphasis-foreground: var(--colors-emphasis-foreground);

@@ -30,6 +30,6 @@ export const segmentedControlItemVariants = cva(
 
 export const segmentedControlIndicatorClass = [
     "pointer-events-none absolute top-(--active-tab-top) left-0 -z-1 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left)",
-    "rounded-sm border border-transparent bg-card opacity-0 shadow-depth-1 data-ready:opacity-100 dark:border-border/10 dark:bg-secondary",
+    "rounded-sm border border-transparent bg-card opacity-0 shadow-depth-1 data-ready:opacity-100 dark:border-border dark:bg-secondary",
     "transition-[translate,width] duration-(--durations-normal) ease-(--timing-functions-out) motion-reduce:transform-none motion-reduce:transition-none",
 ].join(" ");

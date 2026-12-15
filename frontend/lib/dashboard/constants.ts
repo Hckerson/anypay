@@ -6,6 +6,8 @@ export { USERS_COPY } from "@/lib/dashboard/users-copy";
 
 export { USERS_CREATE_COPY, USERS_LIVE } from "@/lib/dashboard/users-create-copy";
 
+export { USER_DETAIL_COPY } from "@/lib/dashboard/user-detail-copy";
+
 export const SETTINGS_ROUTE = `${DASHBOARD_ROUTE}/settings`;
 
 export const USERS_ROUTE = `${DASHBOARD_ROUTE}/users`;
@@ -23,7 +25,7 @@ export const DASHBOARD_NAV = [
     { href: SETTINGS_ROUTE, label: "Settings", icon: "settings" },
 ] as const;
 
-export const userRoute = (id: string) => `${USERS_ROUTE}/${id}`;
+export const userRoute = (id: string, search = "") => `${USERS_ROUTE}/${encodeURIComponent(id)}${search ? `?${search}` : ""}`;
 
 export type DashboardTab = { href: string; label: string; count?: number };
 
@@ -76,6 +78,10 @@ export const NOTIFICATIONS_EMPTY = {
 } as const;
 
 export const NOTIFICATIONS_FAILED = "We couldn't load notifications.";
+
+export const NOTIFICATIONS_GUEST = "Notifications need a signed-in account.";
+
+export const NOTIFICATIONS_SIGN_IN = "Sign in";
 
 export const NOTIFICATION_COPY = {
     USER_JOINED: (name: string) => `${name} joined`,

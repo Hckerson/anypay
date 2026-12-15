@@ -10,7 +10,7 @@ const ADDON_INSET =
 
 export const inputVariants = cva(
     [
-        "group/input relative inline-flex w-full min-w-0 items-center text-text outline-none ring-1 ring-inset ring-border-dark",
+        "group/input relative inline-flex w-full min-w-0 items-center text-text outline-none ring-1 ring-inset ring-border",
         "transition-[box-shadow,background-color] duration-(--durations-hover) ease-(--timing-functions-hover) not-focus-within:hover:ring-text-muted",
         FOCUS_RING,
         INVALID,

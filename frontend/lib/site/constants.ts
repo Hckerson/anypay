@@ -1,4 +1,11 @@
-import { HOME_ROUTE, PREVIEW_ROUTE } from "@/lib/constants";
+import {
+    AUTH_ROUTE_PREFIX,
+    BILL_ROUTES,
+    DASHBOARD_ROUTE,
+    HOME_ROUTE,
+    LOGIN_ROUTE,
+    PREVIEW_ROUTE,
+} from "@/lib/constants";
 
 export const SITE_NAME = "AnyPay";
 
@@ -6,6 +13,8 @@ export const SITE_DESCRIPTION =
     "Price a bill in naira, dollars, euros or pounds. Your customer pays with any Solana token, and you get USDC.";
 
 export const TITLE_TEMPLATE = `%s · ${SITE_NAME}`;
+
+export const siteTitle = (title: string) => TITLE_TEMPLATE.replace("%s", title);
 
 export const NOT_FOUND_TITLE = "Page not found";
 
@@ -20,6 +29,27 @@ export const ERROR_BODY =
 export const RETRY_LABEL = "Try again";
 
 export const HOME_LABEL = "Go home";
+
+export const CONNECTION_COPY = {
+    offline: {
+        title: "You're offline",
+        body: "You can still read this page. Anything that needs the network, paying included, waits until you're back.",
+    },
+    back: {
+        title: "Back online",
+        body: "Nothing was retried for you. Pick up where you left off.",
+    },
+} as const;
+
+export const INDEXED_ROUTES = [HOME_ROUTE, PREVIEW_ROUTE] as const;
+
+export const ROBOTS_DISALLOW = [
+    `${BILL_ROUTES.receipt}/`,
+    `${DASHBOARD_ROUTE}/`,
+    `${AUTH_ROUTE_PREFIX}/`,
+] as const;
+
+export const SITEMAP_PATH = "/sitemap.xml";
 
 export const LOADING_LABEL = "Loading";
 
@@ -50,6 +80,7 @@ export const FOOTER_CATEGORIES = [
         links: [
             { label: CREATE_INVOICE_LABEL, href: `${HOME_ROUTE}#create` },
             { label: PREVIEW_LABEL, href: PREVIEW_ROUTE },
+            { label: SIGN_IN_LABEL, href: LOGIN_ROUTE },
         ],
     },
     {
