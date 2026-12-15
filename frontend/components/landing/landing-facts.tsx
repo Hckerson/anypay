@@ -24,7 +24,7 @@ export function LandingFacts() {
                     {LANDING_FACTS.facts.map((fact, index) => (
                         <div
                             key={fact.label}
-                            className="border-border flex flex-col gap-(--gaps-sm) p-(--paddings-lg) odd:border-e lg:not-last:border-e [&:nth-child(-n+2)]:border-b lg:[&:nth-child(-n+2)]:border-b-0"
+                            className="border-border bg-stage/80 flex flex-col gap-(--gaps-sm) p-(--paddings-lg) odd:border-e lg:not-last:border-e [&:nth-child(-n+2)]:border-b lg:[&:nth-child(-n+2)]:border-b-0"
                         >
                             <dt className="text-text-secondary max-w-[18ch] text-sm">
                                 {fact.label}
