@@ -6,6 +6,7 @@ export const CONDUIT = {
     radius: 12,
     width: 40,
     nodeRadius: 3.5,
+    fade: 28,
 } as const;
 
 export const conduitPoints = (

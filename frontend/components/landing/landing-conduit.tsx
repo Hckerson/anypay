@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { LandingConduitMask } from "@/components/landing/landing-conduit-mask";
 import {
     CONDUIT,
     conduitPoints,
@@ -8,9 +9,14 @@ import {
     roundedPath,
 } from "@/lib/landing/conduit";
 
-type Geometry = { height: number; d: string; nodes: number[] };
+type Geometry = {
+    height: number;
+    d: string;
+    nodes: number[];
+    stages: [number, number][];
+};
 
-const EMPTY: Geometry = { height: 0, d: "", nodes: [] };
+const EMPTY: Geometry = { height: 0, d: "", nodes: [], stages: [] };
 const SAMPLE_STEP = 6;
 
 export function LandingConduit() {
@@ -18,21 +24,28 @@ export function LandingConduit() {
     const lit = useRef<SVGPathElement>(null);
     const head = useRef<SVGCircleElement>(null);
     const [geometry, setGeometry] = useState<Geometry>(EMPTY);
+    const id = useId();
+    const mask = `${id}-stage`;
 
     useLayoutEffect(() => {
         const page = root.current?.parentElement;
         if (!page) return;
         const measure = () => {
             const top = page.getBoundingClientRect().top + scrollY;
-            const cuts = [
-                ...page.querySelectorAll(
+            const sections = [
+                ...page.querySelectorAll<HTMLElement>(
                     ":scope > section, :scope > * > section",
                 ),
-            ]
-                .map((s) =>
-                    Math.round(s.getBoundingClientRect().top + scrollY - top),
-                )
-                .filter((y) => y > 0);
+            ];
+            const at = (el: HTMLElement) =>
+                Math.round(el.getBoundingClientRect().top + scrollY - top);
+            const cuts = sections.map(at).filter((y) => y > 0);
+            const stages = sections
+                .filter((el) => el.classList.contains("on-stage"))
+                .map((el): [number, number] => [
+                    at(el),
+                    at(el) + el.offsetHeight,
+                ]);
             const height = page.offsetHeight;
             setGeometry({
                 height,
@@ -40,6 +53,7 @@ export function LandingConduit() {
                 nodes: cuts.filter(
                     (y) => y > CONDUIT.jog && y < height - CONDUIT.jog,
                 ),
+                stages,
             });
         };
         measure();
@@ -111,17 +125,24 @@ export function LandingConduit() {
             className="landing-conduit"
             viewBox={`0 0 ${CONDUIT.width} ${geometry.height || 1}`}
         >
-            <path d={geometry.d} data-track="" />
-            <path ref={lit} d={geometry.d} data-lit-path="" />
-            {geometry.nodes.map((y, i) => (
-                <circle
-                    key={y}
-                    data-node=""
-                    cx={i % 2 === 0 ? CONDUIT.lanes[1] : CONDUIT.lanes[0]}
-                    cy={y + CONDUIT.jog / 2}
-                    r={CONDUIT.nodeRadius}
-                />
-            ))}
+            <LandingConduitMask
+                id={mask}
+                height={geometry.height}
+                stages={geometry.stages}
+            />
+            <g mask={`url(#${mask})`}>
+                <path d={geometry.d} data-track="" />
+                <path ref={lit} d={geometry.d} data-lit-path="" />
+                {geometry.nodes.map((y, i) => (
+                    <circle
+                        key={y}
+                        data-node=""
+                        cx={i % 2 === 0 ? CONDUIT.lanes[1] : CONDUIT.lanes[0]}
+                        cy={y + CONDUIT.jog / 2}
+                        r={CONDUIT.nodeRadius}
+                    />
+                ))}
+            </g>
             <circle ref={head} data-head="" r={4} />
         </svg>
     );
