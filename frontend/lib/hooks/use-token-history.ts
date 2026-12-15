@@ -4,7 +4,8 @@ import type { HistoryRange } from "@/lib/contract/schemas";
 import { routes } from "@/lib/contract/routes";
 import { shouldRetry } from "@/lib/pay/errors";
 import { HISTORY_STALE_MS } from "@/lib/preview/constants";
-import { historyKey, orSeed, previewKeys } from "@/lib/preview/query-keys";
+import { historyKey, previewKeys } from "@/lib/preview/query-keys";
+import { orSeed } from "@/lib/utils/or-seed";
 import type { PreviewSeed } from "@/lib/types/preview";
 
 export const useTokenHistory = (mint: string | null, range: HistoryRange, seed: PreviewSeed | null) =>

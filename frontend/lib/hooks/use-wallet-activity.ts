@@ -3,7 +3,8 @@ import { query } from "@/lib/api-client";
 import type { ActivityRequestDto } from "@/lib/contract/schemas";
 import { routes } from "@/lib/contract/routes";
 import { shouldRetry } from "@/lib/pay/errors";
-import { orSeed, previewKeys } from "@/lib/preview/query-keys";
+import { previewKeys } from "@/lib/preview/query-keys";
+import { orSeed } from "@/lib/utils/or-seed";
 import type { PreviewSeed } from "@/lib/types/preview";
 
 export const useWalletActivity = (address: string | null, seed: PreviewSeed | null) =>

@@ -25,9 +25,10 @@ type HbDashHeaderProps = {
     masked: boolean;
     onMask: () => void;
     onFind: (term: string) => void;
+    guest: boolean;
 };
 
-export function HbDashHeader({ subline, masked, onMask, onFind }: HbDashHeaderProps) {
+export function HbDashHeader({ subline, masked, onMask, onFind, guest }: HbDashHeaderProps) {
     const [term, setTerm] = useState("");
     const hintId = useId();
     return (
@@ -61,7 +62,7 @@ export function HbDashHeader({ subline, masked, onMask, onFind }: HbDashHeaderPr
             <button type="button" className={HB_ICON_BTN} aria-label={masked ? DASH_COPY.show : DASH_COPY.hide} aria-pressed={masked} onClick={onMask}>
                 <HugeiconsIcon icon={masked ? HB_ICON.eyeoff : HB_ICON.eye} strokeWidth={HB_STROKE} className={HB_ICO} />
             </button>
-            <NotificationsBell role="USER" triggerClassName={HB_ICON_BTN} iconClassName={HB_ICO} />
+            <NotificationsBell role="USER" guest={guest} triggerClassName={HB_ICON_BTN} iconClassName={HB_ICO} />
             <Link href={HOME_ROUTE} className={HB_CTA}>
                 <HugeiconsIcon icon={HB_ICON.plus} strokeWidth={HB_STROKE} className={HB_ICO} aria-hidden />
                 {DASH_COPY.cta}

@@ -10,7 +10,7 @@ export const HB_ROOT =
 
 export const HB_APP = `grid min-h-170 grid-cols-[var(--sizes-hb-crypto-rail)_minmax(0,1fr)] @max-[760px]/hb:min-h-0 @max-[760px]/hb:grid-cols-[minmax(0,1fr)]`;
 
-export const HB_RAIL = `flex min-w-0 flex-col items-center gap-1.5 border-e border-foreground/6 bg-background/70 py-4 @max-[760px]/hb:flex-row @max-[760px]/hb:overflow-x-auto @max-[760px]/hb:border-e-0 @max-[760px]/hb:border-b @max-[760px]/hb:px-3.5 @max-[760px]/hb:py-2.5`;
+export const HB_RAIL = `flex min-w-0 flex-col items-center gap-1.5 border-e border-border bg-background/70 py-4 @max-[760px]/hb:flex-row @max-[760px]/hb:overflow-x-auto @max-[760px]/hb:border-e-0 @max-[760px]/hb:border-b @max-[760px]/hb:px-3.5 @max-[760px]/hb:py-2.5`;
 
 export const HB_LOGO = `mb-3.5 grid size-9 shrink-0 place-items-center rounded-lg bg-(image:--gradients-hb-crypto-logo) text-primary-foreground shadow-(--shadows-hb-crypto-logo) @max-[760px]/hb:mb-0 @max-[760px]/hb:me-2`;
 
@@ -37,21 +37,21 @@ export const HB_SEARCH = `relative w-55 text-muted-foreground @max-[760px]/hb:hi
 export const HB_SEARCH_ICON = "pointer-events-none absolute top-1/2 start-2.75 size-3.75 -translate-y-1/2";
 
 export const HB_SEARCH_INPUT =
-    "h-9 w-full rounded-full border border-foreground/8 bg-foreground/3 ps-8.5 pe-3 text-sm text-foreground transition-[border-color,background-color] duration-(--durations-fast) placeholder:text-muted-foreground focus-visible:border-primary";
+    "h-9 w-full rounded-full border border-border bg-foreground/3 ps-8.5 pe-3 text-sm text-foreground transition-[border-color,background-color] duration-(--durations-fast) placeholder:text-muted-foreground focus-visible:border-primary";
 
 export const HB_ICON_BTN =
-    "grid size-9 shrink-0 place-items-center rounded-full border border-foreground/8 bg-foreground/3 text-text-secondary transition-[background-color,color,border-color] duration-(--durations-fast) hover:border-foreground/16 hover:text-foreground aria-pressed:border-primary/50 aria-pressed:text-primary pointer-coarse:size-touch-min";
+    "grid size-9 shrink-0 place-items-center rounded-full border border-border bg-foreground/3 text-text-secondary transition-[background-color,color,border-color] duration-(--durations-fast) hover:border-foreground/16 hover:text-foreground aria-pressed:border-primary/50 aria-pressed:text-primary pointer-coarse:size-touch-min";
 
 export const HB_CTA =
     "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-primary ps-3 pe-4 text-sm font-semibold text-primary-foreground shadow-(--shadows-hb-crypto-cta) transition-[filter,transform] duration-(--durations-fast) hover:brightness-(--brightness-hb-crypto-hover) active:translate-y-px pointer-coarse:min-h-touch-min";
 
 export const HB_ICO = "size-4 shrink-0";
 
-export const HB_TICK = `relative mx-6 flex overflow-hidden border-y border-foreground/6 mask-(--masks-hb-crypto-tick) @max-[760px]/hb:mx-4`;
+export const HB_TICK = `relative mx-6 flex overflow-hidden border-y border-border mask-(--masks-hb-crypto-tick) @max-[760px]/hb:mx-4`;
 
 export const HB_TICK_TRACK = "flex flex-none animate-hb-crypto-marquee group-hover/tick:[animation-play-state:paused] group-focus-within/tick:[animation-play-state:paused]";
 
-export const HB_TICK_ITEM = "flex flex-none items-center gap-2.5 border-e border-foreground/5 px-5.5 py-2.5 text-caption whitespace-nowrap";
+export const HB_TICK_ITEM = "flex flex-none items-center gap-2.5 border-e border-border px-5.5 py-2.5 text-caption whitespace-nowrap";
 
 export const HB_CONTENT = `flex min-w-0 flex-col gap-4 px-6 pt-4.5 pb-6 @max-[760px]/hb:p-4`;
 

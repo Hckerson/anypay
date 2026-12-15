@@ -8,12 +8,3 @@ export const previewKeys = {
 };
 
 export const historyKey = (mint: string, range: HistoryRange) => `${mint}:${range}` as const;
-
-export const orSeed = async <T>(read: () => Promise<T>, seed: T | null | undefined): Promise<T> => {
-    try {
-        return await read();
-    } catch (error) {
-        if (seed) return seed;
-        throw error;
-    }
-};

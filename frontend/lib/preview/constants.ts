@@ -2,6 +2,8 @@ import type { HistoryRange } from "@/lib/contract/schemas";
 
 export const ADDRESS_PARAM = "address";
 
+export const PREVIEW_PLAN_AMOUNT_ID = "preview-plan-amount";
+
 export const PREVIEW_ANCHOR = {
     balance: "preview-balance",
     allocation: "preview-allocation",
@@ -14,6 +16,8 @@ export const PREVIEW_ANCHOR = {
 export const HISTORY_RANGES: readonly HistoryRange[] = ["24H", "7D", "30D", "1Y"];
 
 export const DEFAULT_RANGE: HistoryRange = "7D";
+
+export const ESTIMATED_VOLUME_RANGES: ReadonlySet<HistoryRange> = new Set<HistoryRange>(["24H", "7D"]);
 
 export const SPARK_RANGE: HistoryRange = "7D";
 

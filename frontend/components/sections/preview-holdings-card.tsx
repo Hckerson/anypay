@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, type CSSProperties } from "react";
+import { Attribution } from "@/components/features/attribution";
 import { AgentProgress } from "@/components/features/agent-progress";
 import { ExcludedTokenRow } from "@/components/features/excluded-token-row";
 import { HbHoldingDetail } from "@/components/features/hb-holding-detail";
@@ -8,16 +9,17 @@ import { HbHoldingRow } from "@/components/features/hb-holding-row";
 import { HbHoldingsHead } from "@/components/features/hb-holdings-head";
 import { Button } from "@/components/ui/button";
 import type { PreviewResponseDto } from "@/lib/contract/schemas";
-import { useHoldingsSafety } from "@/lib/hooks/use-holdings-safety";
+import type { HoldingsSafety } from "@/lib/hooks/use-holdings-safety";
 import { PREVIEW_COPY } from "@/lib/pay/picker-constants";
 import { PREVIEW_ANCHOR } from "@/lib/preview/constants";
 import { DASH_COPY } from "@/lib/preview/copy";
 import type { HoldingRow, HoldingSort, HoldingSortKey } from "@/lib/types/preview";
 import { HB_CARD, HB_CARD_HEAD, HB_CARD_SUB, HB_CARD_TITLE } from "@/lib/ui/hb-crypto";
-import { HB_EXCLUDED, HB_EXCLUDED_LIST, HB_TABLE } from "@/lib/ui/hb-crypto-table";
+import { HB_ATTRIBUTION, HB_EXCLUDED, HB_EXCLUDED_LIST, HB_TABLE } from "@/lib/ui/hb-crypto-table";
 
 type PreviewHoldingsCardProps = {
     scan: PreviewResponseDto;
+    safety: HoldingsSafety;
     rows: HoldingRow[];
     sort: HoldingSort;
     onSort: (key: HoldingSortKey) => void;
@@ -30,8 +32,7 @@ type PreviewHoldingsCardProps = {
 
 const UNCHECKED = { level: null, result: undefined, requested: false, pending: false, failed: false };
 
-export function PreviewHoldingsCard({ scan, rows, sort, onSort, selected, detailOpen, onPick, onClose, masked }: PreviewHoldingsCardProps) {
-    const safety = useHoldingsSafety(scan.tokens);
+export function PreviewHoldingsCard({ scan, safety, rows, sort, onSort, selected, detailOpen, onPick, onClose, masked }: PreviewHoldingsCardProps) {
     const detailId = useId();
     return (
         <section id={PREVIEW_ANCHOR.holdings} className={HB_CARD} style={{ "--d": 4 } as CSSProperties} aria-label={DASH_COPY.holdings}>
@@ -66,7 +67,7 @@ export function PreviewHoldingsCard({ scan, rows, sort, onSort, selected, detail
                                     selected={on}
                                     masked={masked}
                                     safety={rowSafety}
-                                    detailId={detailId}
+                                    detailId={on && detailOpen ? detailId : undefined}
                                     onPick={() => onPick(row.option.mint)}
                                     onCheck={check}
                                 />,
@@ -88,6 +89,9 @@ export function PreviewHoldingsCard({ scan, rows, sort, onSort, selected, detail
                     </ul>
                 </div>
             ) : null}
+            <div className={HB_ATTRIBUTION}>
+                <Attribution source="coingecko" />
+            </div>
         </section>
     );
 }

@@ -15,7 +15,7 @@ export const useHoldingsSafety = (tokens: readonly TokenOptionDto[]) => {
                     level: q?.data?.level ?? t.safety,
                     result: q?.data,
                     requested,
-                    pending: requested && q?.status === "pending",
+                    pending: requested && q?.fetchStatus === "fetching",
                     failed: q?.status === "error",
                 },
             ];
@@ -23,16 +23,19 @@ export const useHoldingsSafety = (tokens: readonly TokenOptionDto[]) => {
     );
     const requested = [...queue.requested];
     const done = requested.filter((m) => {
-        const s = byMint.get(m);
-        return s && !s.pending;
+        const q = queue.results[mints.indexOf(m)];
+        return q?.status === "success" || q?.status === "error";
     }).length;
     return {
         of: (mint: string) => byMint.get(mint),
         check: queue.check,
         checkNext: queue.checkNext,
+        checkAll: queue.checkAll,
         hasMore: queue.hasMore,
         done,
         total: requested.length,
         running: done < requested.length,
     };
 };
+
+export type HoldingsSafety = ReturnType<typeof useHoldingsSafety>;

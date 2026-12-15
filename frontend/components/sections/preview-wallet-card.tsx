@@ -36,6 +36,7 @@ type PreviewWalletCardProps = {
     total: number;
     dayPl: number | null;
     busy: boolean;
+    guest: boolean;
     recent: readonly string[];
     onOpen: (address: string) => boolean;
     onAction: (action: PreviewAction) => void;
@@ -49,7 +50,7 @@ const toAccount = (address: string): WalletAccount => ({
     name: address === PREVIEW_SAMPLE_ADDRESS ? WALLET_COPY.sampleName : shortAddress(address),
 });
 
-export function PreviewWalletCard({ address, total, dayPl, busy, recent, onOpen, onAction }: PreviewWalletCardProps) {
+export function PreviewWalletCard({ address, total, dayPl, busy, guest, recent, onOpen, onAction }: PreviewWalletCardProps) {
     const [hidden, setHidden] = useState(false);
     const [searching, setSearching] = useState(false);
     const active = address ? toAccount(address) : { id: "none", address: "", name: WALLET_COPY.empty };
@@ -64,6 +65,7 @@ export function PreviewWalletCard({ address, total, dayPl, busy, recent, onOpen,
                     <KarauiSearchMorph open={searching} onOpenChange={setSearching} recent={recent} busy={busy} onSubmit={onOpen} />
                     <NotificationsBell
                         role="USER"
+                        guest={guest}
                         triggerClassName={KW_BELL}
                         iconClassName="size-4"
                         unreadMark={

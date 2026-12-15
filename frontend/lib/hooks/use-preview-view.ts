@@ -6,8 +6,8 @@ import { usePreviewScan } from "@/lib/hooks/use-preview-scan";
 import { useRecentAddresses } from "@/lib/hooks/use-recent-addresses";
 import { useWalletActivity } from "@/lib/hooks/use-wallet-activity";
 import { payErrorOf } from "@/lib/pay/errors";
-import { PREVIEW_ANCHOR } from "@/lib/preview/constants";
-import { WALLET_COPY } from "@/lib/preview/copy";
+import { focusPlanTrial, previewShareUrl } from "@/lib/preview/actions";
+import { DASH_COPY, WALLET_COPY } from "@/lib/preview/copy";
 import { rememberAddress } from "@/lib/preview/recent-store";
 import { HOME_ROUTE } from "@/lib/constants";
 import type { PreviewAction, PreviewSeed } from "@/lib/types/preview";
@@ -36,10 +36,20 @@ export const usePreviewView = (initial: string | null, seed: PreviewSeed | null,
         }
     };
 
+    const share = async () => {
+        if (!address) return;
+        try {
+            await navigator.clipboard.writeText(previewShareUrl(window.location.origin, address));
+            announce(DASH_COPY.shareCopied);
+        } catch {
+            announce(DASH_COPY.shareFailed, "assertive");
+        }
+    };
+
     const onAction = (action: PreviewAction) => {
         if (action === "copy") return void copy();
         if (action === "invoice") return navigate(HOME_ROUTE);
-        if (action === "payBill") document.getElementById(PREVIEW_ANCHOR.plan)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (action === "payBill") focusPlanTrial();
     };
 
     const failure = scan.isError ? payErrorOf(scan.error) : null;
@@ -56,6 +66,7 @@ export const usePreviewView = (initial: string | null, seed: PreviewSeed | null,
         },
         recent,
         copy: () => void copy(),
+        share: () => void share(),
         onAction,
         rateLimited: failure?.code === "RATE_LIMITED",
     };

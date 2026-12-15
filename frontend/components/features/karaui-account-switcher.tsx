@@ -30,7 +30,7 @@ export function KarauiAccountSwitcher({ accounts, active, onSelect }: KarauiAcco
     const armed = useArmed(open, KARAUI_ARM_MS.account, reduce);
     useDismiss(open, close, rootRef);
     const morph = reduce ? KARAUI_INSTANT : KARAUI_MORPH;
-    const names = [active, ...accounts];
+    const names = accounts.some((a) => a.id === active.id) ? accounts : [active, ...accounts];
 
     return (
         <div ref={rootRef} className="min-w-0">

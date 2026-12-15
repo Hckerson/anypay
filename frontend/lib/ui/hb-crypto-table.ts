@@ -18,9 +18,11 @@ export const HB_TD = "border-t border-border px-2.5 py-2 text-end whitespace-now
 export const HB_ASSET =
     "flex cursor-pointer items-center gap-2.5 border-0 bg-transparent py-0 ps-2 pe-0 text-start pointer-coarse:min-h-touch-min";
 
-export const HB_ASSET_NAME = "block max-w-40 truncate text-sm font-semibold";
+export const HB_ASSET_NAME = "block max-w-40 truncate text-sm font-semibold @max-[480px]/hb:hidden";
 
-export const HB_ASSET_SYMBOL = "block text-caption text-text-muted";
+export const HB_ASSET_SYMBOL_XS = "hidden text-sm font-semibold @max-[480px]/hb:block";
+
+export const HB_ASSET_SYMBOL = "block text-caption text-text-muted @max-[480px]/hb:hidden";
 
 export const HB_UNIT = "text-text-muted";
 
@@ -43,8 +45,14 @@ export const HB_DETAIL_TERM = "text-muted-foreground";
 
 export const HB_DETAIL_VALUE = "m-0 min-w-0 truncate text-end";
 
-export const HB_SAFETY_CELL = "inline-flex items-center gap-1.5 text-caption";
+export const HB_SAFETY_CELL = "inline-flex flex-wrap items-center gap-x-1.5 text-caption whitespace-normal";
+
+export const HB_SAFETY_ACTION = "font-medium text-primary underline-offset-4 hover:underline pointer-coarse:min-h-touch-min @max-[480px]/hb:hidden";
 
 export const HB_EXCLUDED = "mt-4 flex flex-col gap-2";
+
+export const HB_ATTRIBUTION = "mt-4 flex justify-end";
+
+export const HB_CHART_FOOT = "mt-4 flex flex-wrap items-center justify-between gap-3";
 
 export const HB_EXCLUDED_LIST = "m-0 flex list-none flex-col gap-2 p-0";

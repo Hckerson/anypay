@@ -11,7 +11,7 @@ type StatusVariant = "destructive" | "success" | "warning" | "info";
 const BASE: Record<"default" | "secondary" | "outline", string> = {
     default: "border-transparent bg-primary text-primary-foreground",
     secondary: "border-transparent bg-foreground/7 text-foreground",
-    outline: "border-border-dark bg-transparent text-foreground",
+    outline: "border-border bg-transparent text-foreground",
 };
 
 const SOFT: Record<StatusVariant, string> = {

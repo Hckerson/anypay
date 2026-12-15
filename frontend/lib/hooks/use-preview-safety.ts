@@ -45,11 +45,17 @@ export const usePreviewSafety = (mints: readonly string[]) => {
         [],
     );
 
+    const checkAll = useCallback(
+        () => setLimit(Number.POSITIVE_INFINITY),
+        [],
+    );
+
     return {
         results,
         requested: new Set(requested),
         check,
         checkNext,
+        checkAll,
         hasMore: mints.some((mint) => !requested.includes(mint)),
     };
 };

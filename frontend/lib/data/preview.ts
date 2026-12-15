@@ -102,8 +102,9 @@ export const previewSampleHistory = (): Record<string, TokenHistoryResponseDto> 
     );
 };
 
-export const previewSamples = (address: string): PreviewSeed => ({
-    scan: previewSampleScan(address),
-    activity: previewSampleActivity(address),
+export const previewSamples = (address: string | null, fx: PreviewSeed["fx"]): PreviewSeed => ({
+    scan: address ? previewSampleScan(address) : null,
+    activity: address ? previewSampleActivity(address) : null,
     history: previewSampleHistory(),
+    fx,
 });

@@ -11,6 +11,8 @@ import { PreviewHoldingsCard } from "@/components/sections/preview-holdings-card
 import type { PreviewResponseDto, WalletActivityResponseDto } from "@/lib/contract/schemas";
 import { shortAddress } from "@/lib/address";
 import { useClientNow } from "@/lib/hooks/use-client-now";
+import { useHoldingsSafety } from "@/lib/hooks/use-holdings-safety";
+import { focusPlanTrial } from "@/lib/preview/actions";
 import { usePreviewDashboard } from "@/lib/hooks/use-preview-dashboard";
 import { DASH_COPY } from "@/lib/preview/copy";
 import { microToNumber } from "@/lib/preview/format";
@@ -22,12 +24,14 @@ type PreviewDashboardProps = {
     scan: PreviewResponseDto;
     activity: { data: WalletActivityResponseDto | undefined; pending: boolean; failed: boolean; retry: () => void };
     seed: PreviewSeed | null;
-    onCopy: () => void;
+    guest: boolean;
+    onShare: () => void;
 };
 
-export function PreviewDashboard({ scan, activity, seed, onCopy }: PreviewDashboardProps) {
+export function PreviewDashboard({ scan, activity, seed, guest, onShare }: PreviewDashboardProps) {
     const dash = usePreviewDashboard(scan, seed);
     const now = useClientNow();
+    const safety = useHoldingsSafety(scan.tokens);
     const scanned = now === null ? new Date(scan.scannedAt).toISOString().slice(11, 16) : relativeTime(scan.scannedAt, now);
     return (
         <div className={HB_ROOT} data-hb-crypto>
@@ -39,6 +43,7 @@ export function PreviewDashboard({ scan, activity, seed, onCopy }: PreviewDashbo
                         masked={dash.masked}
                         onMask={dash.toggleMask}
                         onFind={dash.find}
+                        guest={guest}
                     />
                     <HbTicker items={dash.ticker} />
                     <div className={HB_CONTENT}>
@@ -52,7 +57,10 @@ export function PreviewDashboard({ scan, activity, seed, onCopy }: PreviewDashbo
                                 scanned={scanned}
                                 source={scan.source}
                                 masked={dash.masked}
-                                onCopy={onCopy}
+                                canCheckAll={safety.hasMore}
+                                onCheckAll={safety.checkAll}
+                                onTryPlan={focusPlanTrial}
+                                onShare={onShare}
                             />
                             <PreviewAllocationCard
                                 slices={dash.slices}
@@ -76,6 +84,7 @@ export function PreviewDashboard({ scan, activity, seed, onCopy }: PreviewDashbo
                         </div>
                         <PreviewHoldingsCard
                             scan={scan}
+                            safety={safety}
                             rows={dash.sorted}
                             sort={dash.sort}
                             onSort={dash.toggleSort}

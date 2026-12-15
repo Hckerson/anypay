@@ -1,11 +1,9 @@
 import { TokenSafetyMark } from "@/components/features/token-safety-mark";
 import { PREVIEW_COPY, SAFETY_STATE_LABEL } from "@/lib/pay/picker-constants";
 import type { RowSafety } from "@/lib/types/preview-safety";
-import { HB_SAFETY_CELL } from "@/lib/ui/hb-crypto-table";
+import { HB_SAFETY_ACTION, HB_SAFETY_CELL } from "@/lib/ui/hb-crypto-table";
 
 type HbSafetyCellProps = { safety: RowSafety; symbol: string; onCheck: () => void };
-
-const ACTION = "font-medium text-primary underline-offset-4 hover:underline pointer-coarse:min-h-touch-min";
 
 export function HbSafetyCell({ safety, symbol, onCheck }: HbSafetyCellProps) {
     if (safety.level) return <TokenSafetyMark level={safety.level} />;
@@ -16,7 +14,7 @@ export function HbSafetyCell({ safety, symbol, onCheck }: HbSafetyCellProps) {
                 <span className="text-text-secondary">{SAFETY_STATE_LABEL.failed}</span>
                 <button
                     type="button"
-                    className={ACTION}
+                    className={HB_SAFETY_ACTION}
                     aria-label={`${PREVIEW_COPY.retryCheck} ${symbol}`}
                     onClick={(event) => {
                         event.stopPropagation();
@@ -33,7 +31,7 @@ export function HbSafetyCell({ safety, symbol, onCheck }: HbSafetyCellProps) {
             <span className="text-text-secondary">{SAFETY_STATE_LABEL.unchecked}</span>
             <button
                 type="button"
-                className={ACTION}
+                className={HB_SAFETY_ACTION}
                 aria-label={`${PREVIEW_COPY.check}: ${symbol}`}
                 onClick={(event) => {
                     event.stopPropagation();
