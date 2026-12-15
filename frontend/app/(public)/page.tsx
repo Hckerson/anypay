@@ -1,13 +1,37 @@
-import { InvoiceCreate } from "@/components/sections/invoice-create";
-import { InvoicePromise } from "@/components/sections/invoice-promise";
-import { getHealth } from "@/lib/invoice/server";
+import type { Metadata } from "next";
+import { LandingClose } from "@/components/landing/landing-close";
+import { LandingConduit } from "@/components/landing/landing-conduit";
+import { LandingReveal } from "@/components/landing/landing-reveal";
+import { LandingCreate } from "@/components/landing/landing-create";
+import { LandingFacts } from "@/components/landing/landing-facts";
+import { LandingFeatures } from "@/components/landing/landing-features";
+import { LandingHeader } from "@/components/landing/landing-header";
+import { LandingHero } from "@/components/landing/landing-hero";
+import { LandingHow } from "@/components/landing/landing-how";
+import { LandingPreview } from "@/components/landing/landing-preview";
+import { LandingSafety } from "@/components/landing/landing-safety";
+import { LandingVerified } from "@/components/landing/landing-verified";
+import { HOME_ROUTE } from "@/lib/constants";
+import { getHealth, loadInvoiceSeed } from "@/lib/invoice/server";
+
+export const metadata: Metadata = { alternates: { canonical: HOME_ROUTE } };
 
 export default async function InvoicePage() {
     const health = await getHealth();
     return (
-        <div className="mx-auto grid w-full max-w-page grid-cols-[minmax(0,1fr)] gap-(--gaps-xl) px-(--paddings-md) py-(--margins-section-sm) md:px-(--paddings-lg) lg:grid-cols-[minmax(0,1fr)_32rem] lg:items-start lg:gap-(--margins-section-md) lg:py-(--margins-section-md)">
-            <InvoicePromise />
-            <InvoiceCreate health={health} />
+        <div className="relative isolate">
+            <LandingConduit />
+            <LandingReveal />
+            <LandingHeader />
+            <LandingHero />
+            <LandingHow />
+            <LandingSafety />
+            <LandingFeatures />
+            <LandingVerified />
+            <LandingFacts />
+            <LandingCreate health={health} seed={loadInvoiceSeed()} />
+            <LandingPreview />
+            <LandingClose />
         </div>
     );
 }

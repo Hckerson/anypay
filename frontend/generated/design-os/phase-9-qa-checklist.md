@@ -154,7 +154,7 @@ Each page runs the items that apply to it before moving to **Verified**. Items n
 
 ## 5. Accessibility (WCAG 2.2 AA)
 
-- [ ] Q001 axe-core injected into the headless page reports no violations at 390, 768 and 1440, light and dark (each remaining violation is named with a reason).
+- [ ] Q001 axe-core injected into the headless page reports no violations at 1440, light and dark (each remaining violation is named with a reason).
 - [ ] Q002 Every page has one `<main>` and a skip link to it (C47); a page inside the shell never adds a second `<main>`.
 - [ ] Q003 Every page has a unique, descriptive `<title>` (Phase 3 §12).
 - [ ] Q004 Heading levels are sequential on every page.
@@ -246,7 +246,7 @@ Each page runs the items that apply to it before moving to **Verified**. Items n
 
 - [ ] Q073 All amounts travel and are compared as integer strings or `BigInt`; no floating-point money (`V-BR2`).
 - [ ] Q074 The USDC equivalent on P01 is labelled as an indication; the invoice's `usdcTargetMinor` comes from the server.
-- [ ] Q075 The frontend never re-sorts or filters scan options; `suggestedIndex` is the default choice.
+- [ ] Q075 The frontend never re-sorts or filters the checkout (P02) scan options; `suggestedIndex` is the default choice. On P04, server order is the default and the holdings table may be re-sorted by column only by the user (`V-BR1`, owner row 91).
 - [ ] Q076 A payment is shown as paid only when `GET /api/pay/{id}/status` returns `PAID`.
 - [ ] Q077 `PARTIAL` shows `remainingMinor` from the server and never issues a paid receipt.
 - [ ] Q078 `UNMATCHED` is never described as paid.

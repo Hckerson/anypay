@@ -58,10 +58,8 @@ export const meshOf = (seed: string): MeshStyle => {
     return { "--mesh-hue": hueOf(hash), "--mesh-key": lights.key, "--mesh-shade": lights.shade, "--mesh-rim": lights.rim };
 };
 
-export const NDEKO_AVATAR =
-    "relative inline-flex size-8 shrink-0 select-none items-center justify-center overflow-hidden rounded-full align-middle text-caption font-medium text-muted-foreground hairline-ring ring-foreground/10";
+export const NDEKO_AVATAR = "items-center justify-center overflow-hidden align-middle text-caption font-medium text-muted-foreground";
 
-export const NDEKO_AVATAR_IMAGE =
-    "size-full object-cover transition-opacity duration-(--durations-normal) data-starting-style:opacity-0";
+export const NDEKO_AVATAR_IMAGE = "transition-opacity duration-(--durations-normal) data-starting-style:opacity-0";
 
-export const NDEKO_AVATAR_FALLBACK = "flex size-full items-center justify-center bg-muted";
+export const NDEKO_AVATAR_FALLBACK = "text-caption";

@@ -19,7 +19,9 @@ import { ApiEnvelope } from '../../../common/decorators/api-envelope.decorator';
 import { uuidPipe } from '../../../common/pipes/uuid.pipe';
 import {
     ADMIN_ONLY_FIELDS,
+    OWN_PASSWORD_NEEDS_CURRENT,
     OWN_PROFILE_ONLY,
+    PASSWORD_NEEDS_EMAIL,
     USER_EXISTS,
     CANNOT_REMOVE_SELF,
     USER_NOT_FOUND,
@@ -109,8 +111,9 @@ export class UsersController {
     @ApiEnvelope(UserResponseDto)
     @ApiResponse({
         status: 403,
-        description: `${OWN_PROFILE_ONLY}. ${ADMIN_ONLY_FIELDS}.`,
+        description: `${OWN_PROFILE_ONLY}. ${ADMIN_ONLY_FIELDS}. ${OWN_PASSWORD_NEEDS_CURRENT}.`,
     })
+    @ApiResponse({ status: 400, description: PASSWORD_NEEDS_EMAIL })
     @ApiResponse({ status: 404, description: USER_NOT_FOUND })
     @ApiResponse({ status: 409, description: USER_EXISTS })
     update(

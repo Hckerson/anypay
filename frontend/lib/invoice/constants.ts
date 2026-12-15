@@ -28,8 +28,6 @@ export const INVOICE_FIELDS = {
 
 export const INVOICE_COPY = {
     title: "Ask for an exact amount. Get paid in USDC.",
-    lead: "Your customer pays with any Solana token they hold. You receive USDC in your own wallet.",
-    previewLink: "See it on a real wallet first",
     formTitle: "New invoice",
     currency: "Currency",
     amount: "Amount",
@@ -38,7 +36,6 @@ export const INVOICE_COPY = {
     note: "Note for your customer (optional)",
     noteLeft: (left: number) => `${left} characters left`,
     network: "Network",
-    mainnetChecking: "Checking if Mainnet is open.",
     mainnetClosed: "Mainnet is closed right now, so this invoice uses Devnet test money.",
     submit: "Create invoice",
     submitting: "Creating invoice",
@@ -70,4 +67,5 @@ export const INVOICE_COPY = {
     linksLoading: "Getting the QR code and Blink",
     linksFailed: "The QR code and Blink didn't load.",
     another: "Create another invoice",
+    homeLabel: "AnyPay home",
 } as const;

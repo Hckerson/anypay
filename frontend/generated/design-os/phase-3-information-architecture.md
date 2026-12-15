@@ -184,7 +184,7 @@ There is no invoice search (no invoice index) and no token search beyond the sca
 
 Filters live in URL params so a filtered view is shareable and survives reload. Client-side filtering of one fetched page is never presented as filtering the whole user base.
 
-The token list on P02 is never user-filtered or re-sorted: the server's ranking is the order (`V-BR1`).
+Server order is the default everywhere (`V-BR1`). The token list on P02 is never user-filtered or re-sorted: the server's ranking is the order. On P04 the user may re-sort the holdings table by column; server order stays the default (owner rows 84, 91).
 
 ## 11. SEO hierarchy
 

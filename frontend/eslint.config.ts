@@ -199,6 +199,7 @@ const starterConfig: ConfigArray = [
         files: SOURCE,
         rules: {
             "starter/api-access-boundary": "error",
+            "starter/border-role": "error",
             "no-restricted-imports": restrictedImports(),
             "max-lines": [
                 "error",

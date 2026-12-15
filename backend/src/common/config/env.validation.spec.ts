@@ -89,7 +89,7 @@ describe('environment validation', () => {
         expect(validateEnv(complete).COINGECKO_API_KEY).toBeUndefined();
     });
 
-    it('refuses to sponsor in production without Redis, and allows it with Redis or off', () => {
+    it('refuses to boot in production without Redis, sponsoring or not; dev keeps memory', () => {
         const prod = {
             ...complete,
             NODE_ENV: 'production',
@@ -105,11 +105,23 @@ describe('environment validation', () => {
                 REDIS_URL: 'redis://localhost:6379',
             }).SPONSOR_ENABLED,
         ).toBe(true);
-        expect(validateEnv(prod).SPONSOR_ENABLED).toBe(false);
+        expect(() => validateEnv(prod)).toThrow(/REDIS_URL/);
+        expect(
+            validateEnv({ ...prod, REDIS_URL: 'redis://localhost:6379' })
+                .SPONSOR_ENABLED,
+        ).toBe(false);
         expect(
             validateEnv({ ...complete, SPONSOR_ENABLED: 'true' })
                 .SPONSOR_ENABLED,
         ).toBe(true);
+    });
+
+    it('splits ADMIN_WALLETS on commas and defaults to none', () => {
+        expect(validateEnv(complete).ADMIN_WALLETS).toEqual([]);
+        expect(
+            validateEnv({ ...complete, ADMIN_WALLETS: ' aaa, ,bbb ' })
+                .ADMIN_WALLETS,
+        ).toEqual(['aaa', 'bbb']);
     });
 
     it('keeps sponsoring off by default, with no relayer key needed', () => {

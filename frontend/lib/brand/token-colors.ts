@@ -6,11 +6,10 @@ import {
     OG_COLOR_ROLES,
     type OgColors,
     TILE_COLOR_ROLES,
-    TOKEN_FILE,
 } from "@/lib/brand/constants";
 
 const lightTheme = () => {
-    const css = readFileSync(join(process.cwd(), TOKEN_FILE), "utf8");
+    const css = readFileSync(join(process.cwd(), "styles", "tokens.css"), "utf8");
     return css.slice(0, css.indexOf(".dark"));
 };
 

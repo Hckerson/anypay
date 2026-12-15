@@ -85,7 +85,7 @@ export function SettingsForm({ user, prefs }: SettingsFormProps) {
                 />
                 <SettingsContactPanel draft={draft} saved={settings.savedValues} errors={profile.shownErrors} animatesIn={animatesIn} onChange={profile.change} />
                 <SettingsRegionPanel draft={draft} animatesIn={animatesIn} onChange={profile.change} />
-                <SettingsPasswordPanel form={password} email={user.email} animatesIn={animatesIn} />
+                <SettingsPasswordPanel form={password} email={user.email ?? ""} walletAddress={user.walletAddress} animatesIn={animatesIn} />
                 <SettingsAppearancePanel animatesIn={animatesIn} />
                 <SettingsSessionPanel animatesIn={animatesIn} isPending={logout.isPending} failed={logout.isError} onSignOut={() => (isDirty ? setPendingLeave(() => signOut) : signOut())} />
             </SettingsTabs>

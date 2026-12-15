@@ -8,7 +8,7 @@ export const MENU_ITEM_ICON = "flex size-4 flex-none items-center justify-center
 export const MENU_PANEL = [
     "max-h-(--available-height) min-w-55 overflow-hidden rounded-cubby-lg bg-popover p-1.5 text-popover-foreground shadow-menu outline-none",
     "data-[side=bottom]:data-[align=end]:origin-top-right data-[side=bottom]:data-[align=start]:origin-top-left data-[side=top]:data-[align=end]:origin-bottom-right data-[side=top]:data-[align=start]:origin-bottom-left",
-    "transition-[opacity,scale] duration-(--durations-fast) ease-(--timing-functions-out) data-starting-style:scale-96 data-starting-style:opacity-0 data-ending-style:transition-none motion-reduce:transition-none",
+    "menu-motion",
 ].join(" ");
 
 export const MENU_INDICATOR = "pointer-events-none absolute end-2 flex items-center justify-center";

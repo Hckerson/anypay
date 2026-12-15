@@ -5,7 +5,7 @@ export const cardVariants = cva(
         "relative flex rounded-card text-card-foreground outline-none",
         "transition-shadow duration-(--durations-normal) ease-(--timing-functions-out) motion-reduce:transition-none",
         "[button&,a&]:cursor-pointer [button&,a&]:text-start",
-        "[button&,a&]:focus-visible:ring-2 [button&,a&]:focus-visible:ring-ring [button&,a&]:focus-visible:ring-offset-2 [button&,a&]:focus-visible:ring-offset-background",
+        "[button&,a&]:focus-visible:ring-2 [button&,a&]:focus-visible:ring-focus [button&,a&]:focus-visible:ring-offset-2 [button&,a&]:focus-visible:ring-offset-background",
         "[button&]:disabled:pointer-events-none [button&]:disabled:opacity-38",
     ],
     {
@@ -16,10 +16,10 @@ export const cardVariants = cva(
                 horizontal: "flex-row items-center gap-4 p-4",
             },
             variant: {
-                default: "bg-muted dark:bg-card [button&,a&]:hover:bg-wash-hover",
-                elevated: "bg-card shadow-card-elevated [button&,a&]:hover:bg-wash-hover",
-                filled: "bg-muted dark:bg-card [button&,a&]:hover:bg-wash-hover",
-                outlined: "border border-border bg-background [button&,a&]:hover:bg-muted",
+                default: "bg-card shadow-depth-1 [button&,a&]:hover:bg-wash-hover",
+                elevated: "bg-card shadow-depth-2 [button&,a&]:hover:bg-wash-hover",
+                filled: "bg-muted [button&,a&]:hover:bg-wash-hover",
+                outlined: "border border-border bg-background [button&,a&]:hover:bg-wash-hover",
             },
         },
     },

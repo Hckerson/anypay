@@ -5,6 +5,17 @@ export const DEFAULT_COINGECKO_API_BASE_URL =
 
 export const COINGECKO_API_KEY_HEADER = 'x-cg-pro-api-key';
 
+/** Demo (free) keys are only accepted on the public host, under their own header. */
+export const COINGECKO_DEMO_HOST = 'api.coingecko.com';
+
+export const COINGECKO_DEMO_API_KEY_HEADER = 'x-cg-demo-api-key';
+
+/** The key header the configured base URL expects: demo on the public host, pro elsewhere. */
+export const coingeckoKeyHeader = (baseUrl: string): string =>
+    new URL(baseUrl).hostname === COINGECKO_DEMO_HOST
+        ? COINGECKO_DEMO_API_KEY_HEADER
+        : COINGECKO_API_KEY_HEADER;
+
 export const COINGECKO_TIMEOUT_MS = 8_000;
 
 export const COINGECKO_NETWORK = 'solana';
@@ -62,12 +73,12 @@ export const WALLET_BALANCES_QUERY = {
     per_page: String(COINGECKO_WALLET_PER_PAGE),
 };
 
-/** `GET /onchain/networks/solana/tokens/{address}/ohlcv/{timeframe}` (paid plans; candles newest first). */
-export const coingeckoTokenOhlcvPath = (
-    address: string,
-    timeframe: string,
-): string =>
-    `/onchain/networks/${COINGECKO_NETWORK}/tokens/${address}/ohlcv/${timeframe}`;
+/** CoinGecko's asset platform id for Solana in the coin-by-contract endpoints. */
+export const COINGECKO_SOLANA_PLATFORM = 'solana';
 
-/** OHLCV priced in USD, the quote every other market figure uses. */
-export const OHLCV_CURRENCY = 'usd';
+/** `GET /coins/solana/contract/{address}/market_chart` (every plan, demo included; 365 days on demo). */
+export const coingeckoContractChartPath = (address: string): string =>
+    `/coins/${COINGECKO_SOLANA_PLATFORM}/contract/${address}/market_chart`;
+
+/** History priced in USD, the quote every other market figure uses. */
+export const HISTORY_VS_CURRENCY = 'usd';

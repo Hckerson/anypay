@@ -3,7 +3,7 @@ import { cva } from "class-variance-authority";
 export const selectTriggerVariants = cva(
     [
         "group/select-trigger relative inline-flex w-fit items-center justify-between gap-2.5 rounded-cubby-lg border border-transparent",
-        "focus-visible:outline-ring ease-out outline-0 -outline-offset-1 outline-transparent transition-[outline-width,outline-color] duration-(--durations-fast) outline-solid focus-visible:outline-2 focus-visible:-outline-offset-1",
+        "focus-visible:outline-focus ease-out outline-0 -outline-offset-1 outline-transparent transition-[outline-width,outline-color] duration-(--durations-fast) outline-solid focus-visible:outline-2 focus-visible:-outline-offset-1",
         "aria-invalid:outline-destructive aria-invalid:outline-2 aria-invalid:-outline-offset-1 aria-invalid:outline-solid",
         "text-lg font-normal whitespace-nowrap sm:not-pointer-coarse:text-base",
         "data-placeholder:text-muted-foreground",
@@ -16,13 +16,16 @@ export const selectTriggerVariants = cva(
     {
         variants: {
             variant: {
-                default: "bg-wash-hover hover:bg-wash-active data-popup-open:bg-wash-active",
+                default: "border-border bg-wash-hover hover:bg-wash-active data-popup-open:bg-wash-active",
                 outline: "bg-card border-border bg-clip-padding hover:bg-wash-hover data-popup-open:bg-wash-hover",
                 ghost: "border-transparent bg-transparent text-muted-foreground hover:bg-wash-hover hover:text-foreground data-popup-open:bg-wash-hover data-popup-open:text-foreground group-hover/select-trigger:[&_svg:not([class*='text-'])]:text-foreground",
             },
             size: {
                 default: "h-10 px-3.5 pr-2.5 py-2 sm:not-pointer-coarse:h-9",
                 sm: "h-9 px-3 pr-2 py-1.5 sm:not-pointer-coarse:h-8",
+                "dense-sm": "h-7 gap-2 px-2 pr-1.5 text-caption sm:not-pointer-coarse:text-caption pointer-coarse:h-touch-min",
+                dense: "h-8 gap-2 px-2.5 pr-2 text-sm sm:not-pointer-coarse:text-sm pointer-coarse:h-touch-min",
+                "dense-lg": "h-9 gap-2 px-3 pr-2 text-sm sm:not-pointer-coarse:text-sm pointer-coarse:h-touch-min",
             },
         },
         defaultVariants: {
@@ -36,10 +39,9 @@ export const SELECT_POSITIONER = "z-(--z-indices-popover) select-none";
 
 export const SELECT_POPUP = [
     "relative flex flex-col overflow-clip rounded-xl text-popover-foreground",
-    "bg-popover shadow-surface-3 [--popup-surface:var(--colors-background-alt)] after:pointer-events-none after:absolute after:inset-0 after:z-2 after:rounded-[inherit] after:shadow-surface-rim-3",
+    "bg-popover shadow-depth-3 [--popup-surface:var(--colors-surface-3)]",
     "max-w-(--available-width) min-w-(--anchor-width) not-data-[side=none]:max-h-(--available-height)",
-    "origin-(--transform-origin) transition-[transform,scale,opacity] duration-(--durations-fast) ease-(--timing-functions-out)",
-    "data-ending-style:scale-97 data-ending-style:opacity-0 data-starting-style:scale-97 data-starting-style:opacity-0",
+    "popup-motion",
 ].join(" ");
 
 export const SELECT_SCROLL = "max-h-80 in-data-[side=none]:max-h-full";
@@ -49,7 +51,7 @@ export const SELECT_SCROLL_CONTENT = "in-data-[side=none]:h-full";
 export const SELECT_LIST = "rounded-xl";
 
 export const SELECT_SCROLL_ARROW =
-    "z-1 flex w-full cursor-default items-center justify-center from-(--popup-surface,var(--colors-background-alt)) from-50% to-transparent py-0.5";
+    "z-1 flex w-full cursor-default items-center justify-center from-(--popup-surface,var(--colors-surface-3)) from-50% to-transparent py-0.5";
 
 export const SELECT_SCROLL_UP = `${SELECT_SCROLL_ARROW} top-0 rounded-t-xl bg-linear-to-b`;
 
@@ -66,7 +68,7 @@ export const SELECT_ITEM = [
 ].join(" ");
 
 export const SELECT_GROUP_LABEL =
-    "bg-(--popup-surface,var(--colors-background-alt)) px-3.5 pt-2.5 pb-1.5 text-caption font-semibold text-muted-foreground";
+    "bg-(--popup-surface,var(--colors-surface-3)) px-3.5 pt-2.5 pb-1.5 text-caption font-semibold text-muted-foreground";
 
 export const SELECT_SEPARATOR = "mx-1 my-1 h-px min-h-px bg-border";
 

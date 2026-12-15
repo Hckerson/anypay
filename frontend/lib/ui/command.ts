@@ -9,8 +9,6 @@ const PRESSABLE =
 
 export const COMMAND_GLYPH_STROKE = 2;
 
-const OVERLAY_FADE =
-    "duration-(--durations-overlay-enter) ease-(--timing-functions-out) data-ending-style:duration-(--durations-overlay-exit) in-data-instant:transition-none data-instant:transition-none motion-reduce:transition-none";
 
 export const COMMAND_SLOTS = {
     root: "group/command @container relative flex min-h-0 w-full flex-col overflow-hidden text-text",
@@ -42,9 +40,9 @@ export const COMMAND_SLOTS = {
     footerDivider: `mx-1 h-4 w-px ${COSS_ALPHA_EDGE.bg}`,
     pane: `hidden w-[45%] shrink-0 flex-col overflow-y-auto border-s ${COSS_ALPHA_EDGE.border} bg-background-muted/30 @[36rem]:flex`,
     gridRow: "grid gap-1",
-    backdrop: `fixed inset-0 z-(--z-indices-modal) bg-overlay backdrop-blur-[2px] transition-opacity data-starting-style:opacity-0 data-ending-style:opacity-0 ${OVERLAY_FADE}`,
+    backdrop: `fixed inset-0 z-(--z-indices-modal) bg-overlay backdrop-blur-[2px] menu-motion`,
     viewport: "fixed inset-0 z-(--z-indices-modal) flex items-start justify-center px-3 pt-command-offset",
-    popup: `@container flex max-h-[min(34rem,78vh)] w-full flex-col overflow-hidden rounded-2xl border ${COSS_ALPHA_EDGE.border} bg-background-alt shadow-command-dialog outline-none data-[variant=spotlight]:rounded-spotlight transition-[opacity,scale] data-starting-style:scale-[0.98] data-starting-style:opacity-0 data-ending-style:scale-[0.98] data-ending-style:opacity-0 ${OVERLAY_FADE}`,
+    popup: `@container flex max-h-[min(34rem,78vh)] w-full flex-col overflow-hidden rounded-2xl border ${COSS_ALPHA_EDGE.border} bg-surface-4 shadow-command-dialog outline-none data-[variant=spotlight]:rounded-spotlight menu-motion`,
 } as const;
 
 export type CommandSlot = keyof typeof COMMAND_SLOTS;

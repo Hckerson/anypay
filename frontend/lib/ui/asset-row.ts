@@ -35,6 +35,8 @@ export const LOGO_SIZES = {
 
 export type LogoSize = keyof typeof LOGO_SIZES;
 
+export const LOGO_PIXELS: Record<LogoSize, number> = { xs: 20, sm: 24, md: 32, lg: 40, xl: 48 };
+
 export const NETWORK_SIZES = {
     xs: "size-5 text-micro",
     sm: "size-6 text-micro",

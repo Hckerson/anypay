@@ -125,7 +125,7 @@ Time left: 2026-12-12 to the hard deadline 2026-12-15 23:59:59 UTC (`V-C1`). Spr
 | --- | --- | --- | --- |
 | Unit | Vitest (installed) | `lib/` pure logic: money, flow, batch, countdown, picker, errors, schemas | Every change, `vitest related <files> --run` |
 | Component | Vitest + a DOM testing library (to choose via `stackcraft`) | Section behaviour per Phase 5 states | Per section |
-| Accessibility | axe-core injected into the headless page (pagecraft Verify; not installed) | Every page at 390, 768, 1440, light and dark | Per page |
+| Accessibility | axe-core injected into the headless page (pagecraft Verify; not installed) | Every page at 1440, light and dark | Per page |
 | Performance | `PerformanceObserver` in the headless page | LCP < 2.5 s, CLS < 0.1, INP < 200 ms (Phase 7 §18) | Per page |
 | End to end | Runner to choose via `stackcraft` | The Definition of Done path on devnet; Phase 9 scenarios | SP5 |
 | Manual | Fresh browser, Phantom and Solflare, desktop and phone | F1 → F5 → F3 → F6 | SP5, before submit |

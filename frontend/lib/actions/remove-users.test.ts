@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { revalidatePath } from "next/cache";
-import { USERS_ROUTE } from "@/lib/dashboard/constants";
+import { USERS_ROUTE, userRoute } from "@/lib/dashboard/constants";
 import { CANNOT_CHANGE_SELF } from "@/lib/users/mutations";
 import { removeUsers } from "./remove-users";
 
@@ -12,6 +12,7 @@ const user = (id: string) => ({
     id,
     fullName: "Ada",
     email: `${id}@example.com`,
+    walletAddress: null,
     phoneNumber: null,
     avatar: null,
     bio: null,
@@ -49,6 +50,7 @@ describe("removeUsers", () => {
         const [, init] = vi.mocked(fetch).mock.calls[0];
         expect(init).toMatchObject({ method: "DELETE" });
         expect(revalidatePath).toHaveBeenCalledWith(USERS_ROUTE);
+        expect(revalidatePath).toHaveBeenCalledWith(userRoute("a"));
     });
 
     it("reports the users the backend refused", async () => {

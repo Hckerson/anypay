@@ -36,9 +36,9 @@ export const KW_ACCOUNT_HEAD = "flex items-center gap-2 px-2 py-1.5 text-start";
 
 export const KW_TRIGGER = "absolute top-0 -start-2 z-20 max-w-full rounded-2xl transition-colors hover:bg-muted/60 pointer-coarse:min-h-touch-min";
 
-export const KW_PANEL = "absolute top-0 -end-2 -start-2 z-30 overflow-hidden rounded-2xl border border-border/30 bg-background backdrop-blur-md";
+export const KW_PANEL = "absolute top-0 -end-2 -start-2 z-30 overflow-hidden rounded-2xl border border-border bg-background backdrop-blur-md";
 
-export const KW_SEARCH_PANEL = "absolute top-0 -end-2 -start-2 z-40 overflow-hidden rounded-2xl border border-border/30 bg-background backdrop-blur-md";
+export const KW_SEARCH_PANEL = "absolute top-0 -end-2 -start-2 z-40 overflow-hidden rounded-2xl border border-border bg-background backdrop-blur-md";
 
 export const KW_ICON_BTN =
     "inline-flex size-8 items-center justify-center rounded-cubby-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground pointer-coarse:size-touch-min";
@@ -85,8 +85,8 @@ export const KW_DELTA_SLOT = "mt-2 flex h-7 items-center justify-center";
 export const KW_DELTA = "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-caption font-semibold tabular-nums";
 
 export const KW_DELTA_TONE = {
-    up: "bg-success/15 text-success",
-    down: "bg-error/15 text-error",
+    up: "bg-success-light text-success",
+    down: "bg-error-light text-error",
 } as const;
 
 export const KW_MASK_DOTS = "translate-y-0.75 text-sm leading-none font-semibold tracking-stamp text-muted-foreground";

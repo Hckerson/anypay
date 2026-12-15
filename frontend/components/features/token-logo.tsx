@@ -3,7 +3,8 @@
 import Image from "next/image";
 import { useMemo, useState, type ReactNode } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { LOGO_SIZES, LOGO_TILE, LOGO_TILE_FILL, pixelFont, type LogoSize } from "@/lib/ui/asset-row";
+import { optimizableLogo } from "@/lib/brand/token-logo";
+import { LOGO_PIXELS, LOGO_SIZES, LOGO_TILE, LOGO_TILE_FILL, pixelFont, type LogoSize } from "@/lib/ui/asset-row";
 import { cn } from "@/lib/utils/cn";
 
 const FONT_RATIO = 0.375;
@@ -65,7 +66,8 @@ export function TokenLogo({
                     src={src}
                     alt={alt}
                     fill
-                    unoptimized
+                    sizes={`${px ?? LOGO_PIXELS[size as LogoSize]}px`}
+                    unoptimized={!optimizableLogo(src)}
                     className={cn(variant === "bare" ? "object-contain" : "object-cover", imageClassName)}
                     loading={priority ? "eager" : "lazy"}
                     fetchPriority={priority ? "high" : undefined}

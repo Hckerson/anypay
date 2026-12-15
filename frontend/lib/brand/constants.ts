@@ -37,8 +37,6 @@ export const HOME_LINK_LABEL = "AnyPay home";
 
 export const BRAND_TAGLINE = "Price in your currency. Get paid in USDC.";
 
-export const TOKEN_FILE = "styles/tokens.css";
-
 export const TILE_COLOR_ROLES = {
     fill: "--colors-accent",
     ink: "--colors-text-inverse",

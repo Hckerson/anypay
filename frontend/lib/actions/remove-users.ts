@@ -4,7 +4,7 @@ import { backendFetch } from "@/lib/api-server";
 import { INVALID_REQUEST } from "@/lib/constants";
 import { routes } from "@/lib/contract/routes";
 import { userResponseDtoSchema } from "@/lib/contract/schemas";
-import { SIGNED_OUT_MESSAGE, USERS_ROUTE } from "@/lib/dashboard/constants";
+import { SIGNED_OUT_MESSAGE, USERS_ROUTE, userRoute } from "@/lib/dashboard/constants";
 import type { ActionResult } from "@/lib/types/api";
 import { CANNOT_CHANGE_SELF, type BulkOutcome } from "@/lib/users/mutations";
 import { toActionResult } from "@/lib/utils/action-result";
@@ -24,6 +24,7 @@ export const removeUsers = async (ids: string[]): Promise<ActionResult<BulkOutco
     );
     const done = results.filter(({ result }) => result.ok).map(({ id }) => id);
     if (done.length > 0) revalidatePath(USERS_ROUTE);
+    done.forEach((id) => revalidatePath(userRoute(id)));
     const firstFailure = results.find(({ result }) => !result.ok)?.result;
     if (done.length === 0 && firstFailure && !firstFailure.ok) return firstFailure;
     return { ok: true, data: { done, failed: ids.filter((id) => !done.includes(id)) } };

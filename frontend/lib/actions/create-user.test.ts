@@ -26,6 +26,7 @@ const user = {
     id: "usr_1",
     fullName: NEW_USER.fullName,
     email: NEW_USER.email,
+    walletAddress: null,
     phoneNumber: null,
     avatar: null,
     bio: null,

@@ -16,3 +16,5 @@ const hash = (input: string) => {
 };
 
 export const identityTile = (name: string): string => IDENTITY_TILE[hash(name) % IDENTITY_TILE.length];
+
+export const identityIndex = (name: string): number => (hash(name) % IDENTITY_TILE.length) + 1;

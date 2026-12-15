@@ -1,17 +1,15 @@
 "use client";
 
 import { HugeiconsIcon } from "@hugeicons/react";
-import Link from "next/link";
 import { useId } from "react";
 import { HbChangePill } from "@/components/features/hb-change-pill";
 import { HbStat } from "@/components/features/hb-stat";
-import { HOME_ROUTE } from "@/lib/constants";
 import { sparkPath } from "@/lib/preview/chart";
 import { MASK, MASK_SHORT, PREVIEW_ANCHOR } from "@/lib/preview/constants";
-import { DASH_COPY, WALLET_COPY } from "@/lib/preview/copy";
+import { DASH_COPY } from "@/lib/preview/copy";
 import { fmtMoney, fmtSignedPercent, splitMoney } from "@/lib/preview/format";
 import { HB_CARD, HB_DIR, HB_MASK, HB_NUM } from "@/lib/ui/hb-crypto";
-import { HB_ACT, HB_ACT_ICON, HB_ACTS, HB_BAL, HB_BAL_ROW, HB_BIG, HB_BIG_CENTS, HB_BSPARK, HB_EYEBROW, HB_STATS } from "@/lib/ui/hb-crypto-data";
+import { HB_ACT, HB_ACT_DONE, HB_ACT_ICON, HB_ACTS, HB_BAL, HB_BAL_ROW, HB_BIG, HB_BIG_CENTS, HB_BSPARK, HB_EYEBROW, HB_STATS } from "@/lib/ui/hb-crypto-data";
 import { HB_ICON, HB_STROKE } from "@/lib/ui/hb-crypto-icons";
 import { cn } from "@/lib/utils/cn";
 
@@ -24,10 +22,13 @@ type PreviewBalanceCardProps = {
     scanned: string;
     source: string;
     masked: boolean;
-    onCopy: () => void;
+    canCheckAll: boolean;
+    onCheckAll: () => void;
+    onTryPlan: () => void;
+    onShare: () => void;
 };
 
-export function PreviewBalanceCard({ total, day, series, seriesCount, unpriced, scanned, source, masked, onCopy }: PreviewBalanceCardProps) {
+export function PreviewBalanceCard({ total, day, series, seriesCount, unpriced, scanned, source, masked, canCheckAll, onCheckAll, onTryPlan, onShare }: PreviewBalanceCardProps) {
     const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
     const { whole, cents } = splitMoney(total);
     const weekAgo = series[0] ?? 0;
@@ -59,17 +60,24 @@ export function PreviewBalanceCard({ total, day, series, seriesCount, unpriced, 
                     </div>
                 </div>
                 <div className={HB_ACTS}>
-                    <a href={`#${PREVIEW_ANCHOR.plan}`} className={HB_ACT}>
+                    {canCheckAll ? (
+                        <button type="button" className={HB_ACT} onClick={onCheckAll}>
+                            <HugeiconsIcon icon={HB_ICON.shield} strokeWidth={HB_STROKE} className={HB_ACT_ICON} aria-hidden />
+                            {DASH_COPY.actions.checkAll}
+                        </button>
+                    ) : (
+                        <p className={cn(HB_ACT_DONE, "m-0")}>
+                            <HugeiconsIcon icon={HB_ICON.shield} strokeWidth={HB_STROKE} className={HB_ACT_ICON} aria-hidden />
+                            {DASH_COPY.allChecked}
+                        </p>
+                    )}
+                    <button type="button" className={HB_ACT} onClick={onTryPlan}>
                         <HugeiconsIcon icon={HB_ICON.send} strokeWidth={HB_STROKE} className={HB_ACT_ICON} aria-hidden />
-                        {WALLET_COPY.actions.payBill}
-                    </a>
-                    <Link href={HOME_ROUTE} className={HB_ACT}>
-                        <HugeiconsIcon icon={HB_ICON.recv} strokeWidth={HB_STROKE} className={HB_ACT_ICON} aria-hidden />
-                        {WALLET_COPY.actions.invoice}
-                    </Link>
-                    <button type="button" className={HB_ACT} onClick={onCopy}>
-                        <HugeiconsIcon icon={HB_ICON.swap} strokeWidth={HB_STROKE} className={HB_ACT_ICON} aria-hidden />
-                        {WALLET_COPY.actions.copy}
+                        {DASH_COPY.actions.tryPlan}
+                    </button>
+                    <button type="button" className={HB_ACT} onClick={onShare}>
+                        <HugeiconsIcon icon={HB_ICON.share} strokeWidth={HB_STROKE} className={HB_ACT_ICON} aria-hidden />
+                        {DASH_COPY.actions.share}
                     </button>
                 </div>
             </div>

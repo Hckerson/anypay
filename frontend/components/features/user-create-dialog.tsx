@@ -27,7 +27,7 @@ export function UserCreateDialog({ open, reduce, onOpenChange, onCreated }: User
                         <DialogPrimitive.Viewport className="@container fixed inset-0 z-(--z-indices-modal) flex items-end justify-center p-3 @2xl:items-start @2xl:pt-20">
                             <DialogPrimitive.Popup
                                 className={cn(
-                                    "@container flex max-h-full w-full max-w-lg flex-col gap-5 overflow-y-auto rounded-dialog border border-foreground/8 dark:border-foreground/6 bg-popover p-5 text-popover-foreground outline-none",
+                                    "@container flex max-h-full w-full max-w-lg flex-col gap-5 overflow-y-auto rounded-dialog border border-border bg-popover p-5 text-popover-foreground outline-none",
                                     DEVL_PANEL_SHADOW,
                                 )}
                                 render={

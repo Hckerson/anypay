@@ -7,7 +7,7 @@ export function UserDevices({ devices }: { devices: UserDevice[] }) {
     return (
         <section className="flex flex-col gap-2">
             <h3 className="text-caption font-medium text-muted-foreground">{USERS_COPY.drawer.devices}</h3>
-            <ul className="divide-y divide-foreground/8 dark:divide-foreground/6 rounded-card border border-foreground/8 dark:border-foreground/6">
+            <ul className="divide-y divide-border rounded-card border border-border">
                 {devices.map((device) => (
                     <li key={device.name} className="flex items-center gap-3 px-3 py-2.5">
                         <span className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground [&_svg]:size-4">

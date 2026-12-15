@@ -77,6 +77,8 @@ export const PAY_METADATA = {
     description: "Pay this bill with any token in your Solana wallet.",
 } as const;
 
+export const payTitle = (amount: string) => `Pay ${amount}`;
+
 export const CLOSED_BILL_COPY = {
     PAID: { title: "This bill is paid", body: "The vendor has the money. Your receipt has the details.", action: "Open receipt" },
     UNMATCHED: { title: "We couldn't verify a payment", body: "A payment didn't match this bill. The vendor will need to review it before anything else is paid." },

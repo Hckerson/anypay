@@ -1,11 +1,10 @@
 "use client";
 
-import { Input as InputPrimitive } from "@base-ui/react/input";
-import { NDEKO_CONTROL, NDEKO_CONTROL_SIZES, NDEKO_FILE_INPUT, NDEKO_SEARCH_INPUT, type NdekoControlSize } from "@/lib/ui/ndeko";
-import { cn } from "@/lib/utils/cn";
+import { Input, type InputProps } from "@/components/ui/input";
+import { NDEKO_CONTROL_SIZES, type NdekoControlSize } from "@/lib/ui/ndeko";
 
-type NdekoInputProps = Omit<InputPrimitive.Props, "className" | "size"> & { className?: string; size?: NdekoControlSize };
+type NdekoInputProps = Omit<InputProps, "size" | "variant" | "shape" | "unstyled"> & { size?: NdekoControlSize };
 
-export function NdekoInput({ className, size = "default", ...props }: NdekoInputProps) {
-    return <InputPrimitive data-slot="input" className={cn(NDEKO_CONTROL, NDEKO_CONTROL_SIZES[size], NDEKO_FILE_INPUT, NDEKO_SEARCH_INPUT, className)} {...props} />;
+export function NdekoInput({ size = "default", ...props }: NdekoInputProps) {
+    return <Input variant="outline" shape="rounded" size={NDEKO_CONTROL_SIZES[size]} {...props} />;
 }

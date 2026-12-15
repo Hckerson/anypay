@@ -4,6 +4,7 @@ export const SETTINGS_SAMPLE_USER: UserResponseDto = {
     id: "3f6c1d2e-8a4b-4c7d-9e2f-1a5b6c7d8e9f",
     fullName: "Amara Okafor",
     email: "amara.okafor@anypay.dev",
+    walletAddress: null,
     phoneNumber: null,
     bio: "Runs the shop's bills and payouts. Ask me about naira invoices.",
     avatar: null,

@@ -2,17 +2,24 @@ import { NextResponse, type NextRequest } from "next/server";
 import {
     AUTH_ROUTE_PREFIX,
     DASHBOARD_ROUTE,
-    LOGIN_ROUTE,
+    HOME_ROUTE,
     PROTECTED_ROUTE_PREFIXES,
     SESSION_COOKIE,
 } from "@/lib/constants";
+import { billReadFails } from "@/lib/bill-outage";
 import { authIsOff } from "@/lib/utils/local-session";
 import { verifySessionToken } from "@/lib/utils/verify-session-token";
 
 const covers = (pathname: string, prefix: string) =>
     pathname === prefix || pathname.startsWith(`${prefix}/`);
 
+const wantsDocument = (request: NextRequest) =>
+    request.method === "GET" && (request.headers.get("accept") ?? "").includes("text/html");
+
 export const proxy = async (request: NextRequest) => {
+    if (wantsDocument(request) && (await billReadFails(request.nextUrl.pathname))) {
+        return NextResponse.rewrite(request.nextUrl, { status: 503 });
+    }
     if (authIsOff()) return NextResponse.next();
     const { pathname } = request.nextUrl;
     const token = request.cookies.get(SESSION_COOKIE)?.value;
@@ -26,10 +33,7 @@ export const proxy = async (request: NextRequest) => {
         !session &&
         PROTECTED_ROUTE_PREFIXES.some((prefix) => covers(pathname, prefix))
     ) {
-        const destination = new URL(LOGIN_ROUTE, request.url);
-        destination.searchParams.set("next", pathname);
-
-        const redirect = NextResponse.redirect(destination);
+        const redirect = NextResponse.redirect(new URL(HOME_ROUTE, request.url));
         if (token) redirect.cookies.delete(SESSION_COOKIE);
         return redirect;
     }

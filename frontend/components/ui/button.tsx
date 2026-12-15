@@ -5,8 +5,8 @@ import { useRender } from "@base-ui/react/use-render";
 import type { VariantProps } from "class-variance-authority";
 import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { Ripple } from "@/components/ui/ripple";
-import { Spinner } from "@/components/ui/spinner";
 import { buttonVariants, type MorphShape, morphClasses, morphRadius, tautSize } from "@/lib/ui/button-variants";
+import { LOADING_LABEL } from "@/lib/site/constants";
 import { cn } from "@/lib/utils/cn";
 
 export type ButtonProps = useRender.ComponentProps<"button"> & {
@@ -17,6 +17,8 @@ export type ButtonProps = useRender.ComponentProps<"button"> & {
     morph?: boolean;
     loading?: boolean;
     selected?: boolean;
+    ripple?: boolean;
+    underlay?: ReactNode;
 };
 
 export function Button({
@@ -30,6 +32,8 @@ export function Button({
     children,
     loading = false,
     selected,
+    ripple = true,
+    underlay,
     disabled: disabledProp,
     ...props
 }: ButtonProps): ReactElement {
@@ -41,11 +45,19 @@ export function Button({
     const defaultProps = {
         children: (
             <>
-                <Ripple disabled={isDisabled} />
-                <span className={cn("relative z-10 inline-flex items-center justify-center [gap:inherit]", loading && "invisible")}>
+                {ripple ? <Ripple disabled={isDisabled} /> : null}
+                {underlay}
+                <span className="relative z-10 inline-flex items-center justify-center [gap:inherit]">
                     {resolvedChildren}
                 </span>
-                {loading ? <Spinner className="pointer-events-none absolute z-20 size-(--icon)" data-slot="button-loading-indicator" /> : null}
+                {loading ? (
+                    <span aria-hidden="true" className="button-progress z-20" data-slot="button-loading-indicator" />
+                ) : null}
+                {loading ? (
+                    <span role="status" className="sr-only">
+                        {LOADING_LABEL}
+                    </span>
+                ) : null}
             </>
         ),
         className: cn(
@@ -55,6 +67,7 @@ export function Button({
             className,
         ),
         "aria-disabled": isDisabled || undefined,
+        "aria-busy": loading || undefined,
         "aria-pressed": selected,
         "data-disabled": isDisabled ? "" : undefined,
         "data-loading": loading ? "" : undefined,

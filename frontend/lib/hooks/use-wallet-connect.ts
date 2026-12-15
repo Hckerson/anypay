@@ -34,7 +34,7 @@ const READY: ReadonlySet<WalletReadyState> = new Set([
 
 const subscribeNothing = () => () => {};
 
-export function useWalletConnect() {
+export function useWalletConnect({ keepOpen = false }: { keepOpen?: boolean } = {}) {
     const { wallets, wallet, publicKey, connected, connecting, select, connect, disconnect } =
         useWallet();
     const mounted = useSyncExternalStore(subscribeNothing, () => true, () => false);
@@ -49,7 +49,7 @@ export function useWalletConnect() {
     if (connected !== wasConnected) {
         setWasConnected(connected);
         if (connected) {
-            setOpen(false);
+            if (!keepOpen) setOpen(false);
             setSwitching(false);
         }
     }

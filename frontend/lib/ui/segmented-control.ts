@@ -19,7 +19,7 @@ export const segmentedControlVariants = cva(
 export const segmentedControlItemVariants = cva(
     [
         "relative flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap break-keep px-3 text-base font-normal text-foreground outline-none dark:text-secondary-foreground/66",
-        "transition-[color] duration-(--durations-normal) ease-(--timing-functions-out) hover:text-foreground data-checked:font-medium data-checked:text-foreground dark:data-checked:text-foreground",
+        "transition-[color] duration-(--durations-hover) ease-(--timing-functions-hover) hover:text-foreground data-checked:font-medium data-checked:text-foreground dark:data-checked:text-foreground",
         "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 forced-colors:focus-visible:outline-[Highlight] data-disabled:pointer-events-none data-disabled:opacity-disabled [&_svg]:size-4 [&_svg]:shrink-0",
     ],
     {
@@ -30,6 +30,6 @@ export const segmentedControlItemVariants = cva(
 
 export const segmentedControlIndicatorClass = [
     "pointer-events-none absolute top-(--active-tab-top) left-0 -z-1 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left)",
-    "rounded-sm border border-transparent bg-background opacity-0 shadow-xs data-ready:opacity-100 dark:border-border/10 dark:bg-secondary",
+    "rounded-sm border border-transparent bg-card opacity-0 shadow-depth-1 data-ready:opacity-100 dark:border-border dark:bg-secondary",
     "transition-[translate,width] duration-(--durations-normal) ease-(--timing-functions-out) motion-reduce:transform-none motion-reduce:transition-none",
 ].join(" ");

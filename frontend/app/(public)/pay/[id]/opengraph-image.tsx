@@ -10,6 +10,7 @@ import { NETWORK_LABELS } from "@/lib/constants";
 import { formatFiat } from "@/lib/money";
 import { INVOICE_STATUS } from "@/lib/pay/constants";
 import { findPublicInvoice } from "@/lib/pay/server";
+import { foundOrNull } from "@/lib/public-read";
 
 export const alt = OG_BILL_ALT;
 
@@ -19,7 +20,7 @@ export const contentType = OG_CONTENT_TYPE;
 
 export default async function BillOpengraphImage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
-    const invoice = await findPublicInvoice(id).catch(() => null);
+    const invoice = foundOrNull(await findPublicInvoice(id));
     const colors = ogColors();
     const card = invoice ? (
         <OgBillCard

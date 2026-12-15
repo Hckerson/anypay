@@ -4,8 +4,8 @@ import { AnimatePresence, type HTMLMotionProps, motion } from "motion/react";
 import { forwardRef, type PointerEvent, type ReactNode, useCallback, useRef, useState } from "react";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
+import { Button } from "@/components/ui/button";
 import {
-    KARAUI_BUTTON_BASE,
     KARAUI_BUTTON_SIZE,
     KARAUI_BUTTON_VARIANT,
     KARAUI_EASE_OUT,
@@ -13,7 +13,6 @@ import {
     KARAUI_PRESS_SCALE,
     KARAUI_RIPPLE_S,
     KARAUI_SPRING_PRESS,
-    KARAUI_TOUCH_TARGET,
     type KarauiButtonSize,
     type KarauiButtonVariant,
 } from "@/lib/ui/karaui";
@@ -59,8 +58,10 @@ function KarauiButtonRipples({ ripples, onDone }: KarauiButtonRipplesProps) {
     );
 }
 
+const KARAUI_OWN_PRESS = "[--scales-press:1]";
+
 export const KarauiButton = forwardRef<HTMLButtonElement, KarauiButtonProps>(function KarauiButton(
-    { variant = "primary", size = "md", pressScale = KARAUI_PRESS_SCALE, ripple = false, className, children, onPointerDown, ...rest },
+    { variant = "primary", size = "md", pressScale = KARAUI_PRESS_SCALE, ripple = false, className, children, onPointerDown, disabled, ...rest },
     ref,
 ) {
     const reduce = usePrefersReducedMotion();
@@ -82,26 +83,30 @@ export const KarauiButton = forwardRef<HTMLButtonElement, KarauiButtonProps>(fun
     );
 
     return (
-        <motion.button
-            ref={ref}
-            type="button"
-            whileTap={reduce ? undefined : { scale: pressScale }}
-            whileHover={reduce || !canHover ? undefined : { scale: KARAUI_HOVER_SCALE }}
-            transition={KARAUI_SPRING_PRESS}
-            onPointerDown={handlePointerDown}
-            className={cn(
-                KARAUI_BUTTON_BASE,
-                ripple && "overflow-hidden pointer-coarse:overflow-visible",
-                KARAUI_TOUCH_TARGET,
-                KARAUI_BUTTON_VARIANT[variant],
-                KARAUI_BUTTON_SIZE[size],
-                className,
-            )}
-            {...rest}
+        <Button
+            variant={KARAUI_BUTTON_VARIANT[variant]}
+            size={KARAUI_BUTTON_SIZE[size]}
+            ripple={false}
+            disabled={disabled}
+            className={cn(KARAUI_OWN_PRESS, ripple && "overflow-hidden pointer-coarse:overflow-visible", className)}
+            underlay={
+                ripple && !reduce ? <KarauiButtonRipples ripples={ripples} onDone={(id) => setRipples((previous) => previous.filter((entry) => entry.id !== id))} /> : null
+            }
+            render={
+                <motion.button
+                    ref={ref}
+                    type="button"
+                    disabled={disabled}
+                    whileTap={reduce ? undefined : { scale: pressScale }}
+                    whileHover={reduce || !canHover ? undefined : { scale: KARAUI_HOVER_SCALE }}
+                    transition={KARAUI_SPRING_PRESS}
+                    onPointerDown={handlePointerDown}
+                    {...rest}
+                />
+            }
         >
-            {ripple && !reduce ? <KarauiButtonRipples ripples={ripples} onDone={(id) => setRipples((previous) => previous.filter((entry) => entry.id !== id))} /> : null}
             {children}
-        </motion.button>
+        </Button>
     );
 });
 
@@ -112,15 +117,22 @@ export const KarauiButtonLink = forwardRef<HTMLAnchorElement, KarauiButtonLinkPr
     const reduce = usePrefersReducedMotion();
     const canHover = useHoverCapable();
     return (
-        <motion.a
-            ref={ref}
-            whileTap={reduce ? undefined : { scale: pressScale }}
-            whileHover={reduce || !canHover ? undefined : { scale: KARAUI_HOVER_SCALE }}
-            transition={KARAUI_SPRING_PRESS}
-            className={cn(KARAUI_BUTTON_BASE, KARAUI_TOUCH_TARGET, KARAUI_BUTTON_VARIANT[variant], KARAUI_BUTTON_SIZE[size], className)}
-            {...rest}
+        <Button
+            variant={KARAUI_BUTTON_VARIANT[variant]}
+            size={KARAUI_BUTTON_SIZE[size]}
+            ripple={false}
+            className={cn(KARAUI_OWN_PRESS, className)}
+            render={
+                <motion.a
+                    ref={ref}
+                    whileTap={reduce ? undefined : { scale: pressScale }}
+                    whileHover={reduce || !canHover ? undefined : { scale: KARAUI_HOVER_SCALE }}
+                    transition={KARAUI_SPRING_PRESS}
+                    {...rest}
+                />
+            }
         >
             {children}
-        </motion.a>
+        </Button>
     );
 });

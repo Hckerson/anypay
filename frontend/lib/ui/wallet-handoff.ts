@@ -4,7 +4,7 @@ export const HANDOFF_ROOT = "@container relative w-full overflow-hidden bg-backg
 
 export const HANDOFF_PANEL = [
     "relative mx-auto grid max-w-280 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-10 overflow-hidden p-[clamp(--spacing(7),4.5cqi,--spacing(14))]",
-    "rounded-card border border-text/8 bg-(image:--gradients-handoff-panel) shadow-handoff-panel @max-[860px]:grid-cols-[minmax(0,1fr)]",
+    "rounded-card border border-border bg-(image:--gradients-handoff-panel) shadow-handoff-panel @max-[860px]:grid-cols-[minmax(0,1fr)]",
     "before:pointer-events-none before:absolute before:inset-0 before:bg-(image:--gradients-handoff-grid) before:[background-size:2rem_2rem] before:[mask-image:var(--gradients-handoff-grid-mask)] before:content-['']",
 ].join(" ");
 
@@ -22,7 +22,7 @@ export const HANDOFF_STEP = [
 ].join(" ");
 
 export const HANDOFF_FORM = [
-    "mt-7 flex max-w-105 gap-2 rounded-full border border-text/10 bg-background-muted p-1.25",
+    "mt-7 flex max-w-105 gap-2 rounded-full border border-border bg-background-muted p-1.25",
     "transition-[border-color,box-shadow] duration-(--durations-normal) ease-(--timing-functions-out) motion-reduce:transition-none",
     "focus-within:border-(--handoff-accent)/60 focus-within:shadow-handoff-focus @max-[480px]:flex-col @max-[480px]:rounded-2xl",
 ].join(" ");
@@ -32,14 +32,14 @@ export const HANDOFF_INPUT = "h-10 min-w-0 flex-1 border-0 bg-transparent px-3.5
 export const HANDOFF_MSG = "ms-1.5 mt-2.5 mb-0 min-h-5 text-caption text-text-secondary data-[ok=true]:text-(--handoff-accent-ink)";
 
 export const HANDOFF_STORE = [
-    "inline-flex h-8.5 items-center gap-1.75 rounded-lg border border-text/10 px-3.5 text-label font-semibold text-text-secondary no-underline pointer-coarse:min-h-touch-min",
+    "inline-flex h-8.5 items-center gap-1.75 rounded-lg border border-border px-3.5 text-label font-semibold text-text-secondary no-underline pointer-coarse:min-h-touch-min",
     "transition-colors duration-(--durations-normal) ease-(--timing-functions-out) hover:border-text/22 hover:text-text motion-reduce:transition-none",
 ].join(" ");
 
 export const HANDOFF_VISUAL = "relative flex min-h-100 items-center justify-center @max-[860px]:min-h-95";
 
 export const HANDOFF_CARD =
-    "relative z-2 w-67.5 rounded-card border border-text/12 bg-(image:--gradients-handoff-card) p-5 shadow-handoff-card backdrop-blur-md motion-safe:animate-handoff-float";
+    "relative z-2 w-67.5 rounded-card border border-border bg-(image:--gradients-handoff-card) p-5 shadow-handoff-card backdrop-blur-md motion-safe:animate-handoff-float";
 
 export const HANDOFF_QR = "relative overflow-hidden rounded-2xl bg-qr-paper p-3.5 text-qr-ink";
 

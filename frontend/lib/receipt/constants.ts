@@ -31,6 +31,8 @@ export const RECEIPT_METADATA = {
     robots: { index: false, follow: false },
 } as const;
 
+export const receiptTitle = (amount: string) => `Receipt for ${amount}`;
+
 export const RECEIPT_COPY = {
     billPaid: "Bill paid",
     verified: "Verified on-chain",

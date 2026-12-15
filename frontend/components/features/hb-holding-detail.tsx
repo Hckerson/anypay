@@ -4,7 +4,7 @@ import { formatToken, formatUsdc } from "@/lib/money";
 import { PREVIEW_COPY } from "@/lib/pay/picker-constants";
 import { MASK_SHORT } from "@/lib/preview/constants";
 import { DASH_COPY } from "@/lib/preview/copy";
-import { fmtPrice, fmtShare } from "@/lib/preview/format";
+import { fmtPrice, fmtShare, fmtSignedPercent } from "@/lib/preview/format";
 import type { HoldingRow } from "@/lib/types/preview";
 import type { RowSafety } from "@/lib/types/preview-safety";
 import { HB_NUM } from "@/lib/ui/hb-crypto";
@@ -28,6 +28,7 @@ export function HbHoldingDetail({ id, row, safety, masked, onCheck, onClose }: H
         { term: DASH_COPY.detailBalance, value: masked ? MASK_SHORT : formatToken(o.balanceBaseUnits, o.decimals, row.symbol) },
         { term: DASH_COPY.columns.value, value: masked ? MASK_SHORT : formatUsdc(o.valueUsdMicro) },
         { term: DASH_COPY.detailPrice, value: fmtPrice(row.price) },
+        { term: DASH_COPY.columns.change, value: row.change === null ? "–" : fmtSignedPercent(row.change) },
         { term: DASH_COPY.detailShare, value: fmtShare(row.share) },
         { term: DASH_COPY.detailMint, value: o.mint },
     ];
@@ -46,7 +47,7 @@ export function HbHoldingDetail({ id, row, safety, masked, onCheck, onClose }: H
                         ))}
                     </dl>
                     <div className="min-w-0 whitespace-normal">
-                        {safety.requested || safety.result ? (
+                        {safety.result || safety.pending || safety.failed ? (
                             <SafetyDetail safety={safety.result} pending={safety.pending} failed={safety.failed} onRetry={onCheck} onBack={onClose} />
                         ) : (
                             <Button variant="outline" size="xs" onClick={onCheck}>

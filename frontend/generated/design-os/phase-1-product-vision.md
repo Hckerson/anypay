@@ -146,7 +146,7 @@ Every rule below is enforced by the backend; the frontend reflects it and never 
 
 | ID | Rule | Source |
 | --- | --- | --- |
-| V-BR1 | Only the backend computes prices, rankings, safety levels and payment status. The frontend never re-prices, re-ranks or decides "paid". | `TEAM_BRIEFING.md` §4 |
+| V-BR1 | Only the backend computes prices, rankings, safety levels and payment status. The frontend never re-prices, re-ranks or decides "paid". Server order is the default everywhere; on P04 the user may re-sort the holdings table by column, and the checkout (P02) token list is still never re-sorted or filtered (owner rows 84, 91). | `TEAM_BRIEFING.md` §4 |
 | V-BR2 | Money travels as integer minor units (strings of `BigInt`). Fiat has 2 decimals for all four currencies; USDC has 6. Formatting is display-only. | `enums/money.ts` |
 | V-BR3 | An invoice amount must sit within its currency's limits, read live from `GET /api/invoices/limits` or `GET /api/fx`, never from constants. | `INVOICE_MIN_MINOR`, `INVOICE_MAX_MINOR` |
 | V-BR4 | An invoice note is optional and at most 140 characters. | `INVOICE_NOTE_MAX_LENGTH` |

@@ -47,6 +47,24 @@ describe('CoinGeckoClient', () => {
         ).toBe('test-key');
     });
 
+    it('sends a demo key under the demo header on the public host', async () => {
+        const demo = new CoinGeckoClient({
+            get: (k: string) => env[k],
+            getOrThrow: (k: string) =>
+                k === 'COINGECKO_API_BASE_URL'
+                    ? 'https://api.coingecko.com/api/v3'
+                    : env[k],
+        } as unknown as ConfigService);
+        const fetch = reply(200, '{"price": 1}');
+        await demo.get('/simple/price', {}, schema);
+        const headers = fetch.mock.calls[0][1]?.headers as Record<
+            string,
+            string
+        >;
+        expect(headers['x-cg-demo-api-key']).toBe('test-key');
+        expect(headers['x-cg-pro-api-key']).toBeUndefined();
+    });
+
     it('maps 429 to RATE_LIMITED with Retry-After', async () => {
         reply(429, '{}', { 'retry-after': '7' });
         const error = await client

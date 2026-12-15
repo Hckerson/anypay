@@ -39,7 +39,7 @@ const SESSION = {
     message: "ok",
     data: {
         accessToken: "token",
-        user: { id: "u", email: "a@b.co", name: "A", role: "USER" },
+        user: { id: "u", email: "a@b.co", walletAddress: null, name: "A", role: "USER" },
     },
 };
 
@@ -127,7 +127,7 @@ describe("signIn", () => {
                 message: "ok",
                 data: {
                     accessToken: "token",
-                    user: { id: "u", email: "a@b.co", name: "A", role: "USER" },
+                    user: { id: "u", email: "a@b.co", walletAddress: null, name: "A", role: "USER" },
                 },
             }),
         );

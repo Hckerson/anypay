@@ -1,10 +1,11 @@
+import type { FxResponseDto } from "@/lib/contract/schemas";
 import type { FiatCurrency } from "@/lib/money";
 import { useFx } from "@/lib/hooks/use-fx";
 import { useInvoiceLimits } from "@/lib/hooks/use-invoice-limits";
 import type { InvoiceLimit } from "@/lib/validations/invoice";
 
-export const useInvoiceRate = (currency: FiatCurrency) => {
-    const fx = useFx();
+export const useInvoiceRate = (currency: FiatCurrency, fxSeed: FxResponseDto | null = null) => {
+    const fx = useFx(fxSeed);
     const limits = useInvoiceLimits(fx.isError);
     const rate = fx.data?.rates.find((item) => item.currency === currency);
     const fallback = limits.data?.limits.find((item) => item.fiatCurrency === currency);

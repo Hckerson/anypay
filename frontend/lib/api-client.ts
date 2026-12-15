@@ -1,7 +1,7 @@
 import {
     API_BASE_URL,
     AUTH_ROUTE_PREFIX,
-    LOGIN_ROUTE,
+    HOME_ROUTE,
     REQUEST_FAILED,
     RETRY_AFTER_HEADER,
 } from "@/lib/constants";
@@ -46,7 +46,7 @@ const timestampOf = (data: unknown): unknown =>
 const leaveOnUnauthorized =(status: number) => {
     if (status !== 401 || typeof window === "undefined") return;
     if (!window.location.pathname.startsWith(AUTH_ROUTE_PREFIX)) {
-        window.location.href = LOGIN_ROUTE;
+        window.location.href = HOME_ROUTE;
     }
 };
 

@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowDown01Icon, ArrowUp01Icon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, ArrowUp01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { NdekoSelectedMark } from "@/components/ui/ndeko-selected-mark";
-import { NDEKO_CONTROL, NDEKO_CONTROL_SIZES, NDEKO_ICON_STROKE, type NdekoControlSize } from "@/lib/ui/ndeko";
+import { SelectTrigger } from "@/components/ui/select-trigger";
+import { NDEKO_CONTROL_SIZES, NDEKO_ICON_STROKE, type NdekoControlSize } from "@/lib/ui/ndeko";
 import {
     NDEKO_MENU_ITEM,
     NDEKO_MENU_LABEL,
@@ -24,12 +25,9 @@ type NdekoSelectTriggerProps = WithClassName<SelectPrimitive.Trigger.Props> & { 
 
 function NdekoSelectTrigger({ className, children, size = "default", ...props }: NdekoSelectTriggerProps) {
     return (
-        <SelectPrimitive.Trigger data-slot="select-trigger" className={cn(NDEKO_CONTROL, NDEKO_CONTROL_SIZES[size], NDEKO_SELECT_TRIGGER, className)} {...props}>
+        <SelectTrigger variant="outline" size={NDEKO_CONTROL_SIZES[size]} className={cn(NDEKO_SELECT_TRIGGER, className)} {...props}>
             {children}
-            <SelectPrimitive.Icon className="text-muted-foreground">
-                <HugeiconsIcon icon={UnfoldMoreIcon} strokeWidth={NDEKO_ICON_STROKE} aria-hidden="true" className="size-3.5" />
-            </SelectPrimitive.Icon>
-        </SelectPrimitive.Trigger>
+        </SelectTrigger>
     );
 }
 

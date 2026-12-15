@@ -22,7 +22,7 @@ export function DashboardHeader({ name, email, role, userCount }: DashboardHeade
             ? ADMIN_TABS.map((tab) => (tab.href === USERS_ROUTE ? { ...tab, count: userCount } : tab))
             : MEMBER_TABS;
     return (
-        <header className="@container border-b border-foreground/8 bg-background-alt supports-backdrop-filter:bg-background-alt/92 supports-backdrop-filter:backdrop-blur-md">
+        <header className="@container border-b border-border bg-background-alt supports-backdrop-filter:bg-background-alt/92 supports-backdrop-filter:backdrop-blur-md">
             <div className="flex h-15 items-center gap-2.5 px-5 @max-bar-narrow:gap-1.5 @max-bar-narrow:px-3">
                 <Link href={HOME_ROUTE} className="grid size-7.5 shrink-0 place-items-center rounded-lg bg-linear-135 from-tile-from to-tile-to text-tile-glyph shadow-tile">
                     <Mark tone="mono" label={HOME_LINK_LABEL} className="size-4" />

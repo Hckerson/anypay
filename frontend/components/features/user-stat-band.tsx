@@ -17,7 +17,7 @@ export function UserStatBand({ stats, query }: { stats: UsersStats; query: Users
     const share = stats.total ? stats.admins / stats.total : 0;
     const filled = Math.round(share * STAT_SEGMENTS);
     return (
-        <section aria-label={USERS_COPY.overview} className={cn(DEVL_CARD, "grid grid-cols-3 divide-x divide-foreground/8 dark:divide-foreground/6")}>
+        <section aria-label={USERS_COPY.overview} className={cn(DEVL_CARD, "grid grid-cols-3 divide-x divide-border")}>
             <div className="flex min-w-0 flex-col gap-2 p-3 @xl:gap-2.5 @xl:px-4 @xl:py-3.5">
                 <div className="flex items-baseline justify-between">
                     <span className="text-caption text-muted-foreground">{copy.admins}</span>

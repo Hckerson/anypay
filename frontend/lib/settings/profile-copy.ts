@@ -61,4 +61,7 @@ export const PASSWORD_COPY = {
     newLine: `Use at least ${PASSWORD_MIN_LENGTH} characters`,
     confirmLine: "Type the new password again",
     submitting: "Updating",
+    walletLine: "Your account signs in with a wallet, so it has no password.",
+    walletLabel: "Sign-in wallet",
+    walletRowLine: "You approve each sign-in in your wallet",
 } as const;

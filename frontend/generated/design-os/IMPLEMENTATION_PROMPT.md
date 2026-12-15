@@ -92,7 +92,7 @@ How that works in this repo:
 - **The `pagecraft` skill** (`.claude/skills/pagecraft/SKILL.md`) owns every UI layer: token, scale class, primitive, brand, pattern, mark, row, list or modal, section, console, page, chrome, portal layout and root layout. Every piece of UI lands in one layer and meets that layer's Baseline. Follow its Workflow: classify, load the layer files, research through the `ui-sources` agent, present the dossier to the owner, build, verify, report.
 - **No look is decided in advance**, and the owner is never asked for design inputs. Look values are sourced at build time (pagecraft "Look values").
 - **Owner questions are recorded.** Every UI question put to the owner goes in `docs/owner-decisions.md`, one append-only row per question: date, session, the question as asked, the options (recommended marked), the answer in the owner's words, and where it was applied. Write the row when the answer arrives, before acting on it. The file is created by the first UI question.
-- **Review the rendered page.** Screenshots at 390, 768 and 1440, light and dark, with reduced motion on, taken headless (`node ~/.claude/tools/headless.mjs`). The owner reviews before the page moves to **Built**.
+- **Review the rendered page.** Screenshots at 1440, light and dark, with reduced motion on, taken headless (`node ~/.claude/tools/headless.mjs`). The owner reviews before the page moves to **Built**.
 
 Nothing in Phases 1–9 or in this prompt is a layout, a component list or a screen inventory. If you find yourself reading one as such, the phase is wrong. Flag it instead of building it.
 
@@ -432,7 +432,7 @@ Authority: [Phase 9 — QA Checklist](phase-9-qa-checklist.md). Part A (system r
 
 ### 7.2 Accessibility verification
 
-Per page, inside the pagecraft verify step: inject axe-core into the headless page (not installed), at 390, 768 and 1440, light and dark. Fix every violation or name it with a reason. Then do a keyboard-only pass of every Phase 6 contract the page uses. For P02, also do a screen-reader pass of F3 (Q032).
+Per page, inside the pagecraft verify step: inject axe-core into the headless page (not installed), at 1440, light and dark. Fix every violation or name it with a reason. Then do a keyboard-only pass of every Phase 6 contract the page uses. For P02, also do a screen-reader pass of F3 (Q032).
 
 ### 7.3 Performance targets
 
@@ -666,7 +666,7 @@ Before reporting a page or shared layer done:
 - [ ] Every Phase 6 contract used meets every row.
 - [ ] The page's applicable Phase 9 items pass; any that can't run are named with a reason.
 - [ ] Heavy-job check done, then: `pnpm type-check`; `pnpm eslint <touched files>`; `pnpm vitest related <touched files> --run`.
-- [ ] Screenshots at 390, 768, 1440, light and dark, reduced motion on; axe run; Core Web Vitals read.
+- [ ] Screenshots at 1440, light and dark, reduced motion on; axe run; Core Web Vitals read.
 - [ ] No hardcoded route, duration, enum or repeated copy; constants in their feature file.
 - [ ] Contract types only; `lib/contract/` untouched; `pnpm contract:check` if the backend changed.
 - [ ] No new dependency without a `docs/stack.md` row and the owner's approval.

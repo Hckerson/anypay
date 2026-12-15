@@ -1,3 +1,4 @@
+import { userContact, userLabel } from "@/lib/users/format";
 import type { ConsoleUser, UsersPage, UsersQuery, UsersStats } from "@/lib/types/users";
 
 type Filter = Pick<UsersQuery, "q" | "roles" | "status" | "noTwoFactor">;
@@ -8,11 +9,11 @@ export const matchesFilter = (user: ConsoleUser, { q, roles, status, noTwoFactor
         (roles.length === 0 || roles.includes(user.role)) &&
         (!status || user.status === status) &&
         (!noTwoFactor || !user.twoFactor) &&
-        (!needle || user.fullName.toLowerCase().includes(needle) || user.email.toLowerCase().includes(needle))
+        (!needle || user.fullName.toLowerCase().includes(needle) || userContact(user).toLowerCase().includes(needle) || (user.walletAddress?.includes(q) ?? false))
     );
 };
 
-const byName = (a: ConsoleUser, b: ConsoleUser) => (a.fullName || a.email).localeCompare(b.fullName || b.email);
+const byName = (a: ConsoleUser, b: ConsoleUser) => userLabel(a).localeCompare(userLabel(b));
 
 const byLastActive = (a: ConsoleUser, b: ConsoleUser) =>
     (a.minutesSinceActive ?? Number.POSITIVE_INFINITY) - (b.minutesSinceActive ?? Number.POSITIVE_INFINITY);

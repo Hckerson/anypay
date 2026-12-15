@@ -1,4 +1,5 @@
 import {
+    DARK_QUERY,
     DEFAULT_THEME,
     THEME_CHANGE_EVENT,
     THEME_STORAGE_KEY,
@@ -34,5 +35,22 @@ export const subscribeTheme = (onChange: () => void) => {
     return () => {
         removeEventListener(THEME_CHANGE_EVENT, onChange);
         removeEventListener("storage", onChange);
+    };
+};
+
+export const readDark = () => {
+    const theme = readTheme();
+    return theme === "dark" || (theme === "system" && matchMedia(DARK_QUERY).matches);
+};
+
+export const serverDark = () => false;
+
+export const subscribeDark = (onChange: () => void) => {
+    const query = matchMedia(DARK_QUERY);
+    query.addEventListener("change", onChange);
+    const stop = subscribeTheme(onChange);
+    return () => {
+        query.removeEventListener("change", onChange);
+        stop();
     };
 };

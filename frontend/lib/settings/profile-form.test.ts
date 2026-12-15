@@ -58,6 +58,12 @@ describe("validation", () => {
         expect(errorsOf({ ...VALUES, email: "", phone: "" })).toEqual({ email: PROFILE_ERRORS.emailMissing });
         expect(errorsOf({ ...VALUES, phone: "+234 803 555 0142" })).toEqual({});
     });
+
+    it("lets a wallet account leave email blank, and leaves it out of the update", () => {
+        expect(errorsOf({ ...VALUES, email: "" }, false)).toEqual({});
+        expect(errorsOf({ ...VALUES, email: "nope" }, false)).toEqual({ email: EMAIL_INVALID });
+        expect(profileInputOf({ ...VALUES, email: " " }).email).toBeUndefined();
+    });
 });
 
 describe("lines", () => {

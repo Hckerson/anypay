@@ -54,6 +54,11 @@ export const DASH_COPY = {
     detailMint: "Mint",
     excludedTitle: "Left out: no price",
     retry: "Try again",
+    actions: { checkAll: "Check all tokens", tryPlan: "Try a plan", share: "Share this preview" },
+    allChecked: "All tokens checked",
+    volumeEstimated: "Volume estimated from the 24-hour total",
+    shareCopied: "Preview link copied",
+    shareFailed: "Copy failed. Copy the link from the address bar.",
 } as const;
 
 export const NAV_COPY = {

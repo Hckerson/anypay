@@ -6,8 +6,8 @@ import { PayErrorCode } from '../../../common/enums/pay';
 import { RETRY_AFTER_HEADER } from '../../../common/enums/observability';
 import { RATE_LIMIT_RESET_HEADER } from '../../../common/enums/external';
 import {
-    COINGECKO_API_KEY_HEADER,
     COINGECKO_TIMEOUT_MS,
+    coingeckoKeyHeader,
 } from '../../../common/enums/coingecko';
 import { retryAfterSeconds } from '../../../lib/retry-after';
 
@@ -75,7 +75,7 @@ export class CoinGeckoClient {
                 `${base}${path}${query ? `?${query}` : ''}`,
                 {
                     headers: {
-                        [COINGECKO_API_KEY_HEADER]: apiKey,
+                        [coingeckoKeyHeader(base)]: apiKey,
                         accept: 'application/json',
                     },
                     signal: AbortSignal.timeout(COINGECKO_TIMEOUT_MS),

@@ -1,9 +1,11 @@
 import { Test } from '@nestjs/testing';
 import {
+    BadRequestException,
     ConflictException,
     ForbiddenException,
     HttpStatus,
     NotFoundException,
+    ValidationPipe,
 } from '@nestjs/common';
 import { Prisma } from '../../../../generated/prisma/client';
 import { UserRole } from '../../../../generated/prisma/enums';
@@ -18,6 +20,17 @@ import {
 import { PasswordUtil } from '../../../lib/password';
 import { SortOrder, UserSort } from '../../../common/enums/users';
 import type { AuthUser } from '../../../common/security';
+import { validationException } from '../../../common/errors/field-errors';
+import { PayErrorCode } from '../../../common/enums/pay';
+import {
+    NO_PASSWORD_SET,
+    OWN_PASSWORD_NEEDS_CURRENT,
+    OWN_PROFILE_ONLY,
+    PASSWORD_MAX_LENGTH,
+    PASSWORD_MIN_LENGTH,
+    WRONG_CURRENT_PASSWORD,
+} from '../../../common/enums/auth';
+import { ChangePasswordDto } from './dto';
 import { UsersService } from './users.service';
 
 const DTO = {
@@ -67,8 +80,10 @@ const prismaFailure = (code: string) =>
     );
 
 const capturing = () =>
-    jest.fn((params: { data: { passwordHash?: string } }) =>
-        Promise.resolve({ id: 'usr_1', ...params.data }),
+    jest.fn(
+        (params: {
+            data: { passwordHash?: string; passwordChangedAt?: Date };
+        }) => Promise.resolve({ id: 'usr_1', ...params.data }),
     );
 
 describe('UsersService.create', () => {
@@ -155,7 +170,7 @@ describe('UsersService sorting', () => {
 });
 
 describe('UsersService search and filters', () => {
-    it('matches name or email in any case and narrows by role and status', async () => {
+    it('matches name or email in any case, or a wallet address and narrows by role and status', async () => {
         const findMany = jest.fn().mockResolvedValue([]);
         const service = await serviceWith({ findMany });
 
@@ -175,6 +190,7 @@ describe('UsersService search and filters', () => {
                     OR: [
                         { fullName: { contains: 'ada', mode: 'insensitive' } },
                         { email: { contains: 'ada', mode: 'insensitive' } },
+                        { walletAddress: { contains: 'ada' } },
                     ],
                 },
             }),
@@ -204,6 +220,7 @@ describe('UsersService search and filters', () => {
                 OR: [
                     { fullName: { contains: 'ada', mode: 'insensitive' } },
                     { email: { contains: 'ada', mode: 'insensitive' } },
+                    { walletAddress: { contains: 'ada' } },
                 ],
             },
         });
@@ -271,17 +288,69 @@ describe('UsersService.update', () => {
         });
     });
 
-    it('hashes a new password instead of handing it to Prisma', async () => {
+    it("hashes an admin's reset of another account and signs that account out", async () => {
         const update = capturing();
+        const findUnique = jest.fn().mockResolvedValue({ email: DTO.email });
         await (
-            await serviceWith({ update })
-        ).update(MEMBER, MEMBER.id, { password: 'new-password' });
+            await serviceWith({ update, findUnique })
+        ).update(ADMIN, 'usr_2', { password: 'new-password' });
 
         const [[{ data }]] = update.mock.calls;
         expect(data).not.toHaveProperty('password');
         await expect(
             PasswordUtil.compare('new-password', data.passwordHash ?? ''),
         ).resolves.toBe(true);
+        expect(data.passwordChangedAt).toBeInstanceOf(Date);
+        expect(data.passwordChangedAt?.getMilliseconds()).toBe(0);
+    });
+
+    it('leaves the sign-out time alone when no password is set', async () => {
+        const update = capturing();
+        await (
+            await serviceWith({ update })
+        ).update(MEMBER, MEMBER.id, { bio: 'Analyst' });
+
+        const [[{ data }]] = update.mock.calls;
+        expect(data.passwordChangedAt).toBeUndefined();
+    });
+
+    it.each([
+        ['a member', MEMBER],
+        ['an admin', ADMIN],
+    ])(
+        'refuses %s setting their own password without the current one',
+        async (_who, caller) => {
+            const update = capturing();
+            const service = await serviceWith({ update });
+
+            await expect(
+                service.update(caller, caller.id, { password: 'new-password' }),
+            ).rejects.toEqual(
+                new ForbiddenException(OWN_PASSWORD_NEEDS_CURRENT),
+            );
+            expect(update).not.toHaveBeenCalled();
+        },
+    );
+
+    it("refuses a member setting someone else's password", async () => {
+        const update = capturing();
+        const service = await serviceWith({ update });
+
+        await expect(
+            service.update(MEMBER, 'usr_2', { password: 'new-password' }),
+        ).rejects.toEqual(new ForbiddenException(OWN_PROFILE_ONLY));
+        expect(update).not.toHaveBeenCalled();
+    });
+
+    it('refuses a password on a wallet account with no email', async () => {
+        const update = capturing();
+        const findUnique = jest.fn().mockResolvedValue({ email: null });
+        const service = await serviceWith({ update, findUnique });
+
+        await expect(
+            service.update(ADMIN, 'usr_2', { password: 'new-password' }),
+        ).rejects.toBeInstanceOf(BadRequestException);
+        expect(update).not.toHaveBeenCalled();
     });
 
     it('answers 404 for a user that does not exist', async () => {
@@ -342,5 +411,119 @@ describe('UsersService.remove', () => {
         await service.remove(ADMIN, 'usr_2');
 
         expect(incr).toHaveBeenCalledWith(STATS_CACHE_VERSION_KEY);
+    });
+});
+
+describe('UsersService.changePassword', () => {
+    const CURRENT = 'correct-horse';
+    const NEXT = 'battery-staple';
+
+    const withHash = async (passwordHash: string | null) => {
+        const update = capturing();
+        const findUnique = jest.fn().mockResolvedValue({ passwordHash });
+        return { update, service: await serviceWith({ update, findUnique }) };
+    };
+
+    it('stores a hash of the new password once the current one matches, and signs out older sessions', async () => {
+        const { update, service } = await withHash(
+            await PasswordUtil.hash(CURRENT),
+        );
+        const before = Date.now();
+
+        await service.changePassword(MEMBER.id, {
+            currentPassword: CURRENT,
+            newPassword: NEXT,
+        });
+
+        const [[{ data }]] = update.mock.calls;
+        expect(Object.keys(data).sort()).toEqual([
+            'passwordChangedAt',
+            'passwordHash',
+        ]);
+        await expect(
+            PasswordUtil.compare(NEXT, data.passwordHash ?? ''),
+        ).resolves.toBe(true);
+        // Whole seconds, so the session minted right after (same-second iat) still passes.
+        const cutoff = data.passwordChangedAt?.getTime() ?? 0;
+        expect(cutoff % 1000).toBe(0);
+        expect(cutoff).toBeLessThanOrEqual(Date.now());
+        expect(cutoff).toBeGreaterThan(before - 1000);
+    });
+
+    it('answers 400, not 401, when the current password is wrong', async () => {
+        const { update, service } = await withHash(
+            await PasswordUtil.hash(CURRENT),
+        );
+
+        await expect(
+            service.changePassword(MEMBER.id, {
+                currentPassword: 'not-it',
+                newPassword: NEXT,
+            }),
+        ).rejects.toEqual(new BadRequestException(WRONG_CURRENT_PASSWORD));
+        expect(update).not.toHaveBeenCalled();
+    });
+
+    it('answers 400 for a wallet account that has no password', async () => {
+        const { update, service } = await withHash(null);
+
+        await expect(
+            service.changePassword(MEMBER.id, {
+                currentPassword: CURRENT,
+                newPassword: NEXT,
+            }),
+        ).rejects.toEqual(new BadRequestException(NO_PASSWORD_SET));
+        expect(update).not.toHaveBeenCalled();
+    });
+
+    it('answers 404 when the account no longer exists', async () => {
+        const service = await serviceWith({
+            findUnique: jest.fn().mockResolvedValue(null),
+        });
+
+        await expect(
+            service.changePassword(MEMBER.id, {
+                currentPassword: CURRENT,
+                newPassword: NEXT,
+            }),
+        ).rejects.toBeInstanceOf(NotFoundException);
+    });
+});
+
+describe('ChangePasswordDto', () => {
+    const pipe = new ValidationPipe({
+        whitelist: true,
+        transform: true,
+        forbidNonWhitelisted: true,
+        exceptionFactory: validationException,
+    });
+    const check = (body: Record<string, unknown>) =>
+        pipe.transform(body, { type: 'body', metatype: ChangePasswordDto });
+
+    it.each([
+        ['too short', 'x'.repeat(PASSWORD_MIN_LENGTH - 1)],
+        ['too long', 'x'.repeat(PASSWORD_MAX_LENGTH + 1)],
+    ])(
+        'refuses a new password that is %s, as registration does',
+        async (_name, newPassword) => {
+            await expect(
+                check({ currentPassword: 'correct-horse', newPassword }),
+            ).rejects.toMatchObject({ code: PayErrorCode.VALIDATION });
+        },
+    );
+
+    it('refuses an empty current password', async () => {
+        await expect(
+            check({ currentPassword: '', newPassword: 'battery-staple' }),
+        ).rejects.toMatchObject({ code: PayErrorCode.VALIDATION });
+    });
+
+    it('accepts a new password within the registration bounds', async () => {
+        await expect(
+            check({
+                currentPassword: 'correct-horse',
+                newPassword: 'x'.repeat(PASSWORD_MIN_LENGTH),
+            }),
+        ).resolves.toBeInstanceOf(ChangePasswordDto);
     });
 });

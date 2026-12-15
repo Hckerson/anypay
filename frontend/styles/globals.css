@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./tokens.css";
+@import "./illustration.css";
 @source not "../.claude";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -91,8 +92,19 @@
     --color-muted: var(--colors-background-muted);
     --color-muted-foreground: var(--colors-text-muted);
     --color-card: var(--colors-background-alt);
+    --color-stage: var(--colors-stage);
+    --color-stage-raised: var(--colors-stage-raised);
+    --color-stage-ink: var(--colors-stage-ink);
+    --color-stage-ink-secondary: var(--colors-stage-ink-secondary);
+    --color-stage-rule: var(--colors-stage-rule);
+    --color-stage-line: var(--colors-stage-line);
+    --color-stage-glow: var(--colors-stage-glow);
+    --color-stage-action: var(--colors-stage-action);
     --color-card-foreground: var(--colors-text);
-    --color-popover: var(--colors-background-alt);
+    --color-popover: var(--colors-surface-3);
+    --color-surface-3: var(--colors-surface-3);
+    --color-surface-4: var(--colors-surface-4);
+    --color-highlight-edge: var(--colors-highlight-edge);
     --color-popover-foreground: var(--colors-text);
     --color-primary-foreground: var(--colors-text-inverse);
     --color-secondary: var(--colors-background-muted);
@@ -100,7 +112,7 @@
     --color-accent-foreground: var(--colors-text);
     --color-destructive: var(--colors-error);
     --color-destructive-foreground: var(--colors-text-inverse);
-    --color-input: var(--colors-border-dark);
+    --color-input: var(--colors-border);
     --color-ring: var(--colors-focus);
     --color-emphasis: var(--colors-emphasis);
     --color-emphasis-foreground: var(--colors-emphasis-foreground);
@@ -113,6 +125,18 @@
     --color-print-rule: var(--colors-print-rule);
     --color-print-rule-light: var(--colors-print-rule-light);
     --color-auth-provider-hover: var(--colors-auth-provider-hover);
+
+    --text-display: var(--font-sizes-display);
+    --text-display--line-height: var(--line-heights-display);
+    --text-display--font-weight: var(--font-weights-display);
+    --text-display--letter-spacing: var(--letter-spacings-display);
+    --text-display-hero: var(--font-sizes-display-hero);
+    --text-display-hero--line-height: var(--line-heights-display);
+    --text-display-hero--font-weight: var(--font-weights-display);
+    --text-display-hero--letter-spacing: var(--letter-spacings-display);
+    --text-stat: var(--font-sizes-stat);
+    --text-stat--line-height: var(--line-heights-stat);
+    --text-stat--font-weight: var(--font-weights-stat);
 
     --text-micro: var(--font-sizes-micro);
     --text-micro--line-height: var(--line-heights-micro);
@@ -175,15 +199,15 @@
     --text-h1: var(--font-sizes-h1);
     --text-h1--line-height: var(--line-heights-h1);
     --text-h1--font-weight: var(--font-weights-h1);
-    --text-h1--letter-spacing: var(--letter-spacings-heading);
+    --text-h1--letter-spacing: var(--letter-spacings-h1);
     --text-h2: var(--font-sizes-h2);
     --text-h2--line-height: var(--line-heights-h2);
     --text-h2--font-weight: var(--font-weights-h2);
-    --text-h2--letter-spacing: var(--letter-spacings-heading);
+    --text-h2--letter-spacing: var(--letter-spacings-h2);
     --text-h3: var(--font-sizes-h3);
     --text-h3--line-height: var(--line-heights-h3);
     --text-h3--font-weight: var(--font-weights-h3);
-    --text-h3--letter-spacing: var(--letter-spacings-heading);
+    --text-h3--letter-spacing: var(--letter-spacings-h3);
     --text-h4: var(--font-sizes-h4);
     --text-h4--line-height: var(--line-heights-h4);
     --text-h4--font-weight: var(--font-weights-h4);
@@ -222,13 +246,19 @@
     --margin-section-md: var(--margins-section-md);
     --margin-section-lg: var(--margins-section-lg);
     --margin-section-xl: var(--margins-section-xl);
+    --margin-section-2xl: var(--margins-section-2xl);
 
     --ease-in: var(--timing-functions-in);
     --ease-out: var(--timing-functions-out);
     --ease-in-out: var(--timing-functions-in-out);
     --ease-linear: var(--timing-functions-linear);
     --ease-smooth: var(--timing-functions-smooth);
+    --ease-drawer: var(--timing-functions-drawer);
 
+    --shadow-depth-1: var(--depth-1);
+    --shadow-depth-2: var(--depth-2);
+    --shadow-depth-3: var(--depth-3);
+    --shadow-depth-4: var(--depth-4);
     --shadow-sm: var(--shadows-sm);
     --shadow-md: var(--shadows-md);
     --shadow-lg: var(--shadows-lg);
@@ -276,6 +306,7 @@
     --radius-card: var(--radii-card);
     --radius-ndeko-md: var(--radii-ndeko-md);
     --radius-2xl: var(--radii-2xl);
+    --radius-3xl: var(--radii-3xl);
     --radius-spotlight: var(--radii-spotlight);
 
     --default-transition-duration: var(--durations-fast);
@@ -341,6 +372,207 @@
     }
 }
 
+/* Press + hover presets (DIRECTION 4g). Press scales on pointer-down, hover
+   tints only; both stay off menu triggers (aria-haspopup) and disabled parts.
+   Reduced motion sets --scales-press to 1, so only the colour change remains. */
+/* Menu preset (DECISIONS Q8): dashboard menus and the command palette open
+   instantly and fade out over the exit duration. */
+@utility menu-motion {
+    transition-property: opacity;
+    transition-duration: var(--durations-menu-exit);
+    transition-timing-function: var(--timing-functions-menu);
+
+    &[data-starting-style] {
+        transition-duration: var(--durations-menu-enter);
+    }
+
+    &[data-ending-style] {
+        opacity: 0;
+    }
+}
+
+@utility pressable {
+    transition-property: scale, background-color, border-color, color, box-shadow, border-radius;
+    transition-duration: var(--durations-press), var(--durations-hover), var(--durations-hover), var(--durations-hover), var(--durations-hover), var(--durations-normal);
+    transition-timing-function: var(--timing-functions-press), var(--timing-functions-hover), var(--timing-functions-hover), var(--timing-functions-hover), var(--timing-functions-hover), var(--timing-functions-spring);
+
+    &:active:not([aria-haspopup], [data-disabled], :disabled) {
+        scale: var(--scales-press);
+    }
+}
+
+@utility button-progress {
+    position: absolute;
+    inset-inline: 28%;
+    bottom: 12%;
+    height: 2px;
+    overflow: hidden;
+    border-radius: 9999px;
+    background: color-mix(in oklab, currentColor 22%, transparent);
+    pointer-events: none;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        width: 40%;
+        border-radius: 9999px;
+        background: currentColor;
+        opacity: 0.7;
+        animation: button-progress var(--durations-progress) var(--timing-functions-in-out) infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &::before {
+            width: 100%;
+            opacity: 0.45;
+            animation: none;
+        }
+    }
+}
+
+@keyframes button-progress {
+    from {
+        translate: -100% 0;
+    }
+    to {
+        translate: 250% 0;
+    }
+}
+
+@utility settle-seam {
+    --seam-ink: var(--colors-accent);
+    --seam-open: 0.62;
+    filter: drop-shadow(0 1px 3px color-mix(in oklab, var(--seam-ink) 45%, transparent));
+
+    & > .seam-segment {
+        background: var(--seam-ink);
+        transform-origin: center;
+        scale: var(--seam-open) 1;
+        border-radius: 9999px;
+        transition:
+            scale var(--durations-signature-settle) var(--timing-functions-out),
+            opacity var(--durations-signature-settle) var(--timing-functions-out);
+    }
+
+    &[data-moment="landing-seam"] > .seam-segment {
+        animation: seam-drift var(--durations-signature-settle) var(--timing-functions-out) both;
+        animation-delay: calc(max(var(--i) - 5.5, 5.5 - var(--i)) * 45ms);
+    }
+
+    &[data-moment="receipt-seam"][data-closed] > .seam-segment {
+        animation: seam-close var(--durations-signature-settle) var(--timing-functions-out) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        & > .seam-segment {
+            transition: opacity var(--durations-fast) var(--timing-functions-out);
+        }
+
+        &[data-moment] > .seam-segment,
+        &[data-moment][data-closed] > .seam-segment {
+            animation: seam-fade var(--durations-fast) var(--timing-functions-out) both;
+        }
+    }
+
+    & > .seam-segment:not([data-joined]) {
+        opacity: 0.32;
+    }
+
+    &[data-closed] > .seam-segment {
+        opacity: 1;
+    }
+
+    & > .seam-segment[data-joined],
+    &[data-closed] > .seam-segment {
+        scale: 1.04 1;
+    }
+}
+
+@utility hold-seam {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 1px;
+    overflow: hidden;
+    border-radius: 9999px;
+    pointer-events: none;
+    background: color-mix(in oklab, var(--colors-success) 18%, transparent);
+
+    & > span {
+        display: block;
+        height: 100%;
+        background: var(--colors-success);
+        transform-origin: left;
+        scale: var(--hold, 1) 1;
+        transition: scale var(--durations-hold-tick) var(--timing-functions-hold);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        & > span {
+            transition: none;
+        }
+    }
+}
+
+@keyframes seam-drift {
+    from {
+        opacity: 0;
+        translate: calc((var(--i) - 5.5) * 0.5rem) 0;
+        scale: 0.2 1;
+    }
+}
+
+@keyframes seam-close {
+    from {
+        opacity: 0.32;
+        scale: var(--seam-open) 1;
+    }
+}
+
+@keyframes seam-fade {
+    from {
+        opacity: 0;
+    }
+}
+
+@utility lit-field {
+    background-image:
+        radial-gradient(70% 60% at 18% 8%, color-mix(in oklab, var(--colors-accent) 18%, transparent), transparent 70%),
+        radial-gradient(45% 55% at 62% 0%, color-mix(in oklab, var(--colors-accent-light) 95%, transparent), transparent 72%),
+        radial-gradient(35% 40% at 0% 60%, color-mix(in oklab, var(--colors-accent) 6%, transparent), transparent 70%);
+    mask-image: linear-gradient(180deg, #000 55%, transparent);
+}
+
+@utility on-stage {
+    background-color: var(--colors-stage);
+    color: var(--colors-stage-ink);
+    --colors-text: var(--colors-stage-ink);
+    --colors-text-secondary: var(--colors-stage-ink-secondary);
+    --colors-text-muted: var(--colors-stage-ink-secondary);
+    --colors-border: var(--colors-stage-rule);
+    --colors-focus: var(--colors-stage-glow);
+    --seam-ink: var(--colors-stage-glow);
+}
+
+@utility lead-pair {
+    color: var(--colors-text-secondary);
+
+    & > :where(strong, b, :first-child) {
+        color: var(--colors-text);
+        font-weight: inherit;
+    }
+}
+
+@utility stat {
+    font-size: var(--font-sizes-stat);
+    line-height: var(--line-heights-stat);
+    font-weight: var(--font-weights-stat);
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: var(--letter-spacings-h3);
+}
+
 @utility figure {
     font-variant-numeric: lining-nums tabular-nums;
 }
@@ -396,27 +628,27 @@
 }
 
 @utility popup-surface {
-    border: 1px solid var(--colors-border);
+    border: 1px solid var(--depth-3-border);
     border-radius: var(--radii-lg);
-    background-color: var(--colors-background-alt);
+    background-color: var(--colors-surface-3);
     color: var(--colors-text);
-    box-shadow: var(--shadows-md);
+    box-shadow: var(--depth-3-highlight), var(--depth-3-shadow);
 }
 
 @utility popup-motion {
     transform-origin: var(--transform-origin);
     transition-property: opacity, scale;
-    transition-duration: var(--durations-overlay-enter);
-    transition-timing-function: var(--timing-functions-out);
+    transition-duration: var(--durations-popover-enter);
+    transition-timing-function: var(--timing-functions-popover);
 
     &[data-starting-style],
     &[data-ending-style] {
         opacity: 0;
-        scale: 0.95;
+        scale: var(--scales-popover-from);
     }
 
     &[data-ending-style] {
-        transition-duration: var(--durations-overlay-exit);
+        transition-duration: var(--durations-popover-exit);
     }
 }
 
@@ -775,5 +1007,22 @@
     [data-hb-crypto] *::after {
         animation: none !important;
         transition: none !important;
+    }
+}
+
+@media print {
+    @page {
+        margin: 16mm 14mm;
+    }
+
+    html,
+    body {
+        background: var(--colors-print-paper);
+        color: var(--colors-print-ink);
+    }
+
+    .lit-field,
+    nextjs-portal {
+        display: none;
     }
 }

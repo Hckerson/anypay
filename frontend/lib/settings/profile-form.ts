@@ -39,14 +39,15 @@ const phoneErrorOf = (phone: string) => {
     return PHONE_PATTERN.test(trimmed) && digitCount >= PHONE_MIN_DIGITS ? null : PROFILE_ERRORS.phone;
 };
 
-export const errorsOf = (values: ProfileValues): ProfileErrors => {
+export const errorsOf = (values: ProfileValues, emailRequired = true): ProfileErrors => {
     const errors: ProfileErrors = {};
     const email = values.email.trim();
     const phoneError = phoneErrorOf(values.phone);
     if (values.name.trim().length === 0) errors.name = NAME_REQUIRED;
     if (!USERNAME_PATTERN.test(values.username)) errors.username = PROFILE_ERRORS.username;
-    if (email.length === 0) errors.email = PROFILE_ERRORS.emailMissing;
-    else if (!EMAIL_PATTERN.test(email)) errors.email = EMAIL_INVALID;
+    if (email.length === 0) {
+        if (emailRequired) errors.email = PROFILE_ERRORS.emailMissing;
+    } else if (!EMAIL_PATTERN.test(email)) errors.email = EMAIL_INVALID;
     if (phoneError) errors.phone = phoneError;
     return errors;
 };
@@ -85,9 +86,9 @@ export const profileValuesOf = (user: UserResponseDto, prefs: LocalPrefs | null)
     return {
         ...stored,
         photo: stored.photo || user.avatar || "",
-        username: stored.username || usernameFrom(user.email),
+        username: stored.username || usernameFrom(user.email ?? user.walletAddress ?? ""),
         name: user.fullName,
-        email: user.email,
+        email: user.email ?? "",
         phone: user.phoneNumber ?? "",
         bio: user.bio ?? "",
     };
@@ -95,7 +96,7 @@ export const profileValuesOf = (user: UserResponseDto, prefs: LocalPrefs | null)
 
 export const profileInputOf = (values: ProfileValues): ProfileInput => ({
     fullName: values.name.trim(),
-    email: values.email.trim(),
+    email: values.email.trim() || undefined,
     phoneNumber: values.phone.trim(),
     bio: values.bio,
 });
@@ -106,7 +107,7 @@ export const localPrefsOf = (values: ProfileValues): LocalPrefs =>
 export const savedFromUser = (values: ProfileValues, user: UserResponseDto): ProfileValues => ({
     ...values,
     name: user.fullName,
-    email: user.email,
+    email: user.email ?? "",
     phone: user.phoneNumber ?? "",
     bio: user.bio ?? "",
 });

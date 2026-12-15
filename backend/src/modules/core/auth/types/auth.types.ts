@@ -1,7 +1,8 @@
 export interface AuthResponseUser {
     id: string;
     name: string;
-    email: string;
+    email: string | null;
+    walletAddress: string | null;
     role: string;
 }
 

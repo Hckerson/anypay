@@ -36,22 +36,19 @@ export type KarauiButtonSize = "sm" | "md" | "lg" | "icon";
 
 export type KarauiButtonState = "idle" | "loading" | "success" | "error";
 
-export const KARAUI_BUTTON_BASE =
-    "relative inline-flex items-center justify-center font-medium select-none transition-colors disabled:pointer-events-none disabled:opacity-disabled";
+export const KARAUI_BUTTON_VARIANT = {
+    primary: "default",
+    secondary: "surface",
+    ghost: "ghost",
+    outline: "outline",
+} as const satisfies Record<KarauiButtonVariant, string>;
 
-export const KARAUI_BUTTON_VARIANT: Record<KarauiButtonVariant, string> = {
-    primary: "bg-primary text-primary-foreground hover:bg-primary/90",
-    secondary: "border border-border bg-card text-foreground hover:border-border",
-    ghost: "text-muted-foreground hover:text-foreground hover:bg-primary/5",
-    outline: "border border-border bg-transparent text-foreground hover:bg-primary/5",
-};
-
-export const KARAUI_BUTTON_SIZE: Record<KarauiButtonSize, string> = {
-    sm: "h-control-sm px-3 text-xs gap-1.5 rounded-full",
-    md: "h-control-md px-5 text-base gap-2 rounded-full",
-    lg: "h-control-lg px-6 text-lg gap-2 rounded-full",
-    icon: "size-control-sm rounded-lg",
-};
+export const KARAUI_BUTTON_SIZE = {
+    sm: "control-sm",
+    md: "control-md",
+    lg: "control-lg",
+    icon: "icon-control",
+} as const satisfies Record<KarauiButtonSize, string>;
 
 export const KARAUI_ICON = "size-3.5";
 

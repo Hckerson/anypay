@@ -22,6 +22,7 @@ export type ConsoleUser = UserResponseDto &
     UserExtras & {
         minutesSinceActive: number | null;
         joined: string;
+        updated: string;
         activity: UserActivity[];
         devices: UserDevice[];
     };
@@ -52,6 +53,10 @@ export type UsersStats = {
 };
 
 export type Loaded<T> = { ok: true; data: T } | { ok: false; message: string };
+
+export type UserLookup = Loaded<ConsoleUser> | null;
+
+export type SelfChangeKind = "demote" | "SUSPENDED" | "PENDING";
 
 export type UserRowActions = {
     view: (id: string) => void;

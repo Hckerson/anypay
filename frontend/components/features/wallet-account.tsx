@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { type ReactNode, useId } from "react";
 import { WalletLogo } from "@/components/features/wallet-logo";
 import { DialogDescription, DialogHeader, DialogPanel, DialogTitle } from "@/components/ui/dialog";
 import { NdekoButton } from "@/components/ui/ndeko-button";
@@ -15,16 +15,17 @@ type WalletAccountProps = {
     address: string;
     onSwitch: () => void;
     onDisconnect: () => void;
+    next?: { description: string; action: ReactNode; notice?: ReactNode };
 };
 
-export function WalletAccount({ name, icon, address, onSwitch, onDisconnect }: WalletAccountProps) {
+export function WalletAccount({ name, icon, address, onSwitch, onDisconnect, next }: WalletAccountProps) {
     const titleId = useId();
 
     return (
         <>
             <DialogHeader>
                 <DialogTitle className={WALLET_TITLE}>{WALLET_COPY.accountTitle}</DialogTitle>
-                <DialogDescription>{WALLET_COPY.connectedWith(name)}</DialogDescription>
+                <DialogDescription>{next?.description ?? WALLET_COPY.connectedWith(name)}</DialogDescription>
             </DialogHeader>
             <DialogPanel className={WALLET_DIALOG_PANEL}>
                 <article aria-labelledby={titleId} className={cn(WALLET_CARD_SURFACE, WALLET_CARD)}>
@@ -41,7 +42,9 @@ export function WalletAccount({ name, icon, address, onSwitch, onDisconnect }: W
                         <span className="text-caption text-muted-foreground">{WALLET_DIALOG_COPY.addressLabel}</span>
                         <span className={WALLET_ADDRESS}>{address}</span>
                     </p>
+                    {next?.notice}
                     <div className={WALLET_CARD_ACTIONS}>
+                        {next?.action}
                         <NdekoButton variant="outline" size="sm" onClick={onSwitch}>
                             {WALLET_COPY.switchWallet}
                         </NdekoButton>

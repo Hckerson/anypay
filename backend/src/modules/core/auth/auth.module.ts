@@ -6,8 +6,10 @@ import {
 } from '../../../common/config/jwt-keys';
 import { Module } from '@nestjs/common';
 import { AuthService } from './auth.service';
+import { WalletAuthService } from './wallet-auth.service';
 import { ConfigService } from '@nestjs/config';
 import { AuthController } from './auth.controller';
+import { PasswordController } from './password.controller';
 import { PassportModule } from '@nestjs/passport';
 import { UsersModule } from '../users/users.module';
 import { JwtStrategy } from './strategies/jwt.strategy';
@@ -29,8 +31,8 @@ import { JwtStrategy } from './strategies/jwt.strategy';
             }),
         }),
     ],
-    providers: [AuthService, JwtStrategy],
-    controllers: [AuthController],
+    providers: [AuthService, WalletAuthService, JwtStrategy],
+    controllers: [AuthController, PasswordController],
     exports: [AuthService],
 })
 export class AuthModule {}

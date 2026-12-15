@@ -70,7 +70,7 @@ export const SETTINGS_TITLE_CLASS = "text-h2 text-balance";
 
 export const SETTINGS_LINE = "text-sm text-pretty text-muted-foreground";
 
-export const SETTINGS_SURFACE = "rounded-card bg-card shadow-ndeko-card hairline-ring ring-border dark:bg-foreground/3 hairline-divide-y divide-border";
+export const SETTINGS_SURFACE = "rounded-card bg-card shadow-depth-1 hairline-divide-y divide-border";
 
 export const SETTINGS_HEADING = "font-body text-base font-medium [font-variation-settings:normal]";
 
@@ -95,7 +95,7 @@ export const SETTINGS_TAB = [
 export const SETTINGS_TAB_INDICATOR =
     "pointer-events-none absolute top-0 left-0 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) translate-y-(--active-tab-top) rounded-ndeko-md bg-foreground/6 transition-[translate,width,height] duration-(--durations-normal) ease-(--timing-functions-in-out)";
 
-export const SETTINGS_PANEL = "rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring";
+export const SETTINGS_PANEL = "rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-focus";
 
 export const SETTINGS_DOT = "ml-auto size-1.5 shrink-0 rounded-full bg-primary";
 
@@ -115,7 +115,7 @@ export const SEGMENTED_ITEM = [
     "pointer-coarse:h-touch-min",
 ].join(" ");
 
-export const SEGMENTED_THUMB = "absolute inset-0 rounded-ndeko-md bg-card shadow-ndeko-tab hairline-ring ring-foreground/10 dark:bg-foreground/9";
+export const SEGMENTED_THUMB = "absolute inset-0 rounded-ndeko-md bg-card shadow-depth-1 dark:bg-surface-3";
 
 export const BIO_ROW = "flex flex-col gap-2 px-4 py-3";
 

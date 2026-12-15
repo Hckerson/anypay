@@ -7,19 +7,19 @@ import { DustPlan } from "@/components/sections/dust-plan";
 import { InvoiceAmountField } from "@/components/sections/invoice-amount-field";
 import { Button } from "@/components/ui/button";
 import { HOME_ROUTE } from "@/lib/constants";
+import type { FxResponseDto } from "@/lib/contract/schemas";
 import { usePlanTrial } from "@/lib/hooks/use-plan-trial";
 import { formatUsdc } from "@/lib/money";
 import { payErrorOf } from "@/lib/pay/errors";
 import { PAY_COPY } from "@/lib/pay/pay-copy";
-import { PREVIEW_ANCHOR } from "@/lib/preview/constants";
+import { PREVIEW_ANCHOR, PREVIEW_PLAN_AMOUNT_ID } from "@/lib/preview/constants";
 import { PLAN_TRIAL_COPY } from "@/lib/preview/copy";
 import { HB_CARD, HB_CARD_SUB, HB_CARD_TITLE } from "@/lib/ui/hb-crypto";
 
-type PreviewPlanTrialProps = { address: string | null };
+type PreviewPlanTrialProps = { address: string | null; fxSeed: FxResponseDto | null };
 
-export function PreviewPlanTrial({ address }: PreviewPlanTrialProps) {
-    const { form, submit, plan, requested } = usePlanTrial(address);
-    const amountId = useId();
+export function PreviewPlanTrial({ address, fxSeed }: PreviewPlanTrialProps) {
+    const { form, submit, plan, requested } = usePlanTrial(address, fxSeed);
     const titleId = useId();
     const result = plan.data;
     return (
@@ -38,7 +38,7 @@ export function PreviewPlanTrial({ address }: PreviewPlanTrialProps) {
                     submit();
                 }}
             >
-                <InvoiceAmountField form={form} amountId={amountId} />
+                <InvoiceAmountField form={form} amountId={PREVIEW_PLAN_AMOUNT_ID} />
                 <div>
                     <Button type="submit" disabled={!address || plan.isFetching}>
                         {PLAN_TRIAL_COPY.submit}

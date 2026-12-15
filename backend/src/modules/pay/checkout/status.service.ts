@@ -10,7 +10,7 @@ import {
 } from '../../../common/enums/checkout';
 import { withTimeout } from '../../../lib/with-timeout';
 import { VerifierService } from '../verification/verifier.service';
-import { StatusResponseDto, paymentSelect } from './dto';
+import { StatusResponseDto, paymentSelect, toPaymentResponse } from './dto';
 
 @Injectable()
 export class StatusService {
@@ -34,7 +34,7 @@ export class StatusService {
             usdcTargetMinor: intent.usdcTargetMinor.toString(),
             usdcReceivedMinor: intent.usdcReceivedMinor.toString(),
             remainingMinor: (remaining > 0n ? remaining : 0n).toString(),
-            payments: intent.payments,
+            payments: intent.payments.map(toPaymentResponse),
         };
     }
 

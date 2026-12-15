@@ -122,7 +122,7 @@ const status = (paymentStatus: StatusResponseDto["payments"][number]["status"] |
         usdcReceivedMinor: "0",
         usdcTargetMinor: "0",
         payments: paymentStatus
-            ? [{ id: "p0", signature: null, status: paymentStatus, submittedAt: "t" }]
+            ? [{ id: "p0", signature: null, status: paymentStatus, submittedAt: "t", payer: null, usdcDeltaMinor: null }]
             : [],
     }) satisfies StatusResponseDto;
 

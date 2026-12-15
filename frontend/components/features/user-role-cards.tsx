@@ -32,7 +32,7 @@ export function UserRoleCards({ value, labelId, onChange }: UserRoleCardsProps) 
                         role="radio"
                         aria-checked={on}
                         tabIndex={on ? 0 : -1}
-                        className={cn(DEVL_ROLE_CARD, on ? "border-foreground/40 bg-wash-active" : "hover:bg-wash-hover")}
+                        className={cn(DEVL_ROLE_CARD, on ? "aria-checked:border-foreground/40 bg-wash-active" : "hover:bg-wash-hover")}
                         onClick={() => onChange(role)}
                     >
                         <span className="flex items-center justify-between font-medium">
@@ -40,7 +40,7 @@ export function UserRoleCards({ value, labelId, onChange }: UserRoleCardsProps) 
                             <span
                                 className={cn(
                                     "flex size-4 items-center justify-center rounded-full border transition-colors duration-(--durations-fast)",
-                                    on ? "border-primary bg-primary text-primary-foreground" : "border-foreground/10 dark:border-foreground/8",
+                                    on ? "border-primary bg-primary text-primary-foreground" : "border-border",
                                 )}
                             >
                                 {on ? <HugeiconsIcon icon={DEVL_ICONS.check} strokeWidth={3} className="size-2.5" aria-hidden="true" /> : null}

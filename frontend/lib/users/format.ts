@@ -1,3 +1,4 @@
+import { shortAddress } from "@/lib/address";
 import type { UserResponseDto } from "@/lib/contract/schemas";
 import { USERS_COPY } from "@/lib/dashboard/users-copy";
 import { SAMPLE_ACTOR, SAMPLE_DEVICES, SAMPLE_PHONE_SEEN, userExtras } from "@/lib/data/user-extras";
@@ -19,8 +20,15 @@ export const ago = (minutes: number | null): string => {
     return AGO.days(Math.floor(minutes / 1440));
 };
 
-export const userInitials = (user: Pick<UserResponseDto, "fullName" | "email">): string =>
-    (user.fullName || user.email)
+type UserContact = Pick<UserResponseDto, "email"> & { walletAddress?: string | null };
+
+type UserIdentity = Pick<UserResponseDto, "fullName"> & UserContact;
+
+export const userContact = (user: UserContact): string =>
+    user.email ?? (user.walletAddress ? shortAddress(user.walletAddress) : "");
+
+export const userInitials = (user: UserIdentity): string =>
+    (user.fullName || userContact(user))
         .replace(/@.*/, "")
         .split(/[\s._-]+/)
         .filter(Boolean)
@@ -29,7 +37,7 @@ export const userInitials = (user: Pick<UserResponseDto, "fullName" | "email">):
         .slice(0, 2)
         .toUpperCase();
 
-export const userLabel = (user: Pick<UserResponseDto, "fullName" | "email">) => user.fullName || user.email;
+export const userLabel = (user: UserIdentity) => user.fullName || userContact(user);
 
 const activityFor = (user: UserResponseDto, extras: UserExtras, minutes: number | null, joined: string): UserActivity[] => {
     if (user.status === "PENDING") return [{ kind: "invite", text: `Invite sent by ${SAMPLE_ACTOR.inviter}`, when: joined }];
@@ -59,6 +67,7 @@ export const toConsoleUser = (user: UserResponseDto, now: number): ConsoleUser =
         ...extras,
         minutesSinceActive: user.status === "PENDING" ? null : minutes,
         joined,
+        updated: dateFormatter(user.updatedAt, JOINED_FORMAT),
         activity: activityFor(user, extras, minutes, joined),
         devices: devicesFor(extras, minutes),
     };

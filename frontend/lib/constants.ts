@@ -18,14 +18,16 @@ export const DASHBOARD_ROUTE = "/dashboard";
 
 export const PREVIEW_ROUTE = "/preview";
 
-export const payRoute = (id: string) => `/pay/${id}`;
+export const BILL_ROUTES = { pay: "/pay", receipt: "/receipt" } as const;
 
-export const receiptRoute = (id: string) => `/receipt/${id}`;
+export const payRoute = (id: string) => `${BILL_ROUTES.pay}/${id}`;
+
+export const receiptRoute = (id: string) => `${BILL_ROUTES.receipt}/${id}`;
 
 export const PROTECTED_ROUTE_PREFIXES = [DASHBOARD_ROUTE];
 
 export const SITE_URL =
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3400";
 
 export const API_BASE_URL =
     process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
@@ -105,6 +107,8 @@ export const COPY_ADDRESS_LABEL = "Copy address";
 export const ADDRESS_COPIED = "Address copied";
 
 export const COPY_FAILED = "Copy failed. Select the address and copy it.";
+
+export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 export const COPY_FEEDBACK_MS = 2000;
 

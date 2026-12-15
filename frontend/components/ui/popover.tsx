@@ -41,7 +41,7 @@ function PopoverContent({
             >
                 <PopoverPrimitive.Popup
                     data-slot="popover-content"
-                    className={cn("popup-motion w-72 rounded-xl bg-popover p-4 text-popover-foreground shadow-popover text-sm outline-none motion-reduce:data-starting-style:scale-100 motion-reduce:data-ending-style:scale-100", className)}
+                    className={cn("popup-motion w-72 rounded-xl bg-popover p-4 text-popover-foreground shadow-popover text-sm outline-none", className)}
                     {...props}
                 />
             </PopoverPrimitive.Positioner>

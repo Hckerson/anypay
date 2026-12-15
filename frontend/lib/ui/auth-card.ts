@@ -6,7 +6,9 @@ const LINKS = "[&_a]:font-medium [&_a]:text-primary-dark [&_a]:underline-offset-
 
 const PRESS = "active:scale-(--scales-auth-press) disabled:active:scale-100 motion-reduce:active:scale-100";
 
-export const AUTH_CANVAS = "flex min-h-dvh w-full items-center justify-center px-(--paddings-md) py-(--margins-section-md)";
+export const AUTH_CANVAS = "relative isolate flex min-h-dvh w-full flex-col items-center justify-center gap-(--gaps-xl) px-(--paddings-md) py-(--margins-section-md)";
+
+export const AUTH_BAND = "lit-field pointer-events-none absolute inset-x-0 top-0 -z-10 h-72 opacity-70";
 
 export const AUTH_PAGE = "w-full";
 
@@ -15,9 +17,9 @@ export const AUTH_PAGE_WIDTH = {
     signUp: { card: "max-w-sign-up", split: "max-w-auth-split", compact: "max-w-auth-compact" },
 } as const satisfies Record<string, Record<AuthCardVariant, string>>;
 
-export const AUTH_CARD = "w-full rounded-card border border-border bg-card text-card-foreground";
+export const AUTH_CARD = "w-full rounded-card border border-border bg-card text-card-foreground shadow-depth-2";
 
-export const AUTH_CARD_PADDING = { card: "p-5", split: "p-6", compact: "p-3.5" } as const satisfies Record<AuthCardVariant, string>;
+export const AUTH_CARD_PADDING = { card: "p-6 sm:p-8", split: "p-6", compact: "p-3.5" } as const satisfies Record<AuthCardVariant, string>;
 
 export const authCardChrome = (variant: AuthCardVariant): AuthCardChrome => {
     const compact = variant === "compact";
@@ -65,7 +67,7 @@ export const AUTH_FIELD = "grid gap-1.5 space-y-0";
 export const AUTH_LABEL = "block select-auto";
 
 export const AUTH_CONTROL = [
-    "relative flex w-full min-w-0 items-center border border-border bg-background px-3 text-text hover:border-border-dark",
+    "relative flex w-full min-w-0 items-center border border-border bg-background px-3 text-text hover:border-text-muted",
     `transition-[border-color,box-shadow] ${TRANSITION}`,
     "has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-focus",
     "has-[[aria-invalid=true]]:border-error has-[[aria-invalid=true]:focus-visible]:ring-error",

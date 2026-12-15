@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { revalidatePath } from "next/cache";
-import { USERS_ROUTE } from "@/lib/dashboard/constants";
+import { USERS_ROUTE, userRoute } from "@/lib/dashboard/constants";
 import { CANNOT_CHANGE_SELF } from "@/lib/users/mutations";
 import { updateUsers } from "./update-users";
 
@@ -12,6 +12,7 @@ const user = (id: string) => ({
     id,
     fullName: "Ada",
     email: `${id}@example.com`,
+    walletAddress: null,
     phoneNumber: null,
     avatar: null,
     bio: null,
@@ -49,6 +50,8 @@ describe("updateUsers", () => {
         const [, init] = vi.mocked(fetch).mock.calls[0];
         expect(init).toMatchObject({ method: "PATCH", body: JSON.stringify({ role: "ADMIN" }) });
         expect(revalidatePath).toHaveBeenCalledWith(USERS_ROUTE);
+        expect(revalidatePath).toHaveBeenCalledWith(userRoute("a"));
+        expect(revalidatePath).toHaveBeenCalledWith(userRoute("b"));
     });
 
     it("reports the users the backend refused", async () => {
@@ -60,8 +63,13 @@ describe("updateUsers", () => {
         expect(revalidatePath).not.toHaveBeenCalled();
     });
 
-    it("never changes the signed-in admin", async () => {
-        expect(await updateUsers(["me"], { role: "USER" })).toEqual({ ok: false, status: 403, message: CANNOT_CHANGE_SELF });
+    it("lets the signed-in admin change their own account on its own (owner row 67)", async () => {
+        expect(await updateUsers(["me"], { role: "USER" })).toEqual({ ok: true, data: { done: ["me"], failed: [] } });
+        expect(revalidatePath).toHaveBeenCalledWith(userRoute("me"));
+    });
+
+    it("never changes the signed-in admin inside a bulk change", async () => {
+        expect(await updateUsers(["a", "me"], { role: "USER" })).toEqual({ ok: false, status: 403, message: CANNOT_CHANGE_SELF });
         expect(fetch).not.toHaveBeenCalled();
     });
 });

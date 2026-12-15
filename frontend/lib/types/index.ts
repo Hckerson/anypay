@@ -8,3 +8,4 @@ export * from "./users";
 export * from "./preview";
 export * from "./preview-safety";
 export * from "./amount-form";
+export * from "./illustration";

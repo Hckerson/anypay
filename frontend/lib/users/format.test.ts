@@ -5,6 +5,7 @@ const user = {
     id: "00000000-0000-4000-8000-000000000001",
     fullName: "Owen Adeyemi",
     email: "owen@larkfield.studio",
+    walletAddress: null,
     phoneNumber: null,
     avatar: null,
     bio: null,
@@ -28,6 +29,7 @@ describe("user labels", () => {
         expect(userInitials(user)).toBe("OA");
         expect(userInitials({ fullName: "", email: "lena.k@northpine.co" })).toBe("LK");
         expect(userLabel({ fullName: "", email: "lena@northpine.co" })).toBe("lena@northpine.co");
+        expect(userLabel({ fullName: "", email: null, walletAddress: "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin" })).toBe("9xQe…VFin");
     });
 });
 

@@ -13,7 +13,13 @@ import { PAYABLE_INTENT_STATUSES } from '../../../common/enums/checkout';
 import { DevnetConnection } from '../settlement/devnet-connection';
 import { MainnetConnection } from '../settlement/mainnet-connection';
 import { landed, refusedBeforeForwarding, sendSigned } from './broadcast';
-import { PaymentRow, SubmitPaymentDto, paymentSelect } from './dto';
+import {
+    PaymentResponseDto,
+    PaymentRow,
+    SubmitPaymentDto,
+    paymentSelect,
+    toPaymentResponse,
+} from './dto';
 import { SignedPayments } from './signed-payment';
 
 const isPrismaError = (error: unknown, code: string) =>
@@ -29,7 +35,17 @@ export class PaymentsService {
         private readonly signedPayments: SignedPayments,
     ) {}
 
-    async submit(intentId: string, dto: SubmitPaymentDto): Promise<PaymentRow> {
+    async submit(
+        intentId: string,
+        dto: SubmitPaymentDto,
+    ): Promise<PaymentResponseDto> {
+        return toPaymentResponse(await this.place(intentId, dto));
+    }
+
+    private async place(
+        intentId: string,
+        dto: SubmitPaymentDto,
+    ): Promise<PaymentRow> {
         const quote = await this.quoteRepo.findUnique({
             where: { id: dto.quoteId },
             select: {

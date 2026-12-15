@@ -5,8 +5,9 @@ import type { NotificationFeedResponseDto } from "@/lib/contract/schemas";
 import { NOTIFICATIONS_KEY, NOTIFICATIONS_POLL_MS } from "@/lib/dashboard/constants";
 import type { ApiResponse } from "@/lib/types/api";
 
-export const useNotifications = () =>
+export const useNotifications = (enabled = true) =>
     useQuery({
+        enabled,
         queryKey: NOTIFICATIONS_KEY,
         queryFn: async () =>
             (await local.get<ApiResponse<NotificationFeedResponseDto>>(apiRoutes.notifications())).data,

@@ -11,7 +11,7 @@ export const NDEKO_TABS_INDICATOR: Record<NdekoTabsListVariant, string> = {
     underline:
         "pointer-events-none absolute bottom-0 left-0 h-0.5 w-(--active-tab-width) translate-x-(--active-tab-left) rounded-full bg-primary transition-[translate,width] duration-(--durations-slow) ease-(--timing-functions-out)",
     segmented:
-        "pointer-events-none absolute left-0 top-0 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) translate-y-(--active-tab-top) rounded-ndeko-md bg-card shadow-ndeko-tab hairline-ring ring-foreground/10 transition-[translate,width,height] duration-(--durations-normal) ease-(--timing-functions-out) dark:bg-foreground/9 dark:ring-foreground/15",
+        "pointer-events-none absolute left-0 top-0 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) translate-y-(--active-tab-top) rounded-ndeko-md bg-card shadow-ndeko-tab hairline-ring ring-border transition-[translate,width,height] duration-(--durations-normal) ease-(--timing-functions-out) dark:bg-foreground/9",
 };
 
 export const NDEKO_TAB = [

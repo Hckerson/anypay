@@ -1,5 +1,6 @@
 "use client";
 
+import { Attribution } from "@/components/features/attribution";
 import type { CSSProperties } from "react";
 import { HbCandleTip } from "@/components/features/hb-candle-tip";
 import { HbCandles } from "@/components/features/hb-candles";
@@ -8,12 +9,13 @@ import { HbCoin } from "@/components/features/hb-coin";
 import { Button } from "@/components/ui/button";
 import type { HistoryRange } from "@/lib/contract/schemas";
 import { useCandleChart } from "@/lib/hooks/use-candle-chart";
-import { HISTORY_RANGES, PREVIEW_ANCHOR, RANGE_LABEL, RANGE_NAME } from "@/lib/preview/constants";
+import { ESTIMATED_VOLUME_RANGES, HISTORY_RANGES, PREVIEW_ANCHOR, RANGE_LABEL, RANGE_NAME } from "@/lib/preview/constants";
 import { DASH_COPY } from "@/lib/preview/copy";
 import { axisLabel, fmtPercent, fmtPrice } from "@/lib/preview/format";
 import type { HoldingRow, PreviewSeed } from "@/lib/types/preview";
 import { HB_CARD, HB_CARD_HEAD, HB_CARD_SUB, HB_ERROR, HB_NUM } from "@/lib/ui/hb-crypto";
 import { HB_CHART, HB_PAIR, HB_PAIR_PRICE, HB_PAIR_VALUE, HB_PLOT, HB_SEG, HB_SEG_BTN, HB_XAX, HB_YAX, HB_YAX_LABEL, HB_YTAG } from "@/lib/ui/hb-crypto-data";
+import { HB_CHART_FOOT } from "@/lib/ui/hb-crypto-table";
 import { cn } from "@/lib/utils/cn";
 
 type PreviewChartCardProps = {
@@ -90,6 +92,12 @@ export function PreviewChartCard({ asset, range, onRange, seed }: PreviewChartCa
                     </div>
                 </div>
             )}
+            <div className={HB_CHART_FOOT}>
+                <p className="m-0 text-caption text-muted-foreground" aria-live="polite">
+                    {ESTIMATED_VOLUME_RANGES.has(range) ? DASH_COPY.volumeEstimated : null}
+                </p>
+                <Attribution source="coingecko" />
+            </div>
         </section>
     );
 }

@@ -1,6 +1,6 @@
 import { cva } from "class-variance-authority";
 
-const FOCUS_RING = "focus-within:ring-2 focus-within:ring-primary";
+const FOCUS_RING = "focus-within:ring-2 focus-within:ring-focus";
 
 const INVALID =
     "has-[[aria-invalid=true]]:ring-2 has-[[aria-invalid=true]]:ring-error! data-invalid:ring-2 data-invalid:ring-error!";
@@ -10,7 +10,8 @@ const ADDON_INSET =
 
 export const inputVariants = cva(
     [
-        "group/input relative inline-flex w-full min-w-0 items-center text-text outline-none ring-1 ring-inset",
+        "group/input relative inline-flex w-full min-w-0 items-center text-text outline-none ring-1 ring-inset ring-border",
+        "transition-[box-shadow,background-color] duration-(--durations-hover) ease-(--timing-functions-hover) not-focus-within:hover:ring-text-muted",
         FOCUS_RING,
         INVALID,
         "has-autofill:bg-autofill",
@@ -45,10 +46,13 @@ export const inputVariants = cva(
                 lg: `h-12 gap-3 px-5 text-lg ${ADDON_INSET} [&_svg:not([class*='size-'])]:size-icon-md`,
                 md: `h-10 gap-2.5 px-4 text-base ${ADDON_INSET} [&_svg:not([class*='size-'])]:size-icon-sm`,
                 sm: `h-9 gap-2 px-3 text-sm ${ADDON_INSET} [&_svg:not([class*='size-'])]:size-icon-sm`,
+                "dense-sm": `h-7 gap-1.5 px-2 text-caption pointer-coarse:h-touch-min ${ADDON_INSET} [&_svg:not([class*='size-'])]:size-icon-sm`,
+                dense: `h-8 gap-2 px-2.5 text-lg md:text-sm pointer-coarse:h-touch-min ${ADDON_INSET} [&_svg:not([class*='size-'])]:size-icon-sm`,
+                "dense-lg": `h-9 gap-2 px-3 text-lg md:text-sm pointer-coarse:h-touch-min ${ADDON_INSET} [&_svg:not([class*='size-'])]:size-icon-sm`,
             },
             variant: {
-                filled: "bg-background-muted ring-border",
-                outline: "bg-background ring-input",
+                filled: "bg-background-muted",
+                outline: "bg-card",
                 outlined: "bg-background",
             },
         },

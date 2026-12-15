@@ -12,8 +12,15 @@ export class UserResponseDto {
     @ApiProperty()
     fullName: string;
 
-    @ApiProperty({ format: 'email' })
-    email: string;
+    @ApiProperty({ type: String, format: 'email', nullable: true })
+    email: string | null;
+
+    @ApiProperty({
+        type: String,
+        nullable: true,
+        description: 'Base58 address the user signs in with (SIWS)',
+    })
+    walletAddress: string | null;
 
     @ApiProperty({ type: String, nullable: true })
     phoneNumber: string | null;
@@ -44,6 +51,7 @@ export const userSelect = {
     id: true,
     fullName: true,
     email: true,
+    walletAddress: true,
     phoneNumber: true,
     avatar: true,
     bio: true,

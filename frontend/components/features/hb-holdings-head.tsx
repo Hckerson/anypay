@@ -20,7 +20,7 @@ export function HbHoldingsHead({ sort, onSort }: HbHoldingsHeadProps) {
                     {C.safety}
                 </th>
                 <HbSortHeader label={C.price} column="price" sort={sort} onSort={onSort} className={HB_HIDE.xs} />
-                <HbSortHeader label={C.change} column="change" sort={sort} onSort={onSort} />
+                <HbSortHeader label={C.change} column="change" sort={sort} onSort={onSort} className={HB_HIDE.xs} />
                 <th scope="col" className={cn(HB_TH, HB_HIDE.sm)}>
                     {C.balance}
                 </th>

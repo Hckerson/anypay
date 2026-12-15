@@ -1,5 +1,6 @@
 import type {
     ActivityItemDto,
+    FxResponseDto,
     HistoryRange,
     PreviewResponseDto,
     TokenHistoryResponseDto,
@@ -46,6 +47,7 @@ export type PreviewSeed = {
     scan: PreviewResponseDto | null;
     activity: WalletActivityResponseDto | null;
     history: Record<string, TokenHistoryResponseDto>;
+    fx: FxResponseDto | null;
 };
 
 export type HistoryKey = `${string}:${HistoryRange}`;

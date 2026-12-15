@@ -15,17 +15,28 @@ import { VerifierService } from '../verification/verifier.service';
 import { StatusService } from './status.service';
 
 const INTENT_ID = 'a0e5d0c8-0000-4000-8000-000000000001';
+const PAYER = '9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin';
 const PAYMENT = {
     id: 'c2a7f2ea-0000-4000-8000-000000000003',
-    status: PaymentStatus.PENDING,
+    status: PaymentStatus.CONFIRMED,
     signature: 'sig',
     submittedAt: new Date('2026-12-05T12:00:00.000Z'),
+    usdcDeltaMinor: 6_129_033n,
+    payer: PAYER,
+};
+const PENDING = {
+    id: 'c2a7f2ea-0000-4000-8000-000000000004',
+    status: PaymentStatus.PENDING,
+    signature: null,
+    submittedAt: new Date('2026-12-05T12:01:00.000Z'),
+    usdcDeltaMinor: null,
+    payer: null,
 };
 const PARTIAL = {
     status: IntentStatus.PARTIAL,
     usdcTargetMinor: 16_129_033n,
     usdcReceivedMinor: 6_129_033n,
-    payments: [PAYMENT],
+    payments: [PAYMENT, PENDING],
 };
 
 const setup = ({
@@ -48,14 +59,14 @@ const setup = ({
 };
 
 describe('StatusService.status', () => {
-    it('reports the remaining amount with each payment', async () => {
+    it('reports the remaining amount with each payment, its credit and payer', async () => {
         const { service } = setup();
         await expect(service.status(INTENT_ID)).resolves.toEqual({
             status: IntentStatus.PARTIAL,
             usdcTargetMinor: '16129033',
             usdcReceivedMinor: '6129033',
             remainingMinor: '10000000',
-            payments: [PAYMENT],
+            payments: [{ ...PAYMENT, usdcDeltaMinor: '6129033' }, PENDING],
         });
     });
 

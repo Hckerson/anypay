@@ -86,22 +86,16 @@ export const tokenInfoSchema = z.object({
     }),
 });
 
-/** `GET /onchain/networks/solana/tokens/{address}/ohlcv/{timeframe}`: `[unix s, open, high, low, close, volume USD]` rows. */
-export const ohlcvSchema = z.object({
-    data: z.object({
-        attributes: z.object({
-            ohlcv_list: z.array(
-                z.tuple([
-                    z.coerce.number().int().nonnegative(),
-                    decimal,
-                    decimal,
-                    decimal,
-                    decimal,
-                    decimal,
-                ]),
-            ),
-        }),
-    }),
+/** One `market_chart` sample: `[unix ms, value]`; CoinGecko sends null where it has no value. */
+const chartPoint = z.tuple([
+    z.coerce.number().nonnegative(),
+    decimal.nullable().catch(null),
+]);
+
+/** `GET /coins/{platform}/contract/{address}/market_chart`: price and rolling 24 h volume samples, oldest first. */
+export const marketChartSchema = z.object({
+    prices: z.array(chartPoint),
+    total_volumes: z.array(chartPoint).default([]),
 });
 
 export type SimplePrice = z.infer<typeof simplePriceSchema>;
@@ -110,4 +104,4 @@ export type WalletBalancesBody = z.infer<typeof walletBalancesSchema>;
 export type WalletBalanceRow =
     WalletBalancesBody['data']['attributes']['balances'][number];
 export type TokenInfoBody = z.infer<typeof tokenInfoSchema>;
-export type OhlcvBody = z.infer<typeof ohlcvSchema>;
+export type MarketChartBody = z.infer<typeof marketChartSchema>;
