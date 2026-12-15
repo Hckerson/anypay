@@ -3923,13 +3923,26 @@
                     "submittedAt": {
                         "format": "date-time",
                         "type": "string"
+                    },
+                    "usdcDeltaMinor": {
+                        "type": "string",
+                        "format": "int64",
+                        "nullable": true,
+                        "description": "USDC minor units this payment credited; set once verified"
+                    },
+                    "payer": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Wallet address that signed the payment (public on-chain)"
                     }
                 },
                 "required": [
                     "id",
                     "status",
                     "signature",
-                    "submittedAt"
+                    "submittedAt",
+                    "usdcDeltaMinor",
+                    "payer"
                 ]
             },
             "SubmitPaymentDto": {

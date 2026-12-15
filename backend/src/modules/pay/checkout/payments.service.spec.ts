@@ -43,6 +43,8 @@ const PAYMENT = {
     status: PaymentStatus.PENDING,
     signature: SIGNATURE,
     submittedAt: new Date('2026-12-05T12:00:00.000Z'),
+    usdcDeltaMinor: null,
+    payer: null,
 };
 
 const signed = ({
@@ -286,12 +288,21 @@ describe('PaymentsService.submit', () => {
         expect(paymentRepo.create).not.toHaveBeenCalled();
     });
 
-    it('returns a settled payment as is, without broadcasting again', async () => {
-        const settled = { ...PAYMENT, status: PaymentStatus.CONFIRMED };
+    it('returns a settled payment with its credit as a string, without broadcasting again', async () => {
+        const payer = buyer.publicKey.toBase58();
+        const settled = {
+            ...PAYMENT,
+            status: PaymentStatus.CONFIRMED,
+            usdcDeltaMinor: 6_129_033n,
+            payer,
+        };
         const { service, sendRawTransaction } = setup({
             quote: quoteRow({ payment: settled }),
         });
-        await expect(submit(service)).resolves.toBe(settled);
+        await expect(submit(service)).resolves.toEqual({
+            ...settled,
+            usdcDeltaMinor: '6129033',
+        });
         expect(sendRawTransaction).not.toHaveBeenCalled();
     });
 
@@ -333,7 +344,7 @@ describe('PaymentsService.submit', () => {
                 send,
             });
 
-            await expect(submit(service, tx)).resolves.toBe(pending);
+            await expect(submit(service, tx)).resolves.toEqual(pending);
             expect(paymentRepo.create).not.toHaveBeenCalled();
         },
     );

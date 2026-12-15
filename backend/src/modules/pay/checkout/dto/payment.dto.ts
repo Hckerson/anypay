@@ -28,6 +28,22 @@ export class PaymentResponseDto {
 
     @ApiProperty({ format: 'date-time' })
     submittedAt: Date;
+
+    @ApiProperty({
+        type: String,
+        format: 'int64',
+        nullable: true,
+        description:
+            'USDC minor units this payment credited; set once verified',
+    })
+    usdcDeltaMinor: string | null;
+
+    @ApiProperty({
+        type: String,
+        nullable: true,
+        description: 'Wallet address that signed the payment (public on-chain)',
+    })
+    payer: string | null;
 }
 
 export const paymentSelect = {
@@ -35,8 +51,16 @@ export const paymentSelect = {
     status: true,
     signature: true,
     submittedAt: true,
+    usdcDeltaMinor: true,
+    payer: true,
 } as const satisfies Record<keyof PaymentResponseDto, true>;
 
 export type PaymentRow = Prisma.PaymentGetPayload<{
     select: typeof paymentSelect;
 }>;
+
+/** BigInt does not serialise to JSON, so minor units leave as strings. */
+export const toPaymentResponse = (row: PaymentRow): PaymentResponseDto => ({
+    ...row,
+    usdcDeltaMinor: row.usdcDeltaMinor?.toString() ?? null,
+});
