@@ -114,6 +114,8 @@
     --font-sizes-display: clamp(2.5rem, 1.913rem + 2.6087vw, 4rem);
     --line-heights-display: 1.05;
     --font-weights-display: 500;
+    /* Hero headline on wide screens: two sentences, one per line. */
+    --font-sizes-display-hero: 3.5rem;
 
     --font-sizes-h1: clamp(1.75rem, 1.4565rem + 1.3043vw, 2.5rem);
     --line-heights-h1: 1.1;

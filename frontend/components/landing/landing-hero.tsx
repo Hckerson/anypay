@@ -25,16 +25,20 @@ export function LandingHero() {
             <div
                 className={cn(
                     LANDING_WRAP,
-                    "grid items-center gap-(--margins-section-sm) py-(--margins-section-md) lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:py-(--margins-section-lg)",
+                    "grid items-center gap-(--margins-section-sm) py-(--margins-section-md) lg:grid-cols-2 lg:py-(--margins-section-lg)",
                 )}
             >
                 <div className="flex flex-col gap-(--gaps-xl)">
                     <h1
                         id="landing-hero-title"
-                        className="lead-pair text-display max-w-[14ch] text-balance"
+                        className="lead-pair text-display max-w-[14ch] text-balance xl:max-w-none xl:text-display-hero xl:whitespace-nowrap"
                     >
-                        <span>{LANDING_HERO.titleLead}</span>{" "}
-                        <span>{LANDING_HERO.titleRest}</span>
+                        <span className="xl:block">
+                            {LANDING_HERO.titleLead}
+                        </span>{" "}
+                        <span className="xl:block">
+                            {LANDING_HERO.titleRest}
+                        </span>
                     </h1>
                     <p className="text-text-secondary max-w-[44ch] text-lg text-pretty">
                         {LANDING_HERO.lead}
@@ -67,7 +71,7 @@ export function LandingHero() {
                 </div>
                 <MomentSignal
                     name="first-impression"
-                    className="ill-grid relative -mx-(--paddings-md) md:mx-0 lg:w-[min(58vw,56rem)] lg:max-w-none"
+                    className="ill-grid relative -mx-(--paddings-md) md:mx-0 lg:-ms-(--gaps-xl) lg:w-[min(55vw,54rem)] lg:max-w-none"
                 >
                     <HeroStage />
                 </MomentSignal>

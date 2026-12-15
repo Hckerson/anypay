@@ -130,6 +130,10 @@
     --text-display--line-height: var(--line-heights-display);
     --text-display--font-weight: var(--font-weights-display);
     --text-display--letter-spacing: var(--letter-spacings-display);
+    --text-display-hero: var(--font-sizes-display-hero);
+    --text-display-hero--line-height: var(--line-heights-display);
+    --text-display-hero--font-weight: var(--font-weights-display);
+    --text-display-hero--letter-spacing: var(--letter-spacings-display);
     --text-stat: var(--font-sizes-stat);
     --text-stat--line-height: var(--line-heights-stat);
     --text-stat--font-weight: var(--font-weights-stat);
