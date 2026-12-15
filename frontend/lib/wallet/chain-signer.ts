@@ -1,6 +1,6 @@
 import type { InvoiceResponseDto } from "@/lib/contract/schemas";
 import type { ChainSigner, TransactionVersion } from "@/lib/pay/signing";
-import { SOLANA_CHAINS } from "@/lib/wallet/constants";
+import { MAINNET_ONLY_SIGNERS, SOLANA_CHAINS } from "@/lib/wallet/constants";
 
 type Network = InvoiceResponseDto["network"];
 
@@ -59,5 +59,5 @@ export const chainSignerOf = (adapter: unknown, address: string | null, network:
 
 const DEVNET = "DEVNET";
 
-export const needsDevnetHint = (network: Network, connected: boolean, chain: ChainSigner | null): boolean =>
-    network === DEVNET && connected && chain === null;
+export const needsDevnetHint = (network: Network, walletName: string | null, chain: ChainSigner | null): boolean =>
+    network === DEVNET && walletName !== null && (chain === null || MAINNET_ONLY_SIGNERS.has(walletName));

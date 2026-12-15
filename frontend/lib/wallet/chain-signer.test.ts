@@ -89,11 +89,12 @@ describe("chain signer", () => {
         await expect(signAll({ chain }, [legacy()])).rejects.toThrow(FEE_PAYER_CHANGED);
     });
 
-    it("hints only on a devnet bill whose connected wallet can't be told the network", () => {
+    it("hints on a devnet bill when the wallet can't be told the network or only signs on mainnet", () => {
         const chain: ChainSigner = { versions: ["legacy"], sign: vi.fn() };
-        expect(needsDevnetHint("DEVNET", true, null)).toBe(true);
-        expect(needsDevnetHint("DEVNET", true, chain)).toBe(false);
-        expect(needsDevnetHint("DEVNET", false, null)).toBe(false);
-        expect(needsDevnetHint("MAINNET", true, null)).toBe(false);
+        expect(needsDevnetHint("DEVNET", "Backpack", null)).toBe(true);
+        expect(needsDevnetHint("DEVNET", "MetaMask", chain)).toBe(true);
+        expect(needsDevnetHint("DEVNET", "Phantom", chain)).toBe(false);
+        expect(needsDevnetHint("DEVNET", null, null)).toBe(false);
+        expect(needsDevnetHint("MAINNET", "MetaMask", chain)).toBe(false);
     });
 });

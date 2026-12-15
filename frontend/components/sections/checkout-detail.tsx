@@ -17,6 +17,8 @@ const SAFE = "SAFE";
 
 const STATUS_LINE_CLASS = "m-0 text-sm text-text-secondary";
 
+const HINT_STAGES: ReadonlySet<string> = new Set([PAY_STAGE.ready, PAY_STAGE.expired, PAY_STAGE.paying]);
+
 const PAYING_STAGES: ReadonlySet<string> = new Set([PAY_STAGE.paying, PAY_STAGE.confirming, PAY_STAGE.failed, PAY_STAGE.paid]);
 
 type CheckoutDetailProps = {
@@ -53,7 +55,7 @@ export function CheckoutDetail({ flow, option, onCancel }: CheckoutDetailProps) 
                     {stage === PAY_STAGE.planning ? PAY_COPY.planning : PAY_COPY.quoting}
                 </p>
             ) : null}
-            {stage === PAY_STAGE.paying && flow.devnetHint ? <Callout tone="warning" title={PAY_COPY.devnetHint} description={PAY_COPY.devnetHintBody} /> : null}
+            {HINT_STAGES.has(stage) && flow.devnetHint ? <Callout tone="warning" title={PAY_COPY.devnetHint} description={PAY_COPY.devnetHintBody} /> : null}
             {error ? (
                 <Callout
                     live

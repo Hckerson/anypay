@@ -46,5 +46,5 @@ export const usePayBatch = (id: string, network: InvoiceResponseDto["network"]) 
 
     const reset = useCallback(() => dispatch({ type: "reset" }), []);
 
-    return { state, pay, reset, devnetHint: needsDevnetHint(network, address !== null, chain) };
+    return { state, pay, reset, devnetHint: needsDevnetHint(network, address ? (adapter?.name ?? null) : null, chain) };
 };
