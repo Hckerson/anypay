@@ -399,7 +399,8 @@
         @media (prefers-reduced-motion: no-preference) {
             animation: seam-join-x linear both;
             animation-timeline: view();
-            animation-range: entry 40% cover 45%;
+            animation-range: entry calc(40% + var(--seam-step, 0) * 6%) cover
+                calc(45% + var(--seam-step, 0) * 4%);
         }
     }
 }
