@@ -13,9 +13,21 @@ export type Beam = {
 
 export const BEAM_COUNT = 26;
 
-const BEAM_BLUR = "blur(26px)";
+export const BEAM_SCALE = 0.25;
+
+const BEAM_BLUR = `blur(${26 * BEAM_SCALE}px)`;
 
 const SLANT = 35;
+
+export const createBeamBuffer = (
+    w: number,
+    h: number,
+): CanvasRenderingContext2D | null => {
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.ceil(w * BEAM_SCALE));
+    canvas.height = Math.max(1, Math.ceil(h * BEAM_SCALE));
+    return canvas.getContext("2d");
+};
 
 export const createBeam = (
     w: number,
@@ -61,10 +73,11 @@ export const drawBeams = (
     beams: Beam[],
     inks: string[],
     dt: number,
+    sharp: CanvasRenderingContext2D,
 ) => {
-    ctx.clearRect(0, 0, w, h);
-    ctx.filter = BEAM_BLUR;
-    ctx.globalCompositeOperation = "lighter";
+    sharp.setTransform(BEAM_SCALE, 0, 0, BEAM_SCALE, 0, 0);
+    sharp.clearRect(0, 0, w, h);
+    sharp.globalCompositeOperation = "lighter";
     for (let i = 0; i < beams.length; i++) {
         const beam = beams[i];
         const rad = (beam.angle * Math.PI) / 180;
@@ -73,9 +86,12 @@ export const drawBeams = (
         beam.pulse += beam.pulseSpeed * dt;
         if (beam.y < -beam.length * 0.15 || beam.x > w + beam.length)
             beams[i] = createBeam(w, h, inks.length, false);
-        paintBeam(ctx, beams[i], inks[beams[i].ink]);
+        paintBeam(sharp, beams[i], inks[beams[i].ink]);
     }
-    ctx.globalCompositeOperation = "source-over";
+    sharp.globalCompositeOperation = "source-over";
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.filter = BEAM_BLUR;
+    ctx.drawImage(sharp.canvas, 0, 0);
     ctx.filter = "none";
-    ctx.globalAlpha = 1;
 };

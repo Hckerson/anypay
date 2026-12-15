@@ -3,8 +3,10 @@
 import { useEffect, useRef } from "react";
 import {
     BEAM_COUNT,
+    BEAM_SCALE,
     type Beam,
     createBeam,
+    createBeamBuffer,
     drawBeams,
 } from "@/lib/landing/beams";
 import { drawWave, type FieldVariant } from "@/lib/landing/field";
@@ -44,18 +46,23 @@ export function LandingField({
         let last = 0;
         let visible = false;
         let beams: Beam[] = [];
+        let sharp: CanvasRenderingContext2D | null = null;
 
         const paint = (now: number, dt: number) => {
             if (variant === "wave") drawWave(ctx, w, h, now / 1000, ink);
-            else drawBeams(ctx, w, h, beams, inks, dt);
+            else if (sharp) drawBeams(ctx, w, h, beams, inks, dt, sharp);
         };
         const size = () => {
-            const dpr = Math.min(devicePixelRatio || 1, DPR_CAP);
+            const dpr =
+                variant === "beams"
+                    ? BEAM_SCALE
+                    : Math.min(devicePixelRatio || 1, DPR_CAP);
             w = canvas.clientWidth;
             h = canvas.clientHeight;
             canvas.width = Math.round(w * dpr);
             canvas.height = Math.round(h * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            if (variant === "beams") sharp = createBeamBuffer(w, h);
             beams = Array.from({ length: BEAM_COUNT }, () =>
                 createBeam(w, h, inks.length),
             );
