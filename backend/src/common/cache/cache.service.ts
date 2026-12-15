@@ -75,6 +75,19 @@ export class CacheService implements OnModuleDestroy {
         });
     }
 
+    /** Reads and deletes in one step (Redis GETDEL), so only one caller ever gets the value. */
+    async takeJson<T>(key: string): Promise<T | null> {
+        const raw = this.redis
+            ? await this.redis.getdel(key)
+            : this.takeMemory(key);
+        if (raw === null) return null;
+        try {
+            return JSON.parse(raw) as T;
+        } catch {
+            return null;
+        }
+    }
+
     async getCounter(key: string): Promise<number> {
         const raw = await this.getRaw(key);
         const parsed = raw ? Number.parseInt(raw, 10) : 0;
@@ -167,6 +180,12 @@ export class CacheService implements OnModuleDestroy {
                 this.memory.delete(key);
             }
         }
+    }
+
+    private takeMemory(key: string): string | null {
+        const value = this.readMemory(key);
+        this.memory.delete(key);
+        return value;
     }
 
     private readMemory(key: string): string | null {

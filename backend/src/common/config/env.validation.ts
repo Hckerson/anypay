@@ -93,6 +93,19 @@ const envSchema = z
             blankAsAbsent,
             z.string().min(CRON_SECRET_MIN_LENGTH).optional(),
         ),
+        // Wallet addresses that sign in as ADMIN, comma-separated. Empty means none.
+        ADMIN_WALLETS: z.preprocess(
+            blankAsAbsent,
+            z
+                .string()
+                .default('')
+                .transform((list) =>
+                    list
+                        .split(',')
+                        .map((address) => address.trim())
+                        .filter(Boolean),
+                ),
+        ),
         VERIFY_WINDOW_MS: z.preprocess(
             blankAsAbsent,
             z.coerce
@@ -116,15 +129,15 @@ const envSchema = z
             message: 'COINGECKO_API_KEY is required in production',
         },
     )
-    // The relayer's cap and budget live in Redis; per-instance memory would let them fail open.
+    // Sign-in nonces, the relayer's cap and the throttler live in Redis; per-instance memory
+    // would let a nonce miss on another instance and the limits fail open. Dev and test keep memory.
     .refine(
         (data) =>
             data.NODE_ENV !== NodeEnv.PRODUCTION ||
-            !data.SPONSOR_ENABLED ||
             data.REDIS_URL !== undefined,
         {
             path: ['REDIS_URL'],
-            message: 'REDIS_URL is required in production when SPONSOR_ENABLED',
+            message: 'REDIS_URL is required in production',
         },
     );
 

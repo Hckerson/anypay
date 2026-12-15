@@ -72,6 +72,7 @@ export class InMemoryUserRepo {
             fullName: partial.fullName,
             email: partial.email,
             passwordHash: partial.passwordHash,
+            walletAddress: partial.walletAddress ?? null,
             phoneNumber: partial.phoneNumber ?? null,
             avatar: partial.avatar ?? null,
             bio: partial.bio ?? null,
@@ -81,6 +82,7 @@ export class InMemoryUserRepo {
             updatedAt: partial.updatedAt ?? now,
             lastActive: partial.lastActive ?? now,
             notificationsSeenAt: partial.notificationsSeenAt ?? null,
+            passwordChangedAt: partial.passwordChangedAt ?? null,
         };
         this.users.set(user.id, user);
         return user;

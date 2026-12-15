@@ -51,6 +51,7 @@
     "@solana/actions": "^1.6.6",
     "@solana/pay": "^0.2.6",
     "@solana/spl-token": "^0.4.15",
+    "@solana/wallet-standard-util": "1.2.0",
     "@solana/web3.js": "^1.99.0",
     "bcrypt": "^6.0.0",
     "class-transformer": "^0.5.1",

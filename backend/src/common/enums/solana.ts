@@ -101,3 +101,9 @@ export const SPONSORED_MAX_UNIT_PRICE = 100_000n;
 
 /** Legs one atomic dust payment swaps in a single transaction (D1: 2 fit at default accounts). */
 export const ATOMIC_MAX_LEGS = 2;
+
+/** Wallet Standard chain ids (`@solana/wallet-standard-chains`), used in the SIWS message. */
+export const SOLANA_CHAIN_ID: Record<Network, string> = {
+    [Network.MAINNET]: 'solana:mainnet',
+    [Network.DEVNET]: 'solana:devnet',
+};

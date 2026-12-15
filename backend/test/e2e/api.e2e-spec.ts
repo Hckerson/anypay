@@ -1,11 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { HttpStatus } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import request from 'supertest';
 import { UserRole } from 'generated/prisma/enums';
 import { PasswordUtil } from '@lib/password';
 import {
     ADMIN_ONLY_FIELDS,
+    OWN_PASSWORD_NEEDS_CURRENT,
     OWN_PROFILE_ONLY,
+    WRONG_CURRENT_PASSWORD,
     PASSWORD_MAX_LENGTH,
     USER_EXISTS,
 } from '@common/enums/auth';
@@ -179,10 +182,78 @@ describe('API HTTP pipeline (e2e)', () => {
             .send({ bio: 'Mathematician' })
             .expect(HttpStatus.OK);
 
+        const ownPassword = await request(ctx.httpServer)
+            .patch(`/api/users/${user.id}`)
+            .set('Authorization', `Bearer ${accessToken}`)
+            .send({ password: 'battery-staple' })
+            .expect(HttpStatus.FORBIDDEN);
+        expect((ownPassword.body as { message: string }).message).toBe(
+            OWN_PASSWORD_NEEDS_CURRENT,
+        );
+
         await request(ctx.httpServer)
             .get('/api/users')
             .set('Authorization', `Bearer ${accessToken}`)
             .expect(HttpStatus.FORBIDDEN);
+    });
+
+    it('changes a password, signs out older sessions and keeps the fresh one', async () => {
+        const reg = await request(ctx.httpServer)
+            .post('/api/auth/register')
+            .send({
+                fullName: 'Katherine Johnson',
+                email: 'katherine@example.com',
+                password: SECRET,
+            })
+            .expect(HttpStatus.CREATED);
+        const { user } = (reg.body as Envelope<AuthData>).data;
+        // A session from a minute ago, so it is certainly older than the change.
+        const jwt = ctx.app.get(JwtService);
+        const older = jwt.sign({
+            sub: user.id,
+            email: user.email,
+            walletAddress: null,
+            role: user.role,
+            iat: Math.floor(Date.now() / 1000) - 60,
+        });
+
+        const wrong = await request(ctx.httpServer)
+            .post('/api/users/me/password')
+            .set('Authorization', `Bearer ${older}`)
+            .send({ currentPassword: 'not-it', newPassword: 'battery-staple' })
+            .expect(HttpStatus.BAD_REQUEST);
+        expect((wrong.body as { message: string }).message).toBe(
+            WRONG_CURRENT_PASSWORD,
+        );
+
+        await request(ctx.httpServer)
+            .post('/api/users/me/password')
+            .set('Authorization', `Bearer ${older}`)
+            .send({ currentPassword: SECRET, newPassword: 'short' })
+            .expect(HttpStatus.UNPROCESSABLE_ENTITY);
+
+        const changed = await request(ctx.httpServer)
+            .post('/api/users/me/password')
+            .set('Authorization', `Bearer ${older}`)
+            .send({ currentPassword: SECRET, newPassword: 'battery-staple' })
+            .expect(HttpStatus.OK);
+        const fresh = (changed.body as Envelope<AuthData>).data.accessToken;
+
+        await request(ctx.httpServer)
+            .get('/api/users/me')
+            .set('Authorization', `Bearer ${older}`)
+            .expect(HttpStatus.UNAUTHORIZED);
+        await request(ctx.httpServer)
+            .get('/api/users/me')
+            .set('Authorization', `Bearer ${fresh}`)
+            .expect(HttpStatus.OK);
+        await request(ctx.httpServer)
+            .post('/api/auth/login')
+            .send({
+                email: 'katherine@example.com',
+                password: 'battery-staple',
+            })
+            .expect(HttpStatus.OK);
     });
 
     it('serves admin stats endpoints', async () => {

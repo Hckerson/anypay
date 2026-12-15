@@ -93,11 +93,172 @@
                     },
                     "401": {
                         "description": "Invalid credentials"
+                    },
+                    "403": {
+                        "description": "This account is suspended"
                     }
                 },
                 "summary": "Login and get JWT token",
                 "tags": [
                     "auth"
+                ]
+            }
+        },
+        "/api/auth/wallet/nonce": {
+            "post": {
+                "operationId": "AuthController_walletNonce",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/WalletNonceDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/WalletNonceResponseDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Start Sign In With Solana: the server-built input (valid 5 minutes) and its message text",
+                "tags": [
+                    "auth"
+                ]
+            }
+        },
+        "/api/auth/wallet/verify": {
+            "post": {
+                "operationId": "AuthController_walletVerify",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/WalletVerifyDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/AuthResponseDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Sign-in expired. Start again. The wallet signature did not match this sign-in"
+                    },
+                    "403": {
+                        "description": "This account is suspended"
+                    }
+                },
+                "summary": "Finish Sign In With Solana: verify the signature, then sign in (creating the account on first use)",
+                "tags": [
+                    "auth"
+                ]
+            }
+        },
+        "/api/users/me/password": {
+            "post": {
+                "operationId": "PasswordController_change",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChangePasswordDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/AuthResponseDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Your current password is incorrect. This account signs in with a wallet and has no password to change."
+                    },
+                    "404": {
+                        "description": "User not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Change own password, confirming the current one. Signs out every other session and returns a fresh one",
+                "tags": [
+                    "users"
                 ]
             }
         },
@@ -502,8 +663,11 @@
                             }
                         }
                     },
+                    "400": {
+                        "description": "This account signs in with a wallet and has no email, so it has no password"
+                    },
                     "403": {
-                        "description": "You can only update your own profile. Only an admin can change role or status."
+                        "description": "You can only update your own profile. Only an admin can change role or status. Change your own password with your current password."
                     },
                     "404": {
                         "description": "User not found"
@@ -2652,7 +2816,12 @@
                     },
                     "email": {
                         "type": "string",
-                        "format": "email"
+                        "format": "email",
+                        "nullable": true
+                    },
+                    "walletAddress": {
+                        "type": "string",
+                        "nullable": true
                     },
                     "role": {
                         "type": "string",
@@ -2666,6 +2835,7 @@
                     "id",
                     "name",
                     "email",
+                    "walletAddress",
                     "role"
                 ]
             },
@@ -2729,6 +2899,137 @@
                     "password"
                 ]
             },
+            "SiwsInputDto": {
+                "type": "object",
+                "properties": {
+                    "domain": {
+                        "type": "string",
+                        "example": "anypay.app"
+                    },
+                    "address": {
+                        "type": "string"
+                    },
+                    "statement": {
+                        "type": "string"
+                    },
+                    "uri": {
+                        "type": "string",
+                        "format": "uri"
+                    },
+                    "version": {
+                        "type": "string",
+                        "example": "1"
+                    },
+                    "chainId": {
+                        "type": "string",
+                        "example": "solana:mainnet"
+                    },
+                    "nonce": {
+                        "type": "string"
+                    },
+                    "issuedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "expirationTime": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "domain",
+                    "address",
+                    "statement",
+                    "uri",
+                    "version",
+                    "chainId",
+                    "nonce",
+                    "issuedAt",
+                    "expirationTime"
+                ]
+            },
+            "WalletNonceResponseDto": {
+                "type": "object",
+                "properties": {
+                    "input": {
+                        "$ref": "#/components/schemas/SiwsInputDto"
+                    },
+                    "messageText": {
+                        "type": "string",
+                        "description": "The exact message to sign with `signMessage` when the wallet has no `signIn`"
+                    }
+                },
+                "required": [
+                    "input",
+                    "messageText"
+                ]
+            },
+            "WalletNonceDto": {
+                "type": "object",
+                "properties": {
+                    "address": {
+                        "type": "string",
+                        "description": "Base58 address of the connected wallet",
+                        "example": "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin",
+                        "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
+                    }
+                },
+                "required": [
+                    "address"
+                ]
+            },
+            "WalletVerifyDto": {
+                "type": "object",
+                "properties": {
+                    "nonce": {
+                        "type": "string",
+                        "description": "Nonce from POST /auth/wallet/nonce",
+                        "pattern": "^[0-9a-f]{32}$"
+                    },
+                    "address": {
+                        "type": "string",
+                        "description": "Base58 address the wallet signed with",
+                        "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
+                    },
+                    "publicKey": {
+                        "type": "string",
+                        "description": "Ed25519 public key, base64"
+                    },
+                    "signedMessage": {
+                        "type": "string",
+                        "description": "Bytes the wallet signed, base64. With `signMessage`, the UTF-8 of `messageText`"
+                    },
+                    "signature": {
+                        "type": "string",
+                        "description": "Ed25519 signature, base64"
+                    }
+                },
+                "required": [
+                    "nonce",
+                    "address",
+                    "publicKey",
+                    "signedMessage",
+                    "signature"
+                ]
+            },
+            "ChangePasswordDto": {
+                "type": "object",
+                "properties": {
+                    "currentPassword": {
+                        "type": "string",
+                        "maxLength": 72
+                    },
+                    "newPassword": {
+                        "type": "string",
+                        "minLength": 8,
+                        "maxLength": 72
+                    }
+                },
+                "required": [
+                    "currentPassword",
+                    "newPassword"
+                ]
+            },
             "UserResponseDto": {
                 "type": "object",
                 "properties": {
@@ -2740,7 +3041,13 @@
                     },
                     "email": {
                         "type": "string",
-                        "format": "email"
+                        "format": "email",
+                        "nullable": true
+                    },
+                    "walletAddress": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Base58 address the user signs in with (SIWS)"
                     },
                     "phoneNumber": {
                         "type": "string",
@@ -2787,6 +3094,7 @@
                     "id",
                     "fullName",
                     "email",
+                    "walletAddress",
                     "phoneNumber",
                     "avatar",
                     "bio",

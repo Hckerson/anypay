@@ -8,8 +8,11 @@ export class AuthResponseUserDto {
     @ApiProperty()
     name: string;
 
-    @ApiProperty({ format: 'email' })
-    email: string;
+    @ApiProperty({ type: String, format: 'email', nullable: true })
+    email: string | null;
+
+    @ApiProperty({ type: String, nullable: true })
+    walletAddress: string | null;
 
     @ApiProperty({ enum: UserRole })
     role: UserRole;
