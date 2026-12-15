@@ -28,6 +28,7 @@ import type {
     UserResponseDto,
     UserSort,
     WalletActivityResponseDto,
+    WalletNonceResponseDto,
 } from "./schemas";
 
 export const routes = {
@@ -43,6 +44,10 @@ export const routes = {
         `/api/solana-pay/${id}` as Endpoint<unknown>,
     authLogin: () => "/api/auth/login" as Endpoint<AuthResponseDto>,
     authRegister: () => "/api/auth/register" as Endpoint<AuthResponseDto>,
+    authWalletNonce: () =>
+        "/api/auth/wallet/nonce" as Endpoint<WalletNonceResponseDto>,
+    authWalletVerify: () =>
+        "/api/auth/wallet/verify" as Endpoint<AuthResponseDto>,
     checkoutQuote: (id: string) =>
         `/api/pay/${id}/quotes` as Endpoint<QuoteResponseDto>,
     checkoutQuoteBatch: (id: string) =>
@@ -62,6 +67,7 @@ export const routes = {
         "/api/notifications" as Endpoint<NotificationFeedResponseDto>,
     notificationsMarkSeen: () =>
         "/api/notifications/seen" as Endpoint<NotificationFeedResponseDto>,
+    passwordChange: () => "/api/users/me/password" as Endpoint<AuthResponseDto>,
     planPlan: (id: string) =>
         `/api/pay/${id}/plan` as Endpoint<PlanResponseDto>,
     planPreview: () => "/api/preview/plan" as Endpoint<PlanResponseDto>,

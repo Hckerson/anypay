@@ -81,10 +81,11 @@ export const apiErrorDtoSchema = z.object({
 export type ApiErrorDto = z.infer<typeof apiErrorDtoSchema>;
 
 export const authResponseUserDtoSchema = z.object({
-    email: z.string(),
+    email: z.string().nullable(),
     id: z.string(),
     name: z.string(),
     role: z.enum(["ADMIN", "USER"]),
+    walletAddress: z.string().nullable(),
 });
 export type AuthResponseUserDto = z.infer<typeof authResponseUserDtoSchema>;
 
@@ -103,6 +104,12 @@ export const candleDtoSchema = z.object({
     volumeUsdMicro: z.string(),
 });
 export type CandleDto = z.infer<typeof candleDtoSchema>;
+
+export const changePasswordDtoSchema = z.object({
+    currentPassword: z.string(),
+    newPassword: z.string(),
+});
+export type ChangePasswordDto = z.infer<typeof changePasswordDtoSchema>;
 
 export const createInvoiceDtoSchema = z.object({
     destination: z.string(),
@@ -264,6 +271,7 @@ export type NotificationFeedResponseDto = z.infer<
 
 export const paymentResponseDtoSchema = z.object({
     id: z.string(),
+    payer: z.string().nullable(),
     signature: z.string().nullable(),
     status: z.enum([
         "PENDING",
@@ -274,6 +282,7 @@ export const paymentResponseDtoSchema = z.object({
         "FAILED",
     ]),
     submittedAt: z.string(),
+    usdcDeltaMinor: z.string().nullable(),
 });
 export type PaymentResponseDto = z.infer<typeof paymentResponseDtoSchema>;
 
@@ -505,6 +514,19 @@ export const shareLinksResponseDtoSchema = z.object({
 });
 export type ShareLinksResponseDto = z.infer<typeof shareLinksResponseDtoSchema>;
 
+export const siwsInputDtoSchema = z.object({
+    address: z.string(),
+    chainId: z.string(),
+    domain: z.string(),
+    expirationTime: z.string(),
+    issuedAt: z.string(),
+    nonce: z.string(),
+    statement: z.string(),
+    uri: z.string(),
+    version: z.string(),
+});
+export type SiwsInputDto = z.infer<typeof siwsInputDtoSchema>;
+
 export const sortOrderSchema = z.enum(["asc", "desc"]);
 export type SortOrder = z.infer<typeof sortOrderSchema>;
 
@@ -584,7 +606,7 @@ export const userResponseDtoSchema = z.object({
     avatar: z.string().nullable(),
     bio: z.string().nullable(),
     createdAt: z.string(),
-    email: z.string(),
+    email: z.string().nullable(),
     fullName: z.string(),
     id: z.string(),
     lastActive: z.string().nullable(),
@@ -592,6 +614,7 @@ export const userResponseDtoSchema = z.object({
     role: z.enum(["ADMIN", "USER"]),
     status: z.enum(["ACTIVE", "PENDING", "SUSPENDED"]),
     updatedAt: z.string(),
+    walletAddress: z.string().nullable(),
 });
 export type UserResponseDto = z.infer<typeof userResponseDtoSchema>;
 
@@ -607,3 +630,23 @@ export const walletActivityResponseDtoSchema = z.object({
 export type WalletActivityResponseDto = z.infer<
     typeof walletActivityResponseDtoSchema
 >;
+
+export const walletNonceDtoSchema = z.object({ address: z.string() });
+export type WalletNonceDto = z.infer<typeof walletNonceDtoSchema>;
+
+export const walletNonceResponseDtoSchema = z.object({
+    input: siwsInputDtoSchema,
+    messageText: z.string(),
+});
+export type WalletNonceResponseDto = z.infer<
+    typeof walletNonceResponseDtoSchema
+>;
+
+export const walletVerifyDtoSchema = z.object({
+    address: z.string(),
+    nonce: z.string(),
+    publicKey: z.string(),
+    signature: z.string(),
+    signedMessage: z.string(),
+});
+export type WalletVerifyDto = z.infer<typeof walletVerifyDtoSchema>;
