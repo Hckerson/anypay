@@ -77,3 +77,8 @@ export const DEVNET_FAUCETS = [
         url: "https://faucet.circle.com",
     },
 ] as const;
+
+export const SOLANA_CHAINS = {
+    DEVNET: ["solana:devnet", "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1"],
+    MAINNET: ["solana:mainnet", "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp"],
+} as const;

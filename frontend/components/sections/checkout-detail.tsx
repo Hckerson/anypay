@@ -53,6 +53,7 @@ export function CheckoutDetail({ flow, option, onCancel }: CheckoutDetailProps) 
                     {stage === PAY_STAGE.planning ? PAY_COPY.planning : PAY_COPY.quoting}
                 </p>
             ) : null}
+            {stage === PAY_STAGE.paying && flow.devnetHint ? <Callout tone="warning" title={PAY_COPY.devnetHint} description={PAY_COPY.devnetHintBody} /> : null}
             {error ? (
                 <Callout
                     live

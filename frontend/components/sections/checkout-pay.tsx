@@ -40,7 +40,7 @@ export function CheckoutPay({ invoice, initialMint }: CheckoutPayProps) {
     const options = scan.data?.options ?? [];
     const wanted = initialMint === PLAN_CHOICE || options.some((option) => option.mint === initialMint) ? initialMint : null;
     const selection = picked !== undefined ? picked : nothingCovers(options) ? PLAN_CHOICE : wanted;
-    const flow = usePayFlow(invoice.id, owner, selection);
+    const flow = usePayFlow(invoice.id, owner, selection, invoice.network);
     const boughtNow = flow.batch.phase !== BATCH_PHASE.idle;
 
     useEffect(() => {

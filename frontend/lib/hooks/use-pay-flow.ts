@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import type { CreateQuoteDto } from "@/lib/contract/schemas";
+import type { CreateQuoteDto, InvoiceResponseDto } from "@/lib/contract/schemas";
 import { useCountdown } from "@/lib/hooks/use-countdown";
 import { usePayBatch } from "@/lib/hooks/use-pay-batch";
 import { usePaymentStatus } from "@/lib/hooks/use-payment-status";
@@ -27,6 +27,7 @@ export const usePayFlow = (
     id: string,
     owner: string | null,
     selection: string | null,
+    network: InvoiceResponseDto["network"],
 ) => {
     const [sponsorOff, setSponsorOff] = useState(false);
     const mode = modeOf(selection);
@@ -64,7 +65,7 @@ export const usePayFlow = (
         [batchData, mode, singleData],
     );
 
-    const payment = usePayBatch(id);
+    const payment = usePayBatch(id, network);
     const statusQuery = usePaymentStatus(
         id,
         payment.state.phase !== BATCH_PHASE.idle,
@@ -139,6 +140,7 @@ export const usePayFlow = (
         error,
         waitUntil,
         pickerSponsored: sponsored,
+        devnetHint: payment.devnetHint,
         pay,
         requote,
         payOwnFee,

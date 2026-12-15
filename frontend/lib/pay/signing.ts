@@ -6,11 +6,19 @@ import {
 
 export type AnyTransaction = Transaction | VersionedTransaction;
 
+export type TransactionVersion = "legacy" | number;
+
+export type ChainSigner = {
+    versions: readonly TransactionVersion[];
+    sign: (transactions: Uint8Array[]) => Promise<Uint8Array[]>;
+};
+
 export type WalletSigner = {
     signTransaction?: <T extends AnyTransaction>(transaction: T) => Promise<T>;
     signAllTransactions?: <T extends AnyTransaction>(
         transactions: T[],
     ) => Promise<T[]>;
+    chain?: ChainSigner | null;
 };
 
 const LEGACY = "legacy";
@@ -56,10 +64,18 @@ export const encodeTransaction = (transaction: AnyTransaction): string =>
               }),
           );
 
+const versionOf = (transaction: AnyTransaction): TransactionVersion =>
+    transaction instanceof VersionedTransaction ? transaction.version : LEGACY;
+
 const signEach = async (
     signer: WalletSigner,
     transactions: AnyTransaction[],
 ): Promise<AnyTransaction[]> => {
+    const chain = signer.chain;
+    if (chain && transactions.every((transaction) => chain.versions.includes(versionOf(transaction)))) {
+        const signed = await chain.sign(transactions.map((transaction) => fromBase64(encodeTransaction(transaction))));
+        return signed.map((bytes) => decodeTransaction(toBase64(bytes)));
+    }
     if (signer.signAllTransactions) {
         return signer.signAllTransactions(transactions);
     }
