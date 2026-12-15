@@ -22,6 +22,7 @@ export function LandingHero() {
                 aria-hidden
                 className="hero-light pointer-events-none absolute inset-0 -z-10"
             />
+            <div aria-hidden className="hero-edge" />
             <div
                 className={cn(
                     LANDING_WRAP,
@@ -31,7 +32,7 @@ export function LandingHero() {
                 <div className="flex flex-col gap-(--gaps-xl)">
                     <h1
                         id="landing-hero-title"
-                        className="lead-pair text-display max-w-[14ch] text-balance xl:max-w-none xl:text-display-hero xl:whitespace-nowrap"
+                        className="lead-pair text-display xl:text-display-hero max-w-[14ch] text-balance xl:max-w-none xl:whitespace-nowrap"
                     >
                         <span className="xl:block">
                             {LANDING_HERO.titleLead}

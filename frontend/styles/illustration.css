@@ -188,17 +188,54 @@
 }
 
 @utility hero-light {
+    --hero-light-core: 26%;
+    --hero-light-glow: 14%;
     background-image:
         radial-gradient(
             55% 65% at 74% 46%,
-            color-mix(in oklab, var(--colors-stage-action) 26%, transparent),
+            color-mix(
+                in oklab,
+                var(--colors-stage-action) var(--hero-light-core),
+                transparent
+            ),
             transparent 72%
         ),
         radial-gradient(
             30% 40% at 70% 52%,
-            color-mix(in oklab, var(--colors-stage-glow) 14%, transparent),
+            color-mix(
+                in oklab,
+                var(--colors-stage-glow) var(--hero-light-glow),
+                transparent
+            ),
             transparent 70%
         );
+
+    &:where(.dark, .dark *) {
+        --hero-light-core: 34%;
+        --hero-light-glow: 20%;
+    }
+}
+
+@utility hero-edge {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    pointer-events: none;
+    background-image: linear-gradient(
+        90deg,
+        transparent,
+        color-mix(in oklab, var(--colors-stage-glow) 70%, transparent) 30%,
+        var(--colors-stage-glow) 62%,
+        transparent
+    );
+    opacity: 0.55;
+
+    &:where(.dark, .dark *) {
+        opacity: 1;
+        box-shadow: 0 0 18px 1px
+            color-mix(in oklab, var(--colors-stage-glow) 45%, transparent);
+    }
 }
 
 @utility ill-stage {
