@@ -72,7 +72,7 @@ export function LandingHero() {
                 </div>
                 <MomentSignal
                     name="first-impression"
-                    className="ill-grid relative -mx-(--paddings-md) md:mx-0 lg:-ms-(--gaps-xl) lg:w-[min(55vw,54rem)] lg:max-w-none"
+                    className="ill-grid relative -mx-(--paddings-md) md:mx-0 lg:-ms-(--gaps-xl) lg:w-[min(58vw,60rem)] lg:max-w-none"
                 >
                     <HeroStage />
                 </MomentSignal>
