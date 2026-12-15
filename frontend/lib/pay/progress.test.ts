@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StatusResponseDto } from "@/lib/contract/schemas";
-import { paymentGroups } from "@/lib/pay/progress";
+import { dayLabel, paymentGroups } from "@/lib/pay/progress";
 
 const PAYER = "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM";
 const NOW = Date.parse("2026-12-15T12:00:00Z");
@@ -31,5 +31,16 @@ describe("paymentGroups", () => {
     it("lets an explicit detail win over the status", () => {
         const [group] = paymentGroups(status([confirmed]), NOW, [{ id: "p1", usdcMinor: "12000000", account: "SOL · 9WzD…AWWM" }]);
         expect(JSON.stringify(group.items)).toContain("SOL · 9WzD…AWWM");
+    });
+
+    it("states each payment's time in UTC, the same on the server and in any browser", () => {
+        const [group] = paymentGroups(status([confirmed]), NOW);
+        expect(JSON.stringify(group.items)).toContain("11:00 AM UTC");
+    });
+
+    it("groups by UTC day, whatever the machine's time zone", () => {
+        expect(dayLabel("2026-12-14T23:30:00Z", NOW)).toBe("Yesterday");
+        expect(dayLabel("2026-12-15T00:30:00Z", NOW)).toBe("Today");
+        expect(dayLabel("2026-12-13T23:30:00Z", NOW)).toBe("Dec 13");
     });
 });

@@ -2,19 +2,19 @@ import type { PaymentResponseDto, StatusResponseDto } from "@/lib/contract/schem
 import { formatUsdcAmount } from "@/lib/money";
 import { PROGRESS_COPY } from "@/lib/pay/checkout-copy";
 import { PAYMENT_STATUS } from "@/lib/pay/constants";
-import { LEG_STATUS_MARKS } from "@/lib/receipt/constants";
+import { LEG_STATUS_MARKS, RECEIPT_TIME_ZONE } from "@/lib/receipt/constants";
 import { shortAddress } from "@/lib/address";
 import type { PaymentDetail, TransactionGroup, TransactionItem } from "@/lib/types";
 
 const LOCALE = "en-US";
 const DAY_MS = 86_400_000;
 
-const timeFormat = new Intl.DateTimeFormat(LOCALE, { hour: "numeric", minute: "2-digit" });
-const dayFormat = new Intl.DateTimeFormat(LOCALE, { month: "short", day: "numeric" });
+const timeFormat = new Intl.DateTimeFormat(LOCALE, { hour: "numeric", minute: "2-digit", timeZone: RECEIPT_TIME_ZONE, timeZoneName: "short" });
+const dayFormat = new Intl.DateTimeFormat(LOCALE, { month: "short", day: "numeric", timeZone: RECEIPT_TIME_ZONE });
 
 const startOfDay = (at: number) => {
     const date = new Date(at);
-    date.setHours(0, 0, 0, 0);
+    date.setUTCHours(0, 0, 0, 0);
     return date.getTime();
 };
 
