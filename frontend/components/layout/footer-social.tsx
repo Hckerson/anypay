@@ -15,8 +15,7 @@ export function FooterSocial() {
                         size="icon"
                         className="text-muted-foreground"
                         aria-label={link.label}
-                        nativeButton={false}
-                        render={<a href={link.href} />}
+                        href={link.href}
                     >
                         <HugeiconsIcon icon={ICONS[link.icon]} />
                     </NdekoButton>

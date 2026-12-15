@@ -37,13 +37,13 @@ export function WalletNone() {
                     <div className={WALLET_EMPTY_ACTIONS}>
                         {coarse
                             ? openLinks.map((link) => (
-                                  <NdekoButton key={link.href} render={<a href={link.href} />} nativeButton={false}>
+                                  <NdekoButton key={link.href} href={link.href}>
                                       {link.label}
                                       {LINK_ICON}
                                   </NdekoButton>
                               ))
                             : HANDOFF_STORES.map((store) => (
-                                  <NdekoButton key={store.href} variant="outline" render={<a href={store.href} {...EXTERNAL} />} nativeButton={false}>
+                                  <NdekoButton key={store.href} variant="outline" href={store.href} {...EXTERNAL}>
                                       {store.label}
                                       {LINK_ICON}
                                   </NdekoButton>
