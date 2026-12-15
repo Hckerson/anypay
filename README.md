@@ -39,11 +39,17 @@ On-chain data is attributed on every screen where it appears ("On-chain data pro
 Judge mode runs on **devnet** by default, so testing costs nothing and nothing is mocked:
 1. Create an invoice on the home page.
 2. In **"Preview with a real wallet"**, paste any mainnet Solana address to see its real tokens priced and badged by CoinGecko.
-3. Pay the invoice from a devnet wallet (a faucet link is on the page) and open the verified receipt.
+3. Pay the invoice from **Phantom or Solflare set to Solana Devnet** (a faucet link is on the page) and open the verified receipt. Use a different wallet from the invoice's receiving address. MetaMask signs Solana transactions on mainnet only, so it can't pay devnet invoices.
 
 Live app: [anypay-frontend.vercel.app](https://anypay-frontend.vercel.app). Live API: [anypay-backend.vercel.app/api/health](https://anypay-backend.vercel.app/api/health). Live exchange rates: [/api/fx](https://anypay-backend.vercel.app/api/fx). Blink rules: [/actions.json](https://anypay-backend.vercel.app/actions.json).
 
-*Demo video and screenshots are added before submission.*
+Demo video (1:37): [youtu.be/xR-ir0vGebU](https://youtu.be/xR-ir0vGebU)
+
+| Create a bill | Checkout |
+|---|---|
+| ![Home page: bill in naira, get paid in USDC](docs/screenshots/home.png) | ![Checkout: amount due in naira, the USDC the vendor receives, Solana Pay QR](docs/screenshots/checkout.png) |
+| **Verified receipt** | **Read-only mainnet preview** |
+| ![Receipt: bill paid, checked on-chain, settled in USDC](docs/screenshots/receipt.png) | ![Preview: a real mainnet wallet priced and checked by CoinGecko](docs/screenshots/preview.png) |
 
 ---
 
