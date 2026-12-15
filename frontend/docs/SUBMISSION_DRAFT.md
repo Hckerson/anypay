@@ -58,19 +58,19 @@ None of these were observed first-hand by the person drafting; each comes from t
 
 Each item below is described in the answers as what the product does. Confirm it works in the live app, or reword the answer.
 
-| Item | Where it shows up | State (7 Dec) |
+| Item | Where it shows up | State (backend 7 Dec; frontend 15 Dec) |
 |---|---|---|
 | CoinGecko market client (FX, token prices) | §2 all bullets | Live: `GET /api/fx` returns real rates on production |
-| Wallet scan: only tokens that cover the bill | §2 wallet balances | Backend built (`POST /api/pay/{id}/scan`), using the same balance rules as the quote, including fees and rent; tokens that need SOL for fees are listed with that reason. Page not built |
-| Safety badge from token info | §2 token info | Backend built (`GET /api/tokens/{mint}/safety`); page not built |
-| Read-only mainnet preview | §2 last bullet, §4 first bullet | Backend built (`POST /api/preview/scan`); page not built |
-| Wallet connect (Phantom / Solflare) | §3 opening line | Not built (cage4d) |
+| Wallet scan: only tokens that cover the bill | §2 wallet balances | Backend built (`POST /api/pay/{id}/scan`), using the same balance rules as the quote, including fees and rent; tokens that need SOL for fees are listed with that reason. Checkout page built (`/pay/[id]`) |
+| Safety badge from token info | §2 token info | Backend built (`GET /api/tokens/{mint}/safety`); shown on checkout and on the preview page |
+| Read-only mainnet preview | §2 last bullet, §4 first bullet | Backend built (`POST /api/preview/scan`); page built (`/preview`) |
+| Wallet connect (Phantom / Solflare) | §3 opening line | Built: wallet dialog on checkout. Wallet sign-in for the dashboard added 15 Dec; not yet tried against the live backend |
 | Mainnet swap (Jupiter quote + build + minimum-output guard) | §3 Jupiter bullet | Built and wired into quotes; USDC pays by direct transfer. Mainnet is off on production (`LIVE_ENABLED=false`), so judges can't pay on mainnet |
 | Mainnet verification by USDC balance change | §3 verification bullet | Built; runs only when mainnet is on |
 | Blinks / Solana Actions | §3 Blinks bullet | Verified live on 7 Dec: a Blink payment broadcast by the wallet reached PAID in ~1.5 s. dial.to is paused by its owner, so the demo shows the Blink on our checkout page |
-| Devnet judge mode end to end | §3 judge mode bullet | Backend built; live devnet test running on 7 Dec; needs the frontend |
-| Receipt page | §3 verification bullet | Backend `GET /api/receipts/{id}` built; page not built |
-| CoinGecko attribution next to every price | Required by the rules, not in the answers | Not built (frontend) |
-| Zero SOL: AnyPay's relayer pays the fee, buyer repays in USDC | §3 No SOL bullet; §2 token price bullet | Built and gate-tested; live proof pending: a devnet payment from a wallet holding 0 SOL reaches PAID with its SOL still 0 (`~/.anypay-e2e/zero-sol-e2e.cjs`). Checkout panel not built (cage4d) |
-| Dust pays: up to 3 tokens pay one bill | §3 Dust bullet; §2 wallet balances bullet | Built and gate-tested; live proof pending: a dust plan on a real mainnet wallet with every leg ✅ (`~/.anypay-e2e/dust-proof.cjs`). Preview panel not built (cage4d) |
+| Devnet judge mode end to end | §3 judge mode bullet | Backend built; frontend built (create → checkout → receipt). A fresh-browser run on the live URLs is not yet recorded |
+| Receipt page | §3 verification bullet | Backend `GET /api/receipts/{id}` built; page built (`/receipt/[id]`) |
+| CoinGecko attribution next to every price | Required by the rules, not in the answers | Built on the create page, checkout, receipt and preview (15 Dec); confirm on the live URLs |
+| Zero SOL: AnyPay's relayer pays the fee, buyer repays in USDC | §3 No SOL bullet; §2 token price bullet | Built and gate-tested; live proof pending: a devnet payment from a wallet holding 0 SOL reaches PAID with its SOL still 0 (`~/.anypay-e2e/zero-sol-e2e.cjs`). Checkout uses the sponsored fee and falls back to "pay your own fee" when the sponsor is unavailable |
+| Dust pays: up to 3 tokens pay one bill | §3 Dust bullet; §2 wallet balances bullet | Built and gate-tested; live proof pending: a dust plan on a real mainnet wallet with every leg ✅ (`~/.anypay-e2e/dust-proof.cjs`). Dust plan built in checkout and in the preview page's plan trial |
 | Word counts | §2 and §3 must stay ≤ 200 words after edits | Re-count after editing |

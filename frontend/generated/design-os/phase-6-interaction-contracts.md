@@ -660,7 +660,7 @@ Contract IDs (`C01`–`C50`; C49 and C50 were split out of C44 and C40 so each c
 | Accessibility | A data table with a caption (`PREVIEW_COPY.caption`) and column headers (`PREVIEW_COPY.columns`); each safety cell has text, never only an icon |
 | Keyboard support | Interactive cells (C15 disclosure, C32 retry) in Tab order; the table itself is not a grid widget |
 | ARIA | Native `<table>`; `scope` on headers |
-| Interaction patterns | Server order; no client sort |
+| Interaction patterns | Server order is the default (`V-BR1`); the user may re-sort by column (descending, ascending, then back to server order), with `aria-sort` on the sorted header (owner rows 84, 91). Unlike the P02 token list (C14), which is never re-sorted or filtered |
 | Validation rules | None |
 | Loading behavior | Per C29 |
 | Error behavior | Per C29 |

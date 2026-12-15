@@ -356,7 +356,7 @@ P07 (Dashboard entry) has no sections: it redirects and never renders (Phase 3 �
 - **Error states:** `PREVIEW_COPY.error` with retry; E-RPC_UNAVAILABLE, E-PRICE_UNAVAILABLE → retry; E-RATE_LIMITED → wait.
 - **Empty states:** no priced tokens → `PREVIEW_COPY.empty`; unpriced count → `PREVIEW_COPY.unpricedCount`.
 - **Reuse potential:** the per-token statement is shared with P02-S4.
-- **Technical notes:** `use-preview-scan`; never re-sorted (`V-BR1`); each `SafetyLevel` uses `SAFETY_LABEL`, and a token not yet checked uses `SAFETY_STATE_LABEL.unchecked`.
+- **Technical notes:** `use-preview-scan`; server order is the default (`V-BR1`), and the user may re-sort the table by column (descending, ascending, back to server order; owner rows 84, 91); each `SafetyLevel` uses `SAFETY_LABEL`, and a token not yet checked uses `SAFETY_STATE_LABEL.unchecked`.
 
 ### P04-S3 — Safety checks
 
