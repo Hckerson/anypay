@@ -82,7 +82,7 @@ export function useProfileSettings(user: UserResponseDto, prefs: LocalPrefs | nu
     }
 
     async function save() {
-        const errors = errorsOf(draft);
+        const errors = errorsOf(draft, Boolean(user.email));
         const firstField = firstErrorFieldOf(errors);
         setShownErrors(errors);
         setNotice(undefined);
