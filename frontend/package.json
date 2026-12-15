@@ -4,9 +4,9 @@
     "description": "AnyPay Solana Pay + CoinGecko API Next.js frontend.",
     "private": true,
     "scripts": {
-        "dev": "next dev",
+        "dev": "next dev -p 3400",
         "build": "next build",
-        "start": "next start",
+        "start": "next start -p 3400",
         "format": "prettier --write .",
         "type-check": "tsc --noEmit",
         "test": "vitest run",
