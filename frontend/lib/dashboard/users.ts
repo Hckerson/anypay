@@ -4,10 +4,10 @@ import { z } from "zod";
 import { backendFetch } from "@/lib/api-server";
 import { REQUEST_FAILED } from "@/lib/constants";
 import { routes } from "@/lib/contract/routes";
-import { userCountResponseDtoSchema, userResponseDtoSchema } from "@/lib/contract/schemas";
+import { userCountResponseDtoSchema, userResponseDtoSchema, type UserResponseDto } from "@/lib/contract/schemas";
 import { sampleUsers } from "@/lib/data/users";
 import type { ActionResult } from "@/lib/types/api";
-import type { ConsoleUser, Loaded, UserRole, UserStatus, UsersPage, UsersQuery, UsersStats } from "@/lib/types/users";
+import type { ConsoleUser, Loaded, UserLookup, UserRole, UserStatus, UsersPage, UsersQuery, UsersStats } from "@/lib/types/users";
 import { USERS_MAX_PAGE_SIZE } from "@/lib/users/constants";
 import { toConsoleUser } from "@/lib/users/format";
 import { backendRole } from "@/lib/users/query";
@@ -16,6 +16,8 @@ import { toActionResult } from "@/lib/utils/action-result";
 import { samplesOn } from "@/lib/utils/samples";
 
 const userListSchema = z.array(userResponseDtoSchema);
+
+const MISSING_STATUSES: ReadonlySet<number> = new Set([400, 404, 422]);
 
 type Filter = { q?: string; role?: UserRole; status?: UserStatus };
 
@@ -87,4 +89,26 @@ export const getUsersStats = cache((): Promise<Loaded<UsersStats>> => {
         },
         () => sampleStats(sampleConsoleUsers(now)),
     );
+});
+
+const sampleUser = (id: string, now: number): UserLookup => {
+    const user = sampleUsers(now).find((each) => each.id === id);
+    return user ? { ok: true, data: toConsoleUser(user, now) } : null;
+};
+
+const userIdSchema = z.guid();
+
+const readUser = async (id: string): Promise<ActionResult<UserResponseDto>> => {
+    if (!userIdSchema.safeParse(id).success) return { ok: false, status: 404, message: REQUEST_FAILED };
+    return backendFetch(routes.usersFindOne(id))
+        .then((upstream) => toActionResult(upstream, userResponseDtoSchema))
+        .catch(() => ({ ok: false, status: 503, message: REQUEST_FAILED }));
+};
+
+export const getUser = cache(async (id: string): Promise<UserLookup> => {
+    const now = Date.now();
+    const result = await readUser(id);
+    if (result.ok) return { ok: true, data: toConsoleUser(result.data, now) };
+    if (samplesOn()) return sampleUser(id, now);
+    return MISSING_STATUSES.has(result.status) ? null : { ok: false, message: result.message };
 });

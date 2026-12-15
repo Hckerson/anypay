@@ -12,7 +12,7 @@ export function UsersConsoleSkeleton() {
                     <Skeleton className="h-9 w-9 rounded-full @md:w-24" />
                 </div>
             </div>
-            <div className={cn(DEVL_CARD, "divide-y divide-foreground/8 dark:divide-foreground/6")}>
+            <div className={cn(DEVL_CARD, "divide-y divide-border")}>
                 <div className="h-9 bg-muted/30" />
                 {Array.from({ length: USERS_SKELETON_ROWS }, (_, row) => (
                     <div key={row} className="flex items-center gap-3 px-4 py-3 @3xl:py-2.5">

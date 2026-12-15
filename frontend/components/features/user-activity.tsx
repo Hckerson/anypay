@@ -21,7 +21,7 @@ export function UserActivity({ activity, reduce }: { activity: Activity[]; reduc
                         initial={reduce ? false : { opacity: 0, y: 4 }}
                         transition={{ duration: MOTION_DURATION.normal, ease: MOTION_EASE.out, delay: 0.08 + Math.min(i, 5) * 0.03 }}
                     >
-                        <span className="relative flex size-7 shrink-0 items-center justify-center rounded-full border border-foreground/8 dark:border-foreground/6 bg-background text-muted-foreground [&_svg]:size-3.5">
+                        <span className="relative flex size-7 shrink-0 items-center justify-center rounded-full border border-border bg-background text-muted-foreground [&_svg]:size-3.5">
                             <HugeiconsIcon icon={DEVL_ACTIVITY_ICONS[item.kind]} strokeWidth={DEVL_ICON_STROKE} aria-hidden="true" />
                         </span>
                         <span className="flex min-w-0 flex-col gap-0.5 pt-1">

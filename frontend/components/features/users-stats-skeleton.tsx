@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils/cn";
 
 export function UsersStatsSkeleton() {
     return (
-        <div aria-hidden="true" className={cn(DEVL_CARD, "grid grid-cols-3 divide-x divide-foreground/8 dark:divide-foreground/6")}>
+        <div aria-hidden="true" className={cn(DEVL_CARD, "grid grid-cols-3 divide-x divide-border")}>
             {[0, 1, 2].map((tile) => (
                 <div key={tile} className="flex min-w-0 flex-col gap-2 p-3 @xl:gap-2.5 @xl:px-4 @xl:py-3.5">
                     <Skeleton className="h-4 w-20" />

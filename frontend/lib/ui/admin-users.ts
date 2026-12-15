@@ -14,14 +14,14 @@ export const DEVL_RING = "outline-none focus-visible:ring-2 focus-visible:ring-r
 export const DEVL_HIT = "relative after:absolute after:-inset-3 after:content-['']";
 
 export const DEVL_BAR_SURFACE =
-    "rounded-full bg-primary text-primary-foreground shadow-(--shadows-devl-bar) dark:border dark:border-foreground/6 dark:bg-popover dark:text-popover-foreground";
+    "rounded-full bg-primary text-primary-foreground shadow-(--shadows-devl-bar) dark:border border-border dark:bg-popover dark:text-popover-foreground";
 
 export const DEVL_BAR_BUTTON = cn(
     "flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 outline-none hover:bg-text-inverse/12 focus-visible:ring-2 focus-visible:ring-text-inverse data-popup-open:bg-text-inverse/12 dark:data-popup-open:bg-wash-hover dark:focus-visible:ring-ring dark:hover:bg-wash-hover pointer-coarse:h-11",
     DEVL_PRESS,
 );
 
-export const DEVL_CARD = "overflow-hidden rounded-card border border-foreground/8 dark:border-foreground/6 bg-card";
+export const DEVL_CARD = "overflow-hidden rounded-card border border-border bg-card";
 
 export const DEVL_ROLE_PILL: Record<UserRole, string> = {
     ADMIN: "bg-primary-light text-primary-dark",
@@ -37,7 +37,7 @@ export const DEVL_STATUS: Record<UserStatus, { dot: string; text: string }> = {
 export const DEVL_AVATAR_SIZE = { 7: "size-7", 8: "size-8", 14: "size-14" } as const;
 
 export const DEVL_CHIP = cn(
-    "flex h-7 cursor-pointer items-center gap-1 rounded-full border border-foreground/8 dark:border-foreground/6 bg-background ps-2.5 pe-1.5 text-caption hover:bg-wash-hover dark:bg-input/32 pointer-coarse:h-11",
+    "flex h-7 cursor-pointer items-center gap-1 rounded-full border border-border bg-background ps-2.5 pe-1.5 text-caption hover:bg-wash-hover dark:bg-input/32 pointer-coarse:h-11",
     DEVL_RING,
     DEVL_PRESS,
 );
@@ -57,12 +57,12 @@ export const DEVL_SCRIM = "fixed inset-0 z-(--z-indices-modal) bg-overlay";
 export const DEVL_PANEL_SHADOW = "shadow-(--shadows-devl-panel)";
 
 export const DEVL_FIELD_BOX =
-    "flex min-h-10 cursor-text items-center gap-1.5 rounded-lg border border-foreground/10 dark:border-foreground/8 bg-background p-1.5 shadow-(--shadows-devl-tab) transition-shadow has-focus-visible:border-ring has-focus-visible:ring-[3px] has-focus-visible:ring-ring/24 has-aria-invalid:border-error dark:bg-input/32";
+    "flex min-h-10 cursor-text items-center gap-1.5 rounded-lg border border-border bg-background p-1.5 shadow-(--shadows-devl-tab) transition-shadow has-focus-visible:border-ring has-focus-visible:ring-[3px] has-focus-visible:ring-ring/24 has-aria-invalid:border-error dark:bg-input/32";
 
 export const DEVL_FIELD_INPUT = "h-7 min-w-0 flex-1 bg-transparent px-1 text-base outline-none placeholder:text-muted-foreground/72 pointer-coarse:text-lg";
 
 export const DEVL_ROLE_CARD = cn(
-    "relative flex cursor-pointer flex-col gap-1 rounded-xl border border-foreground/8 dark:border-foreground/6 p-3 text-left",
+    "relative flex cursor-pointer flex-col gap-1 rounded-xl border border-border p-3 text-left",
     DEVL_RING,
     DEVL_PRESS,
     "active:scale-[0.98]",

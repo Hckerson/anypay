@@ -13,7 +13,7 @@ import { TableCell, TableRow } from "@/components/ui/table";
 import { USERS_COPY } from "@/lib/dashboard/users-copy";
 import type { ConsoleUser, UserRowActions } from "@/lib/types/users";
 import { DEVL_HIT, DEVL_RING, devlRowMotion } from "@/lib/ui/admin-users";
-import { ago, userLabel } from "@/lib/users/format";
+import { ago, userContact, userLabel } from "@/lib/users/format";
 import { cn } from "@/lib/utils/cn";
 
 const MotionTableRow = motion.create(TableRow);
@@ -48,8 +48,8 @@ export function UserTableRow({ user, self, selected, reduce, actions }: UserTabl
                             <span className="truncate">{label}</span>
                             {self ? <span className="text-caption font-normal text-muted-foreground">{USERS_COPY.table.you}</span> : null}
                         </button>
-                        <span title={user.email} className="truncate text-caption text-muted-foreground">
-                            {user.fullName ? user.email : USERS_COPY.table.notJoined}
+                        <span title={user.email ?? user.walletAddress ?? undefined} className="truncate text-caption text-muted-foreground">
+                            {user.fullName ? userContact(user) : USERS_COPY.table.notJoined}
                         </span>
                     </div>
                 </div>

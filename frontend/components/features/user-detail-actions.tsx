@@ -10,10 +10,12 @@ import { cn } from "@/lib/utils/cn";
 
 const icon = (name: keyof typeof DEVL_ICONS) => <HugeiconsIcon icon={DEVL_ICONS[name]} strokeWidth={DEVL_ICON_STROKE} aria-hidden="true" />;
 
-export function UserDetailActions({ user, actions }: { user: ConsoleUser; actions: UserRowActions }) {
+type UserDetailActionsProps = { user: ConsoleUser; actions: UserRowActions; canRemove?: boolean; className?: string };
+
+export function UserDetailActions({ user, actions, canRemove = true, className }: UserDetailActionsProps) {
     const suspended = user.status === "SUSPENDED";
     return (
-        <div className="flex shrink-0 gap-2 border-t border-foreground/8 dark:border-foreground/6 p-4">
+        <div className={cn("flex shrink-0 gap-2 border-t border-border p-4", className)}>
             {user.status === "PENDING" ? (
                 <Button className={cn("flex-1", DEVL_PRESS)} size="sm" variant="outline" onClick={actions.resend}>
                     {icon("send")} {USERS_COPY.rowMenu.resend}
@@ -24,9 +26,11 @@ export function UserDetailActions({ user, actions }: { user: ConsoleUser; action
                     {suspended ? USERS_COPY.rowMenu.reactivate : USERS_COPY.rowMenu.suspend}
                 </Button>
             )}
-            <Button className={cn("flex-1", DEVL_PRESS)} size="sm" variant="destructive-outline" onClick={() => actions.remove([user.id])}>
-                {icon("userRemove")} {user.status === "PENDING" ? USERS_COPY.drawer.revoke : USERS_COPY.drawer.remove}
-            </Button>
+            {canRemove ? (
+                <Button className={cn("flex-1", DEVL_PRESS)} size="sm" variant="destructive-outline" onClick={() => actions.remove([user.id])}>
+                    {icon("userRemove")} {user.status === "PENDING" ? USERS_COPY.drawer.revoke : USERS_COPY.drawer.remove}
+                </Button>
+            ) : null}
         </div>
     );
 }

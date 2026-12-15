@@ -21,6 +21,8 @@ import {
     UserRemove01Icon,
     UserSettings01Icon,
     ArrowUpRight01Icon,
+    ArrowLeft01Icon,
+    Delete02Icon,
 } from "@hugeicons/core-free-icons";
 import type { UserActivityKind, UserDeviceKind } from "@/lib/types/users";
 
@@ -44,6 +46,8 @@ export const DEVL_ICONS = {
     userBlock: UserBlock01Icon,
     close: Cancel01Icon,
     open: ArrowUpRight01Icon,
+    back: ArrowLeft01Icon,
+    trash: Delete02Icon,
 } as const;
 
 export const DEVL_ACTIVITY_ICONS: Record<UserActivityKind, typeof CheckIcon> = {

@@ -4,6 +4,7 @@ import { Drawer } from "@base-ui/react/drawer";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { UserActivity } from "@/components/features/user-activity";
 import { UserAvatar } from "@/components/features/user-avatar";
@@ -18,7 +19,8 @@ import { USERS_COPY, userRoute } from "@/lib/dashboard/constants";
 import type { ConsoleUser, UserRowActions } from "@/lib/types/users";
 import { DEVL_DRAWER_SPRING, DEVL_PANEL_SHADOW, DEVL_SCRIM } from "@/lib/ui/admin-users";
 import { DEVL_ICONS, DEVL_ICON_STROKE } from "@/lib/ui/admin-users-icons";
-import { userLabel } from "@/lib/users/format";
+import { USERS_DETAIL_PARAM } from "@/lib/users/constants";
+import { userContact, userLabel } from "@/lib/users/format";
 import { cn } from "@/lib/utils/cn";
 
 type UserDetailDrawerProps = { user: ConsoleUser | null; self: boolean; reduce: boolean; actions: UserRowActions; onClose: () => void };
@@ -29,6 +31,8 @@ export function UserDetailDrawer({ user, self, reduce, actions, onClose }: UserD
     const [shown, setShown] = useState(user);
     if (user && user !== shown) setShown(user);
     const copy = USERS_COPY.drawer;
+    const list = new URLSearchParams(useSearchParams().toString());
+    list.delete(USERS_DETAIL_PARAM);
     return (
         <Drawer.Root open={Boolean(user)} onOpenChange={(open) => (open ? undefined : onClose())} swipeDirection="right">
             <AnimatePresence>
@@ -38,7 +42,7 @@ export function UserDetailDrawer({ user, self, reduce, actions, onClose }: UserD
                         <Drawer.Viewport className="fixed inset-0 z-(--z-indices-modal) flex justify-end">
                             <Drawer.Popup
                                 aria-label={copy.label(userLabel(shown))}
-                                className={cn("flex h-full w-full max-w-[420px] flex-col border-l border-foreground/8 dark:border-foreground/6 bg-background outline-none", DEVL_PANEL_SHADOW)}
+                                className={cn("flex h-full w-full max-w-[420px] flex-col border-l border-border bg-background outline-none", DEVL_PANEL_SHADOW)}
                                 render={
                                     <motion.div
                                         animate={{ x: 0 }}
@@ -48,10 +52,10 @@ export function UserDetailDrawer({ user, self, reduce, actions, onClose }: UserD
                                     />
                                 }
                             >
-                                <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-foreground/8 dark:border-foreground/6 px-4">
+                                <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border px-4">
                                     <span className="text-caption font-medium text-muted-foreground">{copy.title}</span>
                                     <span className="-me-2 flex items-center gap-1">
-                                        <Button render={<Link href={userRoute(shown.id)} />} size="xs" variant="ghost">
+                                        <Button render={<Link href={userRoute(shown.id, list.toString())} />} size="xs" variant="ghost">
                                             {copy.profile}
                                             <HugeiconsIcon icon={DEVL_ICONS.open} strokeWidth={DEVL_ICON_STROKE} aria-hidden="true" />
                                         </Button>
@@ -66,7 +70,7 @@ export function UserDetailDrawer({ user, self, reduce, actions, onClose }: UserD
                                             <UserAvatar user={shown} size={14} />
                                             <div className="flex min-w-0 flex-col gap-1">
                                                 <Drawer.Title className="truncate font-heading text-h4 font-semibold">{userLabel(shown)}</Drawer.Title>
-                                                <span className="truncate text-muted-foreground">{shown.fullName ? shown.email : USERS_COPY.table.notJoined}</span>
+                                                <span className="truncate text-muted-foreground">{shown.fullName ? userContact(shown) : USERS_COPY.table.notJoined}</span>
                                                 <span className="flex items-center gap-2">
                                                     <UserRoleMenu user={shown} self={self} onChange={(role) => actions.role(shown, role)} />
                                                     <UserStatusTag status={shown.status} />
