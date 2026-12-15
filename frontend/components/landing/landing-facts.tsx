@@ -15,12 +15,7 @@ export function LandingFacts() {
                 variant="wave"
                 className="-z-10 [mask-image:linear-gradient(180deg,transparent_10%,black_60%)]"
             />
-            <div
-                className={cn(
-                    LANDING_WRAP,
-                    "pt-(--margins-section-md) pb-(--margins-section-xl) lg:pt-(--margins-section-lg) lg:pb-(--margins-section-2xl)",
-                )}
-            >
+            <div className={cn(LANDING_WRAP, "py-(--margins-section-pad)")}>
                 <h2 id="landing-facts-title" className="sr-only">
                     {LANDING_FACTS.title}
                 </h2>

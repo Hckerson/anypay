@@ -9,13 +9,16 @@ export const LANDING_WRAP =
     "mx-auto w-full max-w-page px-(--paddings-md) md:px-(--paddings-lg)";
 
 export const LANDING_SECTION =
-    "landing-section-timeline relative py-(--margins-section-lg) lg:py-(--margins-section-xl)";
+    "landing-section-timeline relative py-(--margins-section-pad)";
 
 export const LANDING_EYEBROW = "text-label font-medium text-primary-dark";
 
 export const LANDING_EYEBROW_STAGE = "text-label font-medium text-stage-line";
 
 export const LANDING_H2 = "lead-pair max-w-[24ch] text-h1 text-balance";
+
+export const LANDING_INTRO_LEAD =
+    "max-w-[52ch] text-lg text-pretty text-text-secondary";
 
 export const LANDING_BODY =
     "max-w-[52ch] text-lg text-pretty text-text-secondary";

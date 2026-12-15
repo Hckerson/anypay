@@ -4,6 +4,7 @@ import {
     LANDING_EYEBROW,
     LANDING_EYEBROW_STAGE,
     LANDING_H2,
+    LANDING_INTRO_LEAD,
 } from "@/lib/ui/landing";
 import { cn } from "@/lib/utils/cn";
 
@@ -14,6 +15,7 @@ type LandingIntroProps = {
     rest: string;
     stage?: boolean;
     center?: boolean;
+    split?: boolean;
     children?: ReactNode;
 };
 
@@ -24,6 +26,7 @@ export function LandingIntro({
     rest,
     stage = false,
     center = false,
+    split = false,
     children,
 }: LandingIntroProps) {
     return (
@@ -36,9 +39,18 @@ export function LandingIntro({
             <p className={stage ? LANDING_EYEBROW_STAGE : LANDING_EYEBROW}>
                 {eyebrow}
             </p>
-            <h2 id={id} className={LANDING_H2}>
-                <span>{lead}</span> <span>{rest}</span>
-            </h2>
+            {split ? (
+                <>
+                    <h2 id={id} className={LANDING_H2}>
+                        <span>{lead}</span>
+                    </h2>
+                    <p className={LANDING_INTRO_LEAD}>{rest}</p>
+                </>
+            ) : (
+                <h2 id={id} className={LANDING_H2}>
+                    <span>{lead}</span> <span>{rest}</span>
+                </h2>
+            )}
             {children ? <div className={LANDING_BODY}>{children}</div> : null}
         </div>
     );

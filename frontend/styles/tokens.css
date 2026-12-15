@@ -232,6 +232,9 @@
     --margins-section-lg: var(--spacing-16);
     --margins-section-xl: var(--spacing-24);
     --margins-section-2xl: var(--spacing-32);
+    /* One gap between landing sections: 72px on phones to 120px at 1440. */
+    --margins-section-gap: clamp(4.5rem, 3.386rem + 4.571vw, 7.5rem);
+    --margins-section-pad: calc(var(--margins-section-gap) / 2);
 
     --sizes-header: 3.5rem;
     --sizes-nav-item: 2.25rem;

@@ -27,6 +27,7 @@ export function LandingSafety() {
                         eyebrow={LANDING_SAFETY.eyebrow}
                         lead={LANDING_SAFETY.titleLead}
                         rest={LANDING_SAFETY.titleRest}
+                        split
                     />
                     <dl className="reveal flex flex-col">
                         {LANDING_SAFETY.rules.map((rule) => (

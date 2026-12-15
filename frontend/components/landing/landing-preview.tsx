@@ -11,7 +11,7 @@ export function LandingPreview() {
     return (
         <section
             aria-labelledby="landing-preview-title"
-            className="landing-section-timeline relative py-(--margins-section-md)"
+            className="landing-section-timeline relative py-(--margins-section-pad)"
         >
             <LandingRail />
             <div className={cn(LANDING_WRAP)}>

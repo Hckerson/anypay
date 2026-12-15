@@ -23,7 +23,7 @@ export function LandingClose() {
             <div
                 className={cn(
                     LANDING_WRAP,
-                    "flex min-h-[34rem] flex-col items-center gap-(--gaps-xl) pt-(--margins-section-xl) pb-(--margins-section-2xl) text-center",
+                    "flex min-h-[34rem] flex-col items-center gap-(--gaps-xl) pt-(--margins-section-gap) pb-(--margins-section-2xl) text-center",
                 )}
             >
                 <h2
