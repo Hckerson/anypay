@@ -18,12 +18,12 @@ export const QR_SHARE_COPY = {
     mismatchText: "This code doesn't scan back as the link above. Don't share it.",
     codeLabel: (url: string) => `QR code for ${url}`,
     radius: [
-        { tone: "neutral", label: "People · whoever scans the code" },
-        { tone: "neutral", label: "Money · no charge" },
-        { tone: "warning", label: "Env · this code" },
-        { tone: "warning", label: "Time · while it is on screen" },
+        { tone: "neutral", label: "Anyone who scans it can pay" },
+        { tone: "neutral", label: "Scanning is free" },
+        { tone: "warning", label: "Opens this bill only" },
+        { tone: "warning", label: "Anyone who sees the screen can scan it" },
     ],
-    consequence: "A photo of the code is a copy of the link.",
+    consequence: "A photo of the code opens the same bill as the link.",
     hiddenMark: "␣",
     unicode: (code: string) => `U+${code}`,
 } as const;

@@ -1,3 +1,4 @@
+import { USDC_SYMBOL } from "@/lib/constants";
 import type { InvoiceResponseDto } from "@/lib/contract/schemas";
 
 export type FiatCurrency = InvoiceResponseDto["fiatCurrency"];
@@ -10,6 +11,7 @@ const LOCALE = "en-US";
 const USD = "USD";
 const INTEGER = /^-?\d+$/;
 const TOKEN_PLACES = 6;
+const USDC_PLACES = 4;
 
 const grouping = new Intl.NumberFormat(LOCALE);
 
@@ -88,6 +90,14 @@ export const formatUsdc = (minor: string): string => {
         : `${symbolOf(USD)}${amount}`;
 };
 
+export const usdcNumberOf = (minor: string): string => {
+    const { negative, whole, fraction } = roundUp(minor, USDC_DECIMALS, USDC_PLACES);
+    const shown = fraction.slice(0, FIAT_DECIMALS) + fraction.slice(FIAT_DECIMALS).replace(/0+$/, "");
+    return `${negative ? "-" : ""}${grouping.format(whole)}.${shown}`;
+};
+
+export const formatUsdcAmount = (minor: string): string => `${usdcNumberOf(minor)} ${USDC_SYMBOL}`;
+
 export const formatToken = (
     baseUnits: string,
     decimals: number,
@@ -130,16 +140,8 @@ export const parseFiat = (input: string, decimals: number = FIAT_DECIMALS): stri
     return minor.toString();
 };
 
-export const fiatToUsdcMinor = (
-    fiatMinor: string,
-    fiatDecimals: number,
-    fxRateScaled: string,
-    scale: number,
-): string =>
-    ceilDiv(
-        toUnits(fiatMinor) * TEN ** BigInt(USDC_DECIMALS + scale),
-        toUnits(fxRateScaled) * TEN ** BigInt(fiatDecimals),
-    ).toString();
+export const fiatToUsdcMinor = (fiatMinor: string, fiatDecimals: number, fxRateScaled: string, scale: number): string =>
+    ceilDiv(toUnits(fiatMinor) * TEN ** BigInt(USDC_DECIMALS + scale), toUnits(fxRateScaled) * TEN ** BigInt(fiatDecimals)).toString();
 
 export const isWithin = (minor: string, min: string, max: string): boolean => {
     const value = toUnits(minor);

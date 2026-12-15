@@ -12,7 +12,7 @@ import type { InvoiceResponseDto, ShareLinksResponseDto } from "@/lib/contract/s
 import { useShareLinks } from "@/lib/hooks/use-share-links";
 import { INVOICE_COPY } from "@/lib/invoice/constants";
 import { SITE_URL } from "@/lib/constants";
-import { formatFiat, formatUsdc } from "@/lib/money";
+import { formatFiat, formatUsdcAmount } from "@/lib/money";
 
 const QR_PX = 192;
 
@@ -36,7 +36,7 @@ export function InvoiceShare({ invoice, seedLinks, onReset }: InvoiceShareProps)
                     {INVOICE_COPY.ready}
                 </h2>
                 <p className="figure text-base text-text-secondary">
-                    {INVOICE_COPY.readySummary(formatFiat(invoice.fiatMinor, invoice.fiatCurrency), formatUsdc(invoice.usdcTargetMinor))}
+                    {INVOICE_COPY.readySummary(formatFiat(invoice.fiatMinor, invoice.fiatCurrency), formatUsdcAmount(invoice.usdcTargetMinor))}
                 </p>
             </div>
             <InvoiceShareTarget label={INVOICE_COPY.checkoutLink} value={checkoutUrl} />

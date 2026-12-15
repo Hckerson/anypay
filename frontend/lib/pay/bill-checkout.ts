@@ -1,5 +1,5 @@
 import { INVOICE_STATUS_MARKS, type StatusTone } from "@/lib/bill/constants";
-import { FIAT_DECIMALS, formatToken, formatUsdc, isZero, type FiatCurrency } from "@/lib/money";
+import { FIAT_DECIMALS, formatToken, formatUsdcAmount, isZero, type FiatCurrency } from "@/lib/money";
 import { BILL_CHECKOUT_COPY, BILL_SUBTITLE_COPY, METHOD_ARRIVAL, PRICE_HOLD_COPY } from "@/lib/pay/bill-checkout-copy";
 import { COUNTDOWN_WARN_SECONDS, PAY_COPY } from "@/lib/pay/pay-copy";
 import { INVOICE_STATUS, type InvoiceStatus } from "@/lib/pay/constants";
@@ -37,7 +37,7 @@ export const spokenFiat = (minor: string, currency: FiatCurrency): string =>
 const feeLineOf = ({ sponsored, reimbursementUsdcMinor }: PriceHoldQuote): PriceLine | null => {
     if (!sponsored) return null;
     if (reimbursementUsdcMinor && !isZero(reimbursementUsdcMinor)) {
-        return { id: "fee", label: PAY_COPY.feeRepaid, value: formatUsdc(reimbursementUsdcMinor) };
+        return { id: "fee", label: PAY_COPY.feeRepaid, value: formatUsdcAmount(reimbursementUsdcMinor) };
     }
     return { id: "fee", label: PAY_COPY.feeCovered, value: PRICE_HOLD_COPY.free };
 };
@@ -55,7 +55,7 @@ export const priceLinesOf = (lines: QuoteLine[], quote: PriceHoldQuote): PriceLi
         emphasize: true,
     }));
     const method: PriceLine = { id: "method", label: PRICE_HOLD_COPY.method, value: lines.map((line) => line.symbol).join(METHOD_JOIN) };
-    const gets: PriceLine = { id: "gets", label: PAY_COPY.merchantGets, value: formatUsdc(totalUsdcOf(lines)) };
+    const gets: PriceLine = { id: "gets", label: PAY_COPY.merchantGets, value: formatUsdcAmount(totalUsdcOf(lines)) };
     const arrival: PriceLine = { id: "arrival", label: PRICE_HOLD_COPY.arrival, value: METHOD_ARRIVAL.detail };
     return [...pays, method, gets, feeLineOf(quote), rentLineOf(quote), arrival].filter((line): line is PriceLine => line !== null);
 };

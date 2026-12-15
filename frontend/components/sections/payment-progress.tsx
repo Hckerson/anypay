@@ -4,7 +4,7 @@ import { TransactionList } from "@/components/features/transaction-list";
 import { BILL_COPY } from "@/lib/bill/constants";
 import type { StatusResponseDto } from "@/lib/contract/schemas";
 import type { PaymentDetail } from "@/lib/types";
-import { formatUsdc } from "@/lib/money";
+import { formatUsdcAmount } from "@/lib/money";
 import { PROGRESS_COPY } from "@/lib/pay/checkout-copy";
 import { PAY_COPY } from "@/lib/pay/pay-copy";
 import { paymentGroups } from "@/lib/pay/progress";
@@ -16,9 +16,9 @@ export function PaymentProgress({ status, now, details }: PaymentProgressProps) 
     return (
         <section aria-label={PAY_COPY.progressLabel} className="flex flex-col gap-(--gaps-sm)">
             <p className="figure text-sm text-text-secondary">
-                {BILL_COPY.received(formatUsdc(status.usdcReceivedMinor), formatUsdc(status.usdcTargetMinor))}
+                {BILL_COPY.received(formatUsdcAmount(status.usdcReceivedMinor), formatUsdcAmount(status.usdcTargetMinor))}
                 {" · "}
-                {BILL_COPY.remaining(formatUsdc(status.remainingMinor))}
+                {BILL_COPY.remaining(formatUsdcAmount(status.remainingMinor))}
             </p>
             {groups.length ? (
                 <TransactionList groups={groups} labels={PROGRESS_COPY} />
