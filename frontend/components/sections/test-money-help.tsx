@@ -14,7 +14,8 @@ import {
     EmptyStateTitle,
 } from "@/components/patterns/empty-state";
 import { EmptyStateAction } from "@/components/patterns/empty-state-action";
-import { ADDRESS_COPIED, COPY_ADDRESS_LABEL, NEW_TAB_HINT } from "@/lib/constants";
+import { ADDRESS_COPIED, NEW_TAB_HINT } from "@/lib/constants";
+import { PAY_COPY } from "@/lib/pay/pay-copy";
 import { DEVNET_FAUCETS } from "@/lib/wallet/constants";
 import { TEST_MONEY_COPY } from "@/lib/wallet/test-money-copy";
 
@@ -43,7 +44,7 @@ export function TestMoneyHelp({ onCheckAgain, address, className }: TestMoneyHel
                             <span className="sr-only">{` ${NEW_TAB_HINT}`}</span>
                         </EmptyStateAction>
                     ))}
-                    {address ? <CopyButton value={address} label={COPY_ADDRESS_LABEL} copiedLabel={ADDRESS_COPIED} /> : null}
+                    {address ? <CopyButton value={address} label={PAY_COPY.copyMyWallet} copiedLabel={ADDRESS_COPIED} /> : null}
                     <EmptyStateAction emphasis="primary" onClick={onCheckAgain}>
                         <HugeiconsIcon icon={Refresh01Icon} aria-hidden />
                         {TEST_MONEY_COPY.checkAgain}

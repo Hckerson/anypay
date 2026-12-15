@@ -15,7 +15,7 @@ import { useShareLinks } from "@/lib/hooks/use-share-links";
 import { INVOICE_STATUS, type InvoiceStatus } from "@/lib/pay/constants";
 import { checkoutUrl, HANDOFF_STORES, handoffSessionOf } from "@/lib/pay/handoff";
 import { CLOSED_BILL_COPY, PAY_COPY } from "@/lib/pay/pay-copy";
-import { CHECKOUT_AREA, CHECKOUT_GRID, CHECKOUT_STEP_OF, CHECKOUT_STEPPER, CHECKOUT_STEPS } from "@/lib/ui/checkout-page";
+import { CHECKOUT_AREA, CHECKOUT_GRID, CHECKOUT_HANDOFF, CHECKOUT_STEP_OF, CHECKOUT_STEPPER, CHECKOUT_STEPS } from "@/lib/ui/checkout-page";
 import type { PaymentDetail } from "@/lib/types";
 
 const PAYABLE: ReadonlySet<InvoiceStatus> = new Set([INVOICE_STATUS.OPEN, INVOICE_STATUS.PARTIAL]);
@@ -47,7 +47,7 @@ export function CheckoutLive({ invoice, status: initialStatus, links: initialLin
                 {PAYABLE.has(current) ? (
                     <>
                         <CheckoutPay invoice={invoice} initialMint={initialMint} />
-                        <WalletHandoff url={checkoutUrl(invoice.id)} session={handoffSessionOf(invoice)} storeLinks={HANDOFF_STORES} />
+                        <WalletHandoff url={checkoutUrl(invoice.id)} session={handoffSessionOf(invoice)} storeLinks={HANDOFF_STORES} className={CHECKOUT_HANDOFF} />
                     </>
                 ) : closed ? (
                     <Callout

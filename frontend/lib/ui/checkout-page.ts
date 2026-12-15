@@ -15,6 +15,8 @@ export const CHECKOUT_AREA = {
 
 export const CHECKOUT_STEPPER = "inset-x-1";
 
+export const CHECKOUT_HANDOFF = "p-0";
+
 export const CHECKOUT_STEPS = 3;
 
 export const CHECKOUT_STEP_OF: Readonly<Record<string, number>> = { OPEN: 1, PARTIAL: 2, PAID: 3 };

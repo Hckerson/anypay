@@ -5,7 +5,8 @@ import { BillRow } from "@/components/features/bill-row";
 import { CopyButton } from "@/components/features/copy-button";
 import { shortAddress } from "@/lib/address";
 import { BILL_COPY } from "@/lib/bill/constants";
-import { ADDRESS_COPIED, COPY_ADDRESS_LABEL, NETWORK_LABELS } from "@/lib/constants";
+import { ADDRESS_COPIED, NETWORK_LABELS } from "@/lib/constants";
+import { PAY_COPY } from "@/lib/pay/pay-copy";
 import { formatFiat, formatUsdcAmount } from "@/lib/money";
 import { billBoxOf, billSubtitle, spokenFiat } from "@/lib/pay/bill-checkout";
 import { BILL_CHECKOUT_COPY, BILL_STATUS_WORD } from "@/lib/pay/bill-checkout-copy";
@@ -53,7 +54,7 @@ export function CheckoutBill({ bill, paidVia, className }: CheckoutBillProps) {
                         {shortAddress(bill.destination)}
                     </span>
                 }
-                value={<CopyButton value={bill.destination} label={COPY_ADDRESS_LABEL} copiedLabel={ADDRESS_COPIED} />}
+                value={<CopyButton value={bill.destination} label={PAY_COPY.copyVendorAddress} copiedLabel={ADDRESS_COPIED} />}
             />
             <BillRow
                 icon={Coins01Icon}
