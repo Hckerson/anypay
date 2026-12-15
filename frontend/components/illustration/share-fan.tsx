@@ -24,7 +24,7 @@ export function ShareFan({
     const [nx, ny] = iso(-26, -30, 5);
     return (
         <IllFrame
-            viewBox="0 0 380 270"
+            viewBox="0 0 412 270"
             title={ILLUSTRATION_TITLES.share}
             stage={stage}
             className={className}

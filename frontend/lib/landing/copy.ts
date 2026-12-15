@@ -28,7 +28,7 @@ export const LANDING_HERO = {
 export const LANDING_HOW = {
     eyebrow: "How it works",
     titleLead: "Three steps.",
-    titleRest: "One bill, settled in USDC.",
+    titleRest: "One\u00a0bill, settled in USDC.",
     steps: [
         {
             title: "Bill in your currency",
