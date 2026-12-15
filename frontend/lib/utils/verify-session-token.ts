@@ -7,7 +7,8 @@ const PEM_MARKER = "-----BEGIN";
 
 const sessionPayloadSchema = z.object({
     sub: z.string().min(1),
-    email: z.string().email(),
+    email: z.string().email().nullable(),
+    walletAddress: z.string().min(1).nullish(),
     role: createUserDtoSchema.shape.role.unwrap(),
     iat: z.number(),
     exp: z.number(),

@@ -58,7 +58,7 @@ const SESSION = {
     message: "ok",
     data: {
         accessToken: "token",
-        user: { id: "u", email: ADA.email, name: ADA.fullName, role: "USER" },
+        user: { id: "u", email: ADA.email, walletAddress: null, name: ADA.fullName, role: "USER" },
     },
 };
 

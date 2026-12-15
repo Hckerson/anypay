@@ -1,14 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { SESSION_COOKIE } from "@/lib/constants";
 import { SIGNED_OUT_MESSAGE } from "@/lib/dashboard/constants";
 import { PASSWORD_UNAVAILABLE } from "@/lib/settings/constants";
 import { getSession } from "@/lib/utils/session";
 import { changePassword } from "./change-password";
 import { updateProfile } from "./update-profile";
 
-vi.mock("@/lib/utils/session", () => ({ getSession: vi.fn() }));
+vi.mock("@/lib/utils/session", () => ({
+    getSession: vi.fn(),
+    SESSION_COOKIE_OPTIONS: { path: "/", maxAge: 60 },
+}));
+
+const set = vi.fn();
 
 vi.mock("next/headers", () => ({
-    cookies: () => Promise.resolve({ get: () => undefined }),
+    cookies: () => Promise.resolve({ get: () => undefined, set }),
 }));
 
 const PROFILE = { fullName: "Ada Lovelace", email: "ada@example.com" };
@@ -28,6 +34,7 @@ beforeEach(() => {
 
 afterEach(() => {
     vi.unstubAllGlobals();
+    set.mockReset();
 });
 
 describe("updateProfile", () => {
@@ -73,6 +80,52 @@ describe("changePassword", () => {
             status: 404,
             message: PASSWORD_UNAVAILABLE,
         });
+    });
+
+    it("saves the fresh session and hands the browser only the user", async () => {
+        const user = {
+            id: "usr_1",
+            name: "Ada Lovelace",
+            email: "ada@example.com",
+            walletAddress: null,
+            role: "USER",
+        };
+        vi.stubGlobal(
+            "fetch",
+            respondWith(200, {
+                statusCode: 200,
+                message: "Success",
+                timestamp: "2026-12-15T12:00:00.000Z",
+                data: { user, accessToken: "fresh-token" },
+            }),
+        );
+
+        const result = await changePassword(PASSWORDS);
+
+        expect(result).toEqual({ ok: true, data: user });
+        expect(JSON.stringify(result)).not.toContain("fresh-token");
+        expect(vi.mocked(fetch).mock.calls[0][0]).toMatch(
+            /\/api\/users\/me\/password$/,
+        );
+        expect(set).toHaveBeenCalledWith(
+            SESSION_COOKIE,
+            "fresh-token",
+            expect.objectContaining({ path: "/" }),
+        );
+    });
+
+    it("keeps the cookie when the current password is wrong", async () => {
+        vi.stubGlobal(
+            "fetch",
+            respondWith(400, { message: "Your current password is incorrect" }),
+        );
+
+        expect(await changePassword(PASSWORDS)).toEqual({
+            ok: false,
+            status: 400,
+            message: "Your current password is incorrect",
+        });
+        expect(set).not.toHaveBeenCalled();
     });
 
     it("refuses a new password below the minimum length", async () => {

@@ -40,6 +40,22 @@ beforeAll(async () => {
 });
 
 describe("the proxy's session verification", () => {
+    it("accepts a wallet account's token, which carries no email", async () => {
+        const session = await verifySessionToken(
+            await signWith(real.privateKey, {
+                sub: "usr_2",
+                email: null,
+                walletAddress: "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin",
+                role: "USER",
+            }),
+        );
+
+        expect(session?.email).toBeNull();
+        expect(session?.walletAddress).toBe(
+            "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin",
+        );
+    });
+
     it("accepts a token the backend actually signed", async () => {
         const session = await verifySessionToken(
             await signWith(real.privateKey),

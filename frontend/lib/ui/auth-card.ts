@@ -67,7 +67,7 @@ export const AUTH_FIELD = "grid gap-1.5 space-y-0";
 export const AUTH_LABEL = "block select-auto";
 
 export const AUTH_CONTROL = [
-    "relative flex w-full min-w-0 items-center border border-border-dark bg-background px-3 text-text hover:border-text-muted",
+    "relative flex w-full min-w-0 items-center border border-border bg-background px-3 text-text hover:border-text-muted",
     `transition-[border-color,box-shadow] ${TRANSITION}`,
     "has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-focus",
     "has-[[aria-invalid=true]]:border-error has-[[aria-invalid=true]:focus-visible]:ring-error",
