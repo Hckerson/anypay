@@ -4,6 +4,7 @@ import {
     formatToken,
     fiatToUsdcMinor,
     formatUsdc,
+    formatUsdcAmount,
     isWithin,
     isZero,
     parseFiat,
@@ -21,6 +22,14 @@ describe("money", () => {
         expect(formatUsdc("1000001")).toBe("$1.01");
         expect(formatUsdc("1050210")).toBe("$1.06");
         expect(formatUsdc("1000000")).toBe("$1.00");
+    });
+
+    it("shows USDC amounts to 4 places, rounded up, never fewer than 2", () => {
+        expect(formatUsdcAmount("1000376")).toBe("1.0004 USDC");
+        expect(formatUsdcAmount("1000301")).toBe("1.0004 USDC");
+        expect(formatUsdcAmount("12000000")).toBe("12.00 USDC");
+        expect(formatUsdcAmount("1050000")).toBe("1.05 USDC");
+        expect(formatUsdcAmount("1234567890")).toBe("1,234.5679 USDC");
     });
 
     it("keeps token precision, trims trailing zeros and rounds up", () => {

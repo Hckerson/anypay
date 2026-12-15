@@ -3,7 +3,7 @@ import { INVOICE_STATUS_MARKS, type StatusTone } from "@/lib/bill/constants";
 import { NETWORK_LABELS, payRoute } from "@/lib/constants";
 import type { InvoiceResponseDto, ReceiptPaymentDto, ReceiptResponseDto } from "@/lib/contract/schemas";
 import { explorerTxUrl } from "@/lib/explorer";
-import { FIAT_DECIMALS, formatFiat, formatToken, formatUsdc, isZero, roundUp, USDC_DECIMALS } from "@/lib/money";
+import { FIAT_DECIMALS, formatFiat, formatToken, formatUsdcAmount, isZero, roundUp, USDC_DECIMALS } from "@/lib/money";
 import { INVOICE_STATUS } from "@/lib/pay/constants";
 import { LEG_STATUS_MARKS, RECEIPT_COPY, RECEIPT_OUTCOMES, RECEIPT_TIME_FORMAT } from "@/lib/receipt/constants";
 import { remainingMinor } from "@/lib/receipt/remaining";
@@ -54,7 +54,7 @@ const timeOf = (iso: string | null | undefined): ReceiptTime | null => (iso ? { 
 
 const rateOf = (receipt: ReceiptResponseDto): string => {
     const { whole, fraction } = roundUp(receipt.fxRateScaled, receipt.fxRateScale, FIAT_DECIMALS);
-    return RECEIPT_COPY.rateValue(formatUsdc(ONE_USDC), formatFiat(`${whole}${fraction}`, receipt.fiatCurrency));
+    return RECEIPT_COPY.rateValue(formatUsdcAmount(ONE_USDC), formatFiat(`${whole}${fraction}`, receipt.fiatCurrency));
 };
 
 const rowOf = (payment: ReceiptPaymentDto, index: number, network: ReceiptResponseDto["network"]): ReceiptRow => {
@@ -63,7 +63,7 @@ const rowOf = (payment: ReceiptPaymentDto, index: number, network: ReceiptRespon
         key: payment.signature ?? `${payment.mint}-${index}`,
         mint: shortAddress(payment.mint),
         amount: formatToken(payment.inBaseUnits, payment.decimals, payment.symbol ?? null),
-        settled: payment.usdcDeltaMinor ? formatUsdc(payment.usdcDeltaMinor) : RECEIPT_COPY.notSettled,
+        settled: payment.usdcDeltaMinor ? formatUsdcAmount(payment.usdcDeltaMinor) : RECEIPT_COPY.notSettled,
         mark: { label: mark.label, tone: mark.tone, solid: Boolean(mark.solid) },
         signature: payment.signature
             ? { full: payment.signature, short: shortAddress(payment.signature), href: explorerTxUrl(payment.signature, network) }
@@ -87,7 +87,7 @@ export function receiptSheetOf(proof: ReceiptResponseDto, invoice: InvoiceRespon
     const partial = receipt.status === INVOICE_STATUS.PARTIAL;
     return {
         title: outcome.title,
-        body: partial ? RECEIPT_COPY.partialBody(formatUsdc(dueMinor)) : outcome.body,
+        body: partial ? RECEIPT_COPY.partialBody(formatUsdcAmount(dueMinor)) : outcome.body,
         stamp: { label: outcome.stamp, tone: INVOICE_STATUS_MARKS[receipt.status].tone },
         badge: INVOICE_STATUS_MARKS[receipt.status],
         reference: invoice?.reference ?? null,
@@ -99,9 +99,9 @@ export function receiptSheetOf(proof: ReceiptResponseDto, invoice: InvoiceRespon
         totals: {
             bill: formatFiat(receipt.fiatMinor, receipt.fiatCurrency),
             rate: rateOf(receipt),
-            target: formatUsdc(receipt.usdcTargetMinor),
-            received: formatUsdc(receipt.usdcReceivedMinor),
-            overpaid: receipt.overpayMinor && !isZero(receipt.overpayMinor) ? formatUsdc(receipt.overpayMinor) : null,
+            target: formatUsdcAmount(receipt.usdcTargetMinor),
+            received: formatUsdcAmount(receipt.usdcReceivedMinor),
+            overpaid: receipt.overpayMinor && !isZero(receipt.overpayMinor) ? formatUsdcAmount(receipt.overpayMinor) : null,
             verifiedAt: timeOf(receipt.verifiedAt),
             dueMinor,
         },

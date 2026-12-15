@@ -1,5 +1,5 @@
 import type { PaymentResponseDto, StatusResponseDto } from "@/lib/contract/schemas";
-import { formatUsdc } from "@/lib/money";
+import { formatUsdcAmount } from "@/lib/money";
 import { PROGRESS_COPY } from "@/lib/pay/checkout-copy";
 import { PAYMENT_STATUS } from "@/lib/pay/constants";
 import { LEG_STATUS_MARKS } from "@/lib/receipt/constants";
@@ -39,7 +39,7 @@ const landed = (payment: PaymentResponseDto) =>
 
 const amountOf = (payment: PaymentResponseDto, detail: PaymentDetail | undefined) => {
     if (!detail) return null;
-    const value = formatUsdc(detail.usdcMinor);
+    const value = formatUsdcAmount(detail.usdcMinor);
     return landed(payment) ? `${INCOME_SIGN}${value}` : value;
 };
 
@@ -86,7 +86,7 @@ export const paymentGroups = (status: StatusResponseDto, now: number, details: P
         const counted = items.filter((item) => received.has(item.id));
         if (!counted.length) return null;
         const total = counted.reduce((sum, item) => sum + (received.get(item.id) ?? BigInt(0)), BigInt(0));
-        return `${INCOME_SIGN}${formatUsdc(total.toString())}`;
+        return `${INCOME_SIGN}${formatUsdcAmount(total.toString())}`;
     };
     return groupTransactions(
         status.payments.map((payment, index) => itemOf(payment, index, now, byId.get(payment.id))),

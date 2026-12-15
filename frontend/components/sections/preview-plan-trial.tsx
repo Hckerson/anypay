@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { HOME_ROUTE } from "@/lib/constants";
 import type { FxResponseDto } from "@/lib/contract/schemas";
 import { usePlanTrial } from "@/lib/hooks/use-plan-trial";
-import { formatUsdc } from "@/lib/money";
+import { formatUsdcAmount } from "@/lib/money";
 import { payErrorOf } from "@/lib/pay/errors";
 import { PAY_COPY } from "@/lib/pay/pay-copy";
 import { PREVIEW_ANCHOR, PREVIEW_PLAN_AMOUNT_ID } from "@/lib/preview/constants";
@@ -51,7 +51,7 @@ export function PreviewPlanTrial({ address, fxSeed }: PreviewPlanTrialProps) {
                 {result ? (
                     <>
                         <p className="m-0 text-sm font-medium">
-                            {result.payable ? PLAN_TRIAL_COPY.payable : `${PLAN_TRIAL_COPY.shortBy} ${formatUsdc(result.shortUsdcMinor)}.`}
+                            {result.payable ? PLAN_TRIAL_COPY.payable : `${PLAN_TRIAL_COPY.shortBy} ${formatUsdcAmount(result.shortUsdcMinor)}.`}
                         </p>
                         {result.legs.length ? <DustPlan plan={result} /> : null}
                         <div className="flex flex-wrap items-center justify-between gap-3">

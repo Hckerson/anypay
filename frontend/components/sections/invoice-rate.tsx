@@ -3,7 +3,7 @@
 import { Attribution } from "@/components/features/attribution";
 import { Button } from "@/components/ui/button";
 import { INVOICE_COPY } from "@/lib/invoice/constants";
-import { type FiatCurrency, fiatToUsdcMinor, formatUsdc } from "@/lib/money";
+import { type FiatCurrency, fiatToUsdcMinor, formatUsdcAmount } from "@/lib/money";
 import type { FxRateDto } from "@/lib/contract/schemas";
 
 type InvoiceRateProps = {
@@ -21,7 +21,7 @@ const TIME = new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit" 
 export function InvoiceRate({ fiatMinor, rate, scale, quotedAt, state, onRetry }: InvoiceRateProps) {
     const usdc =
         fiatMinor && rate && scale !== undefined
-            ? formatUsdc(fiatToUsdcMinor(fiatMinor, rate.decimals, rate.fxRateScaled, scale))
+            ? formatUsdcAmount(fiatToUsdcMinor(fiatMinor, rate.decimals, rate.fxRateScaled, scale))
             : null;
     return (
         <div className="flex flex-col gap-(--gaps-sm) rounded-md bg-background-muted px-(--paddings-md) py-(--paddings-sm)">

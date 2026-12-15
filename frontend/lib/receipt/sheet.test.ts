@@ -8,9 +8,9 @@ describe("receiptSheetOf", () => {
         const sheet = receiptSheetOf(RECEIPT_SAMPLE, RECEIPT_SAMPLE_INVOICE);
         expect(sheet.title).toBe("Bill paid");
         expect(sheet.stamp).toEqual({ label: "PAID", tone: "success" });
-        expect(sheet.totals.overpaid).toBe("$0.03");
+        expect(sheet.totals.overpaid).toBe("0.03 USDC");
         expect(sheet.totals.dueMinor).toBe("0");
-        expect(sheet.totals.rate).toBe("$1.00 = ₦1,367.60");
+        expect(sheet.totals.rate).toBe("1.00 USDC = ₦1,367.60");
         expect(sheet.totals.verifiedAt?.text).toContain("UTC");
         expect(sheet.pay).toBeNull();
     });
@@ -18,14 +18,14 @@ describe("receiptSheetOf", () => {
     it("links each payment to the explorer on the invoice's cluster", () => {
         const [row] = receiptSheetOf(RECEIPT_SAMPLE, RECEIPT_SAMPLE_INVOICE).rows;
         expect(row.amount).toBe("0.061 SOL");
-        expect(row.settled).toBe("$11.42");
+        expect(row.settled).toBe("11.42 USDC");
         expect(row.signature?.href).toMatch(/^https:\/\/solscan\.io\/tx\/.+\?cluster=devnet$/);
     });
 
     it("never calls a part-paid bill paid, and routes back to the checkout", () => {
         const sheet = receiptSheetOf(CHECKOUT_SAMPLE_RECEIPT, CHECKOUT_SAMPLE_INVOICE);
         expect(sheet.stamp.label).not.toMatch(/^PAID$/);
-        expect(sheet.body).toContain("$6.28");
+        expect(sheet.body).toContain("6.28 USDC");
         expect(sheet.pay).toEqual({ href: CHECKOUT_SAMPLE_INVOICE.checkoutPath, label: "Pay the rest" });
         expect(sheet.totals.overpaid).toBeNull();
     });
