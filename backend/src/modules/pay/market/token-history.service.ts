@@ -1,29 +1,29 @@
 import { Injectable } from '@nestjs/common';
 import { CacheService } from '../../../common/cache/cache.service';
 import {
-    OHLCV_CURRENCY,
-    coingeckoTokenOhlcvPath,
+    HISTORY_VS_CURRENCY,
+    coingeckoContractChartPath,
 } from '../../../common/enums/coingecko';
 import {
     HISTORY_RANGE_PLAN,
+    VOLUME_WINDOW_SECONDS,
     type HistoryRange,
 } from '../../../common/enums/market';
 import { CoinGeckoClient } from './coingecko.client';
-import { ohlcvSchema } from './coingecko.schema';
+import { marketChartSchema } from './coingecko.schema';
 import {
     type CachedCandle,
     type Candle,
     fromCachedCandle,
-    groupCandles,
     toCachedCandle,
     toCandles,
-    uniqueCandles,
 } from './history.mappers';
 import { MarketCache, marketKey } from './market-cache';
 
 /**
- * A mint's USD price history from CoinGecko's token OHLCV endpoint, cached per range.
- * A token CoinGecko doesn't know has no candles; an outage is PRICE_UNAVAILABLE (BR-8).
+ * A mint's USD price history, bucketed into candles from CoinGecko's coin-by-contract
+ * `market_chart` series (free and demo plans; owner row 94), cached per range. A token
+ * CoinGecko doesn't know has no candles; an outage is PRICE_UNAVAILABLE (BR-8).
  */
 @Injectable()
 export class TokenHistoryService {
@@ -42,39 +42,21 @@ export class TokenHistoryService {
             marketKey('history', mint, range),
             plan.ttlSeconds,
             async () => {
-                const pages: Candle[] = [];
-                let before: number | null = null;
-                for (let call = 0; call < plan.calls; call++) {
-                    const page = await this.page(mint, range, before);
-                    if (page.length === 0) break;
-                    pages.unshift(...page);
-                    before = page[0].t - 1;
-                }
-                const merged = uniqueCandles(pages).sort((a, b) => a.t - b.t);
-                return groupCandles(merged, plan.group).map(toCachedCandle);
+                const body = await this.client.find(
+                    coingeckoContractChartPath(mint),
+                    {
+                        vs_currency: HISTORY_VS_CURRENCY,
+                        days: String(plan.days),
+                    },
+                    marketChartSchema,
+                );
+                if (!body) return [];
+                return toCandles(body, {
+                    ...plan,
+                    volumeWindowSeconds: VOLUME_WINDOW_SECONDS,
+                }).map(toCachedCandle);
             },
         );
         return rows.map(fromCachedCandle);
-    }
-
-    private async page(
-        mint: string,
-        range: HistoryRange,
-        before: number | null,
-    ): Promise<Candle[]> {
-        const plan = HISTORY_RANGE_PLAN[range];
-        const body = await this.client.find(
-            coingeckoTokenOhlcvPath(mint, plan.timeframe),
-            {
-                aggregate: String(plan.aggregate),
-                limit: String(plan.limit),
-                currency: OHLCV_CURRENCY,
-                ...(before === null
-                    ? {}
-                    : { before_timestamp: String(before) }),
-            },
-            ohlcvSchema,
-        );
-        return body ? toCandles(body.data.attributes.ohlcv_list) : [];
     }
 }

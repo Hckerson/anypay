@@ -1,7 +1,7 @@
 import type { CacheService } from '../../../common/cache/cache.service';
 import { HistoryRange } from '../../../common/enums/market';
 import type { CoinGeckoClient } from './coingecko.client';
-import { groupCandles, toCandles, uniqueCandles } from './history.mappers';
+import { type BucketPlan, toCandles } from './history.mappers';
 import { TokenHistoryService } from './token-history.service';
 
 const BONK = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
@@ -20,62 +20,95 @@ const memoryCache = () => {
     } as unknown as CacheService;
 };
 
-type Row = [number, string, string, string, string, string];
+type Point = [number, string | null];
 
-const body = (rows: Row[]) => ({ data: { attributes: { ohlcv_list: rows } } });
+const chart = (prices: Point[], volumes: Point[] = []) => ({
+    prices,
+    total_volumes: volumes,
+});
 
 const findMock = () =>
     jest.fn<Promise<unknown>, [string, Record<string, string>, unknown]>();
 
-const row = (t: number, price: string): Row => [
-    t,
-    price,
-    price,
-    price,
-    price,
-    '10',
-];
+/** Unix seconds to CoinGecko's millisecond timestamps. */
+const ms = (seconds: number) => seconds * 1_000;
+
+const HOUR = 3_600;
+const DAY = 86_400;
+
+const plan = (over: Partial<BucketPlan> = {}): BucketPlan => ({
+    bucketSeconds: 4 * HOUR,
+    offsetSeconds: 0,
+    count: 42,
+    volumeWindowSeconds: DAY,
+    ...over,
+});
 
 describe('history mappers', () => {
-    it('reads CoinGecko rows newest first into scaled candles, oldest first', () => {
-        const candles = toCandles([
-            [200, '2', '3', '1', '2.5', '100.5'],
-            [100, '0.00001234', '1.2e-05', '1e-05', '0.000011', '7'],
-        ]);
-        expect(candles.map((c) => c.t)).toEqual([100, 200]);
-        expect(candles[0].o).toBe(12_340_000n);
-        expect(candles[0].h).toBe(12_000_000n);
-        expect(candles[1].c).toBe(2_500_000_000_000n);
-        expect(candles[1].v).toBe(100_500_000n);
-    });
-
-    it('groups from the newest candle and drops a partial oldest group', () => {
-        const merged = groupCandles(
-            toCandles([
-                [1, '1', '4', '1', '2', '1'],
-                [2, '2', '5', '2', '3', '1'],
-                [3, '3', '9', '0.5', '4', '2'],
+    it('buckets price samples into scaled OHLC candles, oldest first', () => {
+        const candles = toCandles(
+            chart([
+                [ms(4 * HOUR + 60), '0.000011'],
+                [ms(0), '2'],
+                [ms(HOUR), '3'],
+                [ms(2 * HOUR), '1'],
+                [ms(3 * HOUR), '2.5'],
             ]),
-            2,
+            plan(),
         );
-        expect(merged).toHaveLength(1);
-        expect(merged[0]).toMatchObject({ t: 2, v: 3_000_000n });
-        expect(merged[0].h).toBe(9_000_000_000_000n);
-        expect(merged[0].l).toBe(500_000_000_000n);
+        expect(candles.map((c) => c.t)).toEqual([0, 4 * HOUR]);
+        expect(candles[0].o).toBe(2_000_000_000_000n);
+        expect(candles[0].h).toBe(3_000_000_000_000n);
+        expect(candles[0].l).toBe(1_000_000_000_000n);
+        expect(candles[0].c).toBe(2_500_000_000_000n);
+        expect(candles[1].o).toBe(11_000_000n);
+        expect(candles[1].c).toBe(11_000_000n);
     });
 
-    it('drops repeated timestamps where pages overlap', () => {
-        const once = uniqueCandles(
-            toCandles([row(1, '1'), row(1, '2'), row(2, '3')]),
+    it('skips null samples and keeps only the newest `count` buckets', () => {
+        const candles = toCandles(
+            chart([
+                [ms(0), '1'],
+                [ms(4 * HOUR), null],
+                [ms(8 * HOUR), '2'],
+                [ms(12 * HOUR), '3'],
+            ]),
+            plan({ count: 2 }),
         );
-        expect(once.map((c) => c.t)).toEqual([1, 2]);
+        expect(candles.map((c) => c.t)).toEqual([8 * HOUR, 12 * HOUR]);
+    });
+
+    it('sums daily 24 h volumes over a Monday-aligned week', () => {
+        const monday = 4 * DAY;
+        const days = Array.from({ length: 7 }, (_, i) => monday + i * DAY);
+        const candles = toCandles(
+            chart(
+                days.map((t): Point => [ms(t), '1']),
+                days.map((t): Point => [ms(t), '10']),
+            ),
+            plan({ bucketSeconds: 7 * DAY, offsetSeconds: 4 * DAY, count: 52 }),
+        );
+        expect(candles).toHaveLength(1);
+        expect(candles[0].t).toBe(monday);
+        expect(candles[0].v).toBe(70_000_000n);
+    });
+
+    it('scales a rolling 24 h volume down to a 4 h bucket', () => {
+        const candles = toCandles(
+            chart([[ms(0), '1']], [[ms(0), '60']]),
+            plan(),
+        );
+        expect(candles[0].v).toBe(10_000_000n);
     });
 });
 
 describe('TokenHistoryService', () => {
-    it('reads one page for 7D at 4 h candles and caches the result', async () => {
+    it('reads the free market_chart series for 7D and caches the candles', async () => {
         const find = findMock().mockResolvedValue(
-            body([row(20, '2'), row(10, '1')]),
+            chart([
+                [ms(0), '1'],
+                [ms(4 * HOUR), '2'],
+            ]),
         );
         const service = new TokenHistoryService(
             { find } as unknown as CoinGeckoClient,
@@ -85,35 +118,29 @@ describe('TokenHistoryService', () => {
         const again = await service.candles(BONK, HistoryRange.WEEK);
         expect(find).toHaveBeenCalledTimes(1);
         expect(find.mock.calls[0][0]).toBe(
-            `/onchain/networks/solana/tokens/${BONK}/ohlcv/hour`,
+            `/coins/solana/contract/${BONK}/market_chart`,
         );
-        expect(find.mock.calls[0][1]).toMatchObject({
-            aggregate: '4',
-            limit: '42',
-            currency: 'usd',
+        expect(find.mock.calls[0][1]).toEqual({
+            vs_currency: 'usd',
+            days: '7',
         });
-        expect(first.map((c) => c.t)).toEqual([10, 20]);
+        expect(first.map((c) => c.t)).toEqual([0, 4 * HOUR]);
         expect(again).toEqual(first);
     });
 
-    it('pages back once for 1Y and merges daily candles into weeks', async () => {
-        const newer = Array.from({ length: 7 }, (_, i) =>
-            row(100 + i, '2'),
-        ).reverse();
-        const older = Array.from({ length: 7 }, (_, i) =>
-            row(90 + i, '1'),
-        ).reverse();
-        const find = findMock()
-            .mockResolvedValueOnce(body(newer))
-            .mockResolvedValueOnce(body(older));
+    it.each([
+        [HistoryRange.DAY, '1'],
+        [HistoryRange.MONTH, '30'],
+        [HistoryRange.YEAR, '365'],
+    ])('asks for the %s window in one call', async (range, days) => {
+        const find = findMock().mockResolvedValue(chart([]));
         const service = new TokenHistoryService(
             { find } as unknown as CoinGeckoClient,
             memoryCache(),
         );
-        const weeks = await service.candles(BONK, HistoryRange.YEAR);
-        expect(find).toHaveBeenCalledTimes(2);
-        expect(find.mock.calls[1][1]).toMatchObject({ before_timestamp: '99' });
-        expect(weeks.map((c) => c.t)).toEqual([90, 100]);
+        await expect(service.candles(BONK, range)).resolves.toEqual([]);
+        expect(find).toHaveBeenCalledTimes(1);
+        expect(find.mock.calls[0][1]).toMatchObject({ days });
     });
 
     it('gives no candles for a token CoinGecko does not know', async () => {

@@ -135,58 +135,56 @@ export enum HistoryRange {
     YEAR = '1Y',
 }
 
-export type OhlcvTimeframe = 'minute' | 'hour' | 'day';
-
 /**
- * How each range is read from CoinGecko's token OHLCV endpoint, which allows only
- * minute 1/5/15, hour 1/4/12 and day 1 candles and six months per call. `group`
- * merges that many source candles into one, so every range lands on the candle
- * size the dashboard draws: 30 min, 4 h, daily and weekly.
+ * How each range is read from CoinGecko's coin-by-contract `market_chart` price
+ * series (free and demo plans; owner row 94). CoinGecko picks the sample step from
+ * `days`: 5-minute for 1 day, hourly for 2 to 90 days, daily beyond. The prices are
+ * bucketed into `count` candles of `bucketSeconds`, the size the dashboard draws:
+ * 30 min, 4 h, daily and weekly. `offsetSeconds` moves bucket edges off the Unix
+ * epoch (a Thursday), so weeks start on Monday 00:00 UTC.
  */
 export const HISTORY_RANGE_PLAN: Record<
     HistoryRange,
     {
-        timeframe: OhlcvTimeframe;
-        aggregate: number;
-        limit: number;
-        calls: number;
-        group: number;
+        days: number;
+        bucketSeconds: number;
+        offsetSeconds: number;
+        count: number;
         ttlSeconds: number;
     }
 > = {
     [HistoryRange.DAY]: {
-        timeframe: 'minute',
-        aggregate: 15,
-        limit: 96,
-        calls: 1,
-        group: 2,
+        days: 1,
+        bucketSeconds: 1_800,
+        offsetSeconds: 0,
+        count: 48,
         ttlSeconds: 60,
     },
     [HistoryRange.WEEK]: {
-        timeframe: 'hour',
-        aggregate: 4,
-        limit: 42,
-        calls: 1,
-        group: 1,
+        days: 7,
+        bucketSeconds: 14_400,
+        offsetSeconds: 0,
+        count: 42,
         ttlSeconds: 300,
     },
     [HistoryRange.MONTH]: {
-        timeframe: 'day',
-        aggregate: 1,
-        limit: 30,
-        calls: 1,
-        group: 1,
+        days: 30,
+        bucketSeconds: 86_400,
+        offsetSeconds: 0,
+        count: 30,
         ttlSeconds: 900,
     },
     [HistoryRange.YEAR]: {
-        timeframe: 'day',
-        aggregate: 1,
-        limit: 182,
-        calls: 2,
-        group: 7,
+        days: 365,
+        bucketSeconds: 604_800,
+        offsetSeconds: 345_600,
+        count: 52,
         ttlSeconds: 3_600,
     },
 };
+
+/** CoinGecko volumes in `market_chart` are rolling 24 h totals. */
+export const VOLUME_WINDOW_SECONDS = 86_400;
 
 /** Recent transactions read per preview; each one costs a parsed-transaction read. */
 export const ACTIVITY_LIMIT = 5;
