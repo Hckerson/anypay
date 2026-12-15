@@ -671,6 +671,7 @@ S4 (hyperblur pay-method-picker + onchain-ui asset-row) was replaced by the owne
 | B7.48 | Colours | amber/red-500 fills and borders, -700/-900 inks, emerald ink | `warning-fill` / `error-fill` fills and borders at source alphas; `warning` / `error` / `success` inks | ⚖ |
 | B7.49 | Icons and fix buttons | lucide; native 24px `rounded-md border px-2` buttons, `transition-colors`, 3px `ring/50`; readback mark `rounded-sm` | Hugeicons (icon lint); fix buttons restored native (`QR_SHARE_FIX`, 24px, `rounded-md`, `focus/50` 3px ring); readback mark restored to `rounded-sm` 4px with `error-fill/20` (owner row 49) | ❌ proof pending |
 | B7.50 | One-tap fixes in checkout | Change the URL | `ShareAndBlink` encodes `links.solanaPayUrl` (the Solana Pay request a wallet scans); the URL checks find no host on a `solana:` link, so only the length/density check applies and no one-tap fix shows (owner row 46) | ⚖ |
+| B7.51 | Hand-off section padding in checkout | `HANDOFF_ROOT` `px-5 py-[clamp(--spacing(16),8cqi,--spacing(26))]`, a full-width page band | `CHECKOUT_HANDOFF` (`p-0`) where checkout places it in the pay column, so the column gap is the only space and the card lines up with the pay panel; the block keeps its own padding everywhere else (owner row 111) | ⚖ |
 
 ### B8. Checkout bill, methods and detail: paceui Bill Checkout; uai empty-state
 
