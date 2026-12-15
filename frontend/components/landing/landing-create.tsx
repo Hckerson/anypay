@@ -27,48 +27,40 @@ export function LandingCreate({
             <div
                 className={cn(
                     LANDING_WRAP,
-                    "flex flex-col gap-(--margins-section-sm)",
+                    "grid items-start gap-(--margins-section-sm) lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-(--margins-section-md)",
                 )}
             >
-                <LandingIntro
-                    id="landing-create-title"
-                    eyebrow={LANDING_CREATE.eyebrow}
-                    lead={LANDING_CREATE.titleLead}
-                    rest={LANDING_CREATE.titleRest}
-                />
-                <div className="grid items-start gap-(--margins-section-sm) lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-(--margins-section-md)">
+                <div className="flex flex-col gap-(--margins-section-sm)">
+                    <LandingIntro
+                        id="landing-create-title"
+                        eyebrow={LANDING_CREATE.eyebrow}
+                        lead={LANDING_CREATE.titleLead}
+                        rest={LANDING_CREATE.titleRest}
+                    />
                     <InvoiceCreate health={health} />
-                    <aside
-                        aria-labelledby="landing-share-title"
-                        className="flex flex-col gap-(--gaps-lg) lg:sticky lg:top-24"
-                    >
-                        <div
-                            className={cn(
-                                LANDING_ILL_STAGE,
-                                "p-(--paddings-md)",
-                            )}
-                        >
-                            <ShareFan />
-                        </div>
-                        <h3
-                            id="landing-share-title"
-                            className="text-h4 text-text"
-                        >
-                            {LANDING_CREATE.shareTitle}
-                        </h3>
-                        <ul className="text-text-secondary flex flex-col gap-(--gaps-sm) text-base">
-                            {LANDING_CREATE.shareLines.map((line) => (
-                                <li key={line} className="flex gap-2">
-                                    <span
-                                        aria-hidden
-                                        className="bg-primary mt-2.5 h-px w-3 shrink-0"
-                                    />
-                                    {line}
-                                </li>
-                            ))}
-                        </ul>
-                    </aside>
                 </div>
+                <aside
+                    aria-labelledby="landing-share-title"
+                    className="flex flex-col gap-(--gaps-lg) lg:sticky lg:top-[calc(var(--sizes-header)+var(--gaps-xl))]"
+                >
+                    <div className={cn(LANDING_ILL_STAGE, "p-(--paddings-md)")}>
+                        <ShareFan />
+                    </div>
+                    <h3 id="landing-share-title" className="text-h4 text-text">
+                        {LANDING_CREATE.shareTitle}
+                    </h3>
+                    <ul className="text-text-secondary flex flex-col gap-(--gaps-sm) text-base">
+                        {LANDING_CREATE.shareLines.map((line) => (
+                            <li key={line} className="flex gap-2">
+                                <span
+                                    aria-hidden
+                                    className="bg-primary mt-2.5 h-px w-3 shrink-0"
+                                />
+                                {line}
+                            </li>
+                        ))}
+                    </ul>
+                </aside>
             </div>
         </section>
     );
