@@ -28,8 +28,6 @@ export const INVOICE_FIELDS = {
 
 export const INVOICE_COPY = {
     title: "Ask for an exact amount. Get paid in USDC.",
-    lead: "Your customer pays with any Solana token they hold. You receive USDC in your own wallet.",
-    previewLink: "See it on a real wallet first",
     formTitle: "New invoice",
     currency: "Currency",
     amount: "Amount",
@@ -38,7 +36,6 @@ export const INVOICE_COPY = {
     note: "Note for your customer (optional)",
     noteLeft: (left: number) => `${left} characters left`,
     network: "Network",
-    mainnetChecking: "Checking if Mainnet is open.",
     mainnetClosed: "Mainnet is closed right now, so this invoice uses Devnet test money.",
     submit: "Create invoice",
     submitting: "Creating invoice",
@@ -70,13 +67,5 @@ export const INVOICE_COPY = {
     linksLoading: "Getting the QR code and Blink",
     linksFailed: "The QR code and Blink didn't load.",
     another: "Create another invoice",
-    titleLead: "Ask for an exact amount.",
-    titleRest: "Get paid in USDC.",
     homeLabel: "AnyPay home",
-    howTitle: "How it works",
-    how: [
-        { title: "Bill in your currency", line: "Set a price in naira, dollars, euros or pounds, then share a link, a Solana Pay QR or a Blink." },
-        { title: "They pay with any token", line: "Your customer sees which tokens in their wallet cover the bill and whether each is safe to sell, priced live by CoinGecko." },
-        { title: "You receive USDC", line: "USDC lands in your wallet, and the receipt is issued only after the payment is verified on-chain." },
-    ],
 } as const;
