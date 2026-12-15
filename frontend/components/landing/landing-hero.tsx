@@ -19,6 +19,10 @@ export function LandingHero() {
         >
             <LandingRail />
             <div
+                aria-hidden
+                className="hero-light pointer-events-none absolute inset-0 -z-10"
+            />
+            <div
                 className={cn(
                     LANDING_WRAP,
                     "grid items-center gap-(--margins-section-sm) py-(--margins-section-md) lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:py-(--margins-section-lg)",
@@ -63,7 +67,7 @@ export function LandingHero() {
                 </div>
                 <MomentSignal
                     name="first-impression"
-                    className="ill-grid relative -mx-(--paddings-md) md:mx-0 lg:-me-(--paddings-xl) lg:scale-110"
+                    className="ill-grid relative -mx-(--paddings-md) md:mx-0 lg:w-[min(58vw,56rem)] lg:max-w-none"
                 >
                     <HeroStage />
                 </MomentSignal>

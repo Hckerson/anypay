@@ -1,3 +1,4 @@
+import { HeroGlow } from "@/components/illustration/hero-glow";
 import { IllFrame } from "@/components/illustration/ill-frame";
 import { IllTick } from "@/components/illustration/ill-tick";
 import { IsoDisc } from "@/components/illustration/iso-disc";
@@ -36,6 +37,7 @@ export function HeroStage({ className }: { className?: string }) {
             stage
             className={`ill-hero ${className ?? ""}`}
         >
+            <HeroGlow />
             {HERO_FLOOR.map((rule) => (
                 <path
                     key={rule.from.y}

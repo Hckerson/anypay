@@ -120,6 +120,26 @@
             var(--colors-stage-ink)
         );
     }
+    & .ill-mark {
+        stroke: color-mix(
+            in oklab,
+            var(--tone) var(--ill-glyph-mix),
+            var(--colors-stage-ink)
+        );
+        stroke-width: 1.6;
+    }
+    & .ill-mark-fill {
+        fill: color-mix(
+            in oklab,
+            var(--tone) var(--ill-glyph-mix),
+            var(--colors-stage-ink)
+        );
+        stroke: none;
+    }
+    & .ill-rim {
+        stroke: var(--ill-rim, none);
+        stroke-width: 1;
+    }
     & .ill-ok {
         stroke: var(--colors-success);
     }
@@ -152,6 +172,35 @@
     }
 }
 
+@utility hero-glow-core {
+    stop-color: var(--colors-stage-action);
+    stop-opacity: 0.55;
+}
+
+@utility hero-glow-mid {
+    stop-color: var(--colors-stage-action);
+    stop-opacity: 0.18;
+}
+
+@utility hero-glow-edge {
+    stop-color: var(--colors-stage-action);
+    stop-opacity: 0;
+}
+
+@utility hero-light {
+    background-image:
+        radial-gradient(
+            55% 65% at 74% 46%,
+            color-mix(in oklab, var(--colors-stage-action) 26%, transparent),
+            transparent 72%
+        ),
+        radial-gradient(
+            30% 40% at 70% 52%,
+            color-mix(in oklab, var(--colors-stage-glow) 14%, transparent),
+            transparent 70%
+        );
+}
+
 @utility ill-stage {
     --ill-s-ink: var(--colors-stage-line);
     --ill-s-line: color-mix(
@@ -164,8 +213,17 @@
         var(--colors-stage-line) 12%,
         transparent
     );
-    --ill-s-paper: var(--colors-stage-raised);
-    --ill-s-shade: var(--colors-stage);
+    --ill-s-paper: color-mix(
+        in oklab,
+        var(--colors-stage-raised) 78%,
+        var(--colors-stage-line)
+    );
+    --ill-s-shade: color-mix(
+        in oklab,
+        var(--colors-stage-raised) 88%,
+        var(--colors-stage-line)
+    );
+    --ill-rim: color-mix(in oklab, var(--colors-stage-glow) 70%, transparent);
     --ill-s-accent: var(--colors-stage-glow);
     --ill-s-accent-soft: color-mix(
         in oklab,
@@ -177,8 +235,8 @@
         var(--colors-stage-glow) 55%,
         transparent
     );
-    --ill-s-tone-mix: 30%;
-    --ill-s-glyph-mix: 45%;
+    --ill-s-tone-mix: 34%;
+    --ill-s-glyph-mix: 70%;
 }
 
 @utility ill-grid {

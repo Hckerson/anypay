@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
-import { FLOOR, iso, RX, RY } from "@/lib/illustration/iso";
+import { DiscMark } from "@/components/illustration/disc-mark";
+import { iso, RX, RY } from "@/lib/illustration/iso";
 import { identityIndex } from "@/lib/ui/identity";
 
 type IsoDiscProps = {
@@ -33,9 +34,8 @@ export function IsoDisc({
     const rx = r * RX;
     const ry = r * RY;
     const side = `M${cx - rx},${top} L${cx - rx},${bottom} A${rx} ${ry} 0 0 0 ${cx + rx},${bottom} L${cx + rx},${top}`;
-    const tone = glyph
-        ? `var(--colors-identity-${identityIndex(glyph)})`
-        : undefined;
+    const index = glyph ? identityIndex(glyph) : 0;
+    const tone = glyph ? `var(--colors-identity-${index})` : undefined;
     return (
         <g
             data-part={part}
@@ -82,16 +82,9 @@ export function IsoDisc({
                     d={`M${cx - rx * 0.48},${top} L${cx + rx * 0.48},${top}`}
                 />
             ) : null}
+            <ellipse className="ill-rim" cx={cx} cy={top} rx={rx} ry={ry} />
             {glyph && !accent ? (
-                <text
-                    className="ill-glyph"
-                    transform={`translate(${cx} ${top}) ${FLOOR}`}
-                    fontSize={r * 1.05}
-                    textAnchor="middle"
-                    dominantBaseline="central"
-                >
-                    {glyph}
-                </text>
+                <DiscMark x={cx} y={top} r={r} index={index} />
             ) : null}
         </g>
     );
