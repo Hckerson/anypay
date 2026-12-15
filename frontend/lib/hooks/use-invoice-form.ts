@@ -5,6 +5,7 @@ import { useInvoiceRate } from "@/lib/hooks/use-invoice-rate";
 import { INITIAL_CURRENCY } from "@/lib/invoice/constants";
 import { parseFiat } from "@/lib/money";
 import { fieldMessagesOf, payErrorOf } from "@/lib/pay/errors";
+import type { InvoiceSeed } from "@/lib/types/invoice-seed";
 import { type InvoiceFormValues, validateInvoice } from "@/lib/validations/invoice";
 
 export type InvoiceErrors = Partial<Record<keyof InvoiceFormValues, string>>;
@@ -17,14 +18,18 @@ const INITIAL: InvoiceFormValues = {
     network: "DEVNET",
 };
 
-export const useInvoiceForm = (health: HealthResponseDto | null, onCreated: (invoice: InvoiceResponseDto) => void) => {
+export const useInvoiceForm = (
+    health: HealthResponseDto | null,
+    onCreated: (invoice: InvoiceResponseDto) => void,
+    seed: InvoiceSeed | null = null,
+) => {
     const [values, setValues] = useState(INITIAL);
     const [errors, setErrors] = useState<InvoiceErrors>({});
     const [summary, setSummary] = useState<string | null>(null);
     const [mainnetClosed, setMainnetClosed] = useState(!health?.liveEnabled);
     const attempt = useRef<string | null>(null);
-    const create = useCreateInvoice();
-    const rate = useInvoiceRate(values.fiatCurrency);
+    const create = useCreateInvoice(seed);
+    const rate = useInvoiceRate(values.fiatCurrency, seed?.fx);
 
     const set = <K extends keyof InvoiceFormValues>(field: K, value: InvoiceFormValues[K]) => {
         attempt.current = null;

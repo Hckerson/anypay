@@ -3,6 +3,7 @@ import { formatUsdc } from "@/lib/money";
 import { PROGRESS_COPY } from "@/lib/pay/checkout-copy";
 import { PAYMENT_STATUS } from "@/lib/pay/constants";
 import { LEG_STATUS_MARKS } from "@/lib/receipt/constants";
+import { shortAddress } from "@/lib/address";
 import type { PaymentDetail, TransactionGroup, TransactionItem } from "@/lib/types";
 
 const LOCALE = "en-US";
@@ -68,8 +69,13 @@ export const groupTransactions = (items: TransactionItem[], netOf: (items: Trans
     return groups.map((group) => ({ ...group, net: netOf(group.items) }));
 };
 
+const detailFromStatus = (payment: PaymentResponseDto): PaymentDetail[] =>
+    payment.usdcDeltaMinor && payment.payer
+        ? [{ id: payment.id, usdcMinor: payment.usdcDeltaMinor, account: shortAddress(payment.payer) }]
+        : [];
+
 export const paymentGroups = (status: StatusResponseDto, now: number, details: PaymentDetail[] = []): TransactionGroup[] => {
-    const byId = new Map(details.map((detail) => [detail.id, detail]));
+    const byId = new Map([...status.payments.flatMap(detailFromStatus), ...details].map((detail) => [detail.id, detail]));
     const received = new Map(
         status.payments.filter(landed).flatMap((payment) => {
             const detail = byId.get(payment.id);

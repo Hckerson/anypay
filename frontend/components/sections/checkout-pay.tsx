@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Attribution } from "@/components/features/attribution";
 import { WalletTrigger } from "@/components/features/wallet-trigger";
 import { CheckoutDetail } from "@/components/sections/checkout-detail";
 import { DustPlan } from "@/components/sections/dust-plan";
@@ -106,6 +107,7 @@ export function CheckoutPay({ invoice, initialMint }: CheckoutPayProps) {
                     <Button onClick={payRest}>{PAY_COPY.payRest}</Button>
                 </div>
             ) : null}
+            {scan.data || flow.plan ? <Attribution source="coingecko" className="self-start" /> : null}
             <WalletConnect wallet={wallet} handle={walletDialog} />
         </section>
     );

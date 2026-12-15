@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { announce } from "@/lib/announce";
-import type { InvoiceResponseDto } from "@/lib/contract/schemas";
+import type { InvoiceResponseDto, ShareLinksResponseDto } from "@/lib/contract/schemas";
 import { useShareLinks } from "@/lib/hooks/use-share-links";
 import { INVOICE_COPY } from "@/lib/invoice/constants";
 import { SITE_URL } from "@/lib/constants";
@@ -18,19 +18,19 @@ const QR_PX = 192;
 
 const LINKS_GRID = "grid grid-cols-[minmax(0,1fr)] gap-(--gaps-xl) sm:grid-cols-[auto_minmax(0,1fr)] sm:items-start";
 
-type InvoiceShareProps = { invoice: InvoiceResponseDto; onReset: () => void };
+type InvoiceShareProps = { invoice: InvoiceResponseDto; seedLinks: ShareLinksResponseDto | null; onReset: () => void };
 
-export function InvoiceShare({ invoice, onReset }: InvoiceShareProps) {
+export function InvoiceShare({ invoice, seedLinks, onReset }: InvoiceShareProps) {
     const headingId = useId();
     const headingRef = useRef<HTMLHeadingElement>(null);
-    const links = useShareLinks(invoice.id);
+    const links = useShareLinks(invoice.id, seedLinks);
     const checkoutUrl = new URL(invoice.checkoutPath, SITE_URL).toString();
     useEffect(() => {
         headingRef.current?.focus();
         announce(INVOICE_COPY.ready);
     }, []);
     return (
-        <section aria-labelledby={headingId} className="flex flex-col gap-(--gaps-xl) rounded-lg border border-border bg-background-alt p-(--paddings-lg)">
+        <section aria-labelledby={headingId} className="flex flex-col gap-(--gaps-xl) rounded-card border border-border bg-background-alt p-(--paddings-lg)">
             <div className="flex flex-col gap-(--gaps-xs)">
                 <h2 id={headingId} ref={headingRef} tabIndex={-1} className="text-h3 text-text outline-none">
                     {INVOICE_COPY.ready}

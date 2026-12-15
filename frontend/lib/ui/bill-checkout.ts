@@ -58,6 +58,8 @@ export const METHOD_CARD_STATE = {
 export const METHOD_TRIGGER =
     "flex w-full cursor-pointer items-center gap-3 p-3.5 text-start outline-none select-none data-disabled:cursor-not-allowed";
 
+export const METHOD_ICON_SIZES = "40px";
+
 export const METHOD_ICON =
     "relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted text-text [&_svg]:size-4.5";
 
@@ -69,7 +71,7 @@ export const METHOD_FLASH = "size-3 fill-primary text-primary";
 
 export const DETAIL_WRAP = "px-3.5 pt-0.5 pb-3.5";
 
-export const DETAIL_PANEL = "space-y-2.5 rounded-lg border border-border/50 bg-muted/55 px-3.5 py-3";
+export const DETAIL_PANEL = "space-y-2.5 rounded-lg border border-border bg-muted/55 px-3.5 py-3";
 
 export const DETAIL_ROW = "flex items-center justify-between gap-4 text-caption";
 

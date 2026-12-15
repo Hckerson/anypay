@@ -1,5 +1,5 @@
 import type { InvoiceResponseDto, PlanResponseDto, ShareLinksResponseDto, StatusResponseDto, TokenSafetyResponseDto } from "@/lib/contract/schemas";
-import { BILL_SAMPLE_INVOICE } from "@/lib/data/bill-checkout";
+import { BILL_SAMPLE_OWNER, BILL_SAMPLE_INVOICE } from "@/lib/data/bill-checkout";
 import type { BatchState } from "@/lib/pay/batch";
 import type { PayStage } from "@/lib/pay/flow";
 import type { HandoffSession, PaymentDetail } from "@/lib/types";
@@ -14,9 +14,9 @@ export const CHECKOUT_SAMPLE_STATUS: StatusResponseDto = {
     usdcReceivedMinor: "12000000",
     remainingMinor: "6280000",
     payments: [
-        { id: "pay-1", status: "CONFIRMED", signature: "5h3Kq9xVwB7mRzL2pN8tYcJ4dF6gH1sA9eU3oI5kM7nQ", submittedAt: "2026-12-13T14:12:00Z" },
-        { id: "pay-2", status: "PENDING", signature: "2Lm8Nq4rT6vX9zB1cD3fG5hJ7kM9pR2sU4wY6aC8eF0", submittedAt: "2026-12-13T14:58:00Z" },
-        { id: "pay-3", status: "FAILED", signature: null, submittedAt: "2026-12-12T18:40:00Z" },
+        { id: "pay-1", status: "CONFIRMED", signature: "5h3Kq9xVwB7mRzL2pN8tYcJ4dF6gH1sA9eU3oI5kM7nQ", submittedAt: "2026-12-13T14:12:00Z", payer: BILL_SAMPLE_OWNER, usdcDeltaMinor: "12000000" },
+        { id: "pay-2", status: "PENDING", signature: "2Lm8Nq4rT6vX9zB1cD3fG5hJ7kM9pR2sU4wY6aC8eF0", submittedAt: "2026-12-13T14:58:00Z", payer: BILL_SAMPLE_OWNER, usdcDeltaMinor: null },
+        { id: "pay-3", status: "FAILED", signature: null, submittedAt: "2026-12-12T18:40:00Z", payer: BILL_SAMPLE_OWNER, usdcDeltaMinor: null },
     ],
 };
 

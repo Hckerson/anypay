@@ -7,7 +7,7 @@ export const STEPPER_FILL =
 export const STEPPER_ITEM = "group flex min-w-0 flex-1 basis-0 flex-col items-center gap-1.5";
 
 export const STEPPER_DOT = [
-    "grid size-7 place-items-center rounded-full border-2 border-text/22 bg-background-alt p-0 text-caption leading-none font-semibold text-text-muted",
+    "grid size-7 place-items-center rounded-full border-2 border-border bg-background-alt p-0 text-caption leading-none font-semibold text-text-muted",
     "motion-safe:transition-[background-color,border-color,color,box-shadow] motion-safe:duration-(--durations-slow) motion-safe:ease-(--timing-functions-out)",
     "[button&]:cursor-pointer [button&]:hover:border-primary focus-visible:outline-offset-3",
     "group-data-[state=done]:border-primary group-data-[state=done]:bg-primary group-data-[state=done]:text-text-inverse",
@@ -24,7 +24,7 @@ export const STEPPER_PANEL = "data-[dir='1']:motion-safe:animate-stepper-forward
 export const STEPPER_ACTIONS = "flex items-center justify-between gap-2";
 
 export const STEPPER_BUTTON = [
-    "cursor-pointer rounded-md border border-text/25 bg-transparent px-3.5 py-1.5 text-sm leading-tight text-text",
+    "cursor-pointer rounded-md border border-border bg-transparent px-3.5 py-1.5 text-sm leading-tight text-text",
     "motion-safe:transition-[background-color,border-color,opacity] motion-safe:duration-(--durations-normal) motion-safe:ease-(--timing-functions-smooth)",
     "hover:not-disabled:bg-text/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
     "disabled:cursor-default disabled:opacity-35",

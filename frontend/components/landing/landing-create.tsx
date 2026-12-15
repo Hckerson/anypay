@@ -4,6 +4,7 @@ import { LandingIntro } from "@/components/landing/landing-intro";
 import { InvoiceCreate } from "@/components/sections/invoice-create";
 import type { HealthResponseDto } from "@/lib/contract/schemas";
 import { LANDING_CREATE } from "@/lib/landing/close-copy";
+import type { InvoiceSeed } from "@/lib/types/invoice-seed";
 import { LANDING_IDS } from "@/lib/landing/copy";
 import {
     LANDING_ILL_STAGE,
@@ -14,8 +15,10 @@ import { cn } from "@/lib/utils/cn";
 
 export function LandingCreate({
     health,
+    seed,
 }: {
     health: HealthResponseDto | null;
+    seed: InvoiceSeed | null;
 }) {
     return (
         <section
@@ -37,7 +40,7 @@ export function LandingCreate({
                         lead={LANDING_CREATE.titleLead}
                         rest={LANDING_CREATE.titleRest}
                     />
-                    <InvoiceCreate health={health} />
+                    <InvoiceCreate health={health} seed={seed} />
                 </div>
                 <aside
                     aria-labelledby="landing-share-title"

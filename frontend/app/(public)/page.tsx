@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { LandingClose } from "@/components/landing/landing-close";
 import { LandingConduit } from "@/components/landing/landing-conduit";
 import { LandingReveal } from "@/components/landing/landing-reveal";
@@ -10,7 +11,10 @@ import { LandingHow } from "@/components/landing/landing-how";
 import { LandingPreview } from "@/components/landing/landing-preview";
 import { LandingSafety } from "@/components/landing/landing-safety";
 import { LandingVerified } from "@/components/landing/landing-verified";
-import { getHealth } from "@/lib/invoice/server";
+import { HOME_ROUTE } from "@/lib/constants";
+import { getHealth, loadInvoiceSeed } from "@/lib/invoice/server";
+
+export const metadata: Metadata = { alternates: { canonical: HOME_ROUTE } };
 
 export default async function InvoicePage() {
     const health = await getHealth();
@@ -25,7 +29,7 @@ export default async function InvoicePage() {
             <LandingFeatures />
             <LandingVerified />
             <LandingFacts />
-            <LandingCreate health={health} />
+            <LandingCreate health={health} seed={loadInvoiceSeed()} />
             <LandingPreview />
             <LandingClose />
         </div>

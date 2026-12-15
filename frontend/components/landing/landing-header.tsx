@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Lockup } from "@/components/brand/lockup";
-import { HOME_ROUTE, PREVIEW_ROUTE } from "@/lib/constants";
+import { HOME_ROUTE, LOGIN_ROUTE, PREVIEW_ROUTE } from "@/lib/constants";
 import { INVOICE_COPY } from "@/lib/invoice/constants";
 import { LANDING_HEADER, LANDING_IDS } from "@/lib/landing/copy";
+import { SIGN_IN_LABEL } from "@/lib/site/constants";
 import { LANDING_CTA_SM, LANDING_NAV_LINK } from "@/lib/ui/landing";
 import { cn } from "@/lib/utils/cn";
 
@@ -69,6 +70,9 @@ export function LandingHeader() {
                         )}
                     >
                         {LANDING_HEADER.preview}
+                    </Link>
+                    <Link href={LOGIN_ROUTE} className={LANDING_NAV_LINK}>
+                        {SIGN_IN_LABEL}
                     </Link>
                     <a
                         href={`#${LANDING_IDS.create}`}

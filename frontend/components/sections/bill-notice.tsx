@@ -15,15 +15,16 @@ type BillNoticeProps = {
     title: string;
     body: string;
     action: string;
+    secondary?: { label: string; href: string };
 } & ({ href: string; onAction?: undefined } | { href?: undefined; onAction: () => void });
 
-export function BillNotice({ title, body, action, href, onAction }: BillNoticeProps) {
+export function BillNotice({ title, body, action, secondary, href, onAction }: BillNoticeProps) {
     return (
         <EmptyState variant="card" role="alert">
             <BrokenSeam className="mx-auto max-w-56" />
             <EmptyStateContent>
                 <EmptyStateHeader>
-                    <EmptyStateTitle>{title}</EmptyStateTitle>
+                    <EmptyStateTitle aria-level={1}>{title}</EmptyStateTitle>
                     <EmptyStateDescription>{body}</EmptyStateDescription>
                 </EmptyStateHeader>
                 <EmptyStateActions>
@@ -32,6 +33,11 @@ export function BillNotice({ title, body, action, href, onAction }: BillNoticePr
                     ) : (
                         <EmptyStateAction href={href}>{action}</EmptyStateAction>
                     )}
+                    {secondary ? (
+                        <EmptyStateAction emphasis="secondary" href={secondary.href}>
+                            {secondary.label}
+                        </EmptyStateAction>
+                    ) : null}
                 </EmptyStateActions>
             </EmptyStateContent>
         </EmptyState>
